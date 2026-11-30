@@ -4,7 +4,7 @@
 > **Prototype:** revision 1, approved<br>
 > **Spec:** [Revision 1](SPEC.md), approved 2026-11-30<br>
 > **Baseline:** Web experience/inventory revision 1, [UI baseline revision 6 and Access addendum](../../../../docs/client/web/ui-design.md#approved-scoped-exceptions-and-dependent-artifacts)<br>
-> **Review / Approval:** Human approved prototype revision 1 for Web / `MOCK` on 2026-11-30. Task plan and bundle approval remain pending.
+> **Review / Approval:** Human approved prototype revision 1 for Web / `MOCK` on 2026-11-30. Human approved task plan revision 1 and the coherent MOCK bundle on 2026-12-01.
 
 ## Artifact Scope
 
@@ -55,4 +55,4 @@ npx --no-install playwright-cli -s=onboarding close
 - `shared/ui/AuthLayout.tsx`, `Field.tsx`, locale strings and `app/styles/global.css` supply existing visual patterns. `Field` currently assumes a non-password field is an email input, so name and OTP need compatible input semantics. Scenario controls belong in the development review tools, outside product UI.
 - Prototype sign-in ends at a generic workshop boundary. The exact validated workshop `next` return, role guards and temporary-session transitions are not simulated in this HTML preview and remain required for the implementation plan and composed browser verification. Full keyboard walkthrough, actual assistive technology, real 200% zoom and all failure variants remain pending.
 
-No capability bundle approval, technical verification of production code or human MOCK acceptance is implied.
+The MOCK bundle is approved. Technical verification of production code and human MOCK acceptance remain pending.
