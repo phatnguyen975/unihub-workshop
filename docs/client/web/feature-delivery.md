@@ -27,7 +27,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State      | Readiness         |
 | ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ---------- | ----------------- |
 | 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
-| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `APPROVED` | `READY_FOR_BUILD` |
+| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
 | 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
 | 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
