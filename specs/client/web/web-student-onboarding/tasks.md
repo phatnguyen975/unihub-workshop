@@ -17,21 +17,21 @@ Order is `SO-T01 → SO-T02 → SO-T03 → SO-T04 → SO-T05`. Each task is unch
 
 ## Vertical Slices
 
-- [ ] **SO-T01 — Create an Inactive Student Account**
+- [x] **SO-T01 — Create an Inactive Student Account**
   - **Depends on:** Approved bundle, Access output and app tooling.
   - **File scope:** `features/identity/{model,services,data/mock,ui}`, `app/services/AccessServices.tsx`, `app/routes/AppRoutes.tsx`, shared form primitives and locale strings only as needed. Existing related tests remain in scope.
   - **Acceptance:** Replace the `/register` boundary with the approved EN/VI form. Create a matched or unmatched synthetic student, validate fields and case-insensitive duplicate email, clear the password after confirmed creation, and reach the activation entry. Prevent overlapping creation. An inactive account cannot sign in. Preserve existing Access fixture identities, sessions and routes.
   - **Test-first:** Validation boundaries, duplicate creation, matched/unmatched behavior, inactive login and in-flight submission. Cover existing v1 persisted Access state, valid legacy sessions and storage-failure fallback before changing fake persistence.
   - **Verification:** Targeted Vitest model/service/component tests and Chromium create/duplicate journey. `npm run verify` from `apps/web`. Trace AC-001/002, WSO-01/02/03.
 
-- [ ] **SO-T02 — Activate and Sign In**
+- [x] **SO-T02 — Activate and Sign In**
   - **Depends on:** SO-T01.
   - **File scope:** Identity models, service/fake, onboarding UI, app composition and related tests.
   - **Acceptance:** Verify a six-digit activation code including leading zero, show success and explicit sign-in. Linked and unlinked accounts activate and sign in using the same fake account state. Wrong, expired, used or missing code produces recoverable feedback. Registration does not report directory match.
   - **Test-first:** Single-use activation, fake clock expiry boundaries, wrong and reset-purpose code, sign-in before and after activation, reset and session restoration. Keep passwords and OTPs out of URLs, logs and browser persistence, including synthetic credentials. Plan state ownership so existing persisted session behavior remains coherent.
   - **Verification:** Targeted service and component tests plus browser creation → verification → sign-in. Run `npm run verify`. Trace AC-001/003, WSO-02/04/07.
 
-- [ ] **SO-T03 — Resend and Recover Safely**
+- [x] **SO-T03 — Resend and Recover Safely**
   - **Depends on:** SO-T02.
   - **File scope:** Identity service/fake and onboarding views, app development review controls, tests and fixture scenarios.
   - **Acceptance:** Resend invalidates prior activation codes and clears entered code on confirmed success. Resume after duplicate or reload via explicit email entry without an automatic send. Support missing/active account, rate limit, offline, slow and lost-response cases with the approved recovery actions. A concurrent activation produces the active outcome without generating a reset code. Review controls stay outside product UI.

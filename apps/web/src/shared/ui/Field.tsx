@@ -9,6 +9,7 @@ export function Field({
   error,
   registration,
   help,
+  inputType,
 }: {
   name: string;
   label: string;
@@ -16,6 +17,7 @@ export function Field({
   error?: string;
   registration: UseFormRegisterReturn;
   help?: string;
+  inputType?: "text" | "email";
 }) {
   const { t } = useLocale();
   const [visible, setVisible] = useState(false);
@@ -25,15 +27,19 @@ export function Field({
       <div className={password ? "password-wrap" : ""}>
         <input
           id={name}
-          type={password ? (visible ? "text" : "password") : "email"}
+          type={
+            password ? (visible ? "text" : "password") : (inputType ?? "email")
+          }
           autoComplete={
             name === "email"
-              ? "username"
-              : name === "password" || name === "currentPassword"
-                ? "current-password"
-                : "new-password"
+              ? "email"
+              : name === "name"
+                ? "name"
+                : name === "password" || name === "currentPassword"
+                  ? "current-password"
+                  : "new-password"
           }
-          maxLength={name === "email" ? 254 : 255}
+          maxLength={name === "email" ? 254 : name === "name" ? 200 : 255}
           aria-invalid={!!error}
           aria-describedby={`${name}-error${help ? ` ${name}-help` : ""}`}
           {...registration}

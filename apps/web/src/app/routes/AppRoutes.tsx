@@ -6,6 +6,8 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { LockKeyhole } from "lucide-react";
 import {
   AccessForm,
+  StudentRegistrationForm,
+  StudentActivationForm,
   useAccess,
   landing,
   requiredRole,
@@ -68,9 +70,13 @@ function Content() {
     document.title =
       (path === "/login"
         ? t("signIn")
-        : path === "/change-temporary-password"
-          ? t("temporaryTitle")
-          : t("workshops")) + " · UniHub";
+        : path === "/register"
+          ? t("createTitle")
+          : path === "/verify-email"
+            ? t("verifyTitle")
+            : path === "/change-temporary-password"
+              ? t("temporaryTitle")
+              : t("workshops")) + " · UniHub";
   }, [path, t]);
   if (["restoring", "renewing", "logging-out"].includes(state.kind))
     return (
@@ -244,11 +250,14 @@ function Content() {
         service={workshopService}
       />
     );
-  if (path === "/register" || path === "/forgot-password")
+  if (path === "/register") return <StudentRegistrationForm />;
+  if (path === "/verify-email")
+    return <StudentActivationForm key={location.key} />;
+  if (path === "/forgot-password")
     return (
       <AuthLayout>
         <h1 id="page-title" tabIndex={-1}>
-          {t(path === "/register" ? "registerTitle" : "recoveryTitle")}
+          {t("recoveryTitle")}
         </h1>
         {notice && (
           <p className="notice" role="status">

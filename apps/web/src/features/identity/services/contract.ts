@@ -10,7 +10,15 @@ export type Fault =
   | "unavailable"
   | "rate"
   | "notTemporary"
-  | "unknownPassword";
+  | "unknownPassword"
+  | "duplicate"
+  | "invalidCode"
+  | "active"
+  | "missingAccount"
+  | "inFlight"
+  | "unknownRegistration"
+  | "unknownActivation"
+  | "unknownResend";
 export class AccessError extends Error {
   kind: Fault;
   constructor(kind: Fault) {
@@ -37,6 +45,26 @@ export interface IdentityService {
   logout(current: () => boolean): Promise<void>;
   lock(): void;
   clear(): void;
+}
+
+export interface StudentRegistrationService {
+  registerStudent(
+    name: string,
+    email: string,
+    password: string,
+    current: () => boolean,
+  ): Promise<void>;
+}
+export interface StudentActivationService {
+  activateStudent(
+    email: string,
+    code: string,
+    current: () => boolean,
+  ): Promise<boolean>;
+  resendStudentActivation(
+    email: string,
+    current: () => boolean,
+  ): Promise<boolean>;
 }
 export type AccessState =
   | {
