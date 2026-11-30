@@ -3,7 +3,7 @@
 > **Capability:** `web-student-onboarding` · **Platform / Mode:** Web / `MOCK`<br>
 > **Status:** `APPROVED` · **Revision:** 1 · **Readiness:** `WAITING_BUNDLE`<br>
 > **Experience / UI Baseline:** Experience map and delivery inventory revision 1, UI baseline and foundation prototype revision 6, with the approved React Access addendum dated 2026-11-16<br>
-> **Approval:** Human approved this specification revision 1 for Web / `MOCK` on 2026-11-30. Prototype, task plan and capability bundle approval remain pending.
+> **Approval:** Human approved this specification revision 1 for Web / `MOCK` on 2026-11-30. Prototype revision 1 was approved separately on 2026-11-30. Task plan and capability bundle approval remain pending.
 
 ## Actors and Preconditions
 
@@ -91,4 +91,4 @@ Follow [Web UI Design revision 6 and its approved Access addendum](../../../../d
 
 App composition owns routes and adapter selection. `identity` owns onboarding, and `shared` provides reusable presentation. Replace the Access registration placeholder. Password recovery, authenticated account settings, staff/organizer provisioning, workshop eligibility enforcement and booking, production email delivery, ingestion, backend, workers, infrastructure, mobile and real API integration belong to other scopes.
 
-Spec revision 1 is approved. The capability prototype and task plan have no revisions yet. Submit their compatible revisions with the spec for human bundle approval before build. Technical verification and human MOCK acceptance each require their own evidence.
+Spec revision 1 is approved. Prototype revision 1 is approved. The task plan has no revision yet. Submit their compatible revisions with the spec for human bundle approval before build. Technical verification and human MOCK acceptance each require their own evidence.

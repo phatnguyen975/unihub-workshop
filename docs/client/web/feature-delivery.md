@@ -79,6 +79,8 @@ Public catalog, text/filter search, pagination, workshop schedule/speaker/locati
 
 **Capability:** `web-student-onboarding`. **Source Owner:** `identity`.
 
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-student-onboarding/SPEC.md) revision 1 and [Capability Prototype](../../../specs/client/web/web-student-onboarding/prototype-review.md) revision 1 on 2026-11-30. The task plan and coherent bundle approval remain pending. Lifecycle/readiness remain `DRAFT / WAITING_BUNDLE`.
+
 Student registration, directory eligibility feedback, identity verification/OTP and activation/retry outcomes. Staff/organizer self-registration excluded.
 
 **Product References:** `user-registration-and-identity-verification`.

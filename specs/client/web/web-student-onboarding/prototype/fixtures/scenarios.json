@@ -1,0 +1,20 @@
+﻿{
+  "revision": 1,
+  "code": "084201",
+  "replacementCode": "527190",
+  "latencyMs": 400,
+  "ttlMinutes": 15,
+  "accounts": [
+    { "email": "existing@example.test", "status": "inactive" },
+    { "email": "active@example.test", "status": "active" }
+  ],
+  "scenarios": [
+    { "id": "normal", "label": "Normal" },
+    { "id": "slow", "label": "Slow response" },
+    { "id": "offline", "label": "Offline / unavailable" },
+    { "id": "rate", "label": "Rate limited" },
+    { "id": "create-lost", "label": "Create response lost" },
+    { "id": "verify-lost", "label": "Activation response lost" },
+    { "id": "resend-lost", "label": "Resend response lost" }
+  ]
+}
