@@ -7,6 +7,75 @@ beforeEach(() => {
   localStorage.clear();
 });
 describe("access application", () => {
+  it("keeps registration drafts when locale and theme change", async () => {
+    window.history.replaceState({}, "", "/register");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Create your account" });
+    await userEvent.type(screen.getByLabelText("Full name"), "Draft Student");
+    await userEvent.type(screen.getByLabelText("Email"), "draft@example.test");
+    await userEvent.type(
+      screen.getByLabelText("Password", { exact: true }),
+      "StrongPass1!",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Switch appearance" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Language" }));
+    await userEvent.click(screen.getByRole("button", { name: "Vietnamese" }));
+    expect(screen.getByLabelText("Họ và tên")).toHaveValue("Draft Student");
+    expect(screen.getByLabelText("Địa chỉ email")).toHaveValue(
+      "draft@example.test",
+    );
+    expect(screen.getByLabelText("Mật khẩu", { exact: true })).toHaveValue(
+      "StrongPass1!",
+    );
+  });
+
+  it("carries a safe workshop intent through signup, activation, and sign-in without booking", async () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/login?next=%2Fworkshops%2Fdesign-sprint%3Fq%3Ddesign%26price%3Dfree",
+    );
+    render(<App />);
+    await screen.findByRole("heading", { name: "Welcome back" });
+    await userEvent.click(screen.getByRole("link", { name: "Create account" }));
+    await screen.findByRole("heading", { name: "Create your account" });
+    await userEvent.type(screen.getByLabelText("Full name"), "Journey Student");
+    await userEvent.type(
+      screen.getByLabelText("Email"),
+      "t04-journey@example.test",
+    );
+    await userEvent.type(
+      screen.getByLabelText("Password", { exact: true }),
+      "StrongPass1!",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create account" }),
+    );
+    await screen.findByLabelText("Verification code");
+    await userEvent.type(screen.getByLabelText("Verification code"), "084201");
+    await userEvent.click(screen.getByRole("button", { name: "Verify email" }));
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Continue to sign in" }),
+    );
+    await screen.findByRole("heading", { name: "Welcome back" });
+    await userEvent.type(
+      screen.getByLabelText("Email"),
+      "t04-journey@example.test",
+    );
+    await userEvent.type(
+      screen.getByLabelText("Password", { exact: true }),
+      "StrongPass1!",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await screen.findByRole("heading", { name: /Design Sprint/ });
+    expect(window.location.search).toBe("?q=design&price=free");
+    expect(
+      screen.queryByRole("button", { name: /book|register/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders real visitor entry and recovers unknown routes", async () => {
     window.history.replaceState({}, "", "/missing");
     render(<App />);

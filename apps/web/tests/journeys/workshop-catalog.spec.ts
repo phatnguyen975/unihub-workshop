@@ -215,7 +215,7 @@ test("catalog keeps applied criteria across locale and theme changes and exposes
     page.getByRole("textbox", { name: "Search workshops" }),
   ).toHaveValue("design");
   await expect(
-    page.getByRole("complementary", { name: "Workshop review scenarios" }),
+    page.getByRole("complementary", { name: "MOCK review scenarios" }),
   ).toBeVisible();
   await expect(
     page.locator("main").getByLabel("Workshop scenario"),

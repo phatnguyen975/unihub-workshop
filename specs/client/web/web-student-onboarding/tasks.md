@@ -38,14 +38,14 @@ Order is `SO-T01 → SO-T02 → SO-T03 → SO-T04 → SO-T05`. Each task is unch
   - **Test-first:** Replacement, single use, active-account race, shared in-flight guard, retry restriction, committed-but-response-lost outcomes, no automatic replay, stale response after email change/navigation and reset. Verify rejected and uncertain outcomes do not falsely report success.
   - **Verification:** Targeted fake/controller and component tests, browser failure → recovery and reset. Run `npm run verify`. Trace AC-003/004/005/007, WSO-03/04/05/06/08/09.
 
-- [ ] **SO-T04 — Preserve the Composed Journey**
+- [x] **SO-T04 — Preserve the Composed Journey**
   - **Depends on:** SO-T03 and the named Access output; use current Discovery detail for composed coverage.
   - **File scope:** App routing/composition, identity public surface, related existing access/discovery journeys and onboarding browser tests.
   - **Acceptance:** Carry validated `next` through login → registration → verification → login. A student signs in and returns to the permitted workshop detail with allowed query state, without an automatic booking. Invalid or wrong-role intent falls back safely. Existing authenticated, temporary-password, session restoration and protected-route behavior retains Access precedence. Draft inputs survive locale/theme changes, and reload requires explicit email resume without retaining password/code.
   - **Test-first:** Destination validation, unsafe inputs, role fallback, cancellation/stale responses, reload and transition state. Add regression assertions where existing tests do not cover the new handoff.
   - **Verification:** Targeted Vitest and Chromium composed journeys, including Access/Discovery regression. Run `npm run verify:all`. Trace AC-006/007, WSO-07/09. Prototype's generic workshop destination is not evidence for this task.
 
-- [ ] **SO-T05 — Review and Verify the MOCK Candidate**
+- [x] **SO-T05 — Review and Verify the MOCK Candidate**
   - **Depends on:** SO-T04.
   - **File scope:** In-scope tests/fixes, official `verification.md`, and technical review findings under the workflow. Do not force-add ignored review notes or disposable evidence.
   - **Acceptance:** All required code/browser checks pass, critical and should-fix findings are resolved in scope, and outstanding human checks are recorded. Validate the production build contains no development review controls and no live provider requests, while the MOCK adapter remains usable. Record exact candidate and artifact revisions.

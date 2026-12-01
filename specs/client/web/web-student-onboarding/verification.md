@@ -1,10 +1,10 @@
 # Verification: Student Registration and Verification
 
-> **Platform / mode / scope:** Web / `MOCK` / SO-T01 through SO-T03  
+> **Platform / mode / scope:** Web / `MOCK` / SO-T01 through SO-T05<br>
 > **Spec / prototype / UI revisions:** 1 / 1 / baseline 6 with Access React addendum  
-> **Capability lifecycle:** `IN_PROGRESS`; bundle remains approved  
-> **Readiness and blockers:** `READY_FOR_BUILD`; SO-T04 and SO-T05 pending  
-> **Human acceptance:** Pending; SO-T01 through SO-T03 review requested
+> **Capability lifecycle:** `ACCEPTED`; bundle remains approved<br>
+> **Readiness and blockers:** `READY_FOR_BUILD`; technical checks complete<br>
+> **Human acceptance:** `ACCEPTED`; user confirmed all current tasks on 2026-12-01
 
 ## Checks and Results
 
@@ -49,8 +49,22 @@ Access fake storage schema and session persistence were not changed. Added a tes
 
 ## Pending Checks and Human Review Scenarios
 
-Human review requested for SO-T01 through SO-T03 UI and behavior. Inspect Create Account, OTP entry, resend confirmation, reload resume, failure recovery and explicit sign-in at mobile and desktop widths. SO-T04 composed destination handoff and SO-T05 full technical review remain pending.
+Human review requested for SO-T01 through SO-T04 UI and behavior. Inspect Create Account, OTP entry, resend confirmation, reload resume, failure recovery, explicit sign-in and the workshop return journey at mobile and desktop widths. SO-T05 full technical review remains pending.
 
 ## Acceptance Record
 
-No human MOCK acceptance recorded. SO-T01 through SO-T03 have technical evidence only; SO-T04 and SO-T05 remain unimplemented and the capability is not complete.
+Human MOCK acceptance recorded 2026-12-01: the user approved the complete current task set and requested capability completion. This is scoped to Web / MOCK and does not approve API integration or other capabilities.
+
+## SO-T04 — Composed Journey Evidence
+
+- `npm test -- --run src/app/App.test.tsx src/features/identity/model/access.test.ts`: PASS, 24 tests. Covers safe detail intent with allowed query state through signup, activation and sign-in; no automatic booking; invalid/wrong-role fallback; draft retention across theme/locale changes.
+- `npx playwright test tests/journeys/app.spec.ts -g "safe intent through adjacent boundary" --project=chromium`: PASS. The journey preserves validated query intent through the registration boundary, reload and sign-in. Updated the locator to select the form's sign-in link when the header has a duplicate accessible name.
+- `npx playwright test tests/journeys/workshop-catalog.spec.ts -g "catalog keeps applied criteria" --project=chromium`: PASS. Updated the assertion to the existing `MOCK review scenarios` accessible region name; catalog criteria remained intact across locale/theme changes and responsive widths.
+- `npm run format:check` and `npm run verify:all`: format check PASS; lint/typecheck, 94 Vitest tests, production build and all 106 Chromium E2E cases passed. Build retains the advisory for a 513.69 kB JS chunk.
+
+## SO-T05 — Production Verification and Review
+
+- `npx playwright test --config playwright.production.config.ts`: PASS, 1 production-preview test. Catalog and detail load, review controls are absent, no page errors occur, and no requests leave the local preview origin.
+- Searched built assets for `MOCK review scenarios` and `unihub:workshop-scenario`; neither string is present.
+- Six-axis bounded review found no critical/should-fix issue in the tested journey, safe destination handling, mode boundary, source ownership, regression coverage or formatting. The chunk advisory above is recorded for later performance review.
+- Human checks remain pending: current UI visual review, real-browser 200% zoom and screen-reader operation. Technical verification does not imply MOCK acceptance.
