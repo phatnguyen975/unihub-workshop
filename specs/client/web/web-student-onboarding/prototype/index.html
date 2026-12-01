@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Create account · UniHub</title>
+        <link rel="stylesheet" href="styles.css" />
+        <script type="module" src="app.js"></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to main content</a>
+        <aside class="review" aria-label="Prototype review">
+            <div>
+                <strong>Onboarding review</strong>
+                <span>MOCK · Spec 1 · Prototype 1</span>
+            </div>
+            <label
+                >Service scenario
+                <select id="scenario"></select
+            ></label>
+            <button id="advance" type="button">Advance 16 minutes</button>
+            <button id="activate-other" type="button">
+                Activate in another tab
+            </button>
+            <button id="reset" type="button">Reset</button>
+            <p>
+                Use synthetic details. Activation code:
+                <strong id="sample-code"></strong>. Select a scenario before
+                submitting.
+            </p>
+        </aside>
+        <header class="header">
+            <div class="header-inner">
+                <a href="#home" class="brand"
+                    ><img
+                        id="logo"
+                        src="unihub-logo.svg"
+                        width="156"
+                        height="41"
+                        alt="UniHub"
+                /></a>
+                <nav aria-label="Main navigation">
+                    <a href="#workshops" data-text="discover"></a>
+                </nav>
+                <div class="header-actions">
+                    <button
+                        class="icon-button"
+                        id="theme"
+                        aria-label="Switch appearance"
+                        type="button"
+                    >
+                        ☾
+                    </button>
+                    <div class="locale-control">
+                        <button
+                            class="icon-button"
+                            id="locale"
+                            aria-label="Language"
+                            aria-expanded="false"
+                            aria-controls="languages"
+                            type="button"
+                        >
+                            EN
+                        </button>
+                        <div id="languages" class="popup" hidden>
+                            <button data-lang="en" type="button">English</button
+                            ><button data-lang="vi" type="button">
+                                Tiếng Việt
+                            </button>
+                        </div>
+                    </div>
+                    <a href="#login" class="sign-in" data-text="signIn"></a>
+                </div>
+            </div>
+        </header>
+        <main id="main" tabindex="-1">
+            <div class="auth-layout">
+                <aside class="welcome">
+                    <div class="art">
+                        <img
+                            src="poster-design.svg"
+                            width="800"
+                            height="500"
+                            alt=""
+                        />
+                    </div>
+                    <h2 data-text="welcomeTitle"></h2>
+                    <p data-text="welcomeText"></p>
+                </aside>
+                <section class="auth-card" aria-labelledby="page-title">
+                    <div id="content"></div>
+                </section>
+            </div>
+        </main>
+        <footer>
+            <div class="footer-inner">
+                <span>UniHub Workshop</span>
+                <nav aria-label="Help">
+                    <a href="#about" data-text="about"></a
+                    ><a href="#help" data-text="gettingStarted"></a
+                    ><a href="#accessibility" data-text="accessibility"></a>
+                </nav>
+                <span>© UniHub</span>
+            </div>
+        </footer>
+    </body>
+</html>

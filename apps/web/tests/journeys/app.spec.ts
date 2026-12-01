@@ -186,7 +186,8 @@ test("safe intent through adjacent boundary and encoded external rejection", asy
   );
   await page.getByRole("link", { name: "Create account", exact: true }).click();
   await page
-    .getByRole("link", { name: "Back to sign in", exact: true })
+    .locator("#main")
+    .getByRole("link", { name: "Sign in", exact: true })
     .click();
   await page.reload();
   await login(page);

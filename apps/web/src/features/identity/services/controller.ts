@@ -2,17 +2,68 @@ import {
   AccessError,
   type AccessState,
   type IdentityService,
+  type StudentActivationService,
+  type StudentRegistrationService,
 } from "./contract";
 export class AccessController {
   private state: AccessState = { kind: "restoring" };
   private listeners = new Set<() => void>();
   private generation = 0;
   private restoration: Promise<void> | null = null;
-  private service: IdentityService;
+  private service: IdentityService &
+    StudentRegistrationService &
+    StudentActivationService;
   private clearPrivate: () => void;
-  constructor(service: IdentityService, clearPrivate: () => void) {
+  constructor(
+    service: IdentityService &
+      StudentRegistrationService &
+      StudentActivationService,
+    clearPrivate: () => void,
+  ) {
     this.service = service;
     this.clearPrivate = clearPrivate;
+  }
+  async registerStudent(
+    name: string,
+    email: string,
+    password: string,
+    current: () => boolean,
+  ) {
+    const version = ++this.generation;
+    const valid = () => version === this.generation && current();
+    try {
+      await this.service.registerStudent(name, email, password, valid);
+      return valid();
+    } catch (error) {
+      if (valid()) throw error;
+      return false;
+    }
+  }
+  async activateStudent(
+    email: string,
+    code: string,
+    currentAttempt: () => boolean,
+  ) {
+    const version = ++this.generation;
+    const valid = () => version === this.generation && currentAttempt();
+    try {
+      const activated = await this.service.activateStudent(email, code, valid);
+      return activated && valid();
+    } catch (error) {
+      if (valid()) throw error;
+      return false;
+    }
+  }
+  async resendStudentActivation(email: string, currentAttempt: () => boolean) {
+    const version = ++this.generation;
+    const valid = () => version === this.generation && currentAttempt();
+    try {
+      const sent = await this.service.resendStudentActivation(email, valid);
+      return sent && valid();
+    } catch (error) {
+      if (valid()) throw error;
+      return false;
+    }
   }
   getSnapshot = () => this.state;
   subscribe = (callback: () => void) => {

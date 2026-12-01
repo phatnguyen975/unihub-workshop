@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useSearchParams,
+} from "react-router";
+import { z } from "zod";
+import { activationCodeSchema } from "../model/registration";
+import { safeDestination } from "../model/access";
+import { AccessError } from "../services/contract";
+import { useAccess } from "../services/useAccess";
+import { AuthLayout } from "../../../shared/ui/AuthLayout";
+import { Field } from "../../../shared/ui/Field";
+import { useLocale } from "../../../shared/ui/useLocale";
+
+type ActivationForm = { code: string };
+type ResumeForm = { email: string };
+type BusyAction = "verify" | "resend" | null;
+const formSchema = z.object({ code: activationCodeSchema });
+const resumeSchema = z.object({
+  email: z.string().trim().email("emailInvalid").max(254, "emailInvalid"),
+});
+
+export function StudentActivationForm() {
+  const { t } = useLocale();
+  const { controller } = useAccess();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const email =
+    navigationType === "PUSH"
+      ? ((location.state as { email?: string } | null)?.email?.trim() ?? "")
+      : "";
+  const intent = safeDestination(params.get("next") ?? "");
+  const suffix = intent ? "?next=" + encodeURIComponent(intent) : "";
+  const [feedback, setFeedback] = useState("");
+  const [busyAction, setBusyAction] = useState<BusyAction>(null);
+  const [activated, setActivated] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const form = useForm<ActivationForm>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { code: "" },
+  });
+  const resume = useForm<ResumeForm>({
+    resolver: zodResolver(resumeSchema),
+    defaultValues: { email: "" },
+  });
+
+  useEffect(() => {
+    heading.current?.focus();
+    return () => controller.cancel();
+  }, [controller]);
+
+  useEffect(() => {
+    if (activated) heading.current?.focus();
+  }, [activated]);
+
+  const verify = async ({ code }: ActivationForm) => {
+    if (busyAction || !email) return;
+    setBusyAction("verify");
+    setFeedback("");
+    try {
+      const current = await controller.activateStudent(email, code, () => true);
+      if (current) {
+        form.reset({ code: "" });
+        setActivated(true);
+      }
+    } catch (error) {
+      const kind = error instanceof AccessError ? error.kind : "unavailable";
+      setFeedback(kind);
+      if (kind === "active") setActivated(true);
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const resend = async () => {
+    if (busyAction || !email) return;
+    setBusyAction("resend");
+    setFeedback("");
+    try {
+      const current = await controller.resendStudentActivation(
+        email,
+        () => true,
+      );
+      if (current) {
+        form.reset({ code: "" });
+        setFeedback("sent");
+      }
+    } catch (error) {
+      const kind = error instanceof AccessError ? error.kind : "unavailable";
+      setFeedback(kind);
+      if (kind === "active") setActivated(true);
+      if (kind === "unknownResend") form.reset({ code: "" });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const continueWithEmail = ({ email: nextEmail }: ResumeForm) => {
+    navigate("/verify-email" + suffix, {
+      state: { email: nextEmail.trim() },
+    });
+  };
+
+  if (activated)
+    return (
+      <AuthLayout>
+        <div className="success-mark" aria-hidden="true">
+          ✓
+        </div>
+        <h1 id="page-title" tabIndex={-1} ref={heading}>
+          {t("activationSuccessTitle")}
+        </h1>
+        <p className="subtitle">
+          {t(
+            feedback === "active"
+              ? "activationAlreadyActive"
+              : "activationSuccessText",
+          )}
+        </p>
+        <Link className="btn wide" to={"/login" + suffix}>
+          {t("continueToSignIn")}
+        </Link>
+      </AuthLayout>
+    );
+
+  if (!email)
+    return (
+      <AuthLayout>
+        <h1 id="page-title" tabIndex={-1} ref={heading}>
+          {t("resumeTitle")}
+        </h1>
+        <p className="subtitle">{t("resumeText")}</p>
+        <form noValidate onSubmit={resume.handleSubmit(continueWithEmail)}>
+          <Field
+            name="email"
+            label="email"
+            registration={resume.register("email")}
+            error={resume.formState.errors.email?.message}
+          />
+          <div className="form-links" />
+          <button className="btn wide">{t("continue")}</button>
+        </form>
+        <Link className="back-link" to={"/login" + suffix}>
+          {t("backLogin")}
+        </Link>
+      </AuthLayout>
+    );
+
+  const isInfo = feedback === "sent";
+  const recoverable = [
+    "missingAccount",
+    "unknownRegistration",
+    "unknownActivation",
+  ].includes(feedback);
+
+  return (
+    <AuthLayout>
+      <h1 id="page-title" tabIndex={-1} ref={heading}>
+        {t("verifyTitle")}
+      </h1>
+      <p className="subtitle">
+        {t("activationPrompt")} <span className="email-display">{email}</span>.
+      </p>
+      {feedback && (
+        <div
+          className={"notice " + (isInfo ? "success" : "error")}
+          role={isInfo ? "status" : "alert"}
+        >
+          {t(feedback)}
+        </div>
+      )}
+      <form
+        noValidate
+        aria-busy={!!busyAction}
+        onSubmit={form.handleSubmit(verify)}
+      >
+        <div className="field">
+          <label htmlFor="activation-code">{t("activationCode")}</label>
+          <input
+            id="activation-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={32}
+            disabled={!!busyAction}
+            aria-invalid={!!form.formState.errors.code}
+            aria-describedby="activation-code-error"
+            {...form.register("code")}
+          />
+          <span className="field-error" id="activation-code-error">
+            {form.formState.errors.code
+              ? t(form.formState.errors.code.message ?? "invalidCode")
+              : ""}
+          </span>
+        </div>
+        <button className="btn wide" disabled={!!busyAction}>
+          {t(busyAction === "verify" ? "verifyingCode" : "verifyEmail")}
+        </button>
+      </form>
+      <p className="join resend-prompt">
+        {t("noCode")}{" "}
+        <button
+          type="button"
+          className="text-action"
+          disabled={!!busyAction}
+          onClick={() => void resend()}
+        >
+          {t(busyAction === "resend" ? "requestingCode" : "resendCode")}
+        </button>
+      </p>
+      {recoverable && (
+        <div className="recovery-actions">
+          {feedback === "unknownActivation" && (
+            <Link to={"/login" + suffix}>{t("signIn")}</Link>
+          )}
+          <Link to={"/verify-email" + suffix} state={null}>
+            {t("startNewVerification")}
+          </Link>
+          {feedback === "missingAccount" && (
+            <Link to={"/register" + suffix}>{t("createAccount")}</Link>
+          )}
+        </div>
+      )}
+      <Link
+        className="back-link form-back-link"
+        to={"/verify-email" + suffix}
+        state={null}
+      >
+        {t("changeEmail")}
+      </Link>
+      <Link className="back-link" to={"/login" + suffix}>
+        {t("backLogin")}
+      </Link>
+    </AuthLayout>
+  );
+}

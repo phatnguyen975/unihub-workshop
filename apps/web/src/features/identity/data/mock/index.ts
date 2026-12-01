@@ -15,6 +15,23 @@ const schema = z.object({
     .nullable(),
   lock: z.boolean(),
   activated: z.record(z.string(), z.string()),
+  students: z
+    .record(
+      z.string(),
+      z.object({
+        identity: z.object({
+          id: z.string(),
+          email: z.string(),
+          name: z.string(),
+          role: z.literal("STUDENT"),
+          organization: z.null(),
+          temporary: z.boolean(),
+        }),
+        verifier: z.string(),
+        active: z.boolean(),
+      }),
+    )
+    .optional(),
 });
 const key = "unihub.access.mock.v1";
 export interface MockOptions {
@@ -39,16 +56,35 @@ export function createMockIdentity(options: MockOptions = {}) {
     } | null,
     lock: false,
     activated: {} as Record<string, string>,
+    students: {} as Record<
+      string,
+      { identity: Identity; verifier: string; active: boolean }
+    >,
   });
   let db = blank();
   let failed = false;
   try {
     const saved = schema.safeParse(JSON.parse(storage.getItem(key) ?? "null"));
-    if (saved.success) db = saved.data;
+    if (saved.success)
+      db = { ...saved.data, students: saved.data.students ?? {} };
   } catch {
     failed = true;
   }
-  const accounts = fixtures.accounts as Identity[];
+  const accounts = [...fixtures.accounts] as Identity[];
+  const registrationAccounts = new Map<
+    string,
+    { identity: Identity; verifier: string; active: boolean }
+  >();
+  for (const student of Object.values(db.students)) {
+    registrationAccounts.set(student.identity.email, student);
+    if (student.active) accounts.push(student.identity);
+  }
+  const activationChallenges = new Map<
+    string,
+    { digest: string; expiresAt: number }
+  >();
+  const activationCodeSequence = new Map<string, number>();
+  const inFlight = new Set<string>();
   if (db.session && !accounts.some((a) => a.id === db.session?.id))
     db.session = null;
   const save = () => {
@@ -96,13 +132,36 @@ export function createMockIdentity(options: MockOptions = {}) {
       ),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
+  const createActivationChallenge = async (email: string) => {
+    const sequence = activationCodeSequence.get(email) ?? 0;
+    const code = sequence % 2 === 0 ? "084201" : "527190";
+    const codeDigest = await digest(code);
+    return {
+      sequence,
+      challenge: { digest: codeDigest, expiresAt: db.now + 15 * 60 },
+    };
+  };
+  const commitActivationChallenge = (
+    email: string,
+    next: Awaited<ReturnType<typeof createActivationChallenge>>,
+  ) => {
+    activationCodeSequence.set(email, next.sequence + 1);
+    activationChallenges.set(email, next.challenge);
+  };
   const check = async (email: string, password: string) => {
-    const a = accounts.find((a) => a.email === email);
+    const normalized = email.trim().toLowerCase();
+    const registered = registrationAccounts.get(normalized);
+    if (registered && !registered.active) throw new AccessError("disabled");
+    const a =
+      registered?.identity ??
+      accounts.find((a) => a.email.toLowerCase() === normalized);
     if (
       !a ||
-      (db.activated[a.id]
-        ? (await digest(password)) !== db.activated[a.id]
-        : password !== fixtures.demoPassword)
+      (registered
+        ? (await digest(password)) !== registered.verifier
+        : db.activated[a.id]
+          ? (await digest(password)) !== db.activated[a.id]
+          : password !== fixtures.demoPassword)
     )
       throw new AccessError("invalid");
     return a;
@@ -177,12 +236,129 @@ export function createMockIdentity(options: MockOptions = {}) {
     },
   };
   return Object.assign(service, {
+    async registerStudent(
+      name: string,
+      email: string,
+      password: string,
+      valid: () => boolean,
+    ) {
+      const normalized = email.trim().toLowerCase();
+      if (inFlight.has(normalized)) throw new AccessError("inFlight");
+      inFlight.add(normalized);
+      try {
+        const mode = await wait();
+        if (!valid()) return;
+        if (
+          registrationAccounts.has(normalized) ||
+          accounts.some((account) => account.email.toLowerCase() === normalized)
+        )
+          throw new AccessError("duplicate");
+        const identity: Identity = {
+          id: `student-${normalized}`,
+          email: normalized,
+          name: name.trim(),
+          role: "STUDENT",
+          organization: null,
+          temporary: false,
+        };
+        const verifier = await digest(password);
+        if (!valid()) return;
+        const account = { identity, verifier, active: false };
+        const nextChallenge = await createActivationChallenge(normalized);
+        if (!valid()) return;
+        registrationAccounts.set(normalized, account);
+        db.students[normalized] = account;
+        commitActivationChallenge(normalized, nextChallenge);
+        save();
+        if (mode === "create-lost")
+          throw new AccessError("unknownRegistration");
+      } finally {
+        inFlight.delete(normalized);
+      }
+    },
+    async activateStudent(email: string, code: string, valid: () => boolean) {
+      const normalized = email.trim().toLowerCase();
+      if (inFlight.has(normalized)) throw new AccessError("inFlight");
+      inFlight.add(normalized);
+      try {
+        const mode = await wait();
+        if (!valid()) return false;
+        const account = registrationAccounts.get(normalized);
+        if (!account) throw new AccessError("missingAccount");
+        if (account.active) throw new AccessError("active");
+        const challenge = activationChallenges.get(normalized);
+        if (
+          !challenge ||
+          challenge.expiresAt <= db.now ||
+          (await digest(code.trim())) !== challenge.digest
+        )
+          throw new AccessError("invalidCode");
+        if (!valid()) return false;
+        account.active = true;
+        db.students[normalized] = account;
+        activationChallenges.delete(normalized);
+        if (!accounts.some((existing) => existing.id === account.identity.id))
+          accounts.push(account.identity);
+        save();
+        if (mode === "verify-lost") throw new AccessError("unknownActivation");
+        return true;
+      } finally {
+        inFlight.delete(normalized);
+      }
+    },
+    async resendStudentActivation(email: string, valid: () => boolean) {
+      const normalized = email.trim().toLowerCase();
+      if (inFlight.has(normalized)) throw new AccessError("inFlight");
+      inFlight.add(normalized);
+      try {
+        const mode = await wait();
+        if (!valid()) return false;
+        const account = registrationAccounts.get(normalized);
+        if (!account) throw new AccessError("missingAccount");
+        if (account.active) throw new AccessError("active");
+        const nextChallenge = await createActivationChallenge(normalized);
+        if (!valid()) return false;
+        if (account.active) throw new AccessError("active");
+        commitActivationChallenge(normalized, nextChallenge);
+        save();
+        if (mode === "resend-lost") throw new AccessError("unknownResend");
+        return true;
+      } finally {
+        inFlight.delete(normalized);
+      }
+    },
+    activateStudentInAnotherTab(email: string) {
+      const normalized = email.trim().toLowerCase();
+      const account = registrationAccounts.get(normalized);
+      if (!account || account.active) return false;
+      account.active = true;
+      db.students[normalized] = account;
+      activationChallenges.delete(normalized);
+      if (!accounts.some((existing) => existing.id === account.identity.id))
+        accounts.push(account.identity);
+      save();
+      return true;
+    },
+    resetRegistration() {
+      registrationAccounts.clear();
+      activationChallenges.clear();
+      activationCodeSequence.clear();
+      db.students = {};
+      for (let index = accounts.length - 1; index >= 0; index--)
+        if (accounts[index].id.startsWith("student-"))
+          accounts.splice(index, 1);
+      save();
+    },
     scenario(value: string) {
       db.scenario = value;
       save();
     },
     advance() {
       db.now += 61;
+      save();
+    },
+    advanceActivationWindow(seconds = 16 * 60) {
+      db.now += seconds;
       save();
     },
     revoke() {
@@ -194,6 +370,11 @@ export function createMockIdentity(options: MockOptions = {}) {
     },
     reset() {
       db = blank();
+      registrationAccounts.clear();
+      activationChallenges.clear();
+      activationCodeSequence.clear();
+      inFlight.clear();
+      accounts.splice(0, accounts.length, ...(fixtures.accounts as Identity[]));
       save();
     },
     accounts: fixtures.accounts,

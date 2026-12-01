@@ -19,6 +19,7 @@ export default function ReviewTools({
   controller: AccessController;
 }) {
   const [workshopScenario, setWorkshopScenario] = useState("normal");
+  const [activationEmail, setActivationEmail] = useState("");
   const setWorkshopScenarioAndNotify = (value: string) => {
     setWorkshopScenario(value);
     window.dispatchEvent(
@@ -27,62 +28,86 @@ export default function ReviewTools({
   };
 
   return (
-    <aside className="reviewbar" aria-label="Workshop review scenarios">
-      <strong>MOCK review</strong>
-      <label>
-        Service scenario{" "}
-        <select
-          aria-label="Service scenario"
-          onChange={(e) => service.scenario(e.target.value)}
+    <aside className="reviewbar" aria-label="MOCK review scenarios">
+      <div className="review-top">
+        <strong>MOCK review</strong>
+      </div>
+      <div className="review-controls">
+        <label>
+          Service scenario{" "}
+          <select
+            aria-label="Service scenario"
+            onChange={(e) => service.scenario(e.target.value)}
+          >
+            {service.scenarios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Workshop scenario{" "}
+          <select
+            aria-label="Workshop scenario"
+            value={workshopScenario}
+            onChange={(event) =>
+              setWorkshopScenarioAndNotify(event.target.value)
+            }
+          >
+            {workshopScenarios.map((scenario) => (
+              <option value={scenario} key={scenario}>
+                {scenario}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button onClick={() => setWorkshopScenarioAndNotify("normal")}>
+          Reset workshop scenario
+        </button>
+        <button
+          onClick={() => {
+            service.advance();
+            void controller.restore();
+          }}
         >
-          {service.scenarios.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Workshop scenario{" "}
-        <select
-          aria-label="Workshop scenario"
-          value={workshopScenario}
-          onChange={(event) => setWorkshopScenarioAndNotify(event.target.value)}
+          Advance clock +61s
+        </button>
+        <label>
+          Activation test email{" "}
+          <input
+            aria-label="Activation test email"
+            type="email"
+            value={activationEmail}
+            onChange={(event) => setActivationEmail(event.target.value)}
+          />
+        </label>
+        <button onClick={() => service.advanceActivationWindow()}>
+          Advance activation clock +16m
+        </button>
+        <button
+          disabled={!activationEmail.trim()}
+          onClick={() => service.activateStudentInAnotherTab(activationEmail)}
         >
-          {workshopScenarios.map((scenario) => (
-            <option value={scenario} key={scenario}>
-              {scenario}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button onClick={() => setWorkshopScenarioAndNotify("normal")}>
-        Reset workshop scenario
-      </button>
-      <button
-        onClick={() => {
-          service.advance();
-          void controller.restore();
-        }}
-      >
-        Advance clock +61s
-      </button>
-      <button
-        onClick={() => {
-          service.revoke();
-          void controller.restore();
-        }}
-      >
-        Revoke session
-      </button>
-      <button
-        onClick={() => {
-          service.reset();
-          location.assign("/login");
-        }}
-      >
-        Reset
-      </button>
+          Activate in another tab
+        </button>
+        <button
+          onClick={() => {
+            service.revoke();
+            void controller.restore();
+          }}
+        >
+          Revoke session
+        </button>
+        <button
+          onClick={() => {
+            service.reset();
+            location.assign("/login");
+          }}
+        >
+          Reset
+        </button>
+      </div>
       <p>
         Public synthetic examples: linh@example.test / minh@example.test /
         an@example.test / new.staff@example.test / new.organizer@example.test —

@@ -115,6 +115,18 @@
     {
       "id": "storage",
       "label": "Tab storage unavailable"
+    },
+    {
+      "id": "create-lost",
+      "label": "Account created · response lost"
+    },
+    {
+      "id": "verify-lost",
+      "label": "Activation completed · response lost"
+    },
+    {
+      "id": "resend-lost",
+      "label": "Code resend · response lost"
     }
   ]
 }

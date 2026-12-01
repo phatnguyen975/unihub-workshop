@@ -420,6 +420,23 @@ main {
   font-size: 13px;
   margin-top: 6px;
 }
+.email-display {
+  color: var(--ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.success-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  color: var(--success);
+  background: var(--tint);
+  font-size: 26px;
+  font-weight: 700;
+}
 .requirements {
   color: var(--muted);
   font-size: 13px;
@@ -475,6 +492,36 @@ main {
 .join a {
   font-weight: 600;
   margin-left: 4px;
+}
+.text-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  vertical-align: middle;
+}
+.text-action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.recovery-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }
 .back-link {
   display: inline-flex;

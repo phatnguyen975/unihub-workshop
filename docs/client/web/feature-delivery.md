@@ -27,8 +27,8 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State      | Readiness         |
 | ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ---------- | ----------------- |
 | 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
-| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `APPROVED` | `READY_FOR_BUILD` |
-| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
+| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
+| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `ACCEPTED` | `READY_FOR_BUILD` |
 | 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
 | 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
@@ -78,6 +78,8 @@ Public catalog, text/filter search, pagination, workshop schedule/speaker/locati
 ### Student Registration and Verification
 
 **Capability:** `web-student-onboarding`. **Source Owner:** `identity`.
+
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-student-onboarding/SPEC.md) revision 1 and [Capability Prototype](../../../specs/client/web/web-student-onboarding/prototype-review.md) revision 1 on 2026-11-30. Human approved [Task Plan](../../../specs/client/web/web-student-onboarding/tasks.md) revision 1 and the coherent MOCK bundle on 2026-12-01. Lifecycle/readiness are `ACCEPTED / READY_FOR_BUILD`. Human MOCK acceptance is recorded in the capability verification artifact; this does not authorize API integration.
 
 Student registration, directory eligibility feedback, identity verification/OTP and activation/retry outcomes. Staff/organizer self-registration excluded.
 
