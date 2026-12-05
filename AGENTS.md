@@ -2,6 +2,14 @@
 
 UniHub supports university workshop discovery, registration/payment, event administration and offline-first staff check-in. Product requirements are defined in `docs/product-overview.md` and `docs/product-features.md`, including concurrency, retry safety and offline operation.
 
+## Commit Conventions
+
+Every commit message requires a header, body and footer:
+
+- Write a concise, imperative header within 72 characters.
+- Describe the change in plain language and wrap the body at 72 characters.
+- Include applicable issue references or other metadata in the footer.
+
 ## Start with the Task Scope
 
 Paths in these instructions are repository-relative. Read `.agents/rules/shared.md`, then the matching route before editing. When a session starts at the root, explicitly read the relevant app entrypoint; do not assume child `AGENTS.md` files were already loaded.

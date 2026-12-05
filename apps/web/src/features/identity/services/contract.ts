@@ -18,7 +18,9 @@ export type Fault =
   | "inFlight"
   | "unknownRegistration"
   | "unknownActivation"
-  | "unknownResend";
+  | "unknownResend"
+  | "unknownResetRequest"
+  | "unknownReset";
 export class AccessError extends Error {
   kind: Fault;
   constructor(kind: Fault) {
@@ -65,6 +67,16 @@ export interface StudentActivationService {
     email: string,
     current: () => boolean,
   ): Promise<boolean>;
+}
+export interface AccountRecoveryService {
+  requestPasswordReset(email: string, current: () => boolean): Promise<void>;
+  resetPassword(
+    email: string,
+    code: string,
+    newPassword: string,
+    current: () => boolean,
+  ): Promise<void>;
+  resendPasswordReset(email: string, current: () => boolean): Promise<void>;
 }
 export type AccessState =
   | {

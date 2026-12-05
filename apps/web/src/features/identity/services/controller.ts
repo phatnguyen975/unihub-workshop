@@ -1,6 +1,7 @@
 import {
   AccessError,
   type AccessState,
+  type AccountRecoveryService,
   type IdentityService,
   type StudentActivationService,
   type StudentRegistrationService,
@@ -12,12 +13,14 @@ export class AccessController {
   private restoration: Promise<void> | null = null;
   private service: IdentityService &
     StudentRegistrationService &
-    StudentActivationService;
+    StudentActivationService &
+    AccountRecoveryService;
   private clearPrivate: () => void;
   constructor(
     service: IdentityService &
       StudentRegistrationService &
-      StudentActivationService,
+      StudentActivationService &
+      AccountRecoveryService,
     clearPrivate: () => void,
   ) {
     this.service = service;
@@ -60,6 +63,44 @@ export class AccessController {
     try {
       const sent = await this.service.resendStudentActivation(email, valid);
       return sent && valid();
+    } catch (error) {
+      if (valid()) throw error;
+      return false;
+    }
+  }
+  async requestPasswordReset(email: string, currentAttempt: () => boolean) {
+    const version = ++this.generation;
+    const valid = () => version === this.generation && currentAttempt();
+    try {
+      await this.service.requestPasswordReset(email, valid);
+      return valid();
+    } catch (error) {
+      if (valid()) throw error;
+      return false;
+    }
+  }
+  async resetPassword(
+    email: string,
+    code: string,
+    newPassword: string,
+    currentAttempt: () => boolean,
+  ) {
+    const version = ++this.generation;
+    const valid = () => version === this.generation && currentAttempt();
+    try {
+      await this.service.resetPassword(email, code, newPassword, valid);
+      return valid();
+    } catch (error) {
+      if (valid()) throw error;
+      return false;
+    }
+  }
+  async resendPasswordReset(email: string, currentAttempt: () => boolean) {
+    const version = ++this.generation;
+    const valid = () => version === this.generation && currentAttempt();
+    try {
+      await this.service.resendPasswordReset(email, valid);
+      return valid();
     } catch (error) {
       if (valid()) throw error;
       return false;

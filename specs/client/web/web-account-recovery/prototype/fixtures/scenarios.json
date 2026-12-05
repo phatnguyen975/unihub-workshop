@@ -1,0 +1,8 @@
+[
+  { "id": "active", "label": "Active account (happy path)" },
+  { "id": "unknown", "label": "Unknown email (anti-enumeration)" },
+  { "id": "expired", "label": "Expired code" },
+  { "id": "rate", "label": "Rate limited (429)" },
+  { "id": "unavailable", "label": "Service unavailable" },
+  { "id": "lost", "label": "Uncertain / response lost" }
+]

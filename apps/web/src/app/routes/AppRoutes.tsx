@@ -1,11 +1,11 @@
 import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
 import { CloseButton } from "@/shared/ui/CloseButton";
-import { AuthLayout } from "@/shared/ui/AuthLayout";
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { LockKeyhole } from "lucide-react";
 import {
   AccessForm,
+  AccountRecoveryForm,
   StudentRegistrationForm,
   StudentActivationForm,
   useAccess,
@@ -253,27 +253,7 @@ function Content() {
   if (path === "/register") return <StudentRegistrationForm />;
   if (path === "/verify-email")
     return <StudentActivationForm key={location.key} />;
-  if (path === "/forgot-password")
-    return (
-      <AuthLayout>
-        <h1 id="page-title" tabIndex={-1}>
-          {t("recoveryTitle")}
-        </h1>
-        {notice && (
-          <p className="notice" role="status">
-            {t(notice)}
-          </p>
-        )}
-        {controller.storageFailed() && (
-          <p className="notice" role="status">
-            {t("storage")}
-          </p>
-        )}
-        <Link className="back-link form-back-link mt-6!" to={"/login" + suffix}>
-          {t("backLogin")}
-        </Link>
-      </AuthLayout>
-    );
+  if (path === "/forgot-password") return <AccountRecoveryForm />;
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (
