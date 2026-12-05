@@ -29,7 +29,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
 | 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
 | 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `ACCEPTED` | `READY_FOR_BUILD` |
-| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
+| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `VERIFIED` | `READY_FOR_ACCEPT` |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
 | 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
 | 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT`    | `WAITING_BUNDLE`  |
