@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reset your password · UniHub</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <aside class="review" aria-label="Prototype review">
+      <div>
+        <strong>Recovery review</strong>
+        <span>MOCK · Spec 1 · Prototype 1</span>
+      </div>
+      <label>
+        Service scenario
+        <select id="scenario"></select>
+      </label>
+      <button id="advance" type="button">Advance 16 minutes</button>
+      <button id="reset" type="button">Reset</button>
+      <p>
+        Use synthetic details. Reset code:
+        <strong id="sample-code"></strong>. Select a scenario before submitting.
+      </p>
+    </aside>
+    <header class="header">
+      <div class="header-inner">
+        <a href="#home" class="brand">
+          <img
+            id="logo"
+            src="unihub-logo.svg"
+            width="156"
+            height="41"
+            alt="UniHub"
+          />
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#workshops" data-text="discover"></a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button"
+            id="theme"
+            aria-label="Switch appearance"
+            type="button"
+          >
+            ☾
+          </button>
+          <div class="locale-control">
+            <button
+              class="icon-button"
+              id="locale"
+              aria-label="Language"
+              aria-expanded="false"
+              aria-controls="languages"
+              type="button"
+            >
+              EN
+            </button>
+            <div id="languages" role="menu" hidden>
+              <button type="button" role="menuitem" data-lang="en">
+                English
+              </button>
+              <button type="button" role="menuitem" data-lang="vi">
+                Tiếng Việt
+              </button>
+            </div>
+          </div>
+          <a class="header-signin" href="#login" data-text="signIn"></a>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="auth-layout">
+        <section class="welcome" aria-labelledby="welcome-title">
+          <img
+            src="poster-design.svg"
+            alt=""
+            class="poster"
+            width="420"
+            height="280"
+          />
+          <h1 id="welcome-title" data-text="welcomeTitle"></h1>
+          <p data-text="welcomeText"></p>
+        </section>
+        <section class="auth-card" id="card" aria-live="polite"></section>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>UniHub</span>
+        <nav aria-label="Footer">
+          <a href="#about" data-text="about"></a>
+          <a href="#getting-started" data-text="gettingStarted"></a>
+          <a href="#accessibility" data-text="accessibility"></a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
