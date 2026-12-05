@@ -7,6 +7,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Settings,
   Sun,
 } from "lucide-react";
 import { useAccess } from "@/features/identity";
@@ -218,6 +219,13 @@ export function Shell({ children }: PropsWithChildren) {
                     <Link to="/workshops" onClick={() => setAccount(false)}>
                       <Compass size={18} aria-hidden="true" />
                       {t("discover")}
+                    </Link>
+                    <Link
+                      to="/account/settings"
+                      onClick={() => setAccount(false)}
+                    >
+                      <Settings size={18} aria-hidden="true" />
+                      {t("settingsNavLabel")}
                     </Link>
                     <button onClick={() => void signOut()}>
                       <LogOut size={18} aria-hidden="true" />

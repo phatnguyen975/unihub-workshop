@@ -6,6 +6,7 @@ import { LockKeyhole } from "lucide-react";
 import {
   AccessForm,
   AccountRecoveryForm,
+  AccountSettingsPanel,
   StudentRegistrationForm,
   StudentActivationForm,
   useAccess,
@@ -254,6 +255,13 @@ function Content() {
   if (path === "/verify-email")
     return <StudentActivationForm key={location.key} />;
   if (path === "/forgot-password") return <AccountRecoveryForm />;
+  if (path === "/account/settings") {
+    return state.kind === "authenticated" ? (
+      <AccountSettingsPanel />
+    ) : (
+      <Navigate to="/login?next=/account/settings" replace />
+    );
+  }
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (
