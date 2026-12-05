@@ -24,30 +24,30 @@ The platform experience map and UI baseline live in `docs/client/web/experience-
 
 Dependency and size definitions are owned by [Client Capability Planning](../feature-planning.md). [Experience Map](experience-map.md) owns the journey/screen/state inventory. Order is recommended; only named prerequisites are hard edges. All capabilities also require the common scope/tooling/foundation/bundle gates.
 
-| Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State      | Readiness         |
-| ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ---------- | ----------------- |
-| 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
-| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `ACCEPTED` | `READY_FOR_BUILD` |
-| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `ACCEPTED` | `READY_FOR_BUILD` |
-| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `VERIFIED` | `READY_FOR_ACCEPT` |
-| 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`     | `VERIFIED`        |
-| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
-| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT`    | `WAITING_BUNDLE`  |
-| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT`    | `WAITING_BUNDLE`  |
-| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DRAFT`    | `WAITING_BUNDLE`  |
-| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DRAFT`    | `WAITING_BUNDLE`  |
-| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
-| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
-| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT`    | `WAITING_BUNDLE`  |
-| 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT`    | `WAITING_BUNDLE`  |
-| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT`    | `WAITING_BUNDLE`  |
-| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT`    | `WAITING_BUNDLE`  |
-| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT`    | `WAITING_BUNDLE`  |
-| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT`    | `WAITING_BUNDLE`  |
-| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
-| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT`    | `WAITING_BUNDLE`  |
-| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT`    | `WAITING_BUNDLE`  |
-| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT`    | `WAITING_BUNDLE`  |
+| Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State   | Readiness        |
+| ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ------- | ---------------- |
+| 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `DONE`  | `VERIFIED`       |
+| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `DONE`  | `VERIFIED`       |
+| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
+| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
+| 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
+| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
+| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
+| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
+| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DRAFT` | `WAITING_BUNDLE` |
+| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DRAFT` | `WAITING_BUNDLE` |
+| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
+| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
+| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` |
+| 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` |
+| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` |
+| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` |
+| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` |
+| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` |
+| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
+| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` |
+| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` |
+| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
 
 When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped.
 
