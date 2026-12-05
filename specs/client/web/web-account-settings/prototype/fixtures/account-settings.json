@@ -1,0 +1,41 @@
+{
+  "profile": {
+    "id": "usr-student-01",
+    "email": "linh.nguyen@unihub.edu.vn",
+    "role": "STUDENT",
+    "fullName": "Nguyen Khanh Linh",
+    "phoneNumber": "+84901234567",
+    "avatarUrl": null
+  },
+  "sessions": [
+    {
+      "id": "sess-current-01",
+      "deviceInfo": "Chrome 131 on Windows 11",
+      "ipAddress": "118.69.42.10",
+      "createdAt": "2026-12-06T03:15:00Z",
+      "isCurrentSession": true
+    },
+    {
+      "id": "sess-mobile-02",
+      "deviceInfo": "UniHub Mobile on Android 15",
+      "ipAddress": "118.69.42.18",
+      "createdAt": "2026-12-05T14:20:00Z",
+      "isCurrentSession": false
+    },
+    {
+      "id": "sess-lab-03",
+      "deviceInfo": "Firefox 133 on Ubuntu 24.04 (Lab B2)",
+      "ipAddress": "10.20.14.55",
+      "createdAt": "2026-12-04T08:05:00Z",
+      "isCurrentSession": false
+    },
+    {
+      "id": "sess-tablet-04",
+      "deviceInfo": "Safari on iPadOS 18",
+      "ipAddress": "171.244.19.82",
+      "createdAt": "2026-12-02T19:40:00Z",
+      "isCurrentSession": false
+    }
+  ],
+  "pageSize": 2
+}
