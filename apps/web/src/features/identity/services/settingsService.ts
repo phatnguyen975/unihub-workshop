@@ -1,0 +1,147 @@
+import type { Identity } from "../model/access";
+import {
+  SettingsServiceError,
+  type ActiveSession,
+  type SessionPage,
+  type UserProfile,
+} from "../model/settings";
+
+const DEFAULT_SESSIONS: ActiveSession[] = [
+  {
+    id: "sess-current-01",
+    deviceInfo: "Chrome 131 on Windows 11",
+    ipAddress: "118.69.42.10",
+    createdAt: "2026-12-06T03:15:00Z",
+    isCurrentSession: true,
+  },
+  {
+    id: "sess-mobile-02",
+    deviceInfo: "UniHub Mobile on Android 15",
+    ipAddress: "118.69.42.18",
+    createdAt: "2026-12-05T14:20:00Z",
+    isCurrentSession: false,
+  },
+  {
+    id: "sess-lab-03",
+    deviceInfo: "Firefox 133 on Ubuntu 24.04 (Lab B2)",
+    ipAddress: "10.20.14.55",
+    createdAt: "2026-12-04T08:05:00Z",
+    isCurrentSession: false,
+  },
+  {
+    id: "sess-tablet-04",
+    deviceInfo: "Safari on iPadOS 18",
+    ipAddress: "171.244.19.82",
+    createdAt: "2026-12-02T19:40:00Z",
+    isCurrentSession: false,
+  },
+];
+
+export class MockAccountSettingsService {
+  private profiles = new Map<string, UserProfile>();
+  private sessions = new Map<string, ActiveSession[]>();
+  private pageSize = 2;
+
+  private ensureUser(identity: Identity) {
+    if (!this.profiles.has(identity.email)) {
+      this.profiles.set(identity.email, {
+        email: identity.email,
+        role: identity.role,
+        fullName: identity.name,
+        phoneNumber: "+84901234567",
+        avatarUrl: null,
+      });
+    }
+    if (!this.sessions.has(identity.email)) {
+      this.sessions.set(
+        identity.email,
+        DEFAULT_SESSIONS.map((s) => ({ ...s })),
+      );
+    }
+  }
+
+  async getProfile(identity: Identity): Promise<UserProfile> {
+    this.ensureUser(identity);
+    return { ...this.profiles.get(identity.email)! };
+  }
+
+  async updateProfile(
+    identity: Identity,
+    patch: { fullName: string; phoneNumber: string | null },
+  ): Promise<UserProfile> {
+    this.ensureUser(identity);
+    const current = this.profiles.get(identity.email)!;
+    const updated: UserProfile = {
+      ...current,
+      fullName: patch.fullName,
+      phoneNumber: patch.phoneNumber,
+    };
+    this.profiles.set(identity.email, updated);
+    return { ...updated };
+  }
+
+  async uploadAvatar(
+    identity: Identity,
+    avatarUrl: string,
+  ): Promise<UserProfile> {
+    this.ensureUser(identity);
+    const current = this.profiles.get(identity.email)!;
+    const updated: UserProfile = { ...current, avatarUrl };
+    this.profiles.set(identity.email, updated);
+    return { ...updated };
+  }
+
+  async changePassword(
+    identity: Identity,
+    currentPassword: string,
+  ): Promise<void> {
+    this.ensureUser(identity);
+    if (currentPassword === "wrong-password") {
+      throw new SettingsServiceError(
+        "WRONG_CURRENT_PASSWORD",
+        "Current password is incorrect.",
+      );
+    }
+    const list = this.sessions.get(identity.email) ?? [];
+    this.sessions.set(
+      identity.email,
+      list.filter((s) => s.isCurrentSession),
+    );
+  }
+
+  async listSessions(identity: Identity, limit?: number): Promise<SessionPage> {
+    this.ensureUser(identity);
+    const all = this.sessions.get(identity.email) ?? [];
+    const count = limit ?? this.pageSize;
+    return {
+      items: all.slice(0, count).map((s) => ({ ...s })),
+      hasMore: count < all.length,
+    };
+  }
+
+  async revokeSession(
+    identity: Identity,
+    sessionId: string,
+  ): Promise<{ revokedCurrent: boolean }> {
+    this.ensureUser(identity);
+    const all = this.sessions.get(identity.email) ?? [];
+    const target = all.find((s) => s.id === sessionId);
+    if (!target) return { revokedCurrent: false };
+    this.sessions.set(
+      identity.email,
+      all.filter((s) => s.id !== sessionId),
+    );
+    return { revokedCurrent: target.isCurrentSession };
+  }
+
+  async revokeAllOtherSessions(identity: Identity): Promise<void> {
+    this.ensureUser(identity);
+    const all = this.sessions.get(identity.email) ?? [];
+    this.sessions.set(
+      identity.email,
+      all.filter((s) => s.isCurrentSession),
+    );
+  }
+}
+
+export const accountSettingsService = new MockAccountSettingsService();
