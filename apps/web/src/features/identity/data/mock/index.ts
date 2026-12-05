@@ -132,6 +132,23 @@ export function createMockIdentity(options: MockOptions = {}) {
       ),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
+  const recoveryChallenges = new Map<
+    string,
+    { code: string; digest: string; expiresAt: number }
+  >();
+  let recoverySeq = 0;
+  const createRecoveryChallenge = async () => {
+    recoverySeq += 1;
+    const code = String((recoverySeq * 271828 + 104729) % 1000000).padStart(
+      6,
+      "0",
+    );
+    return {
+      code,
+      digest: await digest(code),
+      expiresAt: db.now + 15 * 60,
+    };
+  };
   const createActivationChallenge = async (email: string) => {
     const sequence = activationCodeSequence.get(email) ?? 0;
     const code = sequence % 2 === 0 ? "084201" : "527190";
@@ -326,6 +343,90 @@ export function createMockIdentity(options: MockOptions = {}) {
       } finally {
         inFlight.delete(normalized);
       }
+    },
+    async requestPasswordReset(email: string, valid: () => boolean) {
+      const normalized = email.trim().toLowerCase();
+      if (inFlight.has(normalized)) throw new AccessError("inFlight");
+      inFlight.add(normalized);
+      try {
+        const mode = await wait();
+        if (!valid()) return;
+        const account = accounts.find(
+          (entry) => entry.email.toLowerCase() === normalized,
+        );
+        if (account) {
+          const challenge = await createRecoveryChallenge();
+          if (!valid()) return;
+          recoveryChallenges.set(normalized, challenge);
+        }
+        if (mode === "register-lost")
+          throw new AccessError("unknownResetRequest");
+      } finally {
+        inFlight.delete(normalized);
+      }
+    },
+    async resendPasswordReset(email: string, valid: () => boolean) {
+      const normalized = email.trim().toLowerCase();
+      if (inFlight.has(normalized)) throw new AccessError("inFlight");
+      inFlight.add(normalized);
+      try {
+        const mode = await wait();
+        if (!valid()) return;
+        const account = accounts.find(
+          (entry) => entry.email.toLowerCase() === normalized,
+        );
+        if (account) {
+          const challenge = await createRecoveryChallenge();
+          if (!valid()) return;
+          recoveryChallenges.set(normalized, challenge);
+        }
+        if (mode === "resend-lost") throw new AccessError("unknownResend");
+      } finally {
+        inFlight.delete(normalized);
+      }
+    },
+    async resetPassword(
+      email: string,
+      code: string,
+      newPassword: string,
+      valid: () => boolean,
+    ) {
+      const normalized = email.trim().toLowerCase();
+      if (inFlight.has(normalized)) throw new AccessError("inFlight");
+      inFlight.add(normalized);
+      try {
+        const mode = await wait();
+        if (!valid()) return;
+        const account = accounts.find(
+          (entry) => entry.email.toLowerCase() === normalized,
+        );
+        const challenge = recoveryChallenges.get(normalized);
+        if (
+          !account ||
+          !challenge ||
+          challenge.expiresAt <= db.now ||
+          (await digest(code.trim())) !== challenge.digest
+        ) {
+          throw new AccessError("invalidCode");
+        }
+        if (!valid()) return;
+        const newVerifier = await digest(newPassword);
+        db.activated[account.id] = newVerifier;
+        const reg = registrationAccounts.get(normalized);
+        if (reg) {
+          reg.verifier = newVerifier;
+          db.students[normalized] = reg;
+        }
+        recoveryChallenges.delete(normalized);
+        if (db.session?.id === account.id) db.session = null;
+        save();
+        if (mode === "verify-lost") throw new AccessError("unknownReset");
+      } finally {
+        inFlight.delete(normalized);
+      }
+    },
+    latestRecoveryCode(email: string) {
+      return recoveryChallenges.get(email.trim().toLowerCase())?.code ?? null;
     },
     activateStudentInAnotherTab(email: string) {
       const normalized = email.trim().toLowerCase();
