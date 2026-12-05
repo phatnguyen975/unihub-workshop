@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniHub — Account Settings Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="proto-bar" role="region" aria-label="Prototype Controls">
+    <div class="proto-controls">
+      <strong>Prototype:</strong> <code>web-account-settings</code>
+      <label for="scenario-select">Scenario:</label>
+      <select id="scenario-select">
+        <option value="happy">Happy Path (Mock)</option>
+        <option value="wrong-password">Wrong Current Password</option>
+        <option value="service-unavailable">503 Service Unavailable</option>
+        <option value="session-expired">Session Expired (401)</option>
+      </select>
+      <label for="role-select">Role:</label>
+      <select id="role-select">
+        <option value="STUDENT">STUDENT</option>
+        <option value="ORGANIZER">ORGANIZER</option>
+        <option value="STAFF">STAFF</option>
+      </select>
+      <button type="button" class="btn-outline" id="reset-btn">Reset</button>
+    </div>
+    <div class="proto-controls">
+      <button type="button" class="btn-outline" id="lang-toggle">EN / VI</button>
+      <button type="button" class="btn-outline" id="theme-toggle">Theme</button>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="#discover" aria-label="UniHub">
+        <img id="brand-logo" src="unihub-logo.svg" alt="UniHub" width="132" height="35" />
+      </a>
+      <nav class="primary-nav" aria-label="Main">
+        <a href="#discover" data-i18n="navDiscover">Discover</a>
+        <a href="#tickets" data-i18n="navTickets">My tickets</a>
+      </nav>
+      <div class="header-actions">
+        <div class="dropdown-root" id="account-root">
+          <button
+            type="button"
+            class="avatar-btn"
+            id="account-menu-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account menu"
+          >
+            <span id="header-avatar">NL</span>
+          </button>
+          <div class="dropdown-menu hidden" id="account-dropdown" role="menu">
+            <div class="dropdown-header">
+              <strong id="dropdown-name">Nguyen Khanh Linh</strong>
+              <span id="dropdown-email" class="session-meta">linh.nguyen@unihub.edu.vn</span>
+            </div>
+            <a href="#settings" role="menuitem" class="dropdown-item active" data-i18n="navSettings">Account settings</a>
+            <button type="button" role="menuitem" class="dropdown-item danger" id="header-signout" data-i18n="signOut">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container" id="main-view">
+      <div id="global-status" class="banner hidden" role="status" aria-live="polite"></div>
+
+      <div class="account-layout">
+        <aside class="account-sidebar" aria-label="Account navigation">
+          <div class="sidebar-profile">
+            <div class="avatar-circle" id="sidebar-avatar" aria-hidden="true">NL</div>
+            <div class="sidebar-profile-info">
+              <strong id="sidebar-name">Nguyen Khanh Linh</strong>
+              <span id="sidebar-role" class="badge">STUDENT</span>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="Settings sections">
+            <button type="button" class="sidebar-tab active" data-tab="profile" data-i18n="tabProfile">Profile &amp; Avatar</button>
+            <button type="button" class="sidebar-tab" data-tab="security" data-i18n="tabSecurity">Password &amp; Security</button>
+            <button type="button" class="sidebar-tab" data-tab="sessions" data-i18n="tabSessions">Active Sessions</button>
+          </nav>
+
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-group-label" data-i18n="relatedWorkspace">Workspace</div>
+          <nav class="sidebar-nav" id="role-links" aria-label="Role links"></nav>
+        </aside>
+
+        <div class="account-content">
+          <section class="card tab-panel" id="panel-profile" aria-labelledby="profile-heading">
+            <div class="panel-head">
+              <h1 id="profile-heading" data-i18n="profileHeading">Profile &amp; Avatar</h1>
+              <p class="page-subtitle" data-i18n="profileSubtitle">Update your personal details and profile photo.</p>
+            </div>
+
+            <div class="avatar-row">
+              <div class="avatar-circle lg" id="avatar-preview" aria-hidden="true">NL</div>
+              <div>
+                <label for="avatar-input" class="btn-outline" data-i18n="chooseAvatar">Choose Avatar</label>
+                <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                <div class="hint" data-i18n="avatarHint">PNG, JPEG, or WebP up to 5 MB.</div>
+                <div id="avatar-error" class="error-text hidden" role="alert"></div>
+              </div>
+            </div>
+
+            <form id="profile-form" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="email-input" data-i18n="emailLabel">Email</label>
+                  <input id="email-input" type="email" readonly />
+                </div>
+                <div class="field">
+                  <label for="role-input" data-i18n="roleLabel">Role</label>
+                  <input id="role-input" type="text" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="fullname-input" data-i18n="fullNameLabel">Full Name</label>
+                  <input id="fullname-input" type="text" required />
+                  <div id="fullname-error" class="error-text hidden" role="alert"></div>
+                </div>
+                <div class="field">
+                  <label for="phone-input" data-i18n="phoneLabel">Phone Number (optional)</label>
+                  <input id="phone-input" type="tel" placeholder="+84901234567" />
+                  <div id="phone-error" class="error-text hidden" role="alert"></div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="save-profile-btn" data-i18n="saveProfile">Save Profile</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card tab-panel hidden" id="panel-security" aria-labelledby="password-heading">
+            <div class="panel-head">
+              <h1 id="password-heading" data-i18n="passwordHeading">Password &amp; Security</h1>
+              <p class="page-subtitle" data-i18n="passwordSubtitle">Changing your password signs out all other active sessions.</p>
+            </div>
+            <form id="password-form" class="narrow-form" novalidate>
+              <div class="field">
+                <label for="current-pw-input" data-i18n="currentPwLabel">Current Password</label>
+                <div class="password-wrap">
+                  <input id="current-pw-input" type="password" autocomplete="current-password" />
+                  <button type="button" class="btn-outline toggle-pw" data-target="current-pw-input">Show</button>
+                </div>
+                <div id="current-pw-error" class="error-text hidden" role="alert"></div>
+              </div>
+              <div class="field">
+                <label for="new-pw-input" data-i18n="newPwLabel">New Password</label>
+                <div class="password-wrap">
+                  <input id="new-pw-input" type="password" autocomplete="new-password" />
+                  <button type="button" class="btn-outline toggle-pw" data-target="new-pw-input">Show</button>
+                </div>
+                <div class="hint" data-i18n="pwHint">8–255 chars, upper, lower, digit, and special character.</div>
+                <div id="new-pw-error" class="error-text hidden" role="alert"></div>
+              </div>
+              <div class="field">
+                <label for="confirm-pw-input" data-i18n="confirmPwLabel">Confirm New Password</label>
+                <div class="password-wrap">
+                  <input id="confirm-pw-input" type="password" autocomplete="new-password" />
+                  <button type="button" class="btn-outline toggle-pw" data-target="confirm-pw-input">Show</button>
+                </div>
+                <div id="confirm-pw-error" class="error-text hidden" role="alert"></div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="change-pw-btn" data-i18n="changePwBtn">Update Password</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card tab-panel hidden" id="panel-sessions" aria-labelledby="sessions-heading">
+            <div class="sessions-header">
+              <div>
+                <h1 id="sessions-heading" data-i18n="sessionsHeading">Active Sessions</h1>
+                <p class="page-subtitle" data-i18n="sessionsSubtitle">Inspect devices signed in to your account and revoke access.</p>
+              </div>
+              <button type="button" class="btn-danger" id="revoke-all-btn" data-i18n="revokeAllBtn">Revoke All Other Sessions</button>
+            </div>
+            <ul id="session-list" class="session-list"></ul>
+            <p id="sessions-empty" class="hint hidden" data-i18n="sessionsEmpty">Only your current session is active.</p>
+            <div class="sessions-footer">
+              <button type="button" class="btn-outline hidden" id="load-more-btn" data-i18n="loadMore">Load More Sessions</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="container hidden" id="login-redirect-view">
+      <div class="card narrow-form">
+        <h1 data-i18n="signedOutTitle">Signed Out / Session Expired</h1>
+        <p id="signed-out-reason" class="page-subtitle"></p>
+        <p class="hint">Simulated redirect to <code>/login?next=/account/settings</code>.</p>
+        <div class="form-actions">
+          <button type="button" class="btn-primary" id="relogin-btn" data-i18n="reloginBtn">Sign In Again (Reset)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footerTagline">Learn something new. Meet your kind of people.</p>
+      <nav aria-label="Footer">
+        <a href="#about" data-i18n="about">About</a>
+        <a href="#getting-started" data-i18n="gettingStarted">Getting started</a>
+        <a href="#accessibility" data-i18n="accessibility">Accessibility</a>
+      </nav>
+      <span>&copy; UniHub</span>
+    </div>
+  </footer>
+
+  <dialog id="confirm-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title" style="margin-top: 0;">Confirm Action</h2>
+    <p id="dialog-message"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-outline" id="dialog-cancel">Cancel</button>
+      <button type="button" class="btn-danger" id="dialog-confirm">Revoke</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
