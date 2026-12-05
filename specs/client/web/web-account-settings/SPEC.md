@@ -1,9 +1,9 @@
 # Capability: Profile and Account Security
 
 > **Capability:** `web-account-settings` · **Platform / Mode:** Web / `MOCK`  
-> **Status:** `DRAFT` · **Revision:** 1 · **Readiness:** `WAITING_BUNDLE`  
+> **Status:** `ACCEPTED` · **Revision:** 1 · **Readiness:** `VERIFIED`  
 > **Experience / UI Baseline:** Experience map and delivery inventory revision 1, UI baseline and foundation prototype revision 6, with the approved React Access addendum dated 2026-11-16  
-> **Approval:** Pending human review and approval of the capability bundle (`SPEC.md`, `prototype/`, `tasks.md`) for Web / `MOCK`.
+> **Approval:** Accepted for Web / `MOCK` (2026-12-06).
 
 ## Actors and Preconditions
 
