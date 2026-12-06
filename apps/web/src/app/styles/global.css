@@ -1426,13 +1426,13 @@ dialog {
 }
 
 .wallet-tab:hover {
-  color: var(--accent, #234beb);
+  color: var(--brand, #234beb);
 }
 
 .wallet-tab.active {
   background: transparent;
-  color: var(--text, #162142);
-  border-bottom-color: var(--accent, #234beb);
+  color: var(--ink, #162142);
+  border-bottom-color: var(--brand, #234beb);
 }
 
 .wallet-tab-count {
@@ -1443,7 +1443,7 @@ dialog {
   padding: 0.05rem 0.4rem;
   border-radius: 999px;
   background: var(--tint, #edf1ff);
-  color: var(--accent, #234beb);
+  color: var(--brand, #234beb);
   font-size: 0.75rem;
 }
 
@@ -1470,7 +1470,7 @@ dialog {
 }
 
 .wallet-card:hover {
-  border-color: var(--accent, #0f5bd8);
+  border-color: var(--brand, #234beb);
 }
 
 .wallet-card-link {
@@ -1502,7 +1502,7 @@ dialog {
   padding: 0.45rem 0.25rem;
   border-radius: 11px;
   background: var(--tint, #edf1ff);
-  color: var(--accent, #234beb);
+  color: var(--brand, #234beb);
   text-align: center;
   line-height: 1.1;
 }
