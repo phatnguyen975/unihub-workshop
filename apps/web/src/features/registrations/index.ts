@@ -1,3 +1,8 @@
+export { FreeRegistrationDialog } from "./ui/FreeRegistrationDialog";
+export type {
+  FreeRegistrationDialogProps,
+  FreeRegistrationWorkshopInfo,
+} from "./ui/FreeRegistrationDialog";
 export { TicketDetail } from "./ui/TicketDetail";
 export { TicketWallet } from "./ui/TicketWallet";
 export { clearWalletViewCache } from "./model/walletCache";
