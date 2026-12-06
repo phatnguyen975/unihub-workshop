@@ -35,7 +35,9 @@ test.describe("Ticket Wallet (MOCK)", () => {
     ).toBeVisible();
 
     // Switch back to Upcoming and open confirmed detail
+    await pastTab.focus();
     await page.keyboard.press("ArrowLeft");
+    await expect(upcomingTab).toHaveAttribute("aria-selected", "true");
     await page.getByText("Design Sprint & Rapid Prototyping").click();
     await expect(page).toHaveURL(
       /\/tickets\/0f1e2d3c-1111-4a1b-8c2d-000000000001$/,
