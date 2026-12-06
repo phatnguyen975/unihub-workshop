@@ -142,4 +142,4 @@ The capability prototype will define the wallet list, tabs, detail, QR presentat
 - `web-registration-cancellation`, `web-payment-history` and `web-notifications` are downstream consumers; their action links are not implemented here.
 - The wallet may use the public workshop detail route for the workshop reference when available. It must not import discovery or identity internals.
 - Integration is a separate scope. The approved contracts are references only; event timezone, grouping order and payment amount remain recorded mapping gaps for that later plan.
-- Exact bundle revisions are pending: spec revision 1 (this draft), prototype revision TBD and task-plan revision TBD. Dependent implementation waits for the human bundle approval and an explicit `client-build` invocation.
+- Bundle revisions: spec revision 1 and prototype revision 1 are drafts; the task-plan revision is pending. Dependent implementation waits for the human bundle approval and an explicit `client-build` invocation.
