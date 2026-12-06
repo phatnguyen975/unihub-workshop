@@ -1,5 +1,6 @@
 import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
 import {
+  FreeRegistrationAction,
   TicketDetail,
   TicketWallet,
   clearWalletViewCache,
@@ -269,6 +270,35 @@ function Content() {
       <WorkshopDiscovery
         userRole={identity?.role ?? null}
         service={workshopService}
+        renderStudentAction={
+          identity?.role === "STUDENT"
+            ? (workshop) => (
+                <FreeRegistrationAction
+                  studentId={identity.id}
+                  workshop={{
+                    slug: workshop.slug,
+                    title:
+                      workshop.title[
+                        document.documentElement.lang === "vi" ? "vi" : "en"
+                      ],
+                    startsAt: workshop.startsAt,
+                    endsAt: workshop.endsAt,
+                    timezone: workshop.timezone,
+                    location: workshop.location,
+                    price: workshop.price,
+                    seats: workshop.seats,
+                  }}
+                  service={walletService}
+                  onSessionExpired={() => {
+                    navigate(
+                      "/login?next=" +
+                        encodeURIComponent(path + location.search),
+                    );
+                  }}
+                />
+              )
+            : undefined
+        }
       />
     );
   if (path === "/register") return <StudentRegistrationForm />;

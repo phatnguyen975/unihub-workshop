@@ -180,7 +180,7 @@ test("guest sign in returns to the selected public detail and respects roles and
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/workshops\/design-sprint$/);
   await expect(
-    page.getByText("Registration is not available in this preview."),
+    page.getByRole("link", { name: "View ticket" }),
   ).toBeVisible();
   await page.goto("/workshops/career-studio");
   await expect(page.getByText("Full", { exact: true })).toBeVisible();

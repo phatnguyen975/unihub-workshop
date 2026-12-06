@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -69,9 +70,11 @@ function facts(item: Workshop, locale: "en" | "vi") {
 export function WorkshopDiscovery({
   userRole,
   service,
+  renderStudentAction,
 }: {
   userRole: "STUDENT" | "ORGANIZER" | "STAFF" | null;
   service: WorkshopService;
+  renderStudentAction?: (workshop: Workshop) => ReactNode;
 }) {
   const { locale } = useLocale();
 
@@ -278,13 +281,16 @@ export function WorkshopDiscovery({
                 {vi ? "Đăng nhập để tiếp tục" : "Sign in to continue"}
               </Link>
             )}
-            {item.seats > 0 && userRole === "STUDENT" && (
-              <p>
-                {vi
-                  ? "Chưa thể đăng ký trong bản xem trước."
-                  : "Registration is not available in this preview."}
-              </p>
-            )}
+            {userRole === "STUDENT" &&
+              (renderStudentAction ? (
+                renderStudentAction(item)
+              ) : item.seats > 0 ? (
+                <p>
+                  {vi
+                    ? "Chưa thể đăng ký trong bản xem trước."
+                    : "Registration is not available in this preview."}
+                </p>
+              ) : null)}
           </aside>
         </div>
       </section>

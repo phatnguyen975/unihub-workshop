@@ -1,3 +1,7 @@
+import type {
+  FreeRegistrationInput,
+  FreeRegistrationResult,
+} from "../../model/freeRegistration";
 import {
   isRegistrationId,
   registrationTotals,
@@ -12,7 +16,11 @@ import type {
   WalletListResult,
   WalletService,
 } from "../../services/contract";
-import { WALLET_FIXTURES, WALLET_MOCK_NOW } from "./fixtures";
+import {
+  WALLET_FIXTURES,
+  WALLET_MOCK_NOW,
+  type OwnedRegistrationRecord,
+} from "./fixtures";
 
 const DEFAULT_PAGE_SIZE = 3;
 
@@ -42,11 +50,14 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
 
 export function createWalletService(initialScenario = "happy"): WalletService {
   let activeScenario = initialScenario;
+  const addedRecords: OwnedRegistrationRecord[] = [];
+  const idempotencyCache = new Map<string, FreeRegistrationResult>();
+  let sequence = 100;
 
   const ownedRecords = (studentId: string): RegistrationDetail[] => {
-    const base = WALLET_FIXTURES.filter(
-      (record) => record.studentId === studentId,
-    ).map((record) => record.detail);
+    const base = [...WALLET_FIXTURES, ...addedRecords]
+      .filter((record) => record.studentId === studentId)
+      .map((record) => record.detail);
 
     if (activeScenario === "empty") return [];
     if (activeScenario === "empty-upcoming") {
@@ -149,6 +160,125 @@ export function createWalletService(initialScenario = "happy"): WalletService {
         return { kind: "download-failed" };
       }
       return { kind: "ok" };
+    },
+
+    async findActiveRegistrationForWorkshop(
+      studentId: string,
+      workshopSlug: string,
+    ): Promise<RegistrationDetail | null> {
+      const records = ownedRecords(studentId);
+      return (
+        records.find(
+          (item) =>
+            item.slug === workshopSlug &&
+            (item.status === "CONFIRMED" || item.status === "PENDING"),
+        ) ?? null
+      );
+    },
+
+    async registerFreeWorkshop(
+      input: FreeRegistrationInput,
+      signal?: AbortSignal,
+    ): Promise<FreeRegistrationResult> {
+      const cacheKey = `${input.studentId}:${input.idempotencyKey}`;
+      const cached = idempotencyCache.get(cacheKey);
+      if (cached) {
+        return cached;
+      }
+
+      if (activeScenario === "slow") {
+        await wait(1200, signal);
+      }
+      if (activeScenario === "offline") {
+        return { kind: "offline" };
+      }
+      if (activeScenario === "unavailable" || activeScenario === "error") {
+        return { kind: "unavailable" };
+      }
+      if (activeScenario === "session-expired") {
+        return { kind: "session-expired" };
+      }
+      if (activeScenario === "rate-limited") {
+        return { kind: "rate-limited", retryAfterSeconds: 10 };
+      }
+      if (activeScenario === "capacity-full") {
+        return { kind: "capacity-full" };
+      }
+      if (activeScenario === "schedule-overlap") {
+        return {
+          kind: "schedule-overlap",
+          conflictingTitle: "Cloud Security & Zero-Trust Architecture Lab",
+        };
+      }
+      if (activeScenario === "already-registered") {
+        const existing = ownedRecords(input.studentId).find(
+          (item) =>
+            item.slug === input.workshopSlug &&
+            (item.status === "CONFIRMED" || item.status === "PENDING"),
+        );
+        return {
+          kind: "already-registered",
+          existingRegistrationId: existing?.id ?? null,
+        };
+      }
+
+      if (input.price > 0) {
+        return { kind: "not-eligible", reason: "paid-workshop" };
+      }
+      if (input.seats <= 0) {
+        return { kind: "capacity-full" };
+      }
+
+      const existing = ownedRecords(input.studentId).find(
+        (item) =>
+          item.slug === input.workshopSlug &&
+          (item.status === "CONFIRMED" || item.status === "PENDING"),
+      );
+      if (existing) {
+        return {
+          kind: "already-registered",
+          existingRegistrationId: existing.id,
+        };
+      }
+
+      sequence += 1;
+      const suffix = String(sequence).padStart(12, "0");
+      const newId = `0f1e2d3c-9999-4a1b-8c2d-${suffix}`;
+      const issuedAt = new Date(WALLET_MOCK_NOW).toISOString();
+      const registration: RegistrationDetail = {
+        id: newId,
+        workshopId: `ws-${input.workshopSlug}`,
+        slug: input.workshopSlug,
+        title: input.workshopTitle,
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+        timezone: input.timezone,
+        location: input.location,
+        status: "CONFIRMED",
+        createdAt: issuedAt,
+        ticket: {
+          payload: JSON.stringify({
+            registrationId: newId,
+            workshopId: `ws-${input.workshopSlug}`,
+            studentId: input.studentId,
+            issuedAt,
+          }),
+          signature: `sig-mock-ed25519-${sequence}`,
+          issuedAt,
+        },
+      };
+
+      addedRecords.unshift({
+        studentId: input.studentId,
+        detail: registration,
+      });
+      const result: FreeRegistrationResult = {
+        kind: "confirmed",
+        registration,
+        advisorySeatsRemaining: Math.max(0, input.seats - 1),
+      };
+      idempotencyCache.set(cacheKey, result);
+      return result;
     },
   };
 }
