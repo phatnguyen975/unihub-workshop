@@ -4,15 +4,15 @@ test.describe("Free Workshop Registration (MOCK)", () => {
   test("visitor signs in, registers for free workshop, and views confirmed ticket", async ({
     page,
   }) => {
-    await page.goto("/workshops/design-sprint");
+    await page.goto("/workshops/design-systems");
     await page.getByRole("link", { name: "Sign in to continue" }).click();
-    await expect(page).toHaveURL(/\/login\?next=%2Fworkshops%2Fdesign-sprint/);
+    await expect(page).toHaveURL(/\/login\?next=%2Fworkshops%2Fdesign-systems/);
 
     await page.getByLabel("Email", { exact: true }).fill("linh@example.test");
     await page.getByLabel("Password", { exact: true }).fill("UniHubDemo1!");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
-    await expect(page).toHaveURL(/\/workshops\/design-sprint$/);
+    await expect(page).toHaveURL(/\/workshops\/design-systems$/);
     const registerBtn = page.getByRole("button", { name: "Register for free" });
     await expect(registerBtn).toBeVisible();
 
@@ -57,7 +57,7 @@ test.describe("Free Workshop Registration (MOCK)", () => {
       page.getByRole("button", { name: "Register for free" }),
     ).toHaveCount(0);
 
-    await page.goto("/workshops/design-sprint");
+    await page.goto("/workshops/design-systems");
     await page.getByRole("button", { name: "Register for free" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
