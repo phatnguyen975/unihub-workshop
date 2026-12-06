@@ -1,4 +1,5 @@
 import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
+import { TicketWallet, createWalletService } from "@/features/registrations";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -18,12 +19,19 @@ import { useLocale } from "@/shared/ui/useLocale";
 import { Shell } from "../layouts/Shell";
 import artwork from "@/assets/poster-design.svg";
 const workshopService = createWorkshopService();
+const walletService = createWalletService();
 if (import.meta.env.DEV) {
   const scenario = sessionStorage.getItem("unihub.workshops.scenario");
   if (scenario) workshopService.scenario(scenario);
   window.addEventListener("unihub:workshop-scenario", (event) => {
     workshopService.scenario((event as CustomEvent<string>).detail);
     window.dispatchEvent(new Event("unihub:workshop-scenario-updated"));
+  });
+  const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
+  if (walletScenario) walletService.scenario(walletScenario);
+  window.addEventListener("unihub:wallet-scenario", (event) => {
+    walletService.scenario((event as CustomEvent<string>).detail);
+    window.dispatchEvent(new Event("unihub:wallet-scenario-updated"));
   });
 }
 function Status({
@@ -185,7 +193,8 @@ function Content() {
   if (
     requiredRole(path) &&
     identity &&
-    (requiredRole(path) !== identity.role || !identity.organization)
+    (requiredRole(path) !== identity.role ||
+      (requiredRole(path) !== "STUDENT" && !identity.organization))
   ) {
     const missing = identity.role !== "STUDENT" && !identity.organization;
     return (
@@ -262,6 +271,16 @@ function Content() {
       <Navigate to="/login?next=/account/settings" replace />
     );
   }
+  if (path === "/tickets" && identity)
+    return (
+      <TicketWallet
+        studentId={identity.id}
+        service={walletService}
+        onSessionExpired={() => {
+          navigate("/login?next=" + encodeURIComponent(path + location.search));
+        }}
+      />
+    );
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (

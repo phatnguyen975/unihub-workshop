@@ -117,6 +117,9 @@ export function Shell({ children }: PropsWithChildren) {
           </Link>
           <nav className="product-nav" aria-label={t("home")}>
             <NavLink to="/workshops">{t("discover")}</NavLink>
+            {identity?.role === "STUDENT" && (
+              <NavLink to="/tickets">{t("myTickets")}</NavLink>
+            )}
           </nav>
           <div className="header-actions">
             <button
