@@ -1483,6 +1483,10 @@ dialog {
   text-decoration: none;
 }
 
+.wallet-card-link:hover {
+  text-decoration: none;
+}
+
 @media (min-width: 640px) {
   .wallet-card-link {
     grid-template-columns: 1fr auto;
