@@ -55,4 +55,20 @@ describe("TicketDetail", () => {
       screen.getByRole("link", { name: /Back to My Tickets/i }),
     ).toHaveAttribute("href", "/tickets");
   });
+
+  it("hides QR and download for pending, canceled, failed, and ended registrations", async () => {
+    renderDetail("0f1e2d3c-1111-4a1b-8c2d-000000000002");
+    expect(
+      await screen.findByText("Waiting for payment confirmation"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Download QR/i }),
+    ).not.toBeInTheDocument();
+
+    renderDetail("0f1e2d3c-1111-4a1b-8c2d-000000000006");
+    expect(await screen.findByText("Workshop has ended")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Download QR/i }),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -8,6 +8,7 @@ import {
   type RegistrationDetail,
 } from "../model/wallet";
 import type { WalletService } from "../services/contract";
+import { QrTicket } from "./QrTicket";
 
 export interface TicketDetailProps {
   studentId: string;
@@ -273,6 +274,13 @@ export function TicketDetail({
           </div>
         )}
       </article>
+
+      <QrTicket
+        detail={detail}
+        now={service.now()}
+        onBeforeDownload={() => service.checkDownloadSession(studentId)}
+        onSessionExpired={onSessionExpired}
+      />
     </section>
   );
 }
