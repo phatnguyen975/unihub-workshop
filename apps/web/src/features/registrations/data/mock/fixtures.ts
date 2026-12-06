@@ -2,7 +2,7 @@ import type { RegistrationDetail } from "../../model/wallet";
 
 export const WALLET_MOCK_NOW = Date.parse("2026-12-06T09:00:00Z");
 
-export const STUDENT_ID = "student-1";
+export const STUDENT_ID = "student";
 export const OTHER_STUDENT_ID = "student-2";
 
 export interface OwnedRegistrationRecord {
