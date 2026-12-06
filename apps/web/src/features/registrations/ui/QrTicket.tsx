@@ -37,9 +37,7 @@ export function QrTicket({
 
   useEffect(() => {
     let active = true;
-    setDownloadStatus(null);
     if (!showQr || !detail.ticket) {
-      setQrDataUrl(null);
       return;
     }
 

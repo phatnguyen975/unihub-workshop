@@ -18,6 +18,7 @@ const DEFAULT_PAGE_SIZE = 3;
 
 function toSummary(detail: RegistrationDetail): RegistrationSummary {
   const { ticket: _ticket, ...summary } = detail;
+  void _ticket;
   return summary;
 }
 
@@ -140,9 +141,7 @@ export function createWalletService(initialScenario = "happy"): WalletService {
       };
     },
 
-    async checkDownloadSession(
-      _studentId: string,
-    ): Promise<WalletDownloadCheckResult> {
+    async checkDownloadSession(): Promise<WalletDownloadCheckResult> {
       if (activeScenario === "session-expired") {
         return { kind: "session-expired" };
       }

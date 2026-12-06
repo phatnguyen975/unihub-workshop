@@ -81,40 +81,48 @@ export function TicketDetail({
   const studentRef = useRef(studentId);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const loadDetail = useCallback(async () => {
-    if (!isRegistrationId(registrationId)) {
-      setState({ kind: "unavailable" });
-      return;
-    }
+  const loadDetail = useCallback(
+    async (showLoading = false) => {
+      if (!isRegistrationId(registrationId)) {
+        setState({ kind: "unavailable" });
+        return;
+      }
 
-    const seq = ++requestSeqRef.current;
-    setState({ kind: "loading" });
+      const seq = ++requestSeqRef.current;
+      if (showLoading) {
+        setState({ kind: "loading" });
+      }
 
-    const result = await service.getRegistration(studentId, registrationId);
+      const result = await service.getRegistration(studentId, registrationId);
 
-    if (seq !== requestSeqRef.current || studentRef.current !== studentId) {
-      return;
-    }
+      if (seq !== requestSeqRef.current || studentRef.current !== studentId) {
+        return;
+      }
 
-    if (result.kind === "session-expired") {
-      onSessionExpired?.();
-      return;
-    }
+      if (result.kind === "session-expired") {
+        onSessionExpired?.();
+        return;
+      }
 
-    if (result.kind === "ok") {
-      setState({ kind: "ok", detail: result.detail });
-    } else if (result.kind === "unavailable") {
-      setState({ kind: "unavailable" });
-    } else if (result.kind === "offline") {
-      setState({ kind: "offline" });
-    } else {
-      setState({ kind: "error" });
-    }
-  }, [onSessionExpired, registrationId, service, studentId]);
+      if (result.kind === "ok") {
+        setState({ kind: "ok", detail: result.detail });
+      } else if (result.kind === "unavailable") {
+        setState({ kind: "unavailable" });
+      } else if (result.kind === "offline") {
+        setState({ kind: "offline" });
+      } else {
+        setState({ kind: "error" });
+      }
+    },
+    [onSessionExpired, registrationId, service, studentId],
+  );
 
   useEffect(() => {
     studentRef.current = studentId;
-    void loadDetail();
+    const timer = setTimeout(() => {
+      void loadDetail(false);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadDetail, studentId]);
 
   useEffect(() => {
@@ -194,7 +202,7 @@ export function TicketDetail({
             <button
               type="button"
               className="btn"
-              onClick={() => void loadDetail()}
+              onClick={() => void loadDetail(true)}
             >
               {t("retry")}
             </button>
@@ -276,6 +284,7 @@ export function TicketDetail({
       </article>
 
       <QrTicket
+        key={detail.id}
         detail={detail}
         now={service.now()}
         onBeforeDownload={() => service.checkDownloadSession(studentId)}

@@ -48,7 +48,7 @@ Execute `TW-T01` → `TW-T02` → `TW-T03` → `TW-T04` → `TW-T05` → `TW-T06
   - **Test-first:** Assert append/deduplication, invalid cursor recovery and per-tab page state. Use deferred completions to assert obsolete responses are ignored rather than relying on timing. Component-test the restored tab/loaded state and failed continuation.
   - **Verification:** Run `npm test`. Replay load-more, tab switch, detail open/return, position restoration and a failed continuation in Chromium. Verify request/read inputs remain the same on retry and that old completions leave the active view unchanged.
 
-- [ ] **TW-T05 — Recover from failure, offline and session expiry.**
+- [x] **TW-T05 — Recover from failure, offline and session expiry.**
   - **Depends on:** TW-T01–T04.
   - **File scope:** typed read/session outcomes in the wallet service contract, state mapping in the wallet/detail views, app-owned session callback and safe intent composition, narrow identity intent changes if not already covered, cache/state cleanup on identity change, browser journey tests, scoped locale copy.
   - **Acceptance:** Loading, unavailable/not-owned, transient failure and offline reads have distinct, actionable presentations; Retry repeats the same tab/id read with no offline wallet copy and no queued action. Session expiry during a list or detail read, or immediately before a download, sends the student through sign-in and returns to the validated wallet/detail destination, including after temporary-password replacement. An unsafe, external or wrong-role return intent falls back to the safe student landing. Sign-out or identity change clears wallet state and cached reads so a second student never sees the first student's registrations. Covers AC-009–010 / WT-10–11.

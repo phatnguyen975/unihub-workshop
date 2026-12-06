@@ -2,6 +2,7 @@ import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
 import {
   TicketDetail,
   TicketWallet,
+  clearWalletViewCache,
   createWalletService,
 } from "@/features/registrations";
 import { CloseButton } from "@/shared/ui/CloseButton";
@@ -76,6 +77,12 @@ function Content() {
     new URLSearchParams(location.search).get("next") ?? "",
   );
   const suffix = intent ? "?next=" + encodeURIComponent(intent) : "";
+  const identity = state.kind === "authenticated" ? state.identity : null;
+  useEffect(() => {
+    if (!identity) {
+      clearWalletViewCache();
+    }
+  }, [identity]);
   useEffect(() => {
     document.querySelector<HTMLElement>("#page-title")?.focus();
   }, [path, state.kind]);
@@ -186,7 +193,7 @@ function Content() {
         </dialog>
       </>
     );
-  const identity = state.kind === "authenticated" ? state.identity : null;
+
   if (requiredRole(path) && !identity)
     return (
       <Navigate

@@ -8,10 +8,14 @@ import {
   mergeRegistrations,
   statusCopyKey,
   statusHintKey,
-  type RegistrationSummary,
   type WalletTab,
   type WalletTotals,
 } from "../model/wallet";
+import {
+  EMPTY_TAB,
+  walletViewCache,
+  type TabState,
+} from "../model/walletCache";
 import type { WalletService } from "../services/contract";
 
 export interface TicketWalletProps {
@@ -19,34 +23,6 @@ export interface TicketWalletProps {
   service: WalletService;
   initialTab?: WalletTab;
   onSessionExpired?: () => void;
-}
-
-interface TabState {
-  items: RegistrationSummary[];
-  nextCursor: string | null;
-  loaded: boolean;
-}
-
-const EMPTY_TAB: TabState = {
-  items: [],
-  nextCursor: null,
-  loaded: false,
-};
-
-interface WalletViewSnapshot {
-  activeTab: WalletTab;
-  tabs: Record<WalletTab, TabState>;
-  totals: WalletTotals;
-}
-
-const walletViewCache = new Map<string, WalletViewSnapshot>();
-
-export function clearWalletViewCache(studentId?: string) {
-  if (studentId) {
-    walletViewCache.delete(studentId);
-  } else {
-    walletViewCache.clear();
-  }
 }
 
 function formatDateRange(
@@ -128,13 +104,17 @@ export function TicketWallet({
   const pastTabRef = useRef<HTMLButtonElement>(null);
 
   const loadTab = useCallback(
-    async (tab: WalletTab, cursor: string | null = null) => {
+    async (
+      tab: WalletTab,
+      cursor: string | null = null,
+      showLoading = true,
+    ) => {
       const seq = ++requestSeqRef.current;
       const isAppend = cursor !== null;
       if (isAppend) {
         setLoadingMore(true);
         setContinuationError(false);
-      } else {
+      } else if (showLoading) {
         setLoading(true);
         setErrorKind(null);
       }
@@ -188,17 +168,12 @@ export function TicketWallet({
     studentRef.current = studentId;
     const existing = walletViewCache.get(studentId);
     if (existing && existing.tabs[existing.activeTab]?.loaded) {
-      setActiveTab(existing.activeTab);
-      setTabs(existing.tabs);
-      setTotals(existing.totals);
-      setLoading(false);
       return;
     }
-    setTabs({ upcoming: EMPTY_TAB, past: EMPTY_TAB });
-    setTotals({ all: 0, upcoming: 0, past: 0 });
-    setErrorKind(null);
-    setContinuationError(false);
-    void loadTab(activeTab, null);
+    const timer = setTimeout(() => {
+      void loadTab(activeTab, null, false);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
