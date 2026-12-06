@@ -41,7 +41,7 @@ export function FreeRegistrationAction({
     };
   }, [service, studentId, workshop.slug]);
 
-  if (activeRegistration) {
+  if (activeRegistration && !dialogOpen) {
     const isPending = activeRegistration.status === "PENDING";
     return (
       <div className="space-y-3">
