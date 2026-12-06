@@ -72,8 +72,9 @@ describe("access application", () => {
     await screen.findByRole("heading", { name: /Design Sprint/ });
     expect(window.location.search).toBe("?q=design&price=free");
     expect(
-      screen.queryByRole("button", { name: /book|register/i }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: /register for free/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders real visitor entry and recovers unknown routes", async () => {

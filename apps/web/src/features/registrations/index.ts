@@ -1,3 +1,5 @@
+export { FreeRegistrationAction } from "./ui/FreeRegistrationAction";
+export type { FreeRegistrationActionProps } from "./ui/FreeRegistrationAction";
 export { FreeRegistrationDialog } from "./ui/FreeRegistrationDialog";
 export type {
   FreeRegistrationDialogProps,
