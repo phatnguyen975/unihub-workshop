@@ -1,3 +1,4 @@
+export { TicketDetail } from "./ui/TicketDetail";
 export { TicketWallet } from "./ui/TicketWallet";
 export { createWalletService } from "./data/mock";
 export type {

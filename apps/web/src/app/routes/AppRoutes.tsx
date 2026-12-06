@@ -1,5 +1,9 @@
 import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
-import { TicketWallet, createWalletService } from "@/features/registrations";
+import {
+  TicketDetail,
+  TicketWallet,
+  createWalletService,
+} from "@/features/registrations";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -275,6 +279,18 @@ function Content() {
     return (
       <TicketWallet
         studentId={identity.id}
+        service={walletService}
+        onSessionExpired={() => {
+          navigate("/login?next=" + encodeURIComponent(path + location.search));
+        }}
+      />
+    );
+  const ticketDetailMatch = /^\/tickets\/([^/]+)$/.exec(path);
+  if (ticketDetailMatch && identity)
+    return (
+      <TicketDetail
+        studentId={identity.id}
+        registrationId={ticketDetailMatch[1]}
         service={walletService}
         onSessionExpired={() => {
           navigate("/login?next=" + encodeURIComponent(path + location.search));
