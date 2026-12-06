@@ -1,4 +1,8 @@
 import type {
+  FreeRegistrationInput,
+  FreeRegistrationResult,
+} from "../model/freeRegistration";
+import type {
   RegistrationDetail,
   RegistrationSummary,
   WalletTab,
@@ -45,5 +49,13 @@ export interface WalletService {
     signal?: AbortSignal,
   ): Promise<WalletDetailResult>;
   checkDownloadSession(studentId: string): Promise<WalletDownloadCheckResult>;
+  findActiveRegistrationForWorkshop(
+    studentId: string,
+    workshopSlug: string,
+  ): Promise<RegistrationDetail | null>;
+  registerFreeWorkshop(
+    input: FreeRegistrationInput,
+    signal?: AbortSignal,
+  ): Promise<FreeRegistrationResult>;
   scenario(name: string): void;
 }
