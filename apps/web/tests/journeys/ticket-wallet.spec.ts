@@ -5,9 +5,9 @@ test.describe("Ticket Wallet (MOCK)", () => {
     page,
   }) => {
     await page.goto("/login?next=/tickets");
-    await page.getByLabel(/Email/i).fill("linh@example.test");
-    await page.getByLabel(/Password/i).fill("UniHubDemo1!");
-    await page.getByRole("button", { name: /Sign in/i }).click();
+    await page.getByLabel("Email", { exact: true }).fill("linh@example.test");
+    await page.getByLabel("Password", { exact: true }).fill("UniHubDemo1!");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
     await expect(page).toHaveURL(/\/tickets$/);
     const upcomingTab = page.getByRole("tab", { name: /Upcoming/i });
