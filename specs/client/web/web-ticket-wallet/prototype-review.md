@@ -85,7 +85,7 @@ Not verified here: real screen-reader output, browser 200% zoom, actual QR scann
 | F-04  | Programmatic heading focus painted a focus ring on page load.                                    | Removed the outline only for the two non-interactive heading focus targets; interactive focus remains. |
 | F-05  | Missing favicon produced repeated console 404s.                                                  | Added the local SVG logo as the favicon.                                                            |
 
-Artifact revisions for this review: spec 1 draft, prototype 1 draft, web UI baseline 6 with the Access addendum, experience/inventory revision 1. Approval scope requested from the human: the wallet layout, status treatment, QR/download presentation, non-ticket and ended states, and the recovery/permission states shown here, together with a compatible `tasks.md` revision still to be prepared.
+Artifact revisions for this review: spec 1 draft, prototype 1 draft, web UI baseline 6 with the Access addendum, experience/inventory revision 1. Approval scope requested from the human: the wallet layout, status treatment, QR/download presentation, non-ticket and ended states, and the recovery/permission states shown here, together with the compatible [task-plan revision 1](tasks.md).
 
 ## Source Mapping and Outstanding Review
 
@@ -95,4 +95,4 @@ Artifact revisions for this review: spec 1 draft, prototype 1 draft, web UI base
 - The detail read must never expose another student's registration, and ticket payload/signature must stay out of URLs, logs and durable storage. This preview uses synthetic identifiers only.
 - Implementation must replace the visual QR placeholder with a real encoder and verify the downloaded image. Integration additionally needs the recorded event-timezone and list-ordering mapping gaps resolved; see the spec's contract-gaps row.
 
-The bundle remains `DRAFT` / `WAITING_BUNDLE`. Human approval of the spec and prototype, and preparation of the task plan, are required before `client-build`.
+The bundle remains `DRAFT` / `WAITING_BUNDLE`. [Task-plan revision 1](tasks.md) has been prepared; human approval of the coherent spec/prototype/task bundle is required before `client-build`.
