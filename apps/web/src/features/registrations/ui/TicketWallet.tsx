@@ -33,6 +33,22 @@ const EMPTY_TAB: TabState = {
   loaded: false,
 };
 
+interface WalletViewSnapshot {
+  activeTab: WalletTab;
+  tabs: Record<WalletTab, TabState>;
+  totals: WalletTotals;
+}
+
+const walletViewCache = new Map<string, WalletViewSnapshot>();
+
+export function clearWalletViewCache(studentId?: string) {
+  if (studentId) {
+    walletViewCache.delete(studentId);
+  } else {
+    walletViewCache.clear();
+  }
+}
+
 function formatDateRange(
   startsAt: string,
   endsAt: string,
@@ -81,17 +97,26 @@ export function TicketWallet({
   onSessionExpired,
 }: TicketWalletProps) {
   const { t, locale } = useLocale();
-  const [activeTab, setActiveTab] = useState<WalletTab>(initialTab);
-  const [tabs, setTabs] = useState<Record<WalletTab, TabState>>({
-    upcoming: EMPTY_TAB,
-    past: EMPTY_TAB,
-  });
-  const [totals, setTotals] = useState<WalletTotals>({
-    all: 0,
-    upcoming: 0,
-    past: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const cached = walletViewCache.get(studentId);
+  const [activeTab, setActiveTab] = useState<WalletTab>(
+    cached?.activeTab ?? initialTab,
+  );
+  const [tabs, setTabs] = useState<Record<WalletTab, TabState>>(
+    cached?.tabs ?? {
+      upcoming: EMPTY_TAB,
+      past: EMPTY_TAB,
+    },
+  );
+  const [totals, setTotals] = useState<WalletTotals>(
+    cached?.totals ?? {
+      all: 0,
+      upcoming: 0,
+      past: 0,
+    },
+  );
+  const [loading, setLoading] = useState(
+    !cached?.tabs[cached.activeTab]?.loaded,
+  );
   const [loadingMore, setLoadingMore] = useState(false);
   const [errorKind, setErrorKind] = useState<"error" | "offline" | null>(null);
   const [continuationError, setContinuationError] = useState(false);
@@ -161,12 +186,26 @@ export function TicketWallet({
 
   useEffect(() => {
     studentRef.current = studentId;
+    const existing = walletViewCache.get(studentId);
+    if (existing && existing.tabs[existing.activeTab]?.loaded) {
+      setActiveTab(existing.activeTab);
+      setTabs(existing.tabs);
+      setTotals(existing.totals);
+      setLoading(false);
+      return;
+    }
     setTabs({ upcoming: EMPTY_TAB, past: EMPTY_TAB });
     setTotals({ all: 0, upcoming: 0, past: 0 });
     setErrorKind(null);
     setContinuationError(false);
     void loadTab(activeTab, null);
   }, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (tabs[activeTab]?.loaded) {
+      walletViewCache.set(studentId, { activeTab, tabs, totals });
+    }
+  }, [activeTab, studentId, tabs, totals]);
 
   useEffect(() => {
     const onScenarioUpdated = () => {

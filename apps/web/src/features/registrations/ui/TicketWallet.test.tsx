@@ -4,9 +4,10 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/shared/ui/locale";
 import { STUDENT_ID, createWalletService } from "../data/mock";
-import { TicketWallet } from "./TicketWallet";
+import { TicketWallet, clearWalletViewCache } from "./TicketWallet";
 
 function renderWallet(scenario = "happy") {
+  clearWalletViewCache();
   const service = createWalletService(scenario);
   const onSessionExpired = vi.fn();
   render(
