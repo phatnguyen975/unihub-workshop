@@ -1,10 +1,10 @@
 # Prototype Review: Registrations and QR Tickets
 
 > **Platform / Mode:** Web / `MOCK`<br>
-> **Prototype:** revision 1, draft<br>
-> **Spec:** [Revision 1](SPEC.md), draft<br>
+> **Prototype:** revision 1, approved<br>
+> **Spec:** [Revision 1](SPEC.md), approved<br>
 > **Baseline:** Web experience/inventory revision 1, [UI baseline revision 6 and Access addendum](../../../../docs/client/web/ui-design.md#approved-scoped-exceptions-and-dependent-artifacts)<br>
-> **Review / Approval:** Pending human review of the spec and prototype bundle. This record is not an approval and does not authorize `client-build`.
+> **Review / Approval:** Human approved the coherent spec 1 / prototype 1 / task plan 1 Web / `MOCK` bundle on 2026-12-06 and authorized `client-build`. Technical verification and human MOCK acceptance remain separate.
 
 ## Artifact Scope
 
@@ -95,4 +95,4 @@ Artifact revisions for this review: spec 1 draft, prototype 1 draft, web UI base
 - The detail read must never expose another student's registration, and ticket payload/signature must stay out of URLs, logs and durable storage. This preview uses synthetic identifiers only.
 - Implementation must replace the visual QR placeholder with a real encoder and verify the downloaded image. Integration additionally needs the recorded event-timezone and list-ordering mapping gaps resolved; see the spec's contract-gaps row.
 
-The bundle remains `DRAFT` / `WAITING_BUNDLE`. [Task-plan revision 1](tasks.md) has been prepared; human approval of the coherent spec/prototype/task bundle is required before `client-build`.
+Human approved the coherent spec/prototype/task bundle on 2026-12-06 and authorized `client-build`. This approval covers the wallet layout, status treatment, QR/download presentation, non-ticket and ended states, recovery/permission states and the compatible [task-plan revision 1](tasks.md). It does not certify implementation, technical verification, human MOCK acceptance or integration.

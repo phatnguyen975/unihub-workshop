@@ -31,7 +31,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
 | 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
-| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
+| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `IN_PROGRESS` | `READY_FOR_BUILD` |
 | 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
 | 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
 | 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DRAFT` | `WAITING_BUNDLE` |
@@ -108,6 +108,8 @@ Own profile/avatar, authenticated password change, active sessions and session r
 Own registration list/detail, pending/confirmed/cancelled outcomes, QR ticket visibility and workshop reference. Historical fixtures make this usable before booking UIs.
 
 **Product References:** `free-workshop-registration`, `paid-workshop-registration`, `registration-reconciliation-and-cancellation`.
+
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-ticket-wallet/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-ticket-wallet/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-ticket-wallet/tasks.md) revision 1 as a coherent MOCK bundle on 2026-12-06, including the FR-001 registration-date line on each list card, and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum. Capability lifecycle/readiness are `IN_PROGRESS / READY_FOR_BUILD`; technical verification and human MOCK acceptance are pending.
 
 ### Free Workshop Registration
 

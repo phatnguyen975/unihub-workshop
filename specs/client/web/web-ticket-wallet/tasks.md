@@ -2,11 +2,11 @@
 
 > **Capability:** `web-ticket-wallet`<br>
 > **Platform/Mode:** Web / `MOCK`<br>
-> **Status:** `DRAFT`<br>
+> **Status:** `APPROVED`<br>
 > **Revision:** 1<br>
-> **Bundle:** [Spec revision 1](SPEC.md), [prototype revision 1](prototype-review.md), this task-plan revision 1<br>
+> **Bundle:** [Approved spec revision 1](SPEC.md), [approved prototype revision 1](prototype-review.md), this task-plan revision 1<br>
 > **Platform Dependencies:** Web experience map and delivery inventory revision 1, web UI baseline and foundation prototype revision 6 with the approved React access shell addendum<br>
-> **Approval:** Pending human approval of this coherent Web / `MOCK` bundle. Capability lifecycle/readiness remain `DRAFT / WAITING_BUNDLE`; this plan does not authorize `client-build`.
+> **Approval:** Human approved this coherent Web / `MOCK` bundle on 2026-12-06 and authorized `client-build`, including the compact registration-date line on each list card for FR-001. Technical verification and human MOCK acceptance remain separate.
 
 ## Dependency Order
 

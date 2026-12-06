@@ -2,10 +2,10 @@
 
 > **Capability:** `web-ticket-wallet`<br>
 > **Platform/Mode:** Web / `MOCK`<br>
-> **Status:** `DRAFT`<br>
+> **Status:** `APPROVED`<br>
 > **Revision:** 1<br>
 > **Experience/UI baseline:** Experience map and delivery inventory revision 1; web UI baseline and foundation prototype revision 6 with the approved React access shell addendum<br>
-> **Approval:** Pending. This draft requires human approval together with compatible prototype and task-plan revisions before `client-build`.
+> **Approval:** Human approved spec revision 1, prototype revision 1 and task-plan revision 1 as one Web / `MOCK` bundle on 2026-12-06 and authorized `client-build`. Technical verification and human MOCK acceptance remain separate.
 
 ## Actors and Preconditions
 
@@ -142,4 +142,4 @@ The capability prototype will define the wallet list, tabs, detail, QR presentat
 - `web-registration-cancellation`, `web-payment-history` and `web-notifications` are downstream consumers; their action links are not implemented here.
 - The wallet may use the public workshop detail route for the workshop reference when available. It must not import discovery or identity internals.
 - Integration is a separate scope. The approved contracts are references only; event timezone, grouping order and payment amount remain recorded mapping gaps for that later plan.
-- Bundle revisions: spec revision 1, prototype revision 1 and task-plan revision 1 are drafts awaiting human approval as one bundle. Dependent implementation waits for that approval and an explicit `client-build` invocation.
+- Bundle revisions: human approved spec revision 1, prototype revision 1 and task-plan revision 1 as one bundle on 2026-12-06 and authorized `client-build`. The approved FR-001 card treatment includes the compact registration date on each list item.
