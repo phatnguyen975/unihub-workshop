@@ -24,7 +24,8 @@ export type FreeRegistrationResult =
   | { kind: "schedule-overlap"; conflictingTitle?: string }
   | {
       kind: "not-eligible";
-      reason: "paid-workshop" | "not-published" | "already-started" | "forbidden";
+      reason:
+        "paid-workshop" | "not-published" | "already-started" | "forbidden";
     }
   | { kind: "rate-limited"; retryAfterSeconds: number }
   | { kind: "unavailable" }
@@ -32,9 +33,15 @@ export type FreeRegistrationResult =
   | { kind: "session-expired" };
 
 export function createIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
-  const hex = () => Math.floor(Math.random() * 0x10000).toString(16).padStart(4, "0");
+  const hex = () =>
+    Math.floor(Math.random() * 0x10000)
+      .toString(16)
+      .padStart(4, "0");
   return `${hex()}${hex()}-${hex()}-4${hex().slice(1)}-a${hex().slice(1)}-${hex()}${hex()}${hex()}`;
 }

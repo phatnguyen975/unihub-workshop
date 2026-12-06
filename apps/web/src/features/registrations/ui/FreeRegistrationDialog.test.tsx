@@ -67,9 +67,10 @@ describe("FreeRegistrationDialog", () => {
       ).toBeInTheDocument();
     });
     expect(onConfirmed).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByRole("link", { name: "View ticket" }),
-    ).toHaveAttribute("href", expect.stringMatching(/^\/tickets\//));
+    expect(screen.getByRole("link", { name: "View ticket" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/tickets\//),
+    );
   });
 
   it("reuses the same idempotencyKey when retrying after a transient failure", async () => {

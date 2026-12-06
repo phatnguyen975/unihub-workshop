@@ -149,7 +149,9 @@ export function FreeRegistrationDialog({
 
   const isConfirmed = result?.kind === "confirmed";
   const existingId =
-    result?.kind === "already-registered" ? result.existingRegistrationId : null;
+    result?.kind === "already-registered"
+      ? result.existingRegistrationId
+      : null;
 
   return (
     <dialog
@@ -175,7 +177,8 @@ export function FreeRegistrationDialog({
               <strong>{workshop.title}</strong>
             </p>
             <p>
-              {t("freeRegReferenceLabel")}: <code>{result.registration.id}</code>
+              {t("freeRegReferenceLabel")}:{" "}
+              <code>{result.registration.id}</code>
             </p>
           </div>
           <div className="dialog-actions">

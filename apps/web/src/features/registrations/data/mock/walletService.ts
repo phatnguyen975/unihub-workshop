@@ -268,7 +268,10 @@ export function createWalletService(initialScenario = "happy"): WalletService {
         },
       };
 
-      addedRecords.unshift({ studentId: input.studentId, detail: registration });
+      addedRecords.unshift({
+        studentId: input.studentId,
+        detail: registration,
+      });
       const result: FreeRegistrationResult = {
         kind: "confirmed",
         registration,
