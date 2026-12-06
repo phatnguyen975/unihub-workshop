@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniHub — Free Workshop Registration Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <aside class="reviewbar" aria-label="Prototype scenario controls">
+      <strong>Prototype</strong>
+      <label>
+        Workshop
+        <select id="ctl-workshop"></select>
+      </label>
+      <label>
+        Role
+        <select id="ctl-role">
+          <option value="STUDENT">STUDENT</option>
+          <option value="VISITOR">VISITOR</option>
+          <option value="ORGANIZER">ORGANIZER</option>
+        </select>
+      </label>
+      <label>
+        Scenario
+        <select id="ctl-scenario"></select>
+      </label>
+      <button type="button" id="ctl-locale">EN / VI</button>
+      <button type="button" id="ctl-theme">Theme: Light</button>
+      <button type="button" id="ctl-reset">Reset</button>
+      <span id="ctl-idempotency" class="muted"></span>
+    </aside>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand-mark" href="#catalog">
+            <span class="brand-badge" aria-hidden="true">U</span>
+            <span>UniHub</span>
+          </a>
+          <nav class="nav-links" aria-label="Primary">
+            <a id="nav-discover" class="active" href="#discover">Discover</a>
+            <a id="nav-tickets" href="#tickets">My Tickets</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <a id="back-link" class="back-link" href="#catalog">← Back to catalog</a>
+
+      <section id="detail-view" class="detail-grid" aria-live="polite">
+        <article class="panel">
+          <p id="ws-eyebrow" class="eyebrow"></p>
+          <h1 id="ws-title"></h1>
+          <p id="ws-desc" class="muted"></p>
+          <p id="ws-speaker" class="muted"></p>
+        </article>
+
+        <aside class="panel" aria-label="Registration summary">
+          <dl class="meta">
+            <dt id="lbl-time">Time</dt>
+            <dd id="ws-time"></dd>
+            <dt id="lbl-location">Location</dt>
+            <dd id="ws-location"></dd>
+            <dt id="lbl-fee">Fee</dt>
+            <dd id="ws-fee"></dd>
+          </dl>
+
+          <p id="ws-seats"></p>
+          <div id="ws-cta-area"></div>
+        </aside>
+      </section>
+
+      <section id="ticket-preview" class="panel hidden" aria-live="polite">
+        <p class="status-chip">CONFIRMED</p>
+        <h1 id="ticket-title"></h1>
+        <p id="ticket-ref" class="muted"></p>
+        <p id="ticket-meta" class="muted"></p>
+        <div class="dialog-actions">
+          <button type="button" id="btn-back-detail" class="btn secondary">
+            Back to workshop
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <dialog
+      id="reg-dialog"
+      aria-labelledby="dlg-title"
+      aria-describedby="dlg-desc"
+    >
+      <button
+        type="button"
+        id="dlg-close"
+        class="dialog-close"
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <h2 id="dlg-title"></h2>
+      <p id="dlg-desc"></p>
+
+      <dl id="dlg-summary" class="meta"></dl>
+      <div id="dlg-feedback" role="alert" class="notice hidden"></div>
+
+      <div id="dlg-actions" class="dialog-actions"></div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
