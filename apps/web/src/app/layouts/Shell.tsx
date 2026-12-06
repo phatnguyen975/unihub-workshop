@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import {
   CalendarDays,
-  Compass,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -117,6 +116,9 @@ export function Shell({ children }: PropsWithChildren) {
           </Link>
           <nav className="product-nav" aria-label={t("home")}>
             <NavLink to="/workshops">{t("discover")}</NavLink>
+            {identity?.role === "STUDENT" && (
+              <NavLink to="/tickets">{t("myTickets")}</NavLink>
+            )}
           </nav>
           <div className="header-actions">
             <button
@@ -216,10 +218,6 @@ export function Shell({ children }: PropsWithChildren) {
                         {t("staffWorkshops")}
                       </Link>
                     )}
-                    <Link to="/workshops" onClick={() => setAccount(false)}>
-                      <Compass size={18} aria-hidden="true" />
-                      {t("discover")}
-                    </Link>
                     <Link
                       to="/account/settings"
                       onClick={() => setAccount(false)}

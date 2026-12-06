@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>My Tickets · UniHub</title>
+        <link rel="icon" href="unihub-logo.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="styles.css?v=3" />
+        <script src="app.js?v=2" defer></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to main content</a>
+
+        <aside class="review" aria-label="Prototype review">
+            <div class="review-heading">
+                <strong>Ticket wallet review</strong>
+                <span>MOCK · Spec 1 · Prototype 1</span>
+            </div>
+            <label
+                >Service scenario
+                <select id="scenario"></select>
+            </label>
+            <label
+                >Role
+                <select id="role">
+                    <option value="STUDENT">STUDENT</option>
+                    <option value="ORGANIZER">ORGANIZER</option>
+                    <option value="STAFF">STAFF</option>
+                </select>
+            </label>
+            <label class="review-check">
+                <input id="download-failure" type="checkbox" />
+                Download failure
+            </label>
+            <button id="reset" type="button">Reset</button>
+            <p id="scenario-note" class="review-note"></p>
+        </aside>
+
+        <header class="header">
+            <div class="header-inner">
+                <a href="#/tickets" class="brand" aria-label="UniHub home">
+                    <img
+                        id="logo"
+                        src="unihub-logo.svg"
+                        width="156"
+                        height="41"
+                        alt="UniHub"
+                    />
+                </a>
+                <nav class="product-nav" aria-label="Main navigation">
+                    <a href="#/workshops" data-i18n="navDiscover">Discover</a>
+                    <a href="#/tickets" data-i18n="navTickets" class="active"
+                        >My Tickets</a
+                    >
+                </nav>
+                <div class="header-actions">
+                    <button
+                        class="icon-button"
+                        id="theme"
+                        type="button"
+                        aria-label="Switch appearance"
+                        aria-pressed="false"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </button>
+                    <div class="locale-control">
+                        <button
+                            class="icon-button locale-trigger"
+                            id="locale"
+                            type="button"
+                            aria-label="Language"
+                            aria-expanded="false"
+                            aria-controls="languages"
+                        >
+                            EN
+                        </button>
+                        <div id="languages" class="popup" hidden>
+                            <button type="button" data-lang="en">English</button>
+                            <button type="button" data-lang="vi">
+                                Tiếng Việt
+                            </button>
+                        </div>
+                    </div>
+                    <div class="account-control">
+                        <button
+                            class="avatar"
+                            id="account-button"
+                            type="button"
+                            aria-label="Account menu"
+                            aria-expanded="false"
+                            aria-controls="account-menu"
+                        >
+                            NL
+                        </button>
+                        <div id="account-menu" class="popup account-menu" hidden>
+                            <div class="account-identity">
+                                <strong id="account-name"></strong>
+                                <span id="account-email"></span>
+                            </div>
+                            <button type="button" data-outside="settings">
+                                Account settings
+                            </button>
+                            <button type="button" data-outside="signout">
+                                Sign out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="main" tabindex="-1">
+            <div id="app" class="page"></div>
+        </main>
+
+        <footer>
+            <div class="footer-inner">
+                <span>UniHub Workshop</span>
+                <nav aria-label="Help">
+                    <a href="#/about" data-i18n="about">About</a>
+                    <a href="#/help" data-i18n="gettingStarted"
+                        >Getting started</a
+                    >
+                    <a href="#/accessibility" data-i18n="accessibility"
+                        >Accessibility</a
+                    >
+                </nav>
+                <span>© UniHub</span>
+            </div>
+        </footer>
+
+        <div
+            id="toast"
+            class="toast"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+        ></div>
+    </body>
+</html>

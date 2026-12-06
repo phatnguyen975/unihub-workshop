@@ -1,0 +1,49 @@
+import type {
+  RegistrationDetail,
+  RegistrationSummary,
+  WalletTab,
+  WalletTotals,
+} from "../model/wallet";
+
+export interface WalletListQuery {
+  studentId: string;
+  tab: WalletTab;
+  cursor?: string | null;
+  limit?: number;
+}
+
+export type WalletListResult =
+  | {
+      kind: "ok";
+      items: RegistrationSummary[];
+      nextCursor: string | null;
+      totals: WalletTotals;
+    }
+  | { kind: "error" }
+  | { kind: "offline" }
+  | { kind: "session-expired" };
+
+export type WalletDetailResult =
+  | { kind: "ok"; detail: RegistrationDetail }
+  | { kind: "unavailable" }
+  | { kind: "error" }
+  | { kind: "offline" }
+  | { kind: "session-expired" };
+
+export type WalletDownloadCheckResult =
+  { kind: "ok" } | { kind: "session-expired" } | { kind: "download-failed" };
+
+export interface WalletService {
+  now(): number;
+  listRegistrations(
+    query: WalletListQuery,
+    signal?: AbortSignal,
+  ): Promise<WalletListResult>;
+  getRegistration(
+    studentId: string,
+    registrationId: string,
+    signal?: AbortSignal,
+  ): Promise<WalletDetailResult>;
+  checkDownloadSession(studentId: string): Promise<WalletDownloadCheckResult>;
+  scenario(name: string): void;
+}

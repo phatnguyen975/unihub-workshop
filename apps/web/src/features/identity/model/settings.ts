@@ -22,10 +22,7 @@ export interface SessionPage {
 }
 
 export type SettingsErrorCode =
-  | "VALIDATION"
-  | "WRONG_CURRENT_PASSWORD"
-  | "SESSION_EXPIRED"
-  | "UNAVAILABLE";
+  "VALIDATION" | "WRONG_CURRENT_PASSWORD" | "SESSION_EXPIRED" | "UNAVAILABLE";
 
 export class SettingsServiceError extends Error {
   readonly code: SettingsErrorCode;
@@ -40,11 +37,7 @@ export class SettingsServiceError extends Error {
 const PHONE_RE = /^\+?[0-9]{8,15}$/;
 const PASSWORD_RE =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,255}$/;
-const ALLOWED_AVATAR_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-]);
+const ALLOWED_AVATAR_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 export function validateProfileInput(fullName: string, phoneNumber: string) {

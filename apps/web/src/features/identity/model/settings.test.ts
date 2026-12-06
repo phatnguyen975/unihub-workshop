@@ -17,9 +17,9 @@ describe("account settings validation", () => {
 
   it("validates avatar file type and size", () => {
     expect(validateAvatarFile({ type: "image/png", size: 1024 })).toBeNull();
-    expect(
-      validateAvatarFile({ type: "application/pdf", size: 1024 }),
-    ).toBe("settingsAvatarInvalid");
+    expect(validateAvatarFile({ type: "application/pdf", size: 1024 })).toBe(
+      "settingsAvatarInvalid",
+    );
     expect(
       validateAvatarFile({ type: "image/jpeg", size: 6 * 1024 * 1024 }),
     ).toBe("settingsAvatarInvalid");

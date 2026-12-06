@@ -20,6 +20,8 @@ These are the versions verified at setup; the lockfile owns exact dependency res
 | `vitest`                | `5.1.0`          |
 | `@playwright/test`      | `1.65.0`         |
 | `@playwright/cli`       | `0.1.24`         |
+| `qrcode`                | `1.5.4`          |
+| `@types/qrcode`         | `1.5.5`          |
 
 ## Commands
 

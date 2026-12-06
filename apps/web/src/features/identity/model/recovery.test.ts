@@ -7,9 +7,12 @@ describe("recovery schemas", () => {
       email: "  student.alice@university.edu  ",
     });
     expect(parsed.email).toBe("student.alice@university.edu");
-    expect(recoveryRequestSchema.safeParse({ email: "not-an-email" }).success).toBe(false);
     expect(
-      recoveryRequestSchema.safeParse({ email: `${"a".repeat(250)}@u.edu` }).success,
+      recoveryRequestSchema.safeParse({ email: "not-an-email" }).success,
+    ).toBe(false);
+    expect(
+      recoveryRequestSchema.safeParse({ email: `${"a".repeat(250)}@u.edu` })
+        .success,
     ).toBe(false);
   });
 
@@ -20,11 +23,14 @@ describe("recovery schemas", () => {
     });
     expect(parsed.code).toBe("012345");
     expect(
-      recoveryResetSchema.safeParse({ code: "12345", newPassword: "NewPassword1!" })
-        .success,
+      recoveryResetSchema.safeParse({
+        code: "12345",
+        newPassword: "NewPassword1!",
+      }).success,
     ).toBe(false);
     expect(
-      recoveryResetSchema.safeParse({ code: "123456", newPassword: "weak" }).success,
+      recoveryResetSchema.safeParse({ code: "123456", newPassword: "weak" })
+        .success,
     ).toBe(false);
   });
 });

@@ -54,7 +54,12 @@ export const requiredRole = (path: string): Role | null =>
     ? "ORGANIZER"
     : path === "/staff/workshops"
       ? "STAFF"
-      : null;
+      : path === "/tickets" ||
+          /^\/tickets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            path,
+          )
+        ? "STUDENT"
+        : null;
 export function safeDestination(value: string, role?: Role): string {
   try {
     if (
@@ -69,10 +74,16 @@ export function safeDestination(value: string, role?: Role): string {
     const u = new URL(value, "http://local.invalid");
     if (
       u.origin !== "http://local.invalid" ||
-      (!["/workshops", "/organizer/workshops", "/staff/workshops"].includes(
-        u.pathname,
-      ) &&
-        !/^\/workshops\/[a-z0-9-]+$/.test(u.pathname)) ||
+      (![
+        "/workshops",
+        "/organizer/workshops",
+        "/staff/workshops",
+        "/tickets",
+      ].includes(u.pathname) &&
+        !/^\/workshops\/[a-z0-9-]+$/.test(u.pathname) &&
+        !/^\/tickets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          u.pathname,
+        )) ||
       u.hash ||
       [...u.searchParams.keys()].some(
         (k) => !["q", "price", "from", "to", "cursor"].includes(k),

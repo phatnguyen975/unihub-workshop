@@ -11,6 +11,18 @@ const workshopScenarios = [
   "offline",
   "detail-error",
 ];
+const walletScenarios = [
+  "happy",
+  "empty",
+  "empty-upcoming",
+  "empty-past",
+  "slow",
+  "error",
+  "offline",
+  "continuation-error",
+  "download-fail",
+  "session-expired",
+];
 export default function ReviewTools({
   service,
   controller,
@@ -19,11 +31,18 @@ export default function ReviewTools({
   controller: AccessController;
 }) {
   const [workshopScenario, setWorkshopScenario] = useState("normal");
+  const [walletScenario, setWalletScenario] = useState("happy");
   const [activationEmail, setActivationEmail] = useState("");
   const setWorkshopScenarioAndNotify = (value: string) => {
     setWorkshopScenario(value);
     window.dispatchEvent(
       new CustomEvent("unihub:workshop-scenario", { detail: value }),
+    );
+  };
+  const setWalletScenarioAndNotify = (value: string) => {
+    setWalletScenario(value);
+    window.dispatchEvent(
+      new CustomEvent("unihub:wallet-scenario", { detail: value }),
     );
   };
 
@@ -56,6 +75,20 @@ export default function ReviewTools({
             }
           >
             {workshopScenarios.map((scenario) => (
+              <option value={scenario} key={scenario}>
+                {scenario}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Wallet scenario{" "}
+          <select
+            aria-label="Wallet scenario"
+            value={walletScenario}
+            onChange={(event) => setWalletScenarioAndNotify(event.target.value)}
+          >
+            {walletScenarios.map((scenario) => (
               <option value={scenario} key={scenario}>
                 {scenario}
               </option>
