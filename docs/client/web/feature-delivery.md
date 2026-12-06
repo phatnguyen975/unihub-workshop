@@ -32,7 +32,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
 | 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
-| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
+| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `APPROVED` | `READY_FOR_BUILD` |
 | 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
 | 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DRAFT` | `WAITING_BUNDLE` |
 | 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DRAFT` | `WAITING_BUNDLE` |
@@ -116,6 +116,8 @@ Own registration list/detail, pending/confirmed/cancelled outcomes, QR ticket vi
 ### Free Workshop Registration
 
 **Capability:** `web-free-registration`. **Source Owner:** `registrations`.
+
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-free-registration/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-free-registration/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-free-registration/tasks.md) revision 1 as a coherent MOCK bundle on 2026-12-07 and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
 
 From workshop detail, confirm eligible free registration, prevent duplicate submissions, show capacity/conflict/rate-limit outcomes and reach the confirmed ticket.
 

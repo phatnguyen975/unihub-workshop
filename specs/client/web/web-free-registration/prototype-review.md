@@ -5,7 +5,7 @@
 > **Prototype Revision:** 1  
 > **Compatible Spec:** `SPEC.md` revision 1  
 > **UI Baseline:** `docs/client/web/ui-design.md` revision 6  
-> **Status:** `DRAFT` (pending human review)
+> **Status:** `APPROVED` (human approved as part of the coherent `web-free-registration` Web / `MOCK` bundle on 2026-12-07)
 
 ## Preview Command and Reset
 
