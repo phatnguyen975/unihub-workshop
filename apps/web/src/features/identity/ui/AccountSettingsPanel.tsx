@@ -165,10 +165,7 @@ export function AccountSettingsPanel() {
     setPwErrors({});
     setBusy(true);
     try {
-      await accountSettingsService.changePassword(
-        identity,
-        currentPassword,
-      );
+      await accountSettingsService.changePassword(identity, currentPassword);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -246,10 +243,7 @@ export function AccountSettingsPanel() {
       )}
 
       <div className="account-layout">
-        <aside
-          className="account-sidebar"
-          aria-label={t("settingsNavLabel")}
-        >
+        <aside className="account-sidebar" aria-label={t("settingsNavLabel")}>
           <div className="sidebar-profile">
             <div className="settings-avatar-circle" aria-hidden="true">
               {profile.avatarUrl ? (
@@ -296,9 +290,7 @@ export function AccountSettingsPanel() {
               aria-labelledby="settings-profile-heading"
             >
               <div className="settings-panel-head">
-                <h1 id="settings-profile-heading">
-                  {t("settingsTabProfile")}
-                </h1>
+                <h1 id="settings-profile-heading">{t("settingsTabProfile")}</h1>
                 <p>{t("settingsProfileSubtitle")}</p>
               </div>
 
@@ -311,7 +303,10 @@ export function AccountSettingsPanel() {
                   )}
                 </div>
                 <div>
-                  <label htmlFor="settings-avatar-input" className="btn-outline">
+                  <label
+                    htmlFor="settings-avatar-input"
+                    className="btn-outline"
+                  >
                     {t("settingsChooseAvatar")}
                   </label>
                   <input
@@ -416,10 +411,7 @@ export function AccountSettingsPanel() {
                 <p>{t("settingsSecuritySubtitle")}</p>
               </div>
 
-              <form
-                onSubmit={handlePasswordSubmit}
-                noValidate
-              >
+              <form onSubmit={handlePasswordSubmit} noValidate>
                 <div className="field">
                   <label htmlFor="settings-current-pw">
                     {t("settingsCurrentPwLabel")}
@@ -470,7 +462,9 @@ export function AccountSettingsPanel() {
                       type="button"
                       className="settings-eye-btn"
                       aria-label={showPw.next ? t("hide") : t("show")}
-                      onClick={() => setShowPw((p) => ({ ...p, next: !p.next }))}
+                      onClick={() =>
+                        setShowPw((p) => ({ ...p, next: !p.next }))
+                      }
                     >
                       {showPw.next ? (
                         <EyeOff size={18} aria-hidden="true" />
@@ -548,7 +542,8 @@ export function AccountSettingsPanel() {
                   type="button"
                   className="btn-danger"
                   disabled={
-                    busy || sessions.filter((s) => !s.isCurrentSession).length === 0
+                    busy ||
+                    sessions.filter((s) => !s.isCurrentSession).length === 0
                   }
                   onClick={() => openRevokeDialog({ type: "all" })}
                 >
@@ -588,7 +583,9 @@ export function AccountSettingsPanel() {
               </ul>
 
               {sessions.length <= 1 && (
-                <p className="settings-hint">{t("settingsOnlyCurrentSession")}</p>
+                <p className="settings-hint">
+                  {t("settingsOnlyCurrentSession")}
+                </p>
               )}
 
               {hasMoreSessions && (
