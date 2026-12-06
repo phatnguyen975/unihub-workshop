@@ -1406,34 +1406,45 @@ dialog {
 
 .wallet-tabs {
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--border, #d9e1ea);
-  padding-bottom: 0.5rem;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border, #dce2ef);
+  margin-bottom: 0.4rem;
 }
 
 .wallet-tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted, #55617b);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.55rem 0 0.7rem;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid var(--border, #d9e1ea);
-  background: var(--surface, #ffffff);
-  color: var(--text, #132238);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+}
+
+.wallet-tab:hover {
+  color: var(--accent, #234beb);
 }
 
 .wallet-tab.active {
-  background: var(--accent, #0f5bd8);
-  border-color: var(--accent, #0f5bd8);
-  color: #ffffff;
+  background: transparent;
+  color: var(--text, #162142);
+  border-bottom-color: var(--accent, #234beb);
 }
 
 .wallet-tab-count {
-  font-size: 0.85em;
-  opacity: 0.9;
+  display: inline-flex;
+  min-width: 1.4rem;
+  justify-content: center;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--tint, #edf1ff);
+  color: var(--accent, #234beb);
+  font-size: 0.75rem;
 }
 
 .wallet-panel:focus-within .sr-only:focus {
@@ -1463,12 +1474,80 @@ dialog {
 }
 
 .wallet-card-link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem 1rem;
+  align-items: center;
   padding: 1rem;
   color: inherit;
   text-decoration: none;
+}
+
+@media (min-width: 640px) {
+  .wallet-card-link {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.wallet-card-main {
+  display: flex;
+  gap: 0.9rem;
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.wallet-date-badge {
+  flex-shrink: 0;
+  width: 68px;
+  padding: 0.45rem 0.25rem;
+  border-radius: 11px;
+  background: var(--tint, #edf1ff);
+  color: var(--accent, #234beb);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.wallet-date-badge .month {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wallet-date-badge .day {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.wallet-card-copy {
+  min-width: 0;
+}
+
+.wallet-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+@media (min-width: 640px) {
+  .wallet-card-side {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+.wallet-card-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--muted, #55617b);
 }
 
 .wallet-card-top {

@@ -53,6 +53,28 @@ function formatDateRange(
   }
 }
 
+function formatDateBadge(
+  iso: string,
+  timezone: string,
+  locale: string,
+): { month: string; day: string } {
+  const tag = locale === "vi" ? "vi-VN" : "en-US";
+  try {
+    const d = new Date(iso);
+    const month = new Intl.DateTimeFormat(tag, {
+      timeZone: timezone,
+      month: "short",
+    }).format(d);
+    const day = new Intl.DateTimeFormat(tag, {
+      timeZone: timezone,
+      day: "2-digit",
+    }).format(d);
+    return { month, day };
+  } catch {
+    return { month: "", day: "" };
+  }
+}
+
 function formatShortDate(iso: string, locale: string): string {
   const tag = locale === "vi" ? "vi-VN" : "en-US";
   try {
@@ -362,60 +384,76 @@ export function TicketWallet({
             <ul className="wallet-list">
               {currentTabState.items.map((item) => {
                 const ended = hasEnded(item, now);
+                const badge = formatDateBadge(
+                  item.startsAt,
+                  item.timezone,
+                  locale,
+                );
                 return (
                   <li key={item.id} className="wallet-card">
                     <Link
                       to={`/tickets/${item.id}`}
                       className="wallet-card-link"
                     >
-                      <div className="wallet-card-top">
+                      <div className="wallet-card-main">
+                        <div className="wallet-date-badge" aria-hidden="true">
+                          <span className="month">{badge.month}</span>
+                          <span className="day">{badge.day}</span>
+                        </div>
+                        <div className="wallet-card-copy">
+                          <h3 className="wallet-card-title">{item.title}</h3>
+                          <dl className="wallet-card-meta">
+                            <div>
+                              <dt className="sr-only">{t("walletSchedule")}</dt>
+                              <dd>
+                                <Clock size={15} aria-hidden="true" />
+                                <span>
+                                  {formatDateRange(
+                                    item.startsAt,
+                                    item.endsAt,
+                                    item.timezone,
+                                    locale,
+                                  )}
+                                </span>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="sr-only">{t("walletLocation")}</dt>
+                              <dd>
+                                <MapPin size={15} aria-hidden="true" />
+                                <span>{item.location}</span>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="sr-only">
+                                {t("walletRegisteredOn")}
+                              </dt>
+                              <dd className="wallet-registered-date">
+                                <Calendar size={15} aria-hidden="true" />
+                                <span>
+                                  {t("walletRegisteredOn").replace(
+                                    "{date}",
+                                    formatShortDate(item.createdAt, locale),
+                                  )}
+                                </span>
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
+                      </div>
+                      <div className="wallet-card-side">
                         <span
                           className={`wallet-status wallet-status-${item.status.toLowerCase()}`}
                         >
                           {t(statusCopyKey(item.status))}
                         </span>
-                        <span className="wallet-registered-date">
-                          {t("walletRegisteredOn").replace(
-                            "{date}",
-                            formatShortDate(item.createdAt, locale),
+                        <span className="wallet-card-hint">
+                          {item.status === "CONFIRMED" && !ended && (
+                            <Ticket size={14} aria-hidden="true" />
                           )}
+                          <span>{t(statusHintKey(item.status, ended))}</span>
                         </span>
                       </div>
-                      <h3 className="wallet-card-title">{item.title}</h3>
-                      <dl className="wallet-card-meta">
-                        <div>
-                          <dt className="sr-only">{t("walletSchedule")}</dt>
-                          <dd>
-                            <Clock size={15} aria-hidden="true" />
-                            <span>
-                              {formatDateRange(
-                                item.startsAt,
-                                item.endsAt,
-                                item.timezone,
-                                locale,
-                              )}
-                            </span>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="sr-only">{t("walletLocation")}</dt>
-                          <dd>
-                            <MapPin size={15} aria-hidden="true" />
-                            <span>{item.location}</span>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="sr-only">{t("walletTicketStatus")}</dt>
-                          <dd className="wallet-card-hint">
-                            {item.status === "CONFIRMED" && !ended ? (
-                              <Ticket size={15} aria-hidden="true" />
-                            ) : (
-                              <Calendar size={15} aria-hidden="true" />
-                            )}
-                            <span>{t(statusHintKey(item.status, ended))}</span>
-                          </dd>
-                        </div>
-                      </dl>
                     </Link>
                   </li>
                 );
