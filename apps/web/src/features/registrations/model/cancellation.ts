@@ -1,6 +1,31 @@
-import type { RegistrationStatus } from "./wallet";
+import type { RegistrationDetail, RegistrationStatus } from "./wallet";
 
 export const MAX_CANCELLATION_REASON_LENGTH = 1000;
+
+export interface CancelRegistrationInput {
+  studentId: string;
+  registrationId: string;
+  reason?: string;
+  idempotencyKey: string;
+}
+
+export interface CancelRegistrationRefund {
+  amount: number;
+  currency: string;
+}
+
+export type CancelRegistrationResult =
+  | {
+      kind: "ok";
+      detail: RegistrationDetail;
+      refund: CancelRegistrationRefund | null;
+    }
+  | { kind: "validation-error" }
+  | { kind: "rejected-transition"; detail: RegistrationDetail | null }
+  | { kind: "unavailable" }
+  | { kind: "error" }
+  | { kind: "offline" }
+  | { kind: "session-expired" };
 
 export type CancellationIneligibleReason =
   | "already_canceled"
