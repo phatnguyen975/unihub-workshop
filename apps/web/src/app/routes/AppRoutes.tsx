@@ -302,6 +302,7 @@ function Content() {
                     }}
                     service={walletService}
                     onSessionExpired={() => {
+                      void controller.logout();
                       navigate(
                         "/login?next=" +
                           encodeURIComponent(path + location.search),
@@ -326,6 +327,7 @@ function Content() {
                     }}
                     service={walletService}
                     onSessionExpired={() => {
+                      void controller.logout();
                       navigate(
                         "/login?next=" +
                           encodeURIComponent(path + location.search),
