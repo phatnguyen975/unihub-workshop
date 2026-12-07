@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/shared/ui/locale";
 import { STUDENT_ID, createWalletService } from "../data/mock";
-import { SEED_CONFIRMED_ID, WALLET_FIXTURES } from "../data/mock/fixtures";
+import { WALLET_FIXTURES } from "../data/mock/fixtures";
 import { CancelRegistrationDialog } from "./CancelRegistrationDialog";
 
 function renderDialog(
@@ -39,7 +39,8 @@ function renderDialog(
 
 describe("CancelRegistrationDialog", () => {
   it("submits cancellation and invokes onCanceled", async () => {
-    const { props } = renderDialog();
+    const onCanceled = vi.fn();
+    renderDialog({ onCanceled });
     fireEvent.change(screen.getByLabelText(/cancellation reason/i), {
       target: { value: "  Schedule conflict  " },
     });
@@ -48,9 +49,9 @@ describe("CancelRegistrationDialog", () => {
     );
 
     await waitFor(() => {
-      expect(props.onCanceled).toHaveBeenCalledTimes(1);
+      expect(onCanceled).toHaveBeenCalledTimes(1);
     });
-    expect(props.onCanceled.mock.calls[0][0].status).toBe("CANCELED");
+    expect(onCanceled.mock.calls[0][0].status).toBe("CANCELED");
   });
 
   it("blocks submission when reason exceeds 1000 trimmed characters", () => {

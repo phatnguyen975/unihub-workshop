@@ -45,8 +45,6 @@ export function CancelRegistrationDialog({
   useEffect(() => {
     if (!open) {
       attemptKeyRef.current = null;
-      setReasonError(null);
-      setSubmitError(null);
       return;
     }
     const timer = setTimeout(() => {
@@ -146,7 +144,11 @@ export function CancelRegistrationDialog({
           </h2>
           <CloseButton
             onClick={() => {
-              if (!isSubmitting) onClose();
+              if (!isSubmitting) {
+                setReasonError(null);
+                setSubmitError(null);
+                onClose();
+              }
             }}
           />
         </div>
