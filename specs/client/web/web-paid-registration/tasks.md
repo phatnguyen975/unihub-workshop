@@ -107,7 +107,7 @@ All three prerequisites are available for this slice. The capability remains `WA
 
 ### `WPR-T04`: Pending, Timeout, Failure, Conflict and Session Recovery States
 
-- [ ] Complete the paid dialog’s waiting, retry, conflict and session-expiry behavior without auto-confirmation or duplicate payments.
+- [x] Complete the paid dialog’s waiting, retry, conflict and session-expiry behavior without auto-confirmation or duplicate payments.
   - **Depends on:** `WPR-T02`, `WPR-T03`.
   - **File scope:**
     - `apps/web/src/features/registrations/ui/PaidRegistrationDialog.tsx` and `.test.tsx`
