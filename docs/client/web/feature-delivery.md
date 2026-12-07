@@ -129,6 +129,8 @@ From workshop detail, confirm eligible free registration, prevent duplicate subm
 
 **Capability:** `web-paid-registration`. **Source Owner:** `payments + registrations`.
 
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-paid-registration/SPEC.md) revision 1 on 2026-12-07. Compatible `prototype/` + `prototype-review.md` and `tasks.md` are still pending; the capability remains `DRAFT / WAITING_BUNDLE` and no implementation is authorized until the coherent MOCK bundle is approved. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
+
 Reservation/payment UI, user action/redirect recovery, pending/failure/timeout and canonical final status/ticket; retry safely without duplicate charges. No client-created payment confirmation.
 
 **Product References:** `paid-workshop-registration`, `payment-history-and-status`.
