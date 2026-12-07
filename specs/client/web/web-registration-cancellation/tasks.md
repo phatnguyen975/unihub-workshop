@@ -2,7 +2,7 @@
 
 > **Capability:** `web-registration-cancellation`<br>
 > **Platform/Mode:** Web / `MOCK`<br>
-> **Status:** `DRAFT`<br>
+> **Status:** `DONE`<br>
 > **Revision:** 1<br>
 > **Spec:** `specs/client/web/web-registration-cancellation/SPEC.md` (Revision 1)<br>
 > **Prototype:** `specs/client/web/web-registration-cancellation/prototype/index.html` (Revision 1)<br>

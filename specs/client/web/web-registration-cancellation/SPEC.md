@@ -2,7 +2,7 @@
 
 > **Capability:** `web-registration-cancellation`<br>
 > **Platform/Mode:** Web / `MOCK`<br>
-> **Status:** `DRAFT`<br>
+> **Status:** `APPROVED`<br>
 > **Revision:** 1<br>
 > **Experience/UI baseline:** Experience map and delivery inventory revision 1; web UI baseline and foundation prototype revision 6 with the approved React access shell addendum<br>
 > **Approval:** Pending human review of spec revision 1, prototype revision 1 and task-plan revision 1 as one Web / `MOCK` bundle before `client-build`.
