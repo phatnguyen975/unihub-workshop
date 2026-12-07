@@ -35,7 +35,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       |
 | 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       |
 | 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       |
-| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DRAFT` | `WAITING_BUNDLE` |
+| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `APPROVED` | `READY_FOR_BUILD` |
 | 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
 | 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
 | 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` |
@@ -147,7 +147,7 @@ Inspect cancellation eligibility and consequences, confirm once and reconcile th
 
 **Capability:** `web-payment-history`. **Source Owner:** `payments`.
 
-**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-payment-history/SPEC.md) revision 1 and [Capability Prototype](../../../specs/client/web/web-payment-history/prototype-review.md) revision 1 for Web / `MOCK` on 2026-12-08. `tasks.md` remains pending before bundle approval and `client-build`.
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-payment-history/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-payment-history/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-payment-history/tasks.md) revision 1 as a coherent Web / `MOCK` bundle on 2026-12-08 and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
 
 Own payment list/detail, related registration navigation, pending/failure/reconciled status and empty/error states; no finance administration or unsupported refund actions.
 
