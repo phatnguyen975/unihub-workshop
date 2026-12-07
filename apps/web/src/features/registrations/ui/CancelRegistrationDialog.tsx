@@ -152,9 +152,7 @@ export function CancelRegistrationDialog({
         </div>
 
         <div className="space-y-4 p-5">
-          <p className="font-medium text-[var(--ink)]">
-            {registration.workshopTitle}
-          </p>
+          <p className="font-medium text-[var(--ink)]">{registration.title}</p>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--canvas)] p-4">
             <h3 className="mb-2 text-sm font-semibold text-[var(--ink)]">
