@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payment History · UniHub</title>
+    <link rel="icon" href="unihub-logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <script src="app.js?v=1" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+
+    <aside class="review" aria-label="Prototype review">
+      <div class="review-heading">
+        <strong>Payment history review</strong>
+        <span>MOCK · Spec 1 · Prototype 1</span>
+      </div>
+      <label>
+        Service scenario
+        <select id="scenario"></select>
+      </label>
+      <label>
+        Role
+        <select id="role">
+          <option value="STUDENT">STUDENT</option>
+          <option value="ORGANIZER">ORGANIZER</option>
+          <option value="STAFF">STAFF</option>
+        </select>
+      </label>
+      <button id="reset" type="button">Reset</button>
+      <p id="scenario-note" class="review-note"></p>
+    </aside>
+
+    <header class="header">
+      <div class="header-inner">
+        <a href="#/payments" class="brand" aria-label="UniHub home">
+          <img
+            id="logo"
+            src="unihub-logo.svg"
+            width="156"
+            height="41"
+            alt="UniHub"
+          />
+        </a>
+        <nav class="product-nav" aria-label="Main navigation">
+          <a href="#/workshops" data-i18n="navDiscover">Discover</a>
+          <a href="#/tickets" data-i18n="navTickets">My Tickets</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button"
+            id="theme"
+            type="button"
+            aria-label="Switch appearance"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <div class="locale-control">
+            <button
+              class="icon-button locale-trigger"
+              id="locale"
+              type="button"
+              aria-label="Language"
+              aria-expanded="false"
+              aria-controls="languages"
+            >
+              EN
+            </button>
+            <div id="languages" class="popup" hidden>
+              <button type="button" data-lang="en">English</button>
+              <button type="button" data-lang="vi">Tiếng Việt</button>
+            </div>
+          </div>
+          <div class="account-control">
+            <button
+              class="avatar"
+              id="account-button"
+              type="button"
+              aria-label="Account menu"
+              aria-expanded="false"
+              aria-controls="account-menu"
+            >
+              NL
+            </button>
+            <div id="account-menu" class="popup account-menu" hidden>
+              <div class="account-identity">
+                <strong id="account-name"></strong>
+                <span id="account-email"></span>
+              </div>
+              <a href="#/payments" class="active" data-i18n="navPayments">
+                Payment History
+              </a>
+              <button type="button" data-outside="settings" data-i18n="accountSettings">
+                Account settings
+              </button>
+              <button type="button" data-outside="signout" data-i18n="signOut">
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="view" class="payment-page" aria-live="polite"></section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <nav aria-label="Footer navigation">
+          <a href="#/about">About</a>
+          <a href="#/getting-started">Getting Started</a>
+          <a href="#/accessibility">Accessibility</a>
+        </nav>
+        <span>© UniHub</span>
+      </div>
+    </footer>
+  </body>
+</html>
