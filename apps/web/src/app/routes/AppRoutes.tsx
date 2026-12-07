@@ -1,6 +1,7 @@
 import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
 import {
   FreeRegistrationAction,
+  PaidRegistrationAction,
   TicketDetail,
   TicketWallet,
   clearWalletViewCache,
@@ -35,9 +36,17 @@ if (import.meta.env.DEV) {
   });
   const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
   if (walletScenario) walletService.scenario(walletScenario);
+  const paidScenario = sessionStorage.getItem("unihub.paid.scenario");
+  if (paidScenario) walletService.scenario(paidScenario);
   window.addEventListener("unihub:wallet-scenario", (event) => {
     walletService.scenario((event as CustomEvent<string>).detail);
     window.dispatchEvent(new Event("unihub:wallet-scenario-updated"));
+  });
+  window.addEventListener("unihub:paid-scenario", (event) => {
+    const detail = (event as CustomEvent<string>).detail;
+    sessionStorage.setItem("unihub.paid.scenario", detail);
+    walletService.scenario(detail);
+    window.dispatchEvent(new Event("unihub:paid-scenario-updated"));
   });
 }
 function Status({
@@ -272,31 +281,58 @@ function Content() {
         service={workshopService}
         renderStudentAction={
           identity?.role === "STUDENT"
-            ? (workshop) => (
-                <FreeRegistrationAction
-                  studentId={identity.id}
-                  workshop={{
-                    slug: workshop.slug,
-                    title:
-                      workshop.title[
-                        document.documentElement.lang === "vi" ? "vi" : "en"
-                      ],
-                    startsAt: workshop.startsAt,
-                    endsAt: workshop.endsAt,
-                    timezone: workshop.timezone,
-                    location: workshop.location,
-                    price: workshop.price,
-                    seats: workshop.seats,
-                  }}
-                  service={walletService}
-                  onSessionExpired={() => {
-                    navigate(
-                      "/login?next=" +
-                        encodeURIComponent(path + location.search),
-                    );
-                  }}
-                />
-              )
+            ? (workshop) =>
+                workshop.price > 0 ? (
+                  <PaidRegistrationAction
+                    studentId={identity.id}
+                    workshop={{
+                      workshopId: workshop.workshopId,
+                      slug: workshop.slug,
+                      title:
+                        workshop.title[
+                          document.documentElement.lang === "vi" ? "vi" : "en"
+                        ],
+                      startsAt: workshop.startsAt,
+                      endsAt: workshop.endsAt,
+                      timezone: workshop.timezone,
+                      location: workshop.location,
+                      price: workshop.price,
+                      currency: workshop.currency,
+                      seats: workshop.seats,
+                    }}
+                    service={walletService}
+                    onSessionExpired={() => {
+                      navigate(
+                        "/login?next=" +
+                          encodeURIComponent(path + location.search),
+                      );
+                    }}
+                  />
+                ) : (
+                  <FreeRegistrationAction
+                    studentId={identity.id}
+                    workshop={{
+                      slug: workshop.slug,
+                      title:
+                        workshop.title[
+                          document.documentElement.lang === "vi" ? "vi" : "en"
+                        ],
+                      startsAt: workshop.startsAt,
+                      endsAt: workshop.endsAt,
+                      timezone: workshop.timezone,
+                      location: workshop.location,
+                      price: workshop.price,
+                      seats: workshop.seats,
+                    }}
+                    service={walletService}
+                    onSessionExpired={() => {
+                      navigate(
+                        "/login?next=" +
+                          encodeURIComponent(path + location.search),
+                      );
+                    }}
+                  />
+                )
             : undefined
         }
       />

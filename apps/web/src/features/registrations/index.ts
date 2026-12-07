@@ -5,6 +5,8 @@ export type {
   FreeRegistrationDialogProps,
   FreeRegistrationWorkshopInfo,
 } from "./ui/FreeRegistrationDialog";
+export { PaidRegistrationAction } from "./ui/PaidRegistrationAction";
+export type { PaidRegistrationActionProps } from "./ui/PaidRegistrationAction";
 export { PaidRegistrationDialog } from "./ui/PaidRegistrationDialog";
 export type {
   PaidRegistrationDialogProps,

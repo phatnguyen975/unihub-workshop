@@ -41,7 +41,7 @@ test.describe("Free Workshop Registration (MOCK)", () => {
     await expect(page.getByText("Confirmed", { exact: true })).toBeVisible();
   });
 
-  test("paid workshop shows preview notice and Escape closes dialog", async ({
+  test("paid workshop shows paid CTA and Escape closes free dialog", async ({
     page,
   }) => {
     await page.goto("/login?next=/workshops/ai-lab");
@@ -51,7 +51,7 @@ test.describe("Free Workshop Registration (MOCK)", () => {
 
     await expect(page).toHaveURL(/\/workshops\/ai-lab$/);
     await expect(
-      page.getByText("Paid registration is not available yet."),
+      page.getByRole("button", { name: "Reserve a seat" }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Register for free" }),

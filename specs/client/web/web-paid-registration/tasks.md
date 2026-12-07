@@ -81,7 +81,7 @@ All three prerequisites are available for this slice. The capability remains `WA
 
 ### `WPR-T03`: Paid Action, Detail Composition, Review Toolbar and Free-Flow Regression Cleanup
 
-- [ ] Mount the paid action on paid workshop details, keep free registration unchanged, and expose deterministic paid scenarios to reviewers.
+- [x] Mount the paid action on paid workshop details, keep free registration unchanged, and expose deterministic paid scenarios to reviewers.
   - **Depends on:** `WPR-T01`, `WPR-T02`.
   - **File scope:**
     - `apps/web/src/features/registrations/ui/PaidRegistrationAction.tsx` (new) and `.test.tsx`
