@@ -100,24 +100,26 @@ export function PaidRegistrationAction({
               {t("paidContinuePayment")}
             </button>
           </div>
-          <PaidRegistrationDialog
-            key={resumeRegistration?.id ?? "fresh"}
-            open={dialogOpen}
-            studentId={studentId}
-            workshop={{ ...workshop, seats: advisorySeats }}
-            service={service}
-            resumeRegistration={resumeRegistration}
-            onClose={() => {
-              setDialogOpen(false);
-              setResumeRegistration(null);
-            }}
-            onConfirmed={(registration, remaining) => {
-              setActiveRegistration(registration);
-              handleSeatsUpdate(remaining);
-            }}
-            onSeatsChanged={handleSeatsUpdate}
-            onSessionExpired={onSessionExpired}
-          />
+          {dialogOpen ? (
+            <PaidRegistrationDialog
+              key={resumeRegistration?.id ?? "fresh"}
+              open={dialogOpen}
+              studentId={studentId}
+              workshop={{ ...workshop, seats: advisorySeats }}
+              service={service}
+              resumeRegistration={resumeRegistration}
+              onClose={() => {
+                setDialogOpen(false);
+                setResumeRegistration(null);
+              }}
+              onConfirmed={(registration, remaining) => {
+                setActiveRegistration(registration);
+                handleSeatsUpdate(remaining);
+              }}
+              onSeatsChanged={handleSeatsUpdate}
+              onSessionExpired={onSessionExpired}
+            />
+          ) : null}
         </>
       );
     }
@@ -139,24 +141,26 @@ export function PaidRegistrationAction({
               </button>
             ) : null}
           </div>
-          <PaidRegistrationDialog
-            key={resumeRegistration?.id ?? "fresh"}
-            open={dialogOpen}
-            studentId={studentId}
-            workshop={{ ...workshop, seats: advisorySeats }}
-            service={service}
-            resumeRegistration={resumeRegistration}
-            onClose={() => {
-              setDialogOpen(false);
-              setResumeRegistration(null);
-            }}
-            onConfirmed={(registration, remaining) => {
-              setActiveRegistration(registration);
-              handleSeatsUpdate(remaining);
-            }}
-            onSeatsChanged={handleSeatsUpdate}
-            onSessionExpired={onSessionExpired}
-          />
+          {dialogOpen ? (
+            <PaidRegistrationDialog
+              key={resumeRegistration?.id ?? "fresh"}
+              open={dialogOpen}
+              studentId={studentId}
+              workshop={{ ...workshop, seats: advisorySeats }}
+              service={service}
+              resumeRegistration={resumeRegistration}
+              onClose={() => {
+                setDialogOpen(false);
+                setResumeRegistration(null);
+              }}
+              onConfirmed={(registration, remaining) => {
+                setActiveRegistration(registration);
+                handleSeatsUpdate(remaining);
+              }}
+              onSeatsChanged={handleSeatsUpdate}
+              onSessionExpired={onSessionExpired}
+            />
+          ) : null}
         </>
       );
     }

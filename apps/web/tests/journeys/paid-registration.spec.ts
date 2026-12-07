@@ -26,8 +26,10 @@ test.describe("Paid Workshop Registration (MOCK)", () => {
     await expect(page).toHaveURL(/\/workshops\/ai-lab$/);
 
     await page.getByRole("button", { name: "Reserve a seat" }).click();
-    const dialog = page.getByRole("dialog", { name: "Reserve your seat" });
-    await expect(dialog).toBeVisible();
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("heading", { name: "Reserve your seat" }),
+    ).toBeVisible();
 
     // Verify no horizontal overflow at mobile 390x844
     await page.setViewportSize({ width: 390, height: 844 });
