@@ -128,6 +128,13 @@ export function CancelRegistrationDialog({
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4"
       role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) {
+          setReasonError(null);
+          setSubmitError(null);
+          onClose();
+        }
+      }}
     >
       <div
         role="dialog"
@@ -225,7 +232,7 @@ export function CancelRegistrationDialog({
             type="button"
             disabled={isSubmitting}
             onClick={handleConfirm}
-            className="min-h-11 rounded-xl bg-[var(--danger)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold text-white hover:bg-[#911b2a] disabled:opacity-60"
           >
             {isSubmitting
               ? t("cancelConfirmingAction")

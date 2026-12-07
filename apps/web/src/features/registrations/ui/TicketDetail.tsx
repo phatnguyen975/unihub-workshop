@@ -297,14 +297,13 @@ export function TicketDetail({
             detail,
             service.now(),
           );
-          const ineligibleText =
-            eligibility.eligible
-              ? null
-              : eligibility.reason === "already_canceled"
-                ? t("cancelIneligibleCanceled")
-                : eligibility.reason === "workshop_started"
-                  ? t("cancelIneligibleStarted")
-                  : t("cancelIneligiblePending");
+          const ineligibleText = eligibility.eligible
+            ? null
+            : eligibility.reason === "already_canceled"
+              ? t("cancelIneligibleCanceled")
+              : eligibility.reason === "workshop_started"
+                ? t("cancelIneligibleStarted")
+                : t("cancelIneligiblePending");
 
           return (
             <div className="mt-4 border-t border-[var(--line)] pt-4">
@@ -331,7 +330,7 @@ export function TicketDetail({
                   <button
                     type="button"
                     onClick={() => setCancelDialogOpen(true)}
-                    className="min-h-11 rounded-xl border border-[var(--danger)] px-4 py-2 text-sm font-semibold text-[var(--danger)] hover:bg-[var(--danger-bg)]"
+                    className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold text-white hover:bg-[#911b2a]"
                   >
                     {t("cancelAction")}
                   </button>

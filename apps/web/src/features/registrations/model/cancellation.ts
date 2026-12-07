@@ -28,9 +28,7 @@ export type CancelRegistrationResult =
   | { kind: "session-expired" };
 
 export type CancellationIneligibleReason =
-  | "already_canceled"
-  | "not_confirmed"
-  | "workshop_started";
+  "already_canceled" | "not_confirmed" | "workshop_started";
 
 export type CancellationEligibility =
   | { eligible: true }
