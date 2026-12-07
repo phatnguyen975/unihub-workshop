@@ -41,6 +41,18 @@ const paidScenarios = [
   "existing-pending",
   "existing-confirmed",
 ];
+const paymentScenarios = [
+  "happy",
+  "empty",
+  "empty-filtered",
+  "slow",
+  "error",
+  "rate-limited",
+  "offline",
+  "continuation-fail",
+  "session-expired",
+  "missing",
+];
 export default function ReviewTools({
   service,
   controller,
@@ -51,6 +63,7 @@ export default function ReviewTools({
   const [workshopScenario, setWorkshopScenario] = useState("normal");
   const [walletScenario, setWalletScenario] = useState("happy");
   const [paidScenario, setPaidScenario] = useState("paid-happy");
+  const [paymentScenario, setPaymentScenario] = useState("happy");
   const [activationEmail, setActivationEmail] = useState("");
   const setWorkshopScenarioAndNotify = (value: string) => {
     setWorkshopScenario(value);
@@ -68,6 +81,12 @@ export default function ReviewTools({
     setPaidScenario(value);
     window.dispatchEvent(
       new CustomEvent("unihub:paid-scenario", { detail: value }),
+    );
+  };
+  const setPaymentScenarioAndNotify = (value: string) => {
+    setPaymentScenario(value);
+    window.dispatchEvent(
+      new CustomEvent("unihub:payment-scenario", { detail: value }),
     );
   };
 
@@ -114,6 +133,22 @@ export default function ReviewTools({
             onChange={(event) => setWalletScenarioAndNotify(event.target.value)}
           >
             {walletScenarios.map((scenario) => (
+              <option value={scenario} key={scenario}>
+                {scenario}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Payment scenario{" "}
+          <select
+            aria-label="Payment scenario"
+            value={paymentScenario}
+            onChange={(event) =>
+              setPaymentScenarioAndNotify(event.target.value)
+            }
+          >
+            {paymentScenarios.map((scenario) => (
               <option value={scenario} key={scenario}>
                 {scenario}
               </option>

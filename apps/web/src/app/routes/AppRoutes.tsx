@@ -1,3 +1,9 @@
+import {
+  PaymentDetail,
+  PaymentHistory,
+  clearPaymentViewCache,
+  createPaymentService,
+} from "@/features/payments";
 import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
 import {
   FreeRegistrationAction,
@@ -27,6 +33,7 @@ import { Shell } from "../layouts/Shell";
 import artwork from "@/assets/poster-design.svg";
 const workshopService = createWorkshopService();
 const walletService = createWalletService();
+const paymentService = createPaymentService();
 if (import.meta.env.DEV) {
   const scenario = sessionStorage.getItem("unihub.workshops.scenario");
   if (scenario) workshopService.scenario(scenario);
@@ -47,6 +54,14 @@ if (import.meta.env.DEV) {
     sessionStorage.setItem("unihub.paid.scenario", detail);
     walletService.scenario(detail);
     window.dispatchEvent(new Event("unihub:paid-scenario-updated"));
+  });
+  const paymentScenario = sessionStorage.getItem("unihub.payment.scenario");
+  if (paymentScenario) paymentService.scenario?.(paymentScenario);
+  window.addEventListener("unihub:payment-scenario", (event) => {
+    const detail = (event as CustomEvent<string>).detail;
+    sessionStorage.setItem("unihub.payment.scenario", detail);
+    paymentService.scenario?.(detail);
+    window.dispatchEvent(new Event("unihub:payment-scenario-updated"));
   });
 }
 function Status({
@@ -91,6 +106,7 @@ function Content() {
   useEffect(() => {
     if (!identity) {
       clearWalletViewCache();
+      clearPaymentViewCache();
     }
   }, [identity]);
   useEffect(() => {
@@ -367,6 +383,28 @@ function Content() {
         studentId={identity.id}
         registrationId={ticketDetailMatch[1]}
         service={walletService}
+        onSessionExpired={() => {
+          navigate("/login?next=" + encodeURIComponent(path + location.search));
+        }}
+      />
+    );
+  if (path === "/payments" && identity)
+    return (
+      <PaymentHistory
+        studentId={identity.id}
+        service={paymentService}
+        onSessionExpired={() => {
+          navigate("/login?next=" + encodeURIComponent(path + location.search));
+        }}
+      />
+    );
+  const paymentDetailMatch = /^\/payments\/([^/]+)$/.exec(path);
+  if (paymentDetailMatch && identity)
+    return (
+      <PaymentDetail
+        studentId={identity.id}
+        paymentId={paymentDetailMatch[1]}
+        service={paymentService}
         onSessionExpired={() => {
           navigate("/login?next=" + encodeURIComponent(path + location.search));
         }}
