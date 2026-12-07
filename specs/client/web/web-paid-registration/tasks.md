@@ -128,7 +128,7 @@ All three prerequisites are available for this slice. The capability remains `WA
 
 ### `WPR-T05`: End-to-End Browser, Accessibility and Responsive Verification
 
-- [ ] Prove the composed paid journey and guards in Chromium against the running web app.
+- [x] Prove the composed paid journey and guards in Chromium against the running web app.
   - **Depends on:** `WPR-T04`.
   - **File scope:**
     - `apps/web/tests/journeys/paid-registration.spec.ts` (new)
