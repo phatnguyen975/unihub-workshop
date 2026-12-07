@@ -330,7 +330,7 @@ export function TicketDetail({
                   <button
                     type="button"
                     onClick={() => setCancelDialogOpen(true)}
-                    className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold text-white hover:bg-[#911b2a]"
+                    className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold !text-white hover:bg-[#911b2a]"
                   >
                     {t("cancelAction")}
                   </button>

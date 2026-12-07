@@ -232,7 +232,7 @@ export function CancelRegistrationDialog({
             type="button"
             disabled={isSubmitting}
             onClick={handleConfirm}
-            className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold text-white hover:bg-[#911b2a] disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold !text-white hover:bg-[#911b2a] disabled:opacity-60"
           >
             {isSubmitting
               ? t("cancelConfirmingAction")
