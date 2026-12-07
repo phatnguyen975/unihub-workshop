@@ -12,6 +12,7 @@ import {
   type PaymentRecord,
 } from "../model/payment";
 import type { PaymentService } from "../services/contract";
+import { paymentViewCache } from "../model/paymentCache";
 
 export interface PaymentDetailProps {
   studentId: string;
@@ -121,9 +122,15 @@ export function PaymentDetail({
     };
   }, [loadDetail]);
 
+  const cachedFilter = paymentViewCache.get(studentId)?.statusFilter;
+  const backToPaymentsUrl =
+    cachedFilter && cachedFilter !== "ALL"
+      ? `/payments?status=${encodeURIComponent(cachedFilter)}`
+      : "/payments";
+
   return (
     <section className="wallet-page" aria-live="polite">
-      <Link className="payment-context-link" to="/payments">
+      <Link className="payment-context-link" to={backToPaymentsUrl}>
         <ArrowLeft size={16} aria-hidden="true" />
         {t("paymentBackToList")}
       </Link>

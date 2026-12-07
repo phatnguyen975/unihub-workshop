@@ -140,9 +140,9 @@ export default function ReviewTools({
           </select>
         </label>
         <label>
-          Payment history{" "}
+          Payment scenario{" "}
           <select
-            aria-label="Payment history"
+            aria-label="Payment scenario"
             value={paymentScenario}
             onChange={(event) =>
               setPaymentScenarioAndNotify(event.target.value)
