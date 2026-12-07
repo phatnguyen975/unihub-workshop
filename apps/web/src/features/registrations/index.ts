@@ -5,6 +5,13 @@ export type {
   FreeRegistrationDialogProps,
   FreeRegistrationWorkshopInfo,
 } from "./ui/FreeRegistrationDialog";
+export { PaidRegistrationDialog } from "./ui/PaidRegistrationDialog";
+export type {
+  PaidRegistrationDialogProps,
+  PaidRegistrationWorkshopInfo,
+} from "./ui/PaidRegistrationDialog";
+export { PaidProgressIndicator } from "./ui/PaidProgressIndicator";
+export type { PaidStep } from "./ui/PaidProgressIndicator";
 export { TicketDetail } from "./ui/TicketDetail";
 export { TicketWallet } from "./ui/TicketWallet";
 export { clearWalletViewCache } from "./model/walletCache";
@@ -14,6 +21,13 @@ export type {
   FreeRegistrationResult,
 } from "./model/freeRegistration";
 export { createIdempotencyKey } from "./model/freeRegistration";
+export type {
+  PaidPaymentInput,
+  PaidReservation,
+  PaidReservationInput,
+  PaidReservationResult,
+  PaymentAttemptResult,
+} from "./model/paidRegistration";
 export type {
   RegistrationDetail,
   RegistrationStatus,

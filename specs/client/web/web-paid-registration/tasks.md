@@ -59,7 +59,7 @@ All three prerequisites are available for this slice. The capability remains `WA
 
 ### `WPR-T02`: Paid Dialog Reserve/Pay/Ticket Happy Path, Progress Indicator and Bilingual Copy
 
-- [ ] Deliver the usable reserve → pay → confirmed ticket dialog with the approved progress indicator and no card capture.
+- [x] Deliver the usable reserve → pay → confirmed ticket dialog with the approved progress indicator and no card capture.
   - **Depends on:** `WPR-T01`.
   - **File scope:**
     - `apps/web/src/features/registrations/ui/PaidRegistrationDialog.tsx` (new) and `.test.tsx`
