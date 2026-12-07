@@ -90,10 +90,13 @@ test.describe("Paid Workshop Registration (MOCK)", () => {
       dialog.getByRole("button", { name: "Try again" }),
     ).toBeVisible();
     await dialog.getByRole("button", { name: "Close" }).last().click();
+  });
 
-    // 3. session-expired redirects to login with ?next=
+  test("session-expired redirects to login with ?next=", async ({ page }) => {
+    await signInStudent(page, "/workshops/design-clinic");
     await selectPaidScenario(page, "session-expired");
     await page.getByRole("button", { name: "Reserve a seat" }).click();
+    const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Reserve seat" }).click();
     await expect(page).toHaveURL(/\/login\?next=%2Fworkshops%2Fdesign-clinic/);
   });
