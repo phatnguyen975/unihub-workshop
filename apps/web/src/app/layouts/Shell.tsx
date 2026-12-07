@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  ReceiptText,
   Settings,
   Sun,
 } from "lucide-react";
@@ -216,6 +217,12 @@ export function Shell({ children }: PropsWithChildren) {
                       >
                         <CalendarDays size={18} aria-hidden="true" />
                         {t("staffWorkshops")}
+                      </Link>
+                    )}
+                    {identity.role === "STUDENT" && (
+                      <Link to="/payments" onClick={() => setAccount(false)}>
+                        <ReceiptText size={18} aria-hidden="true" />
+                        {t("paymentHistoryTitle")}
                       </Link>
                     )}
                     <Link
