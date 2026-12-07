@@ -29,7 +29,7 @@
 
 ## Vertical Slices
 
-- [ ] **PH-T01: Payments domain model, service contract & deterministic mock service**
+- [x] **PH-T01: Payments domain model, service contract & deterministic mock service**
   - **Depends on:** None (consumes `web-access` & `web-ticket-wallet` baseline)
   - **File scope:** `apps/web/src/features/payments/{model/payment.ts,model/payment.test.ts,model/paymentCache.ts,services/contract.ts,data/mock/fixtures.ts,data/mock/paymentService.ts,data/mock/paymentService.test.ts,data/mock/index.ts,index.ts}`
   - **Acceptance:**
@@ -39,7 +39,7 @@
   - **Test-first:** Write unit tests in `payment.test.ts` and `paymentService.test.ts` before implementing helpers and mock service.
   - **Verification:** `npm run test -- src/features/payments` and `npm run typecheck` from `apps/web/`.
 
-- [ ] **PH-T02: Student Payment History list, status filter & continuation UI**
+- [x] **PH-T02: Student Payment History list, status filter & continuation UI**
   - **Depends on:** `PH-T01`
   - **File scope:** `apps/web/src/features/payments/ui/{PaymentHistory.tsx,PaymentHistory.test.tsx}`, `apps/web/src/shared/ui/{en.json,vi.json}`, `apps/web/src/app/styles/global.css`
   - **Acceptance:**
@@ -50,7 +50,7 @@
   - **Test-first:** Write component tests in `PaymentHistory.test.tsx` covering initial load, filter reset, Load more + continuation failure, empty states, retry, stale-response guard, and session-expiry callback.
   - **Verification:** `npm run test -- src/features/payments/ui/PaymentHistory.test.tsx`, `npm run lint`, `npm run typecheck`.
 
-- [ ] **PH-T03: Student Payment Detail UI & non-mutating status explanations**
+- [x] **PH-T03: Student Payment Detail UI & non-mutating status explanations**
   - **Depends on:** `PH-T01`, `PH-T02`
   - **File scope:** `apps/web/src/features/payments/ui/{PaymentDetail.tsx,PaymentDetail.test.tsx}`
   - **Acceptance:**
@@ -60,7 +60,7 @@
   - **Test-first:** Write component tests in `PaymentDetail.test.tsx` covering all 4 statuses, invalid/unknown/foreign IDs, retry, stale response, and session-expiry callback.
   - **Verification:** `npm run test -- src/features/payments/ui/PaymentDetail.test.tsx`, `npm run lint`, `npm run typecheck`.
 
-- [ ] **PH-T04: App routing, role guards, navigation & DEV review tools**
+- [x] **PH-T04: App routing, role guards, navigation & DEV review tools**
   - **Depends on:** `PH-T02`, `PH-T03`
   - **File scope:** `apps/web/src/features/identity/model/access.ts`, `apps/web/src/app/routes/AppRoutes.tsx`, `apps/web/src/app/layouts/Shell.tsx`, `apps/web/src/app/review/ReviewTools.tsx`, `apps/web/src/features/registrations/ui/{TicketWallet.tsx,TicketDetail.tsx}`
   - **Acceptance:**
@@ -71,7 +71,7 @@
   - **Test-first:** Add/update unit tests for `requiredRole` / `safeDestination` on `/payments` and `/payments/:id`.
   - **Verification:** `npm run verify` from `apps/web/` (lint + boundary check + typecheck + Vitest + production build).
 
-- [ ] **PH-T05: Cross-capability E2E browser, accessibility, responsive & visual verification**
+- [x] **PH-T05: Cross-capability E2E browser, accessibility, responsive & visual verification**
   - **Depends on:** `PH-T04`
   - **File scope:** `apps/web/tests/journeys/payment-history.spec.ts`
   - **Acceptance:**
