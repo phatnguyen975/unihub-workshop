@@ -1,0 +1,79 @@
+{
+  "registrations": [
+    {
+      "id": "e0000001-0000-4000-a000-000000000001",
+      "workshopId": "f0000001-0000-4000-a000-000000000001",
+      "workshopTitle": "Design Systems & Accessibility Workshop",
+      "startsAt": "2026-12-18T09:00:00+07:00",
+      "endsAt": "2026-12-18T11:30:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+      "location": "Room B4-201, Innovation Hub",
+      "status": "CONFIRMED",
+      "priceAtRegistration": 0,
+      "currency": "USD",
+      "createdAt": "2026-12-01T10:15:00Z",
+      "eligible": true,
+      "ineligibleReason": null
+    },
+    {
+      "id": "e0000001-0000-4000-a000-000000000002",
+      "workshopId": "f0000001-0000-4000-a000-000000000002",
+      "workshopTitle": "Full-Stack TypeScript & API Resilience",
+      "startsAt": "2026-12-22T14:00:00+07:00",
+      "endsAt": "2026-12-22T17:00:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+      "location": "Auditorium A1, Main Campus",
+      "status": "CONFIRMED",
+      "priceAtRegistration": 50.0,
+      "currency": "USD",
+      "createdAt": "2026-12-02T08:30:00Z",
+      "eligible": true,
+      "ineligibleReason": null
+    },
+    {
+      "id": "e0000001-0000-4000-a000-000000000003",
+      "workshopId": "f0000001-0000-4000-a000-000000000003",
+      "workshopTitle": "Cloud-Native Observability Lab",
+      "startsAt": "2026-12-08T01:00:00+07:00",
+      "endsAt": "2026-12-08T04:00:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+      "location": "Lab C2-104",
+      "status": "CONFIRMED",
+      "priceAtRegistration": 25.0,
+      "currency": "USD",
+      "createdAt": "2026-11-28T09:00:00Z",
+      "eligible": false,
+      "ineligibleReason": "started"
+    },
+    {
+      "id": "e0000001-0000-4000-a000-000000000004",
+      "workshopId": "f0000001-0000-4000-a000-000000000004",
+      "workshopTitle": "AI Product Prototyping Sprint",
+      "startsAt": "2026-12-25T09:30:00+07:00",
+      "endsAt": "2026-12-25T12:30:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+      "location": "Studio D1-302",
+      "status": "PENDING",
+      "priceAtRegistration": 35.0,
+      "currency": "USD",
+      "createdAt": "2026-12-07T16:45:00Z",
+      "eligible": false,
+      "ineligibleReason": "pending"
+    },
+    {
+      "id": "e0000001-0000-4000-a000-000000000005",
+      "workshopId": "f0000001-0000-4000-a000-000000000005",
+      "workshopTitle": "Career Portfolio Review",
+      "startsAt": "2026-12-28T13:30:00+07:00",
+      "endsAt": "2026-12-28T15:30:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+      "location": "Room E1-102",
+      "status": "CANCELED",
+      "priceAtRegistration": 0,
+      "currency": "USD",
+      "createdAt": "2026-12-01T11:00:00Z",
+      "eligible": false,
+      "ineligibleReason": "canceled"
+    }
+  ]
+}

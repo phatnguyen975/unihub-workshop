@@ -1,3 +1,9 @@
+import {
+  evaluateCancellationEligibility,
+  validateCancellationReason,
+  type CancelRegistrationInput,
+  type CancelRegistrationResult,
+} from "../../model/cancellation";
 import type {
   FreeRegistrationInput,
   FreeRegistrationResult,
@@ -75,6 +81,7 @@ export function createWalletService(initialScenario = "happy"): WalletService {
     { detail: RegistrationDetail; input: PaidReservationInput }
   >();
   const payResults = new Map<string, PaymentAttemptResult>();
+  const cancelIdempotency = new Map<string, CancelRegistrationResult>();
   const transientAttempts = new Map<string, number>();
   const transitionOnCheck = new Set<string>();
   let sequence = 100;
@@ -614,6 +621,62 @@ export function createWalletService(initialScenario = "happy"): WalletService {
 
       payResults.set(input.registrationId, outcome);
       return outcome;
+    },
+
+    async cancelRegistration(
+      input: CancelRegistrationInput,
+      signal?: AbortSignal,
+    ): Promise<CancelRegistrationResult> {
+      await wait(120, signal);
+
+      if (activeScenario === "session-expired") {
+        return { kind: "session-expired" };
+      }
+      if (activeScenario === "offline") {
+        return { kind: "offline" };
+      }
+      if (activeScenario === "unavailable") {
+        return { kind: "error" };
+      }
+
+      const cached = cancelIdempotency.get(input.idempotencyKey);
+      if (cached) {
+        return cached;
+      }
+
+      const reasonCheck = validateCancellationReason(input.reason ?? "");
+      if (!reasonCheck.valid) {
+        return { kind: "validation-error" };
+      }
+
+      const allRecords = [...WALLET_FIXTURES, ...addedRecords];
+      const match = allRecords.find(
+        (r) =>
+          r.studentId === input.studentId &&
+          r.detail.id === input.registrationId,
+      );
+      if (!match) {
+        return { kind: "unavailable" };
+      }
+
+      const eligibility = evaluateCancellationEligibility(
+        match.detail,
+        WALLET_MOCK_NOW,
+      );
+      if (!eligibility.eligible) {
+        return { kind: "rejected-transition", detail: { ...match.detail } };
+      }
+
+      match.detail.status = "CANCELED";
+      match.detail.ticket = null;
+
+      const result: CancelRegistrationResult = {
+        kind: "ok",
+        detail: { ...match.detail },
+        refund: null,
+      };
+      cancelIdempotency.set(input.idempotencyKey, result);
+      return result;
     },
   };
 }

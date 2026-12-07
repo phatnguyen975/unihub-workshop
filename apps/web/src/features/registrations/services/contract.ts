@@ -1,4 +1,8 @@
 import type {
+  CancelRegistrationInput,
+  CancelRegistrationResult,
+} from "../model/cancellation";
+import type {
   FreeRegistrationInput,
   FreeRegistrationResult,
 } from "../model/freeRegistration";
@@ -71,5 +75,9 @@ export interface WalletService {
     input: PaidPaymentInput,
     signal?: AbortSignal,
   ): Promise<PaymentAttemptResult>;
+  cancelRegistration(
+    input: CancelRegistrationInput,
+    signal?: AbortSignal,
+  ): Promise<CancelRegistrationResult>;
   scenario(name: string): void;
 }

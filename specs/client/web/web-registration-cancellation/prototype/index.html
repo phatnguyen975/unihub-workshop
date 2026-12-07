@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Registration Cancellation · UniHub</title>
+        <link rel="icon" href="unihub-logo.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="styles.css?v=1" />
+        <script src="app.js?v=1" defer></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to main content</a>
+
+        <aside class="review" aria-label="Prototype review">
+            <div class="review-heading">
+                <strong>Cancellation review</strong>
+                <span>MOCK · Spec 1 · Prototype 1</span>
+            </div>
+            <label>
+                Registration fixture
+                <select id="fixture-select">
+                    <option value="e0000001-0000-4000-a000-000000000001">Confirmed · Free (Eligible)</option>
+                    <option value="e0000001-0000-4000-a000-000000000002">Confirmed · Paid $50 (Eligible)</option>
+                    <option value="e0000001-0000-4000-a000-000000000003">Confirmed · Started (Ineligible)</option>
+                    <option value="e0000001-0000-4000-a000-000000000004">Pending · Paid (Ineligible)</option>
+                    <option value="e0000001-0000-4000-a000-000000000005">Canceled · Free (Ineligible)</option>
+                </select>
+            </label>
+            <label>
+                Submit outcome
+                <select id="outcome-select">
+                    <option value="success">Success (200 OK)</option>
+                    <option value="rejected">Rejected transition (409)</option>
+                    <option value="transient">Transient failure (503)</option>
+                    <option value="offline">Offline</option>
+                    <option value="expired">Session expired (401)</option>
+                </select>
+            </label>
+            <button id="reset-btn" type="button">Reset</button>
+            <p id="review-note" class="review-note">Scenario controls are outside product UI.</p>
+        </aside>
+
+        <header class="header">
+            <div class="header-inner">
+                <a href="#/tickets" class="brand" aria-label="UniHub home">
+                    <img id="logo" src="unihub-logo.svg" width="156" height="41" alt="UniHub" />
+                </a>
+                <nav class="product-nav" aria-label="Main navigation">
+                    <a href="#/workshops" data-i18n="navDiscover">Discover</a>
+                    <a href="#/tickets" data-i18n="navTickets" class="active">My Tickets</a>
+                </nav>
+                <div class="header-actions">
+                    <button
+                        class="icon-button"
+                        id="theme-btn"
+                        type="button"
+                        aria-label="Switch appearance"
+                        aria-pressed="false"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                            <path
+                                d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </button>
+                    <button class="icon-button locale-trigger" id="locale-btn" type="button" aria-label="Switch language">
+                        EN
+                    </button>
+                    <span class="student-pill" aria-label="Signed-in student">Student</span>
+                </div>
+            </div>
+        </header>
+
+        <main id="main" class="main" tabindex="-1">
+            <div class="container">
+                <div class="breadcrumb-row">
+                    <button id="back-btn" class="text-link" type="button">
+                        <span aria-hidden="true">←</span>
+                        <span data-i18n="backToTickets">Back to My Tickets</span>
+                    </button>
+                </div>
+
+                <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+                <section id="detail-view" class="detail-grid" aria-labelledby="workshop-title">
+                    <article class="card detail-card">
+                        <div class="card-header">
+                            <span id="status-badge" class="badge">CONFIRMED</span>
+                            <span id="price-badge" class="price-tag">Free</span>
+                        </div>
+                        <h1 id="workshop-title" class="page-title">Design Systems &amp; Accessibility Workshop</h1>
+
+                        <dl class="facts-list">
+                            <div class="fact-item">
+                                <dt data-i18n="labelSchedule">Schedule</dt>
+                                <dd id="workshop-schedule"></dd>
+                            </div>
+                            <div class="fact-item">
+                                <dt data-i18n="labelLocation">Location</dt>
+                                <dd id="workshop-location"></dd>
+                            </div>
+                            <div class="fact-item">
+                                <dt data-i18n="labelRegisteredAt">Registered on</dt>
+                                <dd id="registration-date"></dd>
+                            </div>
+                            <div class="fact-item">
+                                <dt data-i18n="labelRegistrationId">Registration ID</dt>
+                                <dd id="registration-id" class="mono"></dd>
+                            </div>
+                        </dl>
+
+                        <div id="cancellation-box" class="cancellation-box">
+                            <div class="cancellation-copy">
+                                <h2 id="cancel-heading" data-i18n="cancelSectionTitle">Registration Cancellation</h2>
+                                <p id="cancel-description"></p>
+                            </div>
+                            <button id="open-cancel-btn" class="btn btn-danger-outline" type="button" data-i18n="cancelBtn">
+                                Cancel Registration
+                            </button>
+                        </div>
+                    </article>
+
+                    <aside id="qr-card" class="card qr-card" aria-labelledby="qr-heading">
+                        <h2 id="qr-heading" data-i18n="qrHeading">Entry QR Ticket</h2>
+                        <div class="qr-box" aria-label="Ticket QR code">
+                            <svg viewBox="0 0 120 120" width="140" height="140" role="img" aria-label="Sample QR code">
+                                <rect width="120" height="120" fill="#ffffff" rx="8" />
+                                <rect x="12" y="12" width="28" height="28" fill="#162142" />
+                                <rect x="18" y="18" width="16" height="16" fill="#ffffff" />
+                                <rect x="22" y="22" width="8" height="8" fill="#162142" />
+                                <rect x="80" y="12" width="28" height="28" fill="#162142" />
+                                <rect x="86" y="18" width="16" height="16" fill="#ffffff" />
+                                <rect x="90" y="22" width="8" height="8" fill="#162142" />
+                                <rect x="12" y="80" width="28" height="28" fill="#162142" />
+                                <rect x="18" y="86" width="16" height="16" fill="#ffffff" />
+                                <rect x="22" y="90" width="8" height="8" fill="#162142" />
+                                <rect x="52" y="16" width="12" height="12" fill="#162142" />
+                                <rect x="52" y="36" width="8" height="16" fill="#162142" />
+                                <rect x="16" y="52" width="16" height="8" fill="#162142" />
+                                <rect x="44" y="52" width="24" height="12" fill="#162142" />
+                                <rect x="76" y="52" width="16" height="16" fill="#162142" />
+                                <rect x="52" y="76" width="16" height="12" fill="#162142" />
+                                <rect x="76" y="80" width="28" height="28" fill="#162142" />
+                                <rect x="84" y="88" width="12" height="12" fill="#ffffff" />
+                            </svg>
+                        </div>
+                        <p class="qr-note" data-i18n="qrNote">Present this code at check-in before the workshop starts.</p>
+                        <button class="btn btn-secondary" type="button" data-i18n="downloadQr">Download PNG</button>
+                    </aside>
+
+                    <aside id="no-qr-card" class="card qr-card hidden" aria-labelledby="no-qr-heading">
+                        <h2 id="no-qr-heading" data-i18n="noQrHeading">Ticket Unavailable</h2>
+                        <p id="no-qr-note" class="qr-note"></p>
+                    </aside>
+                </section>
+            </div>
+        </main>
+
+        <div id="modal-backdrop" class="modal-backdrop hidden" role="presentation">
+            <div
+                id="cancel-dialog"
+                class="modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="dialog-title"
+                aria-describedby="dialog-desc"
+            >
+                <div class="modal-header">
+                    <h2 id="dialog-title" data-i18n="dialogTitle">Cancel Registration?</h2>
+                    <button id="close-dialog-btn" class="icon-button" type="button" aria-label="Close dialog">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <p id="dialog-desc" class="dialog-workshop"></p>
+
+                    <div class="impact-box">
+                        <h3 data-i18n="impactHeading">What happens when you cancel</h3>
+                        <ul id="impact-list" class="impact-list"></ul>
+                    </div>
+
+                    <div id="dialog-error" class="dialog-error hidden" role="alert"></div>
+
+                    <div class="field">
+                        <div class="field-label-row">
+                            <label for="cancel-reason" data-i18n="reasonLabel">Cancellation reason (optional)</label>
+                            <span id="reason-count" class="char-count">0 / 1000</span>
+                        </div>
+                        <textarea
+                            id="cancel-reason"
+                            rows="3"
+                            placeholder="Share why you are canceling (optional)..."
+                        ></textarea>
+                        <p id="reason-error" class="field-error hidden" role="alert"></p>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button id="keep-btn" class="btn btn-secondary" type="button" data-i18n="keepBtn">
+                        Keep Registration
+                    </button>
+                    <button id="confirm-cancel-btn" class="btn btn-danger" type="button">
+                        <span id="confirm-label" data-i18n="confirmBtn">Confirm Cancellation</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-inner">
+                <span>UniHub Workshop · Student Portal</span>
+                <span class="muted">Prototype · Registration Cancellation (WS-09)</span>
+            </div>
+        </footer>
+    </body>
+</html>

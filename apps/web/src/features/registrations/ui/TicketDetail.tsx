@@ -3,11 +3,16 @@ import { Link } from "react-router";
 import { ArrowLeft, Calendar, Clock, MapPin } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
+  evaluateCancellationEligibility,
+  type CancelRegistrationRefund,
+} from "../model/cancellation";
+import {
   isRegistrationId,
   statusCopyKey,
   type RegistrationDetail,
 } from "../model/wallet";
 import type { WalletService } from "../services/contract";
+import { CancelRegistrationDialog } from "./CancelRegistrationDialog";
 import { QrTicket } from "./QrTicket";
 
 export interface TicketDetailProps {
@@ -72,6 +77,11 @@ export function TicketDetail({
   onSessionExpired,
 }: TicketDetailProps) {
   const { t, locale } = useLocale();
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [cancelBanner, setCancelBanner] = useState<{
+    kind: "success" | "info";
+    text: string;
+  } | null>(null);
   const [state, setState] = useState<DetailState>(() =>
     isRegistrationId(registrationId)
       ? { kind: "loading" }
@@ -281,14 +291,96 @@ export function TicketDetail({
             </Link>
           </div>
         )}
+
+        {(() => {
+          const eligibility = evaluateCancellationEligibility(
+            detail,
+            service.now(),
+          );
+          const ineligibleText = eligibility.eligible
+            ? null
+            : eligibility.reason === "already_canceled"
+              ? t("cancelIneligibleCanceled")
+              : eligibility.reason === "workshop_started"
+                ? t("cancelIneligibleStarted")
+                : t("cancelIneligiblePending");
+
+          return (
+            <div className="mt-4 border-t border-[var(--line)] pt-4">
+              {cancelBanner && (
+                <div
+                  role="status"
+                  className="mb-3 rounded-xl border border-[var(--line)] bg-[var(--tint)] px-4 py-3 text-sm font-medium text-[var(--ink)]"
+                >
+                  {cancelBanner.text}
+                </div>
+              )}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-base font-semibold text-[var(--ink)]">
+                    {t("cancelSectionTitle")}
+                  </h2>
+                  <p className="text-sm text-[var(--muted)]">
+                    {eligibility.eligible
+                      ? t("cancelEligibleNote")
+                      : ineligibleText}
+                  </p>
+                </div>
+                {eligibility.eligible && (
+                  <button
+                    type="button"
+                    onClick={() => setCancelDialogOpen(true)}
+                    className="min-h-11 rounded-xl bg-[#b42335] px-4 py-2 text-sm font-semibold !text-white hover:bg-[#911b2a]"
+                  >
+                    {t("cancelAction")}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </article>
 
       <QrTicket
-        key={detail.id}
+        key={`${detail.id}-${detail.status}`}
         detail={detail}
         now={service.now()}
         onBeforeDownload={() => service.checkDownloadSession(studentId)}
         onSessionExpired={onSessionExpired}
+      />
+
+      <CancelRegistrationDialog
+        open={cancelDialogOpen}
+        studentId={studentId}
+        registration={detail}
+        service={service}
+        onClose={() => setCancelDialogOpen(false)}
+        onCanceled={(
+          updated: RegistrationDetail,
+          refund: CancelRegistrationRefund | null,
+        ) => {
+          setCancelDialogOpen(false);
+          setState({ kind: "ok", detail: updated });
+          setCancelBanner({
+            kind: "success",
+            text: refund
+              ? t("cancelSuccessPaid")
+                  .replace("{amount}", refund.amount.toFixed(2))
+                  .replace("{currency}", refund.currency)
+              : t("cancelSuccessFree"),
+          });
+        }}
+        onReconciled={(updated: RegistrationDetail | null) => {
+          setCancelDialogOpen(false);
+          if (updated) {
+            setState({ kind: "ok", detail: updated });
+          }
+          setCancelBanner({ kind: "info", text: t("cancelErrRejected") });
+        }}
+        onSessionExpired={() => {
+          setCancelDialogOpen(false);
+          onSessionExpired?.();
+        }}
       />
     </section>
   );
