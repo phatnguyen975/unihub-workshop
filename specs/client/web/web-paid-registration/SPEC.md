@@ -5,7 +5,7 @@
 > **Status:** `APPROVED`  
 > **Revision:** 1  
 > **Experience/UI baseline:** Experience map and delivery inventory revision 1; web UI baseline and foundation prototype revision 6 with the approved React access shell addendum  
-> **Approval:** Human approved `SPEC.md` revision 1 on 2026-12-07. `prototype/` + `prototype-review.md` and `tasks.md` remain pending within the same Web / `MOCK` bundle; no implementation is authorized until the complete bundle is approved.
+> **Approval:** Human approved `SPEC.md` revision 1, `prototype/` + `prototype-review.md` revision 1 and `tasks.md` revision 1 as one coherent Web / `MOCK` bundle on 2026-12-07 and authorized `client-build`.
 
 ## Actors and Preconditions
 

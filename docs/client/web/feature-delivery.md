@@ -33,7 +33,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
 | 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
 | 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE` | `VERIFIED` |
-| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DRAFT` | `WAITING_BUNDLE` |
+| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `APPROVED` | `READY_FOR_BUILD` |
 | 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DRAFT` | `WAITING_BUNDLE` |
 | 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DRAFT` | `WAITING_BUNDLE` |
 | 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
@@ -129,7 +129,7 @@ From workshop detail, confirm eligible free registration, prevent duplicate subm
 
 **Capability:** `web-paid-registration`. **Source Owner:** `payments + registrations`.
 
-**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-paid-registration/SPEC.md) revision 1 and the [prototype](../../../specs/client/web/web-paid-registration/prototype/index.html) + [prototype review](../../../specs/client/web/web-paid-registration/prototype-review.md) revision 1 on 2026-12-07. [Task plan](../../../specs/client/web/web-paid-registration/tasks.md) revision 1 is prepared for review; the capability remains `DRAFT / WAITING_BUNDLE` and no implementation is authorized until the coherent MOCK bundle is approved. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-paid-registration/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-paid-registration/prototype/index.html) + [prototype review](../../../specs/client/web/web-paid-registration/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-paid-registration/tasks.md) revision 1 as a coherent MOCK bundle on 2026-12-07 and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
 
 Reservation/payment UI, user action/redirect recovery, pending/failure/timeout and canonical final status/ticket; retry safely without duplicate charges. No client-created payment confirmation.
 

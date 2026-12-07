@@ -5,7 +5,7 @@
 > **Prototype Revision:** 1  
 > **Compatible Spec:** `SPEC.md` revision 1 (approved 2026-12-07)  
 > **UI Baseline:** `docs/client/web/ui-design.md` revision 6  
-> **Status:** `DRAFT` — prepared for human review as part of the coherent `web-paid-registration` Web / `MOCK` bundle. Not approved; no implementation is authorized.
+> **Status:** `APPROVED` — human approved this prototype review and the `prototype/` revision 1 as part of the coherent `web-paid-registration` Web / `MOCK` bundle on 2026-12-07, together with the spec and task plan; `client-build` authorization follows the approved `tasks.md`.
 
 ## Preview Command and Reset
 
@@ -85,4 +85,4 @@ Screenshots inspected during review (disposable temp directory, not committed): 
 
 ## Revision History
 
-- **Revision 1 (2026-12-07):** Initial prototype for all `S01`–`S16` states with sixteen deterministic scenarios, EN/VI, light/dark, responsive and keyboard coverage. Awaiting human review.
+- **Revision 1 (2026-12-07):** Initial prototype for all `S01`–`S16` states with sixteen deterministic scenarios, EN/VI, light/dark, responsive and keyboard coverage. Human-approved the same day as part of the coherent `web-paid-registration` Web / `MOCK` bundle.

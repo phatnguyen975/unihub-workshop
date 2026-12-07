@@ -2,11 +2,11 @@
 
 > **Capability:** `web-paid-registration`  
 > **Platform/Mode:** Web / `MOCK`  
-> **Status:** `DRAFT`  
+> **Status:** `APPROVED`  
 > **Revision:** 1  
 > **Compatible Bundle:** `SPEC.md` revision 1 (approved 2026-12-07), `prototype/` + `prototype-review.md` revision 1 (approved 2026-12-07)  
 > **Experience/UI Baseline:** Experience map and delivery inventory revision 1; web UI baseline and foundation prototype revision 6 with the approved React access shell addendum  
-> **Approval:** Pending — this task plan is submitted for human approval as the final artifact of the coherent Web / `MOCK` bundle. No implementation is authorized until the complete bundle is approved.
+> **Approval:** Human approved `SPEC.md` revision 1, `prototype/` + `prototype-review.md` revision 1, and `tasks.md` revision 1 as one coherent Web / `MOCK` bundle on 2026-12-07 and authorized `client-build`.
 
 ## Dependency Order
 
@@ -190,6 +190,6 @@ Any material change to the payment surface, pending semantics, expiry messaging,
 
 - `SPEC.md` revision 1: approved 2026-12-07.
 - `prototype/` + `prototype-review.md` revision 1: approved 2026-12-07.
-- `tasks.md` revision 1: **pending human approval**.
+- `tasks.md` revision 1: **approved 2026-12-07**.
 
-On approval of this task plan, the bundle becomes `APPROVED`/`READY_FOR_BUILD` for Web / `MOCK` and `client-build` may start at `WPR-T01`.
+The bundle is `APPROVED` / `READY_FOR_BUILD` for Web / `MOCK`; `client-build` may start at `WPR-T01`.
