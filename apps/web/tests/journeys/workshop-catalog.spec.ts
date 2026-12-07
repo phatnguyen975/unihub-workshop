@@ -109,7 +109,7 @@ test("reversed inclusive dates normalize to the workshop local calendar range", 
   await expect(page.getByLabel("From")).toHaveValue("2026-11-29");
   await expect(page.getByLabel("To")).toHaveValue("2026-11-30");
   await expect(page).toHaveURL(/from=2026-11-29/);
-  await expect(page.locator(".workshop-grid article")).toHaveCount(3);
+  await expect(page.locator(".workshop-grid article")).toHaveCount(2);
 });
 
 test("public details support direct entry, optional content and unavailable identifiers", async ({
@@ -179,9 +179,7 @@ test("guest sign in returns to the selected public detail and respects roles and
   await page.getByLabel("Password", { exact: true }).fill("UniHubDemo1!");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/workshops\/design-sprint$/);
-  await expect(
-    page.getByRole("link", { name: "View ticket" }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "View ticket" })).toBeVisible();
   await page.goto("/workshops/career-studio");
   await expect(page.getByText("Full", { exact: true })).toBeVisible();
   await expect(

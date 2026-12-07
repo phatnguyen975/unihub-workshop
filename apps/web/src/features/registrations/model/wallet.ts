@@ -26,6 +26,8 @@ export interface RegistrationSummary {
 
 export interface RegistrationDetail extends RegistrationSummary {
   ticket: TicketCredential | null;
+  priceAtRegistration?: number;
+  currency?: string;
 }
 
 export interface WalletTotals {

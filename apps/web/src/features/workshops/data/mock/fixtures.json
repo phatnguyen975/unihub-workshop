@@ -41,6 +41,7 @@
   },
   "workshops": [
     {
+      "workshopId": "ws-design-sprint",
       "slug": "design-sprint",
       "title": {
         "en": "Design Sprint",
@@ -67,14 +68,15 @@
       }
     },
     {
+      "workshopId": "ws-ai-lab",
       "slug": "ai-lab",
       "title": {
         "en": "Applied AI Lab",
         "vi": "Phòng thực hành AI ứng dụng"
       },
       "poster": "ai",
-      "startsAt": "2026-11-27T05:00:00Z",
-      "endsAt": "2026-11-27T07:00:00Z",
+      "startsAt": "2026-12-20T05:00:00Z",
+      "endsAt": "2026-12-20T07:00:00Z",
       "timezone": "Asia/Ho_Chi_Minh",
       "price": 120000,
       "currency": "VND",
@@ -93,6 +95,7 @@
       }
     },
     {
+      "workshopId": "ws-career-studio",
       "slug": "career-studio",
       "title": {
         "en": "Career Studio",
@@ -119,6 +122,7 @@
       }
     },
     {
+      "workshopId": "ws-design-systems",
       "slug": "design-systems",
       "title": {
         "en": "Design Systems for Long-Form Content and Multilingual University Services",
@@ -145,6 +149,7 @@
       }
     },
     {
+      "workshopId": "ws-design-research",
       "slug": "design-research",
       "title": {
         "en": "Design Research After Hours",
@@ -171,14 +176,15 @@
       }
     },
     {
+      "workshopId": "ws-design-clinic",
       "slug": "design-clinic",
       "title": {
         "en": "Design Clinic",
         "vi": "Tư vấn thiết kế"
       },
       "poster": "ai",
-      "startsAt": "2026-11-29T02:00:00Z",
-      "endsAt": "2026-11-29T03:30:00Z",
+      "startsAt": "2026-12-21T02:00:00Z",
+      "endsAt": "2026-12-21T03:30:00Z",
       "timezone": "Asia/Ho_Chi_Minh",
       "price": 80000,
       "currency": "VND",
@@ -197,6 +203,7 @@
       }
     },
     {
+      "workshopId": "ws-design-access",
       "slug": "design-access",
       "title": {
         "en": "Accessible Design Workshop",
@@ -216,6 +223,7 @@
       "description": null
     },
     {
+      "workshopId": "ws-private-draft",
       "slug": "private-draft",
       "title": {
         "en": "Private Workshop Draft",

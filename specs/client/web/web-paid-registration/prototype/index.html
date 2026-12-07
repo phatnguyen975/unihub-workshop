@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniHub — Paid Workshop Registration Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <aside class="reviewbar" aria-label="Prototype scenario controls">
+      <strong>Prototype</strong>
+      <label>
+        Workshop
+        <select id="ctl-workshop"></select>
+      </label>
+      <label>
+        Role
+        <select id="ctl-role">
+          <option value="STUDENT">STUDENT</option>
+          <option value="VISITOR">VISITOR</option>
+          <option value="ORGANIZER">ORGANIZER</option>
+          <option value="STAFF">STAFF</option>
+        </select>
+      </label>
+      <label>
+        Payment scenario
+        <select id="ctl-scenario"></select>
+      </label>
+      <button type="button" id="ctl-locale">EN / VI</button>
+      <button type="button" id="ctl-theme">Theme: Light</button>
+      <button type="button" id="ctl-reset">Reset</button>
+      <span id="ctl-idempotency" class="reviewbar-status" aria-live="polite"></span>
+    </aside>
+
+    <div id="signed-in-banner" class="banner hidden" role="status"></div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand-mark" href="#discover">
+            <span class="brand-badge" aria-hidden="true">U</span>
+            <span>UniHub</span>
+          </a>
+          <nav class="nav-links" aria-label="Primary">
+            <a id="nav-discover" class="active" href="#discover">Discover</a>
+            <a id="nav-tickets" href="#tickets">My Tickets</a>
+          </nav>
+        </div>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">AN</span>
+          <span id="account-name" class="account-name"></span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section id="detail-view" aria-live="polite">
+        <a id="back-link" class="back-link" href="#workshops">← Back to workshops</a>
+
+        <div class="detail-grid">
+          <article class="panel">
+            <div id="ws-poster" class="poster" role="img" aria-label="Workshop poster"></div>
+            <h1 id="ws-title"></h1>
+            <div class="eyebrow-row">
+              <span id="ws-eyebrow" class="eyebrow"></span>
+            </div>
+            <h2 id="ws-about-heading">About this workshop</h2>
+            <p id="ws-desc" class="muted"></p>
+            <h2 id="ws-speakers-heading">Speakers</h2>
+            <ul id="ws-speakers" class="speaker-list"></ul>
+          </article>
+
+          <aside class="panel sidebar" aria-label="Registration summary">
+            <h2 id="ws-price" class="price"></h2>
+            <dl class="meta">
+              <dt id="lbl-time">Time</dt>
+              <dd id="ws-time"></dd>
+              <dt id="lbl-location">Location</dt>
+              <dd id="ws-location"></dd>
+            </dl>
+            <p id="ws-seats" class="seats"></p>
+            <div id="ws-cta-area" class="cta-area"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="ticket-view" class="ticket-page hidden" aria-live="polite">
+        <a id="ticket-back" class="back-link" href="#workshops">← Back to workshop</a>
+        <div class="panel ticket-card">
+          <p id="ticket-chip" class="status-chip success">CONFIRMED</p>
+          <h1 id="ticket-page-title"></h1>
+          <div class="ticket-body">
+            <div id="ticket-qr" class="qr-box" role="img" aria-label="QR ticket code"></div>
+            <dl class="meta ticket-meta">
+              <dt id="lbl-ticket-holder">Attendee</dt>
+              <dd id="ticket-holder"></dd>
+              <dt id="lbl-ticket-workshop">Workshop</dt>
+              <dd id="ticket-workshop"></dd>
+              <dt id="lbl-ticket-time">Time</dt>
+              <dd id="ticket-time"></dd>
+              <dt id="lbl-ticket-location">Location</dt>
+              <dd id="ticket-location"></dd>
+              <dt id="lbl-ticket-ref">Reservation</dt>
+              <dd id="ticket-ref"></dd>
+            </dl>
+          </div>
+          <p id="ticket-qr-hint" class="muted"></p>
+          <div class="dialog-actions">
+            <button type="button" id="btn-ticket-back" class="btn secondary">
+              Back to workshop
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="reg-dialog" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+      <button type="button" id="dlg-close" class="dialog-close" aria-label="Close">×</button>
+
+      <nav id="dlg-progress-wrap" class="progress-wrap" aria-label="Paid registration progress">
+        <ol id="dlg-progress" class="progress">
+          <li data-step="reserve"><span class="dot" aria-hidden="true"></span><span class="label"></span></li>
+          <li data-step="pay"><span class="dot" aria-hidden="true"></span><span class="label"></span></li>
+          <li data-step="ticket"><span class="dot" aria-hidden="true"></span><span class="label"></span></li>
+        </ol>
+      </nav>
+
+      <h2 id="dlg-title"></h2>
+      <p id="dlg-desc"></p>
+
+      <div id="dlg-body"></div>
+      <div id="dlg-feedback" role="alert" class="notice hidden"></div>
+
+      <div id="dlg-actions" class="dialog-actions"></div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 import fixtures from "../data/mock/fixtures.json";
 
 export interface Workshop {
+  workshopId: string;
   slug: string;
   poster: string;
   title: { en: string; vi: string };
@@ -8,6 +9,7 @@ export interface Workshop {
   endsAt: string;
   timezone: string;
   price: number;
+  currency: string;
   seats: number;
   location: string;
   published: boolean;

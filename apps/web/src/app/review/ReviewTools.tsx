@@ -23,6 +23,24 @@ const walletScenarios = [
   "download-fail",
   "session-expired",
 ];
+const paidScenarios = [
+  "paid-happy",
+  "paid-slow",
+  "payment-failed",
+  "payment-pending",
+  "payment-pending-then-confirmed",
+  "payment-timeout",
+  "capacity-full",
+  "already-registered",
+  "schedule-overlap",
+  "in-flight",
+  "rate-limited",
+  "unavailable",
+  "offline",
+  "session-expired",
+  "existing-pending",
+  "existing-confirmed",
+];
 export default function ReviewTools({
   service,
   controller,
@@ -32,6 +50,7 @@ export default function ReviewTools({
 }) {
   const [workshopScenario, setWorkshopScenario] = useState("normal");
   const [walletScenario, setWalletScenario] = useState("happy");
+  const [paidScenario, setPaidScenario] = useState("paid-happy");
   const [activationEmail, setActivationEmail] = useState("");
   const setWorkshopScenarioAndNotify = (value: string) => {
     setWorkshopScenario(value);
@@ -43,6 +62,12 @@ export default function ReviewTools({
     setWalletScenario(value);
     window.dispatchEvent(
       new CustomEvent("unihub:wallet-scenario", { detail: value }),
+    );
+  };
+  const setPaidScenarioAndNotify = (value: string) => {
+    setPaidScenario(value);
+    window.dispatchEvent(
+      new CustomEvent("unihub:paid-scenario", { detail: value }),
     );
   };
 
@@ -95,6 +120,23 @@ export default function ReviewTools({
             ))}
           </select>
         </label>
+        <label>
+          Paid registration scenario{" "}
+          <select
+            aria-label="Paid registration scenario"
+            value={paidScenario}
+            onChange={(event) => setPaidScenarioAndNotify(event.target.value)}
+          >
+            {paidScenarios.map((scenario) => (
+              <option value={scenario} key={scenario}>
+                {scenario}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button onClick={() => setPaidScenarioAndNotify("paid-happy")}>
+          Reset paid scenario
+        </button>
         <button onClick={() => setWorkshopScenarioAndNotify("normal")}>
           Reset workshop scenario
         </button>
