@@ -147,6 +147,8 @@ Inspect cancellation eligibility and consequences, confirm once and reconcile th
 
 **Capability:** `web-payment-history`. **Source Owner:** `payments`.
 
+**MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-payment-history/SPEC.md) revision 1 for Web / `MOCK` on 2026-12-08. `prototype/`, `prototype-review.md` and `tasks.md` remain pending before bundle approval and `client-build`.
+
 Own payment list/detail, related registration navigation, pending/failure/reconciled status and empty/error states; no finance administration or unsupported refund actions.
 
 **Product References:** `payment-history-and-status`.
