@@ -10,6 +10,46 @@ export interface OwnedRegistrationRecord {
   detail: RegistrationDetail;
 }
 
+export interface PaidWorkshopSeed {
+  workshopId: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  timezone: string;
+  location: string;
+  price: number;
+  currency: string;
+  seats: number;
+}
+
+export const PAID_WORKSHOP_SEEDS: Readonly<Record<string, PaidWorkshopSeed>> = {
+  "ai-lab": {
+    workshopId: "ws-ai-lab",
+    title: "Applied AI Lab",
+    startsAt: "2026-12-20T05:00:00Z",
+    endsAt: "2026-12-20T07:00:00Z",
+    timezone: "Asia/Ho_Chi_Minh",
+    location: "B204",
+    price: 120000,
+    currency: "VND",
+    seats: 12,
+  },
+  "design-clinic": {
+    workshopId: "ws-design-clinic",
+    title: "Design Clinic",
+    startsAt: "2026-12-21T02:00:00Z",
+    endsAt: "2026-12-21T03:30:00Z",
+    timezone: "Asia/Ho_Chi_Minh",
+    location: "B201",
+    price: 80000,
+    currency: "VND",
+    seats: 16,
+  },
+};
+
+export const SEED_PENDING_ID = "0f1e2d3c-1111-4a1b-8c2d-0000000000a1";
+export const SEED_CONFIRMED_ID = "0f1e2d3c-1111-4a1b-8c2d-0000000000a2";
+
 export const WALLET_FIXTURES: readonly OwnedRegistrationRecord[] = [
   {
     studentId: STUDENT_ID,

@@ -3,6 +3,12 @@ import type {
   FreeRegistrationResult,
 } from "../model/freeRegistration";
 import type {
+  PaidPaymentInput,
+  PaidReservationInput,
+  PaidReservationResult,
+  PaymentAttemptResult,
+} from "../model/paidRegistration";
+import type {
   RegistrationDetail,
   RegistrationSummary,
   WalletTab,
@@ -57,5 +63,13 @@ export interface WalletService {
     input: FreeRegistrationInput,
     signal?: AbortSignal,
   ): Promise<FreeRegistrationResult>;
+  reservePaidWorkshop(
+    input: PaidReservationInput,
+    signal?: AbortSignal,
+  ): Promise<PaidReservationResult>;
+  payReservation(
+    input: PaidPaymentInput,
+    signal?: AbortSignal,
+  ): Promise<PaymentAttemptResult>;
   scenario(name: string): void;
 }

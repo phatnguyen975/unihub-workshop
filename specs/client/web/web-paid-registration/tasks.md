@@ -33,7 +33,7 @@ All three prerequisites are available for this slice. The capability remains `WA
 
 ### `WPR-T01`: Paid Registration Model, Service Contract, Mock Engine and Workshop Identity
 
-- [ ] Define paid reservation/payment models, extend the wallet adapter, and make the mock deterministic and idempotent.
+- [x] Define paid reservation/payment models, extend the wallet adapter, and make the mock deterministic and idempotent.
   - **Depends on:** None.
   - **File scope:**
     - `apps/web/src/features/workshops/model/discovery.ts` and `discovery.test.ts`
