@@ -2,11 +2,11 @@
 
 > **Platform:** Web  
 > **Mode:** `INTEGRATION`  
-> **Status:** `DRAFT`  
+> **Status:** `APPROVED`  
 > **Revision:** 1  
 > **Mock Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-01 (Web / `MOCK`); see [verification](verification.md#acceptance-record)  
 > **Contract Source and Revision:** [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md), `APPROVED` revision dated 2026-12-09 (`e775c2f`) adding the explicit resend `purpose` (A3 approved 2026-12-09).  
-> **Approval:** Pending. This draft does not authorize `client-integrate` or any code edit.
+> **Approval:** Human approved revision 1 on 2026-12-09 for the Phase C web adapter implementation. Acceptance remains a separate decision.
 
 ## Scope and Prerequisites
 
@@ -31,10 +31,10 @@ Out of scope:
 | Contract amendment drafted         | `PASS`    | Phase A committed as `e775c2f` (2 contract files, +57/−22). Resend purpose, active-account `409` and legacy default defined.                    |
 | Approved contract revision         | `PASS`    | A3 approved 2026-12-09; both contract headers are `APPROVED` and record `Last revised: 2026-12-09`.                                             |
 | Backend support for amended resend | `PASS`    | Implemented in T4 as `0167d62`: explicit purpose, active-account `409`, inactive-account reset no-op, legacy default. Unit suite passed 2026-12-09. |
-| Integration plan approval          | `BLOCKED` | This document is `DRAFT`.                                                                                                                      |
+| Integration plan approval          | `PASS`    | Human approved revision 1 on 2026-12-09 for Phase C implementation.                                                                            |
 | Target environment                 | `PENDING` | `http://localhost` (Nginx in Docker, host port 80). Health, CORS and OTP retrieval must be confirmed before integrated acceptance.             |
 
-Readiness is therefore `WAITING_INTEGRATION_PLAN` for the web adapter. Phase B may proceed on the approved contract; adapter work stays blocked until this plan is approved.
+Readiness is `READY_FOR_INTEGRATED_ACCEPTANCE_PREP` for the web adapter: the code adapter and automated checks pass, while target-environment and browser verification remain pending. Target verification stays blocked until the environment is confirmed.
 
 ## Cross-Scope Execution Checklist
 
@@ -74,11 +74,18 @@ Cleanup check (2026-12-09): no unused overload or call site remains from the old
 
 ### Phase C — Web integration
 
-- [ ] C1. Human approves this `integration-plan.md` revision against the approved contract revision.
-- [ ] C2. Implement `SOI-T01` through `SOI-T04`.
-- [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`).
-- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`).
+- [x] C1. Human approves this `integration-plan.md` revision against the approved contract revision. Approved 2026-12-09.
+- [x] C2. Implement `SOI-T01` through `SOI-T04`.
+  - `app/config/runtime.ts` validates the public base URL and defaults the adapter to `mock`.
+  - `shared/transport/http.ts` provides the non-retrying JSON transport, envelope/problem parsing and retry hints.
+  - `features/identity/data/http/` provides the private DTOs, status/body mapper, adapter and factory.
+  - `app/services/composition.ts` composes HTTP onboarding with the accepted mock access service; `AccessServices.tsx` selects it from runtime configuration.
+  - Automated checks: `npm run lint`, `npm run typecheck`, `npm test` (246 tests), `npm run build` and `npm run format:check` pass on 2026-12-09.
+- [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). Not run in this session: the agreed policy runs unit/component checks only, and target-environment health plus real OTP retrieval are human checks.
+- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded; browser, target, visual and human checks remain pending.
 - [ ] C5. Human decides `INTEGRATION` acceptance; record the separate delivery row.
+
+Phase C code evidence: adapter slices implemented on `feat/web-student-onboarding-integration`; login, session, restore/logout and account recovery still use the accepted MOCK service. No live endpoint is configured by default.
 
 ### Phase D — Git delivery
 
@@ -156,11 +163,13 @@ Directory-match data is not present in the register response and must not be inf
 | `apps/web/src/features/identity/data/http/onboarding.mapper.ts` | Status/body → typed `Fault`/result; envelope parsing.                                                                                             |
 | `apps/web/src/features/identity/data/http/onboardingService.ts` | Implements `StudentRegistrationService` and `StudentActivationService` over the transport.                                                        |
 | `apps/web/src/features/identity/data/http/index.ts`             | Adapter factory entrypoint consumed by app composition.                                                                                           |
-| `apps/web/src/app/services/AccessServices.tsx`                  | Compose the mock `IdentityService` with the HTTP onboarding service when configured; keep the mock reference for `ReviewTools`.                   |
+| `apps/web/src/app/services/composition.ts`                      | Compose HTTP onboarding with the accepted mock access service and keep the mock reference for `ReviewTools`.                                      |
+| `apps/web/src/app/services/AccessServices.tsx`                  | Select the composed adapter from runtime configuration; keep the mock reference for `ReviewTools`.                                                |
 
 ### Environment
 
 - Base URL: `http://localhost` (Nginx in Docker, host port 80). The checked-in `infra/docker-compose.yml` publishes `80:80`; do not hardcode `8080`.
+- Enable integrated onboarding with public configuration `VITE_ONBOARDING_ADAPTER=http` and `VITE_API_BASE_URL=http://localhost`; omit both or set the adapter to `mock` for the accepted mock baseline. Do not commit a real environment file.
 - CORS: backend allows `http://localhost:[*]`, so the Vite dev origin is covered. Confirm the same for the production-preview origin used in acceptance.
 - OTP retrieval for local testing: Mailpit at `http://localhost:8025` when workers run, the backend dev OTP log, or a read-only database query. These are test aids only; never add secrets, OTPs or tokens to the repository.
 - No credentials, tokens or environment files are committed. `VITE_*` values are public configuration, not secret storage.
