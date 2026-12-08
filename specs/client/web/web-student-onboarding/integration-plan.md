@@ -66,9 +66,11 @@ Phase A drafting evidence: branch `feat/web-student-onboarding-integration`, com
   - `apps/backend/src/main/java/com/unihub/workshop/iam/presentation/controllers/AuthController.java`
   - Matching tests under `apps/backend/src/test/java/...`
 - [x] B4. Run the targeted backend tests and the full backend unit suite, including `ModulithArchitectureTest`; both passed 2026-12-09. The server review/fix cycle is deferred at the user's direction until manual API and database verification feedback.
-- [ ] B5. Merge the backend change before integrated browser acceptance. Human verifies the branch locally first.
+- [x] B5. Merge the backend change before integrated browser acceptance. The backend change is committed on `feat/web-student-onboarding-integration`, the same branch used for integrated acceptance; merging to `main` stays part of final delivery (D1). Human approved B5 on 2026-12-09.
 
-Phase B evidence: branch `feat/web-student-onboarding-integration`, commits `902586a` (spec and task plan) and `0167d62` (implementation and unit tests).
+Phase B evidence: branch `feat/web-student-onboarding-integration`, commits `902586a` (spec and task plan), `0167d62` (implementation and unit tests) and `f933c73` (dead-branch cleanup, unit suite re-run).
+
+Cleanup check (2026-12-09): no unused overload or call site remains from the old single-argument `resendOtp`; the duplicated activation/password-reset branches and the redundant `tokenType` parameter in `issueOtp` were removed. `./gradlew test` passes after the cleanup.
 
 ### Phase C — Web integration
 
