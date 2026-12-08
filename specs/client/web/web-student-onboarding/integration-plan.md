@@ -5,7 +5,7 @@
 > **Status:** `DRAFT`  
 > **Revision:** 1  
 > **Mock Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-01 (Web / `MOCK`); see [verification](verification.md#acceptance-record)  
-> **Contract Source and Revision:** [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md), currently `APPROVED` last revised 2026-09-05. **A contract amendment is required before this plan can be approved** (see [Contract Gaps](#contract-gaps-and-approval-sensitive-changes)).  
+> **Contract Source and Revision:** [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md), amended `DRAFT` revision dated 2026-12-09 (`e775c2f`) adding the explicit resend `purpose`. Human approval is pending (A3), so the amended revision is not yet an implementation dependency (see [Contract Gaps](#contract-gaps-and-approval-sensitive-changes)).  
 > **Approval:** Pending. This draft does not authorize `client-integrate` or any code edit.
 
 ## Scope and Prerequisites
@@ -28,12 +28,13 @@ Out of scope:
 | ---------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mock acceptance                    | `PASS`    | `web-student-onboarding` MOCK accepted 2026-12-01; mock implementation merged on `main` (`8b51f26`).                                           |
 | Separate integration invocation    | `PASS`    | User requested API integration for `web-student-onboarding` before `web-access`.                                                               |
-| Approved contract                  | `BLOCKED` | Current resend contract derives OTP purpose from account state, which conflicts with spec BR-005. Amendment required.                          |
+| Contract amendment drafted         | `PASS`    | Phase A committed as `e775c2f` (2 contract files, +57/−22). Resend purpose, active-account `409` and legacy default defined.                    |
+| Approved contract revision         | `BLOCKED` | Amended `DRAFT` dated 2026-12-09 awaits human approval (A3). The previous `APPROVED` revision derives OTP purpose from account state and conflicts with spec BR-005. |
 | Backend support for amended resend | `BLOCKED` | `ResendOtpUseCaseImpl` always issues a `PASSWORD_RESET_OTP` for an active account. Needs the approved contract change and its own server gate. |
 | Integration plan approval          | `BLOCKED` | This document is `DRAFT`.                                                                                                                      |
 | Target environment                 | `PENDING` | `http://localhost` (Nginx in Docker, host port 80). Health, CORS and OTP retrieval must be confirmed before integrated acceptance.             |
 
-Readiness is therefore `WAITING_CONTRACT` first, then `WAITING_INTEGRATION_PLAN`. Do not start adapter work while either blocker is open.
+Readiness is therefore `WAITING_CONTRACT_APPROVAL` (A3), then `WAITING_INTEGRATION_PLAN`. Do not start adapter work while either blocker is open.
 
 ## Cross-Scope Execution Checklist
 
@@ -41,16 +42,18 @@ Use this order. Each phase has its own owning workflow and human gate; completin
 
 ### Phase A — Contract amendment
 
-- [ ] A1. Update `contracts/http/features/user-registration-and-identity-verification.md` to a new `DRAFT` revision.
+- [x] A1. Update `contracts/http/features/user-registration-and-identity-verification.md` to a new `DRAFT` revision.
   - Add optional request field `purpose` to `POST /api/v1/auth/otp/resend`: enum `ACTIVATION | PASSWORD_RESET`, omitted means legacy state-derived behavior.
   - `purpose=ACTIVATION` + inactive account: invalidate prior `ACTIVATION_OTP`, issue a new one, `200 OK`.
   - `purpose=ACTIVATION` + active account: `409 Conflict` (`urn:unihub:error:conflict`, `"Account is already active."`), no OTP issued.
   - `purpose=PASSWORD_RESET` + active account: preserve the password-reset behavior.
-  - `purpose=PASSWORD_RESET` + inactive account: resolve explicitly in the contract rather than reusing the activation branch. Recommended: generic `200 OK` with no OTP, so the response never mislabels an activation code as a reset code. Confirm with the account-recovery owner.
+  - `purpose=PASSWORD_RESET` + inactive account: generic `200 OK` with no OTP or event, so the response never mislabels an activation code as a reset code. Confirmed and recorded in §3.3.
   - Omitted `purpose`: preserve the current state-derived behavior for backward compatibility.
   - Keep `404` missing account, `422` validation, `429` rate limit and public auth unchanged.
-- [ ] A2. Synchronize the shared-endpoint description in `contracts/http/features/password-reset.md` so both contracts describe the same operation.
-- [ ] A3. Human approves the contract revision and records the approval date. Dependent work stays blocked until then.
+- [x] A2. Synchronize the shared-endpoint description in `contracts/http/features/password-reset.md` so both contracts describe the same operation. That contract is also marked `DRAFT` because it documents the amended shared operation.
+- [ ] A3. Human approves the contract revision and records the approval date in both contract headers. Dependent work stays blocked until then.
+
+Phase A drafting evidence: branch `feat/web-student-onboarding-integration`, commit `e775c2f` (`docs(contracts): add explicit purpose to OTP resend`). Contract-only; no backend, web or infrastructure edit. A3 remains open.
 
 ### Phase B — Backend change (only after A3)
 
@@ -255,9 +258,9 @@ Directory-match data is not present in the register response and must not be inf
 
 - **Operations:** `POST /api/v1/auth/otp/resend` in `user-registration-and-identity-verification.md` §3.3 and `password-reset.md` §3.1.
 - **Requirement:** spec BR-005 and the [Integration Compatibility section](SPEC.md#integration-compatibility) require onboarding resend never to request or issue a password-reset OTP, and to route to sign-in when the account is already active.
-- **Current wire behavior:** purpose is derived from `is_active`; an active account silently receives a `PASSWORD_RESET_OTP` with `200 OK`.
+- **Current wire behavior:** the previous `APPROVED` contract derives purpose from `is_active`; an active account silently receives a `PASSWORD_RESET_OTP` with `200 OK`. The implemented backend still does this until Phase B.
 - **Impact:** without the amendment, the activation screen can claim "a new activation code was sent" while the email contains a reset code that cannot activate the account.
-- **Resolution:** Phase A above. Dependent web tasks stay blocked until the amended contract is `APPROVED`.
+- **Resolution:** Phase A above; the amended `DRAFT` is committed as `e775c2f` and awaits human approval (A3). Dependent web tasks stay blocked until the amended contract is `APPROVED`.
 - **Owner:** contract workflow, then server workflow for implementation.
 
 ### G2 — Sign-in remains mock (accepted scope decision)
@@ -268,7 +271,7 @@ Directory-match data is not present in the register response and must not be inf
 
 ### G3 — Contract revision identity
 
-- The current contract header has no revision number, only `Last revised: 2026-09-05`. Record the amended approval date and link this plan to that revision. Do not treat the date as a substitute for the human approval decision.
+- The amended revision is identified by `Last revised: 2026-12-09` in both contract headers and by commit `e775c2f` on `feat/web-student-onboarding-integration`; the headers still carry no numeric revision. Record the human approval date and link this plan to that revision. Do not treat the date or commit as a substitute for the human approval decision.
 
 ### G4 — Development OTP logging
 
