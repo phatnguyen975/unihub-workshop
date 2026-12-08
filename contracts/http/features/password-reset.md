@@ -1,14 +1,14 @@
 # API Contract: Password Reset
 
-> **Status:** APPROVED  
+> **Status:** DRAFT  
 > **Spec Reference:** `specs/server/password-reset/SPEC.md`  
-> **Last Revised:** 2026-09-06
+> **Last Revised:** 2026-12-09 — Resend endpoint synchronized with the explicit `purpose` amendment (pending approval)
 
 ## 1. Overview
 
 This contract defines the network interfaces for password recovery and initial credential setup under Feature 1.4:
 
-1. `POST /api/v1/auth/otp/resend`: Shared endpoint to request a 6-digit `PASSWORD_RESET_OTP` for an active account.
+1. `POST /api/v1/auth/otp/resend`: Shared endpoint that requests a 6-digit `PASSWORD_RESET_OTP` for an active account when `purpose` is `PASSWORD_RESET` or omitted. The full request/response schema for this shared operation is owned by the [registration and identity verification contract](user-registration-and-identity-verification.md#33-post-apiv1authotpresend); this document defines the password-recovery semantics.
 2. `POST /api/v1/auth/password/reset`: Single-step atomic endpoint to verify the reset OTP, update the password hash, revoke all active refresh tokens in PostgreSQL, and blacklist active JWT JTIs in Redis.
 3. `POST /api/v1/auth/password/temporary`: Dedicated first-login endpoint for provisioned Staff/Organizers to exchange their initial temporary password for a permanent password and immediately receive a full authentication session.
 
@@ -50,7 +50,7 @@ This contract defines the network interfaces for password recovery and initial c
 
 ### 3.1. POST /api/v1/auth/otp/resend
 
-**Description:** Shared OTP resend endpoint. When called for an active account (`is_active = true`), it invalidates previous unconsumed `PASSWORD_RESET_OTP` records, generates a new 6-digit numeric OTP with a 15-minute TTL, and triggers asynchronous email delivery.  
+**Description:** Shared OTP resend endpoint for password recovery. When called for an active account (`is_active = true`) with `purpose=PASSWORD_RESET` or with `purpose` omitted, it invalidates previous unconsumed `PASSWORD_RESET_OTP` records, generates a new 6-digit numeric OTP with a 15-minute TTL, and triggers asynchronous email delivery. When the account is inactive, the endpoint returns the generic `200 OK` response without issuing an OTP, so password recovery neither requests an activation code nor reveals the account state. The request/response schema for this shared operation is owned by the [registration and identity verification contract](user-registration-and-identity-verification.md#33-post-apiv1authotpresend).  
 **Required Role / Auth:** PUBLIC
 
 #### Request
@@ -67,13 +67,15 @@ This contract defines the network interfaces for password recovery and initial c
 
 ```json
 {
-  "email": "student.alice@university.edu"
+  "email": "student.alice@university.edu",
+  "purpose": "PASSWORD_RESET"
 }
 ```
 
 **Validation Rules:**
 
 - `email`: Required, valid email format, max 254 characters.
+- `purpose`: Optional. Password-recovery clients send `PASSWORD_RESET`. The full enum (`ACTIVATION | PASSWORD_RESET`), the legacy state-derived default and shared error semantics are defined in the [registration and identity verification contract](user-registration-and-identity-verification.md#33-post-apiv1authotpresend).
 
 #### Response
 
@@ -98,15 +100,18 @@ _(Note: `data` is omitted/null per `@JsonInclude(NON_NULL)`)._
 | :----: | :------------------------------ | :-------------------- | :----------------------------------------------------- |
 | `400`  | `urn:unihub:error:bad-request`  | Bad Request           | Malformed JSON payload syntax.                         |
 | `404`  | `urn:unihub:error:not-found`    | Not Found             | No account exists for the submitted email.             |
-| `422`  | `urn:unihub:error:validation`   | Unprocessable Content | Validation error (`email` is blank or invalid format). |
+| `422`  | `urn:unihub:error:validation`   | Unprocessable Content | Validation error (`email` is blank or invalid, or `purpose` is unsupported). |
 | `429`  | `urn:unihub:error:rate-limited` | Too Many Requests     | Rate limit exceeded (header `Retry-After` present).    |
 | `500`  | `urn:unihub:error:internal`     | Internal Server Error | Unexpected server error.                               |
+
+The shared operation also returns `409 Conflict` for `purpose=ACTIVATION` against an already-active account; that behavior belongs to the registration flow and is defined in the [registration and identity verification contract](user-registration-and-identity-verification.md#33-post-apiv1authotpresend).
 
 **Side Effects:**
 
 - Invalidates prior unconsumed `PASSWORD_RESET_OTP` tokens in `user_verification_tokens`.
 - Inserts new `user_verification_tokens` record with `token_type = 'PASSWORD_RESET_OTP'`, 15-minute TTL, and SHA-256 token hash.
 - Publishes `OtpRequestedEvent` (purpose: `PASSWORD_RESET`) to the Transactional Outbox.
+- No token or event side effect occurs when the account is inactive (generic `200 OK`) or when the request fails.
 
 ### 3.2. POST /api/v1/auth/password/reset
 
@@ -407,7 +412,7 @@ sequenceDiagram
 
     alt Flow 1: Forgot Password (Self-Service)
         User->>UI: Clicks "Forgot Password", enters email
-        UI->>API: POST /api/v1/auth/otp/resend { email }
+        UI->>API: POST /api/v1/auth/otp/resend { email, purpose: "PASSWORD_RESET" }
         API->>DB: Invalidate old OTPs & create PASSWORD_RESET_OTP
         API->>Worker: Publish OtpRequestedEvent (async email)
         API-->>UI: 200 OK "A verification code has been sent..."

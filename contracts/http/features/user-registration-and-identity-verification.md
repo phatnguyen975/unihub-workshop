@@ -1,8 +1,8 @@
 # API Contract: User Registration & Identity Verification
 
-> **Status:** APPROVED  
+> **Status:** DRAFT  
 > **Spec:** `specs/server/user-registration-and-identity-verification/SPEC.md`  
-> **Last revised:** 2026-09-05
+> **Last revised:** 2026-12-09 — Adds an explicit resend purpose so activation never requests a password-reset OTP.
 
 ## 1. Overview
 
@@ -10,7 +10,7 @@ This contract defines the three REST endpoints introduced by Feature 1.1 (`user-
 
 1. `POST /api/v1/auth/register` — self-registration for `STUDENT` accounts.
 2. `POST /api/v1/auth/activate` — OTP-based account activation (registration verification flow).
-3. `POST /api/v1/auth/otp/resend` — shared OTP resend (inactive accounts: `ACTIVATION_OTP`; active accounts: `PASSWORD_RESET_OTP`).
+3. `POST /api/v1/auth/otp/resend` — shared OTP resend with an optional explicit `purpose`. `purpose=ACTIVATION` issues only an activation OTP and rejects an already-active account; omitting `purpose` preserves the legacy state-derived behavior.
 
 ## 2. Global Standards Applied
 
@@ -236,10 +236,17 @@ _(Note: `data` is omitted per `@JsonInclude(NON_NULL)`. The user proceeds to the
 
 ### 3.3. POST /api/v1/auth/otp/resend
 
-**Description:** Shared OTP resend endpoint. Accepts an email address and checks the account state:
+**Description:** Shared OTP resend endpoint. Accepts an email address and an optional `purpose`. The explicit purpose keeps the registration and password-recovery flows from issuing each other's OTP type. When `purpose` is omitted, the endpoint derives the purpose from account state for backward compatibility.
 
-- If `user.is_active == false` (Registration flow): Invalidates prior unconsumed `ACTIVATION_OTP` tokens, creates a fresh `ACTIVATION_OTP`, and publishes `OtpRequestedEvent` (purpose: `ACTIVATION`).
-- If `user.is_active == true` (Forgot Password flow - Feature 1.4): Invalidates prior unconsumed `PASSWORD_RESET_OTP` tokens, creates a fresh `PASSWORD_RESET_OTP`, and publishes `OtpRequestedEvent` (purpose: `PASSWORD_RESET`).
+- **`purpose=ACTIVATION` (Registration flow):**
+  - If `user.is_active == false`: Invalidates prior unconsumed `ACTIVATION_OTP` tokens, creates a fresh `ACTIVATION_OTP`, and publishes `OtpRequestedEvent` (purpose: `ACTIVATION`).
+  - If `user.is_active == true`: Rejects with `409 Conflict` (`urn:unihub:error:conflict`, `"Account is already active."`). No OTP is issued. The client routes the user to sign-in.
+- **`purpose=PASSWORD_RESET` (Forgot Password flow - Feature 1.4):**
+  - If `user.is_active == true`: Invalidates prior unconsumed `PASSWORD_RESET_OTP` tokens, creates a fresh `PASSWORD_RESET_OTP`, and publishes `OtpRequestedEvent` (purpose: `PASSWORD_RESET`).
+  - If `user.is_active == false`: Returns the generic `200 OK` response without issuing or publishing an OTP. The account must be activated before password recovery; the response intentionally does not distinguish this state.
+- **`purpose` omitted (legacy behavior):**
+  - If `user.is_active == false`: Issues `ACTIVATION_OTP` as above.
+  - If `user.is_active == true`: Issues `PASSWORD_RESET_OTP` as above.
 - Invalidation is strictly scoped to the corresponding `token_type` to prevent cross-flow token collisions.
 
 **Required Role / Auth:** PUBLIC
@@ -258,13 +265,15 @@ _(Note: `data` is omitted per `@JsonInclude(NON_NULL)`. The user proceeds to the
 
 ```json
 {
-  "email": "student.alice@student.hcmus.edu.vn"
+  "email": "student.alice@student.hcmus.edu.vn",
+  "purpose": "ACTIVATION"
 }
 ```
 
 **Validation Rules:**
 
 - `email`: Required, non-blank string. Valid email format conforming to RFC 5321 (surrounding whitespace is trimmed automatically). Max 254 characters.
+- `purpose`: Optional string. When present, must be exactly `ACTIVATION` or `PASSWORD_RESET` (case-sensitive). Registration clients must send `ACTIVATION`; omitting the field preserves the legacy state-derived behavior.
 
 #### Response
 
@@ -285,12 +294,13 @@ _(Note: `data` is omitted per `@JsonInclude(NON_NULL)`. The user proceeds to the
 
 | Status | Error Type (`error.type`)                 | Title                  | Condition                                                                     |
 | :----: | :---------------------------------------- | :--------------------- | :---------------------------------------------------------------------------- |
-| `400`  | `urn:unihub:error:bad-request`            | Bad Request            | Malformed JSON syntax or unparseable HTTP payload.                            |
-| `404`  | `urn:unihub:error:not-found`              | Not Found              | No user account exists for the submitted email.                               |
-| `415`  | `urn:unihub:error:unsupported-media-type` | Unsupported Media Type | Request payload `Content-Type` is not supported (must be `application/json`). |
-| `422`  | `urn:unihub:error:validation`             | Unprocessable Content  | Missing or malformed email address.                                           |
-| `429`  | `urn:unihub:error:rate-limited`           | Too Many Requests      | Rate limit exceeded (preventing email spam/abuse).                            |
-| `500`  | `urn:unihub:error:internal`               | Internal Server Error  | Unexpected server error.                                                      |
+| `400`  | `urn:unihub:error:bad-request`            | Bad Request            | Malformed JSON syntax or unparseable HTTP payload.                                                          |
+| `404`  | `urn:unihub:error:not-found`              | Not Found              | No user account exists for the submitted email.                                                             |
+| `409`  | `urn:unihub:error:conflict`               | Conflict               | `purpose=ACTIVATION` and the account is already active. No OTP is issued.                                   |
+| `415`  | `urn:unihub:error:unsupported-media-type` | Unsupported Media Type | Request payload `Content-Type` is not supported (must be `application/json`).                               |
+| `422`  | `urn:unihub:error:validation`             | Unprocessable Content  | Missing or malformed email address, or an unknown `purpose` value.                                          |
+| `429`  | `urn:unihub:error:rate-limited`           | Too Many Requests      | Rate limit exceeded (preventing email spam/abuse).                                                          |
+| `500`  | `urn:unihub:error:internal`               | Internal Server Error  | Unexpected server error.                                                                                    |
 
 **Error Response Example (404 Not Found):**
 
@@ -311,11 +321,31 @@ _(Note: `data` is omitted per `@JsonInclude(NON_NULL)`. The user proceeds to the
 }
 ```
 
+**Error Response Example (409 Conflict — Activation requested for an active account):**
+
+```json
+{
+  "success": false,
+  "error": {
+    "type": "urn:unihub:error:conflict",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "Account is already active.",
+    "instance": "/api/v1/auth/otp/resend"
+  },
+  "metadata": {
+    "processedBy": "unihub-backend-1",
+    "traceId": "7f6f7c9b2d0b4d8c"
+  }
+}
+```
+
 #### Side Effects
 
-- Existing active `user_verification_tokens` rows for the user matching the target `token_type` have `used_at = now()`.
+- For an issued OTP, existing active `user_verification_tokens` rows for the user matching the target `token_type` have `used_at = now()`.
 - A new `user_verification_tokens` row is created with matching `token_type`, HMAC-SHA256 hashed OTP, and configurable TTL.
 - A new `OtpRequestedEvent` is published to the transactional outbox (`event_publication`) with the appropriate purpose (`ACTIVATION` or `PASSWORD_RESET`).
+- No token or event side effect occurs for `409 Conflict`, `404 Not Found`, or the inactive-account `purpose=PASSWORD_RESET` response.
 
 ## 4. Rate Limiting Behavior
 
