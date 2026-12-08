@@ -30,7 +30,7 @@ Out of scope:
 | Separate integration invocation    | `PASS`    | User requested API integration for `web-student-onboarding` before `web-access`.                                                               |
 | Contract amendment drafted         | `PASS`    | Phase A committed as `e775c2f` (2 contract files, +57/−22). Resend purpose, active-account `409` and legacy default defined.                    |
 | Approved contract revision         | `PASS`    | A3 approved 2026-12-09; both contract headers are `APPROVED` and record `Last revised: 2026-12-09`.                                             |
-| Backend support for amended resend | `BLOCKED` | `ResendOtpUseCaseImpl` always issues a `PASSWORD_RESET_OTP` for an active account. Needs the approved contract change and its own server gate. |
+| Backend support for amended resend | `PASS`    | Implemented in T4 as `0167d62`: explicit purpose, active-account `409`, inactive-account reset no-op, legacy default. Unit suite passed 2026-12-09. |
 | Integration plan approval          | `BLOCKED` | This document is `DRAFT`.                                                                                                                      |
 | Target environment                 | `PENDING` | `http://localhost` (Nginx in Docker, host port 80). Health, CORS and OTP retrieval must be confirmed before integrated acceptance.             |
 
@@ -57,16 +57,18 @@ Phase A drafting evidence: branch `feat/web-student-onboarding-integration`, com
 
 ### Phase B — Backend change (only after A3)
 
-- [ ] B1. Update `specs/server/user-registration-and-identity-verification/SPEC.md` FR-16..FR-20, business rules and Gherkin scenarios for the explicit purpose and active-account conflict.
-- [ ] B2. Update `specs/server/user-registration-and-identity-verification/tasks.md` with a new task for the resend-purpose change. Human approves spec and plan revisions.
-- [ ] B3. Implement the approved task with TDD:
+- [x] B1. Update `specs/server/user-registration-and-identity-verification/SPEC.md` FR-16..FR-20, business rules and Gherkin scenarios for the explicit purpose and active-account conflict.
+- [x] B2. Update `specs/server/user-registration-and-identity-verification/tasks.md` with a new task for the resend-purpose change. Human approves spec and plan revisions.
+- [x] B3. Implement the approved task with TDD:
   - `apps/backend/src/main/java/com/unihub/workshop/iam/presentation/dto/ResendOtpRequest.java`
   - `apps/backend/src/main/java/com/unihub/workshop/iam/application/ports/in/ResendOtpUseCase.java`
   - `apps/backend/src/main/java/com/unihub/workshop/iam/application/usecases/ResendOtpUseCaseImpl.java`
   - `apps/backend/src/main/java/com/unihub/workshop/iam/presentation/controllers/AuthController.java`
   - Matching tests under `apps/backend/src/test/java/...`
-- [ ] B4. Run targeted backend tests and `ModulithArchitectureTest`, then the server review/fix cycle required by the server workflow.
-- [ ] B5. Merge the backend change before integrated browser acceptance.
+- [x] B4. Run the targeted backend tests and the full backend unit suite, including `ModulithArchitectureTest`; both passed 2026-12-09. The server review/fix cycle is deferred at the user's direction until manual API and database verification feedback.
+- [ ] B5. Merge the backend change before integrated browser acceptance. Human verifies the branch locally first.
+
+Phase B evidence: branch `feat/web-student-onboarding-integration`, commits `902586a` (spec and task plan) and `0167d62` (implementation and unit tests).
 
 ### Phase C — Web integration
 
@@ -258,7 +260,7 @@ Directory-match data is not present in the register response and must not be inf
 
 - **Operations:** `POST /api/v1/auth/otp/resend` in `user-registration-and-identity-verification.md` §3.3 and `password-reset.md` §3.1.
 - **Requirement:** spec BR-005 and the [Integration Compatibility section](SPEC.md#integration-compatibility) require onboarding resend never to request or issue a password-reset OTP, and to route to sign-in when the account is already active.
-- **Current wire behavior:** the previous `APPROVED` contract derives purpose from `is_active`; an active account silently receives a `PASSWORD_RESET_OTP` with `200 OK`. The implemented backend still does this until Phase B.
+- **Current wire behavior:** the previous `APPROVED` contract derived purpose from `is_active`; an active account silently received a `PASSWORD_RESET_OTP` with `200 OK`. Phase B now honors the explicit purpose, while an omitted purpose keeps that legacy behavior.
 - **Impact:** without the amendment, the activation screen can claim "a new activation code was sent" while the email contains a reset code that cannot activate the account.
 - **Resolution:** Phase A above; the amended contract is `APPROVED` (2026-12-09, `e775c2f`). Phase B implements it on the same branch.
 - **Owner:** contract workflow, then server workflow for implementation.
