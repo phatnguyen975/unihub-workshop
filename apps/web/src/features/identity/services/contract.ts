@@ -23,9 +23,11 @@ export type Fault =
   | "unknownReset";
 export class AccessError extends Error {
   kind: Fault;
-  constructor(kind: Fault) {
+  retryAfterSeconds?: number;
+  constructor(kind: Fault, retryAfterSeconds?: number) {
     super(kind);
     this.kind = kind;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 export interface IdentityService {

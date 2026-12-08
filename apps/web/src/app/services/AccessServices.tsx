@@ -2,17 +2,20 @@ import { AccessFeedback } from "../providers/AccessFeedback";
 import { useState, lazy, Suspense } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccessController, IdentityProvider } from "@/features/identity";
-import { createMockIdentity } from "@/features/identity/data/mock/index";
+import { readRuntimeConfig } from "../config/runtime";
+import { createAccessComposition } from "./composition";
 import type { PropsWithChildren } from "react";
 const ReviewTools = import.meta.env.DEV
   ? lazy(() => import("../review/ReviewTools"))
   : null;
 export function AccessServices({ children }: PropsWithChildren) {
   const query = useQueryClient();
-  const [service] = useState(() => createMockIdentity());
+  const [composition] = useState(() =>
+    createAccessComposition(readRuntimeConfig()),
+  );
   const [controller] = useState(
     () =>
-      new AccessController(service, () => {
+      new AccessController(composition.service, () => {
         void query.cancelQueries();
         query.removeQueries();
       }),
@@ -23,7 +26,7 @@ export function AccessServices({ children }: PropsWithChildren) {
       {children}
       {ReviewTools && (
         <Suspense fallback={null}>
-          <ReviewTools service={service} controller={controller} />
+          <ReviewTools service={composition.mock} controller={controller} />
         </Suspense>
       )}
     </IdentityProvider>
