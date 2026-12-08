@@ -10,7 +10,8 @@ This plan delivers the three REST endpoints for Feature 1.1 as three sequential 
 
 - **T1** builds the student self-registration capability end-to-end: refactors the OTP domain/persistence model to `UserVerificationToken` mapped to PostgreSQL table `user_verification_tokens` with `token_type = 'ACTIVATION_OTP'`, implements Argon2 password hashing, configurable OTP TTL (default: 15 minutes), identity linking to active `student_directory` records, and publishes `OtpRequestedEvent` to the transactional outbox (`event_publication`) externalized to RabbitMQ (worker-side email delivery is decoupled and out of scope).
 - **T2** delivers the account activation endpoint (`POST /api/v1/auth/activate`), verifying the 6-digit OTP scoped to `ACTIVATION_OTP`, marking `used_at = now()`, activating the user (`is_active = true`), and returning uniform error responses.
-- **T3** delivers the shared OTP resend endpoint (`POST /api/v1/auth/otp/resend`), dynamically checking `is_active` to issue `ACTIVATION_OTP` (for inactive accounts) or leaving active flow blank with comments (for active accounts, deferred to Feature 1.4), scoping token invalidation, and returning `404 Not Found` when the account does not exist.
+- **T3** delivers the shared OTP resend endpoint (`POST /api/v1/auth/otp/resend`), dynamically checking `is_active` to issue `ACTIVATION_OTP` (for inactive accounts) or `PASSWORD_RESET_OTP` (for active accounts), scoping token invalidation, and returning `404 Not Found` when the account does not exist.
+- **T4** adds the approved explicit resend `purpose` (`ACTIVATION | PASSWORD_RESET`) so the registration flow never requests a password-reset OTP, returns `409 Conflict` for `ACTIVATION` on an already-active account, and treats `PASSWORD_RESET` on an inactive account as a generic no-op `200 OK`, while omitting `purpose` preserves the legacy state-derived behavior.
 
 ## Architecture Decisions for This Plan
 
@@ -119,15 +120,40 @@ This plan delivers the three REST endpoints for Feature 1.1 as three sequential 
     - `apps/backend/src/test/java/com/unihub/workshop/iam/presentation/controllers/AuthControllerResendOtpTest.java`
   - **Acceptance Criteria:**
     - `POST /api/v1/auth/otp/resend` for inactive account (`is_active = false`) → `200 OK` (`"A verification code has been sent to your email."`), prior `ACTIVATION_OTP` tokens marked `used_at = now()`, new `ACTIVATION_OTP` token created with `used_at = NULL` and fresh `expires_at`, new `OtpRequestedEvent` (purpose: `ACTIVATION`) published. _(FR-16, FR-17; SPEC Scenario 8)_
-    - `POST /api/v1/auth/otp/resend` for active account (`is_active = true`) → Flow left blank with comment for Feature 1.4. _(FR-16, FR-18; SPEC Scenario 9)_
+    - `POST /api/v1/auth/otp/resend` for active account (`is_active = true`) → `200 OK`, prior `PASSWORD_RESET_OTP` tokens marked `used_at = now()`, new `PASSWORD_RESET_OTP` token created, new `OtpRequestedEvent` (purpose: `PASSWORD_RESET`) published. _(FR-16, FR-18; SPEC Scenario 9)_
     - `POST /api/v1/auth/otp/resend` for non-existent email → `404 Not Found` (`urn:unihub:error:not-found`, detail: `"No account found for this email."`). _(FR-19; SPEC Scenario 10)_
     - `POST /api/v1/auth/otp/resend` with invalid email format → `422 Unprocessable Content` (`urn:unihub:error:validation`). _(FR-20)_
 
+### Phase 4: Explicit Resend Purpose
+
+- [x] **T4 — Explicit OTP resend purpose with active-account conflict and cross-flow isolation**
+  - **Size:** S
+  - **Depends on:** T1, T2, T3
+  - **Layers touched:** Application, Presentation
+  - **Files (modified):**
+    - `apps/backend/src/main/java/com/unihub/workshop/iam/presentation/dto/ResendOtpRequest.java`
+    - `apps/backend/src/main/java/com/unihub/workshop/iam/application/ports/in/ResendOtpUseCase.java`
+    - `apps/backend/src/main/java/com/unihub/workshop/iam/application/usecases/ResendOtpUseCaseImpl.java`
+    - `apps/backend/src/main/java/com/unihub/workshop/iam/presentation/controllers/AuthController.java`
+  - **Test files:**
+    - `apps/backend/src/test/java/com/unihub/workshop/iam/application/usecases/ResendOtpUseCaseImplTest.java`
+    - `apps/backend/src/test/java/com/unihub/workshop/iam/presentation/controllers/AuthControllerResendOtpTest.java`
+  - **Acceptance Criteria:**
+    - `POST /api/v1/auth/otp/resend` with `purpose=ACTIVATION` and inactive account → `200 OK`, invalidates `ACTIVATION_OTP` tokens only, creates a new `ACTIVATION_OTP`, publishes `OtpRequestedEvent` (purpose: `ACTIVATION`). _(FR-16, FR-17; SPEC Scenario 8)_
+    - `POST /api/v1/auth/otp/resend` with `purpose=ACTIVATION` and active account → `409 Conflict` (`urn:unihub:error:conflict`, detail `"Account is already active."`), with no token invalidated/created and no event published. _(FR-17; SPEC Scenario 11)_
+    - `POST /api/v1/auth/otp/resend` with `purpose=PASSWORD_RESET` and active account → `200 OK`, invalidates `PASSWORD_RESET_OTP` tokens only, creates a new `PASSWORD_RESET_OTP`, publishes `OtpRequestedEvent` (purpose: `PASSWORD_RESET`). _(FR-18; SPEC Scenario 9)_
+    - `POST /api/v1/auth/otp/resend` with `purpose=PASSWORD_RESET` and inactive account → generic `200 OK` with no token invalidated/created and no event published. _(FR-18; SPEC Scenario 12)_
+    - `POST /api/v1/auth/otp/resend` without `purpose` → legacy state-derived behavior (inactive → activation OTP, active → password-reset OTP). _(FR-18a; SPEC Scenario 8/9)_
+    - `POST /api/v1/auth/otp/resend` with an unsupported `purpose`, a missing or malformed email → `422 Unprocessable Content` (`urn:unihub:error:validation`); unknown email → `404 Not Found`. _(FR-19, FR-20; SPEC Scenario 13)_
+    - An `ACTIVATION` request never invalidates or creates a `PASSWORD_RESET_OTP`, and vice versa. _(BR-12)_
+
 #### Checkpoint: Feature Complete
 
-- [x] All three tasks (T1, T2, T3) are completed.
+- [x] Tasks T1, T2 and T3 are completed.
+- [x] T4 is completed with its targeted tests passing.
 - [x] Targeted tests for all modified classes in `iam` pass in isolation (`./gradlew test --tests ...`).
-- [x] Ready for `$server-review user-registration-and-identity-verification`.
+- [x] Full backend unit suite and `ModulithArchitectureTest` pass (`./gradlew test`, 2026-12-09).
+- [ ] Server review and human verification pending; manual API and database checks are performed by the human.
 
 ## Risks and Mitigations
 
