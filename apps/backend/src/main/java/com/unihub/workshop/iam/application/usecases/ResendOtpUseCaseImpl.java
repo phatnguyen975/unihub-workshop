@@ -37,45 +37,42 @@ public class ResendOtpUseCaseImpl implements ResendOtpUseCase {
                 new NotFoundException("No account found for this email.")
             );
 
+        String resolvedPurpose = resolvePurpose(purpose, user);
+        if (resolvedPurpose != null) {
+            issueOtp(user, resolvedPurpose);
+        }
+    }
+
+    /**
+     * Resolves the effective OTP purpose. Returns {@code null} when the
+     * request must be a silent no-op (password reset for an inactive account).
+     */
+    private String resolvePurpose(String purpose, User user) {
         if (OtpRequestedEvent.PURPOSE_ACTIVATION.equals(purpose)) {
             if (user.isActive()) {
                 throw new ConflictException("Account is already active.");
             }
-            issueOtp(
-                user,
-                UserVerificationToken.TYPE_ACTIVATION_OTP,
-                OtpRequestedEvent.PURPOSE_ACTIVATION
-            );
-            return;
+            return OtpRequestedEvent.PURPOSE_ACTIVATION;
         }
 
         if (OtpRequestedEvent.PURPOSE_PASSWORD_RESET.equals(purpose)) {
-            if (user.isActive()) {
-                issueOtp(
-                    user,
-                    UserVerificationToken.TYPE_PASSWORD_RESET_OTP,
-                    OtpRequestedEvent.PURPOSE_PASSWORD_RESET
-                );
-            }
-            return;
+            return user.isActive()
+                ? OtpRequestedEvent.PURPOSE_PASSWORD_RESET
+                : null;
         }
 
-        if (user.isActive()) {
-            issueOtp(
-                user,
-                UserVerificationToken.TYPE_PASSWORD_RESET_OTP,
-                OtpRequestedEvent.PURPOSE_PASSWORD_RESET
-            );
-        } else {
-            issueOtp(
-                user,
-                UserVerificationToken.TYPE_ACTIVATION_OTP,
-                OtpRequestedEvent.PURPOSE_ACTIVATION
-            );
-        }
+        return user.isActive()
+            ? OtpRequestedEvent.PURPOSE_PASSWORD_RESET
+            : OtpRequestedEvent.PURPOSE_ACTIVATION;
     }
 
-    private void issueOtp(User user, String tokenType, String purpose) {
+    private void issueOtp(User user, String purpose) {
+        String tokenType = OtpRequestedEvent.PURPOSE_PASSWORD_RESET.equals(
+            purpose
+        )
+            ? UserVerificationToken.TYPE_PASSWORD_RESET_OTP
+            : UserVerificationToken.TYPE_ACTIVATION_OTP;
+
         userVerificationTokenRepository.invalidateActiveTokens(
             user.id(),
             tokenType
