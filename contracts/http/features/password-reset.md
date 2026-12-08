@@ -1,8 +1,8 @@
 # API Contract: Password Reset
 
-> **Status:** DRAFT  
+> **Status:** APPROVED  
 > **Spec Reference:** `specs/server/password-reset/SPEC.md`  
-> **Last Revised:** 2026-12-09 — Resend endpoint synchronized with the explicit `purpose` amendment (pending approval)
+> **Last Revised:** 2026-12-09 — Resend endpoint synchronized with the explicit `purpose` amendment
 
 ## 1. Overview
 

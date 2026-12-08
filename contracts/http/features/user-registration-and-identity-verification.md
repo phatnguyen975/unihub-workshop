@@ -1,6 +1,6 @@
 # API Contract: User Registration & Identity Verification
 
-> **Status:** DRAFT  
+> **Status:** APPROVED  
 > **Spec:** `specs/server/user-registration-and-identity-verification/SPEC.md`  
 > **Last revised:** 2026-12-09 — Adds an explicit resend purpose so activation never requests a password-reset OTP.
 
