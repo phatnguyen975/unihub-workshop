@@ -3,24 +3,25 @@
 > **Platform:** Web  
 > **Mode:** `INTEGRATION`  
 > **Status:** `APPROVED`  
-> **Revision:** 1  
+> **Revision:** 2  
 > **Mock Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-01 (Web / `MOCK`); see [verification](verification.md#acceptance-record)  
-> **Contract Source and Revision:** [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md), `APPROVED` revision dated 2026-12-09 (`e775c2f`) adding the explicit resend `purpose` (A3 approved 2026-12-09).  
-> **Approval:** Human approved revision 1 on 2026-12-09 for the Phase C web adapter implementation. Acceptance remains a separate decision.
+> **Contract Sources:** [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md) (`APPROVED` 2026-12-09, `e775c2f`), [`authentication-and-session-management`](../../../../contracts/http/features/authentication-and-session-management.md), [`password-reset`](../../../../contracts/http/features/password-reset.md), [`user-profile-management`](../../../../contracts/http/features/user-profile-management.md), [`active-session-management`](../../../../contracts/http/features/active-session-management.md), all `APPROVED`.  
+> **Approval:** Human approved revision 1 on 2026-12-09 for the Phase C web adapter implementation. Revision 2 expands the same branch, at the user's explicit request of 2026-12-09, to integrate the complete IAM module and all completed web IAM features; target-environment and human acceptance remain separate decisions.
 
 ## Scope and Prerequisites
 
-This plan integrates only the onboarding mutations of `web-student-onboarding`:
+This plan integrates the complete web IAM surface on one branch:
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/activate`
-- `POST /api/v1/auth/otp/resend` with the amended activation purpose
+- Onboarding mutations: `POST /api/v1/auth/register`, `POST /api/v1/auth/activate`, `POST /api/v1/auth/otp/resend` with the explicit `ACTIVATION` purpose.
+- Access and session: `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/password/temporary`, plus session storage/restore.
+- Account recovery: `POST /api/v1/auth/otp/resend` with `PASSWORD_RESET`, `POST /api/v1/auth/password/reset`.
+- Account settings: `GET/PATCH /api/v1/users/me`, `POST /api/v1/users/me/avatar`, `POST /api/v1/users/me/password`, `GET/DELETE /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}`.
 
 Out of scope:
 
-- `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout` and session storage. `web-access` stays on its accepted `MOCK` adapter; its integration needs a separate invocation and plan.
-- `web-account-recovery`, `web-account-settings`, directory eligibility enforcement, workshop booking, email delivery, backend/worker/infra implementation, and any UI redesign.
-- Changing the accepted onboarding UI, route structure or copy beyond what the wire mapping requires.
+- Directory eligibility enforcement, workshop booking, email delivery, backend/worker/infra implementation, and any UI redesign.
+- Changing the accepted web UI, route structure or copy beyond what the wire mapping requires.
+- Automated browser/E2E, real OTP delivery and database checks; the agreed policy is unit/component checks on web, with manual target-environment testing by the user.
 
 ### Readiness
 
@@ -76,16 +77,23 @@ Cleanup check (2026-12-09): no unused overload or call site remains from the old
 
 - [x] C1. Human approves this `integration-plan.md` revision against the approved contract revision. Approved 2026-12-09.
 - [x] C2. Implement `SOI-T01` through `SOI-T04`.
-  - `app/config/runtime.ts` validates the public base URL and defaults the adapter to `mock`.
-  - `shared/transport/http.ts` provides the non-retrying JSON transport, envelope/problem parsing and retry hints.
-  - `features/identity/data/http/` provides the private DTOs, status/body mapper, adapter and factory.
-  - `app/services/composition.ts` composes HTTP onboarding with the accepted mock access service; `AccessServices.tsx` selects it from runtime configuration.
+  - `app/config/runtime.ts` validates the public base URL; `VITE_API_BASE_URL` is the only runtime setting (no per-feature adapter flag).
+  - `shared/transport/http.ts` provides the non-retrying transport (GET/POST/PATCH/DELETE/multipart), envelope/problem parsing and retry hints.
+  - `features/identity/data/http/` provides the private DTOs, mappers, adapters and factory.
+  - `app/services/composition.ts` composes the real IAM services; `AccessServices.tsx` uses the deterministic mock only under the `test` mode and `DEV` review tools.
   - Automated checks: `npm run lint`, `npm run typecheck`, `npm test` (246 tests), `npm run build` and `npm run format:check` pass on 2026-12-09.
+- [x] C2b. Extend the same adapter to the complete IAM module (revision 2):
+  - `data/http/sessionStore.ts` persists only access/refresh tokens and the public identity in session storage.
+  - `data/http/api.ts` adds bearer auth with single-flight refresh-once-on-401; mutations opt out of replay.
+  - `data/http/identityService.ts`, `recoveryService.ts` and `settingsService.ts` implement access, password recovery and account settings.
+  - `composition.ts` wires one transport/store across all IAM capabilities; the mock is now test/dev scaffolding only.
+  - Added `apps/web/.env.example` (`VITE_API_BASE_URL=http://localhost`); no real environment file is committed.
+  - Automated checks: `npm run verify` passes with 282 tests and a production build on 2026-12-09.
 - [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). Not run in this session: the agreed policy runs unit/component checks only, and target-environment health plus real OTP retrieval are human checks.
 - [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded; browser, target, visual and human checks remain pending.
 - [ ] C5. Human decides `INTEGRATION` acceptance; record the separate delivery row.
 
-Phase C code evidence: adapter slices implemented on `feat/web-student-onboarding-integration`; login, session, restore/logout and account recovery still use the accepted MOCK service. No live endpoint is configured by default.
+Phase C code evidence: adapter slices implemented on `feat/web-student-onboarding-integration`; revision 2 replaces the mock runtime composition with HTTP for the full IAM module and keeps the mock only for tests and development review controls.
 
 ### Phase D — Git delivery
 
@@ -155,30 +163,35 @@ Directory-match data is not present in the register response and must not be inf
 
 ### Planned files
 
-| File                                                            | Responsibility                                                                                                                                    |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/src/app/config/runtime.ts`                            | Read and validate `VITE_API_BASE_URL` and `VITE_ONBOARDING_ADAPTER` (`mock` default, `http` opt-in). Fail fast on an invalid configured base URL. |
-| `apps/web/src/shared/transport/http.ts`                         | Fetch wrapper: timeout/abort, success envelope parsing, RFC 7807 mapping, correlation ID, rate-limit hints.                                       |
-| `apps/web/src/features/identity/data/http/onboarding.dto.ts`    | Private register/activate/resend request and response wire types.                                                                                 |
-| `apps/web/src/features/identity/data/http/onboarding.mapper.ts` | Status/body → typed `Fault`/result; envelope parsing.                                                                                             |
-| `apps/web/src/features/identity/data/http/onboardingService.ts` | Implements `StudentRegistrationService` and `StudentActivationService` over the transport.                                                        |
-| `apps/web/src/features/identity/data/http/index.ts`             | Adapter factory entrypoint consumed by app composition.                                                                                           |
-| `apps/web/src/app/services/composition.ts`                      | Compose HTTP onboarding with the accepted mock access service and keep the mock reference for `ReviewTools`.                                      |
-| `apps/web/src/app/services/AccessServices.tsx`                  | Select the composed adapter from runtime configuration; keep the mock reference for `ReviewTools`.                                                |
+| File                                                              | Responsibility                                                                                                                                       |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/app/config/runtime.ts`                              | Read and validate the single public `VITE_API_BASE_URL`. Fail fast when missing or invalid.                                                          |
+| `apps/web/src/shared/transport/http.ts`                           | Fetch wrapper: GET/POST/PATCH/DELETE/multipart, timeout/abort, success envelope parsing, RFC 7807 mapping, correlation ID, rate-limit hints.          |
+| `apps/web/src/features/identity/data/http/wire.ts`                | Private IAM wire parsing (auth payload, identity, problem type).                                                                                     |
+| `apps/web/src/features/identity/data/http/sessionStore.ts`        | Session-only token/identity persistence and the logout lock flag.                                                                                    |
+| `apps/web/src/features/identity/data/http/api.ts`                 | Bearer auth and single-flight refresh-once-on-401; explicit opt-out for non-replayable mutations.                                                    |
+| `apps/web/src/features/identity/data/http/onboardingService.ts`   | Implements `StudentRegistrationService` and `StudentActivationService` over the transport.                                                           |
+| `apps/web/src/features/identity/data/http/identityService.ts`     | Login, temporary-password replacement, restore and logout.                                                                                           |
+| `apps/web/src/features/identity/data/http/recoveryService.ts`     | Password-reset OTP request/resend and reset.                                                                                                         |
+| `apps/web/src/features/identity/data/http/settingsService.ts`     | Profile, avatar upload, password change, active sessions.                                                                                            |
+| `apps/web/src/features/identity/data/http/index.ts`               | Adapter factory entrypoint consumed by app composition.                                                                                              |
+| `apps/web/src/app/services/composition.ts`                        | Compose the real IAM services; keep the deterministic mock factory for tests and `DEV` review tools.                                                |
+| `apps/web/src/app/services/AccessServices.tsx`                    | Use the real composition in runtime, the mock composition only in `test` mode; keep the mock reference for `ReviewTools`.                            |
+| `apps/web/.env.example`                                           | Document `VITE_API_BASE_URL=http://localhost`; copied to an ignored `.env` for local runs.                                                          |
 
 ### Environment
 
 - Base URL: `http://localhost` (Nginx in Docker, host port 80). The checked-in `infra/docker-compose.yml` publishes `80:80`; do not hardcode `8080`.
-- Enable integrated onboarding with public configuration `VITE_ONBOARDING_ADAPTER=http` and `VITE_API_BASE_URL=http://localhost`; omit both or set the adapter to `mock` for the accepted mock baseline. Do not commit a real environment file.
+- Copy `apps/web/.env.example` to `apps/web/.env` and set `VITE_API_BASE_URL`; there is no adapter flag. Do not commit a real environment file.
 - CORS: backend allows `http://localhost:[*]`, so the Vite dev origin is covered. Confirm the same for the production-preview origin used in acceptance.
 - OTP retrieval for local testing: Mailpit at `http://localhost:8025` when workers run, the backend dev OTP log, or a read-only database query. These are test aids only; never add secrets, OTPs or tokens to the repository.
 - No credentials, tokens or environment files are committed. `VITE_*` values are public configuration, not secret storage.
 
 ### Mock/live isolation
 
-- Default remains `MOCK`; CI and existing regression suites must not require a backend.
-- `http` mode is opt-in through public configuration.
-- The production build must not silently fall back to a live endpoint when configuration is missing.
+- Runtime composition is always HTTP; only the `test` mode and the `DEV` review controls use the deterministic mock fixture.
+- CI and existing regression suites must not require a backend; Vitest runs under `test` mode with the mock fixture.
+- The production build must not silently fall back to a live endpoint when configuration is missing; it fails fast instead.
 - Development review controls remain `DEV`-only and never reach the production bundle.
 
 ## Ordered Tasks and Dependencies
@@ -276,11 +289,10 @@ Directory-match data is not present in the register response and must not be inf
 - **Resolution:** Phase A above; the amended contract is `APPROVED` (2026-12-09, `e775c2f`). Phase B implements it on the same branch.
 - **Owner:** contract workflow, then server workflow for implementation.
 
-### G2 — Sign-in remains mock (accepted scope decision)
+### G2 — Sign-in integration (resolved by revision 2)
 
-- Activation success offers sign-in, but `POST /api/v1/auth/login` belongs to `web-access`, which stays on its accepted MOCK adapter in this scope.
-- Consequence: the integrated journey ends at activation. A real backend account cannot sign in through the web UI until `web-access` is separately integrated.
-- This is an explicit scope decision, not a defect of `web-student-onboarding`. Record it in the integration verification and do not claim a real end-to-end sign-in.
+- Revision 1 left `POST /api/v1/auth/login` on the accepted MOCK adapter. Revision 2 integrates login, refresh, logout, temporary-password replacement, session restore and account settings on the same branch at the user's request.
+- Consequence: the integrated journey now continues through real sign-in and the authenticated IAM screens. This is still not acceptance; target-environment and human checks remain pending.
 
 ### G3 — Contract revision identity
 
@@ -289,6 +301,43 @@ Directory-match data is not present in the register response and must not be inf
 ### G4 — Development OTP logging
 
 - `ResendOtpUseCaseImpl` logs the OTP in development (existing TODO to remove before production). It is a backend concern, not a client contract change. Use it only as a local test aid and flag it for the server owner; do not depend on it in production acceptance.
+
+## Revision 2 — Full IAM Integration
+
+Revision 2 supersedes the revision-1 mode-selection acceptance in `SOI-T04` and the revision-1 out-of-scope list. The runtime no longer has a per-feature adapter flag.
+
+### Integrated endpoints
+
+| Capability        | Endpoints                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Onboarding        | `POST /api/v1/auth/register`, `POST /api/v1/auth/activate`, `POST /api/v1/auth/otp/resend` (`purpose: ACTIVATION`)          |
+| Access and session| `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/password/temporary`  |
+| Account recovery  | `POST /api/v1/auth/otp/resend` (`purpose: PASSWORD_RESET`), `POST /api/v1/auth/password/reset`                              |
+| Account settings  | `GET/PATCH /api/v1/users/me`, `POST /api/v1/users/me/avatar`, `POST /api/v1/users/me/password`                              |
+| Active sessions   | `GET/DELETE /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}`                                                      |
+
+### Client behavior
+
+- One shared transport and one `SessionStore` serve every IAM capability. Tokens and the public identity live in session storage; passwords and OTPs are never persisted.
+- Authenticated calls attach `Authorization: Bearer`; a single-flight refresh runs on the first `401`. Only the request that triggered it is replayed, and password change opts out of replay.
+- A `403` login with `urn:unihub:error:temporary-password` enters the temporary-password state; `POST /api/v1/auth/password/temporary` issues the real session.
+- Refresh `401` clears the session and returns to anonymous; an unavailable refresh keeps the pending session and reports `restore-unavailable` instead of silently signing out.
+- Logout failure keeps the local session locked and reports `logout-unconfirmed`.
+- Password reset with `PASSWORD_RESET` uses the shared resend endpoint; reset success clears any local session.
+- Avatar upload sends `multipart/form-data`; the previous blob-URL mock was removed from the runtime path.
+- `429` uses `X-RateLimit-Retry-After`, then `Retry-After`, else the contract fallback. Mutations are never replayed automatically.
+- `apps/web/.env.example` contains only `VITE_API_BASE_URL=http://localhost`. No real `.env` is committed.
+
+### Revision 2 checks
+
+| Check              | Command                                               | Actual result                                                   |
+| ------------------ | ----------------------------------------------------- | --------------------------------------------------------------- |
+| Transport + config | `npx vitest run src/shared/transport/http.test.ts src/app/config/runtime.test.ts` | PASS; GET/PATCH/DELETE/multipart, no retry, base-URL validation |
+| Access HTTP        | `npx vitest run src/features/identity/data/http/identityService.test.ts` | PASS; login, temporary password, restore, refresh failure, logout |
+| Recovery HTTP      | `npx vitest run src/features/identity/data/http/recoveryService.test.ts` | PASS; purpose, reset body, status mapping, lost response          |
+| Settings HTTP      | `npx vitest run src/features/identity/data/http/settingsService.test.ts` | PASS; profile, avatar, password, sessions, revoke                |
+| Composition        | `npx vitest run src/app/services/composition.test.ts` | PASS; real composition, no eager request, mock only via factory   |
+| Full web checks    | `npm run verify`                                      | PASS; lint, typecheck, 282 tests, production build                |
 
 ## Acceptance and Evidence
 

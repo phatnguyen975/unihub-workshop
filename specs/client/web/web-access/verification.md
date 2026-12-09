@@ -224,3 +224,33 @@ Scoped technical review: sizing/menu and public/private navigation behavior reta
 ### Acceptance-Stage Verification
 
 The code identity above is unchanged from the latest reviewed implementation. Fresh acceptance-stage `npm run verify` passed lint, TypeScript, 53 unit/component tests and the standard build. `npm run test:e2e -- --workers=2` passed all 76 Chromium browser tests in 2.0 minutes, including both configured projects and their bilingual/theme/viewport/accessibility matrices. No test was skipped or weakened. `git diff --check` and changed-document link checks passed. Previous visual/UI evidence remains applicable to that same code identity. The canonical catalog and task completion record use this exact acceptance decision; Git publication does not establish a further approval or merge.
+
+## INTEGRATION — Web Access HTTP
+
+> **Mode / scope:** Web / `INTEGRATION` / access and session surface of IAM<br>
+> **Contracts:** [`authentication-and-session-management`](../../../../contracts/http/features/authentication-and-session-management.md), [`password-reset`](../../../../contracts/http/features/password-reset.md) (temporary password)<br>
+> **Status:** adapter and unit/component checks pass; target-environment, browser and human checks remain pending.
+
+The MOCK acceptance records above are unchanged and apply only to Web / `MOCK`. This section adds separate integration evidence.
+
+### Implemented behavior
+
+- `POST /api/v1/auth/login` stores the access token, refresh token and public identity in session storage (see `data/http/sessionStore.ts`).
+- `403` with `urn:unihub:error:temporary-password` enters the temporary-password state; `POST /api/v1/auth/password/temporary` replaces the password and stores the issued session.
+- `POST /api/v1/auth/refresh` restores a reloaded session. Refresh `401` clears the session; an unreachable refresh keeps it and shows `restore-unavailable` rather than silently signing out.
+- Authenticated calls attach `Authorization: Bearer`. A single-flight refresh runs on the first `401` and only the failed request is replayed.
+- `POST /api/v1/auth/logout` clears the local session on `200`/`204`/`401`. An unreachable logout keeps the lock and reports `logout-unconfirmed`.
+- Passwords and tokens are never written to logs, URLs or persistent storage; only session storage holds the short-lived tokens.
+- The runtime uses HTTP only. The deterministic mock accounts listed above are now test/dev fixtures, not the runtime identity provider.
+
+### Checks
+
+| Check               | Command or action                                                        | Actual result                                                               |
+| ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Access HTTP adapter | `npx vitest run src/features/identity/data/http/identityService.test.ts` | PASS, 12 tests: login, temporary password, status mapping, restore, logout   |
+| Authorized API      | `npx vitest run src/features/identity/data/http/api.test.ts`             | PASS, 5 tests: bearer, single-flight refresh, replay, opt-out, session clear |
+| Full web checks     | `npm run verify`                                                         | PASS, lint, typecheck, Vitest suite and production build                     |
+| Target environment  | Login/refresh/logout against `http://localhost`                          | NOT RUN; human manual test                                                  |
+| Browser journeys    | Role login, reload, expiry, logout                                       | NOT RUN per the agreed unit-only policy                                     |
+
+Human acceptance of this integration remains a separate decision.
