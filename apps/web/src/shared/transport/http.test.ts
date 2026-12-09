@@ -212,6 +212,70 @@ describe("HTTP transport", () => {
     expect(result.kind).toBe("response");
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
+
+  it("sends GET without a body or JSON content type", async () => {
+    const fetchImpl = fetchReturning(
+      reply(200, JSON.stringify({ success: true, data: { id: "u1" } })),
+    );
+    const transport = createHttpTransport({
+      baseUrl: "http://localhost",
+      fetch: fetchImpl,
+    });
+
+    await transport.get("/api/v1/users/me", {
+      headers: { Authorization: "Bearer access-1" },
+    });
+
+    const [, init] = (
+      fetchImpl as unknown as { mock: { calls: [string, RequestInit][] } }
+    ).mock.calls[0];
+    expect(init.method).toBe("GET");
+    expect(init.body).toBeUndefined();
+    const headers = new Headers(init.headers);
+    expect(headers.get("Content-Type")).toBeNull();
+    expect(headers.get("Authorization")).toBe("Bearer access-1");
+  });
+
+  it("sends PATCH and DELETE with the expected methods", async () => {
+    const fetchImpl = fetchReturning(reply(204, ""));
+    const transport = createHttpTransport({
+      baseUrl: "http://localhost",
+      fetch: fetchImpl,
+    });
+
+    await transport.patch("/api/v1/users/me", { fullName: "Alice" });
+    await transport.delete("/api/v1/auth/sessions/s1");
+
+    const calls = (
+      fetchImpl as unknown as { mock: { calls: [string, RequestInit][] } }
+    ).mock.calls;
+    expect(calls[0][1].method).toBe("PATCH");
+    expect(calls[0][1].body).toBe(JSON.stringify({ fullName: "Alice" }));
+    expect(calls[1][1].method).toBe("DELETE");
+    expect(calls[1][1].body).toBeUndefined();
+  });
+
+  it("sends multipart form data without overriding its content type", async () => {
+    const fetchImpl = fetchReturning(
+      reply(200, JSON.stringify({ success: true })),
+    );
+    const transport = createHttpTransport({
+      baseUrl: "http://localhost",
+      fetch: fetchImpl,
+    });
+    const form = new FormData();
+    form.append("file", new File(["avatar"], "avatar.png"));
+
+    await transport.postForm("/api/v1/users/me/avatar", form);
+
+    const [, init] = (
+      fetchImpl as unknown as { mock: { calls: [string, RequestInit][] } }
+    ).mock.calls[0];
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe(form);
+    const headers = new Headers(init.headers);
+    expect(headers.get("Content-Type")).toBeNull();
+  });
 });
 
 describe("envelope parsers", () => {

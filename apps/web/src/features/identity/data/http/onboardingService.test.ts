@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
-  JsonTransport,
+  HttpTransport,
   TransportResult,
 } from "../../../../shared/transport/http";
 import { AccessError } from "../../services/contract";
@@ -36,7 +36,7 @@ function failure(status: number, retryAfterSeconds: number | null = null) {
 
 function transportFor(result: TransportResult) {
   const post = vi.fn(async () => result);
-  return { transport: { post } as JsonTransport, post };
+  return { transport: { post } as unknown as HttpTransport, post };
 }
 
 describe("HTTP onboarding service", () => {
@@ -94,7 +94,9 @@ describe("HTTP onboarding service", () => {
     const post = vi.fn(
       () => new Promise<TransportResult>((done) => (resolve = done)),
     );
-    const service = createHttpOnboardingService({ post } as JsonTransport);
+    const service = createHttpOnboardingService({
+      post,
+    } as unknown as HttpTransport);
 
     const pending = service.registerStudent(
       "Alice",
@@ -117,7 +119,9 @@ describe("HTTP onboarding service", () => {
     const post = vi.fn(
       () => new Promise<TransportResult>((done) => (resolve = done)),
     );
-    const service = createHttpOnboardingService({ post } as JsonTransport);
+    const service = createHttpOnboardingService({
+      post,
+    } as unknown as HttpTransport);
     let current = true;
 
     const pending = service.activateStudent(

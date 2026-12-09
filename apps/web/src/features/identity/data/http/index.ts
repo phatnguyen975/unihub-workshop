@@ -1,13 +1,50 @@
-import type { JsonTransport } from "../../../../shared/transport/http";
-import {
-  createHttpOnboardingService,
-  type OnboardingService,
-} from "./onboardingService";
+import { createHttpTransport } from "../../../../shared/transport/http";
+import type {
+  AccountRecoveryService,
+  IdentityService,
+  StudentActivationService,
+  StudentRegistrationService,
+} from "../../services/contract";
+import type { AccountSettingsService } from "../../services/settingsService";
+import { createAuthorizedApi } from "./api";
+import { createHttpIdentityService } from "./identityService";
+import { createHttpOnboardingService } from "./onboardingService";
+import { createHttpRecoveryService } from "./recoveryService";
+import { createSessionStore, type SessionStore } from "./sessionStore";
+import { createHttpSettingsService } from "./settingsService";
 
-export function createHttpOnboarding(
-  transport: JsonTransport,
-): OnboardingService {
-  return createHttpOnboardingService(transport);
+export interface HttpAccessComposition {
+  service: IdentityService &
+    StudentRegistrationService &
+    StudentActivationService &
+    AccountRecoveryService;
+  settings: AccountSettingsService;
+  store: SessionStore;
+}
+
+/**
+ * Builds the complete real IAM client for one application instance.
+ *
+ * Every IAM capability shares one transport and one session store, so login,
+ * onboarding, recovery and account settings all speak to the same backend.
+ */
+export function createHttpAccess(baseUrl: string): HttpAccessComposition {
+  const transport = createHttpTransport({ baseUrl });
+  const store = createSessionStore();
+  const api = createAuthorizedApi(transport, store);
+
+  const service = Object.assign(
+    createHttpIdentityService(api, store),
+    createHttpOnboardingService(transport),
+    createHttpRecoveryService(api),
+  );
+
+  return {
+    service,
+    settings: createHttpSettingsService(api),
+    store,
+  };
 }
 
 export type { OnboardingService } from "./onboardingService";
+export type { SessionStore } from "./sessionStore";

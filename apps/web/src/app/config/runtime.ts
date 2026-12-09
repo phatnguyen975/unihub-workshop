@@ -1,54 +1,29 @@
-export type OnboardingAdapter = "mock" | "http";
-
 export interface RuntimeEnvironment {
   VITE_API_BASE_URL?: string;
-  VITE_ONBOARDING_ADAPTER?: string;
   [key: string]: unknown;
 }
 
 export interface RuntimeConfig {
-  onboardingAdapter: OnboardingAdapter;
-  apiBaseUrl: string | null;
+  apiBaseUrl: string;
 }
 
-const supportedAdapters: readonly OnboardingAdapter[] = ["mock", "http"];
-
 /**
- * Reads validated public runtime configuration.
+ * Reads the validated public API origin.
  *
- * MOCK remains the default so the standard build and CI never need a backend.
- * HTTP mode is opt-in and fails fast when the base URL is missing or invalid;
- * the application never silently falls back to a live endpoint.
+ * The web client always talks to the real backend; there is no per-feature
+ * adapter switch. `VITE_API_BASE_URL` is the only runtime setting and fails
+ * fast when it is missing or not an absolute http(s) origin.
  */
 export function readRuntimeConfig(
   env: RuntimeEnvironment = import.meta.env,
 ): RuntimeConfig {
-  const configuredAdapter = (env.VITE_ONBOARDING_ADAPTER ?? "")
-    .trim()
-    .toLowerCase();
-  const onboardingAdapter =
-    configuredAdapter === "" ? "mock" : configuredAdapter;
-
-  if (!isOnboardingAdapter(onboardingAdapter))
+  const configured = (env.VITE_API_BASE_URL ?? "").trim();
+  if (configured === "")
     throw new Error(
-      `Unsupported VITE_ONBOARDING_ADAPTER "${configuredAdapter}". Expected "mock" or "http".`,
+      "VITE_API_BASE_URL is required. Copy apps/web/.env.example to apps/web/.env and set the API origin, for example http://localhost.",
     );
 
-  const configuredBase = (env.VITE_API_BASE_URL ?? "").trim();
-  if (configuredBase === "") {
-    if (onboardingAdapter === "http")
-      throw new Error(
-        "VITE_API_BASE_URL is required when VITE_ONBOARDING_ADAPTER is http.",
-      );
-    return { onboardingAdapter, apiBaseUrl: null };
-  }
-
-  const apiBaseUrl = normalizeBaseUrl(configuredBase);
-  return { onboardingAdapter, apiBaseUrl };
-}
-
-function isOnboardingAdapter(value: string): value is OnboardingAdapter {
-  return supportedAdapters.some((adapter) => adapter === value);
+  return { apiBaseUrl: normalizeBaseUrl(configured) };
 }
 
 function normalizeBaseUrl(value: string): string {

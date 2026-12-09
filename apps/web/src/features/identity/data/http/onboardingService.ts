@@ -3,7 +3,7 @@ import {
   type StudentActivationService,
   type StudentRegistrationService,
 } from "../../services/contract";
-import type { JsonTransport } from "../../../../shared/transport/http";
+import type { HttpTransport } from "../../../../shared/transport/http";
 import {
   mapActivationResult,
   mapRegistrationResult,
@@ -31,7 +31,7 @@ export interface OnboardingService
  * never persists a password or OTP.
  */
 export function createHttpOnboardingService(
-  transport: JsonTransport,
+  transport: HttpTransport,
 ): OnboardingService {
   const inFlight = new Set<string>();
 

@@ -1,6 +1,13 @@
 export { AccessController } from "./services/controller";
 export { IdentityProvider } from "./services/context";
 export { useAccess } from "./services/useAccess";
+export type {
+  AccountRecoveryService,
+  IdentityService,
+  StudentActivationService,
+  StudentRegistrationService,
+} from "./services/contract";
+export type { AccountSettingsService } from "./services/settingsService";
 export { AccessForm } from "./ui/AccessForm";
 export { AccountRecoveryForm } from "./ui/AccountRecoveryForm";
 export { AccountSettingsPanel } from "./ui/AccountSettingsPanel";

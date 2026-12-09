@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
 import { useAccess } from "../services/useAccess";
-import { accountSettingsService } from "../services/settingsService";
 import {
   SettingsServiceError,
   validateAvatarFile,
@@ -19,6 +18,7 @@ export function AccountSettingsPanel() {
   const { t } = useLocale();
   const navigate = useNavigate();
   const { state, controller } = useAccess();
+  const settings = controller.settings;
   const identity = state.kind === "authenticated" ? state.identity : null;
 
   const [tab, setTab] = useState<TabId>("profile");
@@ -59,13 +59,21 @@ export function AccountSettingsPanel() {
     text: string;
   } | null>(null);
 
+  const handleSettingsError = (err: unknown) => {
+    if (err instanceof SettingsServiceError && err.code === "SESSION_EXPIRED") {
+      controller.expireSession();
+      return;
+    }
+    setBanner({ type: "error", text: t("settingsGenericError") });
+  };
+
   useEffect(() => {
-    if (!identity) return;
+    if (!identity || !settings) return;
     let active = true;
     void (async () => {
       const [p, s] = await Promise.all([
-        accountSettingsService.getProfile(identity),
-        accountSettingsService.listSessions(identity, sessionLimit),
+        settings.getProfile(identity),
+        settings.listSessions(identity, sessionLimit),
       ]);
       if (!active) return;
       setProfile(p);
@@ -73,13 +81,23 @@ export function AccountSettingsPanel() {
       setPhoneNumber(p.phoneNumber ?? "");
       setSessions(s.items);
       setHasMoreSessions(s.hasMore);
-    })();
+    })().catch((err) => {
+      if (!active) return;
+      if (
+        err instanceof SettingsServiceError &&
+        err.code === "SESSION_EXPIRED"
+      ) {
+        controller.expireSession();
+        return;
+      }
+      setBanner({ type: "error", text: t("settingsGenericError") });
+    });
     return () => {
       active = false;
     };
-  }, [identity, sessionLimit]);
+  }, [identity, settings, sessionLimit, t, controller]);
 
-  if (!identity || !profile) {
+  if (!identity || !profile || !settings) {
     return null;
   }
 
@@ -107,12 +125,14 @@ export function AccountSettingsPanel() {
     setProfileErrors({});
     setBusy(true);
     try {
-      const updated = await accountSettingsService.updateProfile(identity, {
+      const updated = await settings.updateProfile(identity, {
         fullName: check.fullName,
         phoneNumber: check.phoneNumber,
       });
       setProfile(updated);
       setBanner({ type: "success", text: t("settingsProfileSaved") });
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setBusy(false);
     }
@@ -130,10 +150,11 @@ export function AccountSettingsPanel() {
     setProfileErrors((prev) => ({ ...prev, avatar: undefined }));
     setBusy(true);
     try {
-      const url = URL.createObjectURL(file);
-      const updated = await accountSettingsService.uploadAvatar(identity, url);
+      const updated = await settings.uploadAvatar(identity, file);
       setProfile(updated);
       setBanner({ type: "success", text: t("settingsAvatarSaved") });
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setBusy(false);
     }
@@ -165,14 +186,11 @@ export function AccountSettingsPanel() {
     setPwErrors({});
     setBusy(true);
     try {
-      await accountSettingsService.changePassword(identity, currentPassword);
+      await settings.changePassword(identity, currentPassword, newPassword);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      const refreshed = await accountSettingsService.listSessions(
-        identity,
-        sessionLimit,
-      );
+      const refreshed = await settings.listSessions(identity, sessionLimit);
       setSessions(refreshed.items);
       setHasMoreSessions(refreshed.hasMore);
       setBanner({ type: "success", text: t("settingsPasswordSaved") });
@@ -183,7 +201,7 @@ export function AccountSettingsPanel() {
       ) {
         setPwErrors({ currentPassword: t("settingsWrongCurrentPassword") });
       } else {
-        setBanner({ type: "error", text: t("settingsGenericError") });
+        handleSettingsError(err);
       }
     } finally {
       setBusy(false);
@@ -204,7 +222,7 @@ export function AccountSettingsPanel() {
     setBanner(null);
     try {
       if (pendingRevoke.type === "single") {
-        const res = await accountSettingsService.revokeSession(
+        const res = await settings.revokeSession(
           identity,
           pendingRevoke.session.id,
         );
@@ -215,15 +233,14 @@ export function AccountSettingsPanel() {
         }
         setBanner({ type: "success", text: t("settingsSessionRevoked") });
       } else {
-        await accountSettingsService.revokeAllOtherSessions(identity);
+        await settings.revokeAllOtherSessions(identity);
         setBanner({ type: "success", text: t("settingsAllOtherRevoked") });
       }
-      const refreshed = await accountSettingsService.listSessions(
-        identity,
-        sessionLimit,
-      );
+      const refreshed = await settings.listSessions(identity, sessionLimit);
       setSessions(refreshed.items);
       setHasMoreSessions(refreshed.hasMore);
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setPendingRevoke(null);
       setBusy(false);

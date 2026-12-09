@@ -2,58 +2,27 @@ import { describe, expect, it } from "vitest";
 import { readRuntimeConfig } from "./runtime";
 
 describe("runtime configuration", () => {
-  it("defaults to the mock adapter without a live endpoint", () => {
-    expect(readRuntimeConfig({})).toEqual({
-      onboardingAdapter: "mock",
-      apiBaseUrl: null,
-    });
-  });
-
-  it("keeps an explicit mock adapter and validates an optional base URL", () => {
+  it("accepts an absolute base URL", () => {
     expect(
-      readRuntimeConfig({
-        VITE_ONBOARDING_ADAPTER: " MOCK ",
-        VITE_API_BASE_URL: "http://localhost:8080/",
-      }),
-    ).toEqual({
-      onboardingAdapter: "mock",
-      apiBaseUrl: "http://localhost:8080",
-    });
+      readRuntimeConfig({ VITE_API_BASE_URL: "http://localhost/" }),
+    ).toEqual({ apiBaseUrl: "http://localhost" });
   });
 
-  it("accepts http mode with an absolute base URL", () => {
-    expect(
-      readRuntimeConfig({
-        VITE_ONBOARDING_ADAPTER: "http",
-        VITE_API_BASE_URL: "http://localhost",
-      }),
-    ).toEqual({
-      onboardingAdapter: "http",
-      apiBaseUrl: "http://localhost",
-    });
-  });
-
-  it("fails fast when http mode has no base URL", () => {
-    expect(() =>
-      readRuntimeConfig({ VITE_ONBOARDING_ADAPTER: "http" }),
-    ).toThrow(/VITE_API_BASE_URL is required/);
+  it("fails fast when the API origin is missing", () => {
+    expect(() => readRuntimeConfig({})).toThrow(
+      /VITE_API_BASE_URL is required/,
+    );
+    expect(() => readRuntimeConfig({ VITE_API_BASE_URL: "  " })).toThrow(
+      /VITE_API_BASE_URL is required/,
+    );
   });
 
   it.each(["not a url", "localhost:8080", "ftp://localhost", "/api"])(
     "rejects the invalid base URL %s",
     (value) => {
-      expect(() =>
-        readRuntimeConfig({
-          VITE_ONBOARDING_ADAPTER: "http",
-          VITE_API_BASE_URL: value,
-        }),
-      ).toThrow(/VITE_API_BASE_URL/);
+      expect(() => readRuntimeConfig({ VITE_API_BASE_URL: value })).toThrow(
+        /VITE_API_BASE_URL/,
+      );
     },
   );
-
-  it("rejects an unsupported adapter instead of falling back", () => {
-    expect(() =>
-      readRuntimeConfig({ VITE_ONBOARDING_ADAPTER: "live" }),
-    ).toThrow(/Unsupported VITE_ONBOARDING_ADAPTER/);
-  });
 });

@@ -6,6 +6,7 @@ import {
   type StudentActivationService,
   type StudentRegistrationService,
 } from "./contract";
+import type { AccountSettingsService } from "./settingsService";
 export class AccessController {
   private state: AccessState = { kind: "restoring" };
   private listeners = new Set<() => void>();
@@ -16,15 +17,18 @@ export class AccessController {
     StudentActivationService &
     AccountRecoveryService;
   private clearPrivate: () => void;
+  readonly settings: AccountSettingsService | null;
   constructor(
     service: IdentityService &
       StudentRegistrationService &
       StudentActivationService &
       AccountRecoveryService,
     clearPrivate: () => void,
+    settings: AccountSettingsService | null = null,
   ) {
     this.service = service;
     this.clearPrivate = clearPrivate;
+    this.settings = settings;
   }
   async registerStudent(
     name: string,
@@ -125,6 +129,12 @@ export class AccessController {
     this.service.clear();
     this.clearPrivate();
     this.set({ kind: "anonymous", message: "localRemoved" });
+  };
+  expireSession = () => {
+    this.cancel();
+    this.service.clear();
+    this.clearPrivate();
+    this.set({ kind: "anonymous", message: "expired" });
   };
   async login(email: string, password: string) {
     const version = ++this.generation;
