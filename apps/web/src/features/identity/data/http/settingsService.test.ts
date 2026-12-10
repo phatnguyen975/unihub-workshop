@@ -149,6 +149,7 @@ describe("HTTP account settings", () => {
     const page = await service.listSessions(identity, 10);
 
     expect(page.hasMore).toBe(true);
+    expect(page.nextCursor).toBe("next");
     expect(page.items[0]).toMatchObject({
       id: "session-1",
       deviceInfo: "Chrome on Windows",
@@ -156,6 +157,33 @@ describe("HTTP account settings", () => {
     });
     const [url] = fetch.mock.calls[0] as unknown as [string];
     expect(url).toBe("http://localhost/api/v1/auth/sessions?size=10");
+  });
+
+  it("requests the next page with the opaque cursor", async () => {
+    const { service, fetch } = makeService([
+      response(200, {
+        success: true,
+        data: { items: [], cursor: { hasMore: false, nextCursor: null } },
+      }),
+    ]);
+
+    const page = await service.listSessions(identity, 10, "next-cursor");
+
+    expect(page.nextCursor).toBeNull();
+    const [url] = fetch.mock.calls[0] as unknown as [string];
+    expect(url).toBe(
+      "http://localhost/api/v1/auth/sessions?size=10&cursor=next-cursor",
+    );
+  });
+
+  it("rejects a profile with an unknown role", async () => {
+    const { service } = makeService([
+      response(200, profileBody({ role: "ADMIN" })),
+    ]);
+
+    await expect(service.getProfile(identity)).rejects.toMatchObject({
+      code: "UNAVAILABLE",
+    });
   });
 
   it("revokes a specific session and all other sessions", async () => {

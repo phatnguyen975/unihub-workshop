@@ -96,12 +96,29 @@ export function createHttpIdentityService(
         store.clear();
         return;
       }
-      const result = await api.request(
-        "POST",
-        logoutPath,
-        { refreshToken: active.refreshToken },
-        { auth: true },
-      );
+      const send = (refreshToken: string) =>
+        api.request(
+          "POST",
+          logoutPath,
+          { refreshToken },
+          { auth: true, retryOn401: false },
+        );
+
+      let result = await send(active.refreshToken);
+      if (
+        result.kind === "response" &&
+        result.response.status === 401 &&
+        store.refreshToken() &&
+        current()
+      ) {
+        // The refresh token rotates, so logout must use the newly issued one
+        // instead of replaying the stale token from before the refresh.
+        const outcome = await api.refresh();
+        if (outcome === "unavailable") throw new AccessError("unavailable");
+        const rotated = store.read();
+        if (outcome === "ok" && rotated)
+          result = await send(rotated.refreshToken);
+      }
       if (result.kind !== "response") throw new AccessError("unavailable");
 
       const { status } = result.response;

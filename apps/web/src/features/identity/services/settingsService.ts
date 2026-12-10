@@ -49,7 +49,11 @@ export interface AccountSettingsService {
     currentPassword: string,
     newPassword: string,
   ): Promise<void>;
-  listSessions(identity: Identity, limit?: number): Promise<SessionPage>;
+  listSessions(
+    identity: Identity,
+    limit?: number,
+    cursor?: string | null,
+  ): Promise<SessionPage>;
   revokeSession(
     identity: Identity,
     sessionId: string,
@@ -133,14 +137,19 @@ export class MockAccountSettingsService implements AccountSettingsService {
     );
   }
 
-  async listSessions(identity: Identity, limit?: number): Promise<SessionPage> {
+  async listSessions(
+    identity: Identity,
+    limit?: number,
+    cursor?: string | null,
+  ): Promise<SessionPage> {
     this.ensureUser(identity);
     const all = this.sessions.get(identity.email) ?? [];
     const count = limit ?? this.pageSize;
-    return {
-      items: all.slice(0, count).map((s) => ({ ...s })),
-      hasMore: count < all.length,
-    };
+    const offset = cursor ? Number.parseInt(cursor, 10) || 0 : 0;
+    const items = all.slice(offset, offset + count).map((s) => ({ ...s }));
+    const next = offset + items.length;
+    const hasMore = next < all.length;
+    return { items, hasMore, nextCursor: hasMore ? String(next) : null };
   }
 
   async revokeSession(

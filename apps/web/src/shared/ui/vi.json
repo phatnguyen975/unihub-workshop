@@ -159,6 +159,7 @@
   "settingsRoleLabel": "Vai trò",
   "settingsFullNameLabel": "Họ và tên",
   "settingsFullNameRequired": "Vui lòng nhập họ và tên.",
+  "settingsFullNameTooLong": "Họ và tên không được vượt quá 200 ký tự.",
   "settingsPhoneLabel": "Số điện thoại (tùy chọn)",
   "settingsPhoneInvalid": "Số điện thoại không hợp lệ.",
   "settingsSaveProfile": "Lưu hồ sơ",

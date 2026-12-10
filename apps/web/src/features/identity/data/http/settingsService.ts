@@ -1,7 +1,6 @@
 import {
   SettingsServiceError,
   type ActiveSession,
-  type SessionPage,
   type UserProfile,
 } from "../../model/settings";
 import type { AccountSettingsService } from "../../services/settingsService";
@@ -62,12 +61,14 @@ export function createHttpSettingsService(
       throw unavailable();
     },
 
-    async listSessions(_identity, limit) {
+    async listSessions(_identity, limit, cursor) {
       void _identity;
       const size = limit && limit > 0 ? Math.min(limit, 100) : 20;
+      const query = new URLSearchParams({ size: String(size) });
+      if (cursor) query.set("cursor", cursor);
       const result = await api.request(
         "GET",
-        `${sessionsPath}?size=${size}`,
+        `${sessionsPath}?${query.toString()}`,
         undefined,
         { auth: true },
       );
@@ -79,8 +80,12 @@ export function createHttpSettingsService(
       const items = Array.isArray(data?.items)
         ? data.items.map(toSession).filter(isSession)
         : [];
-      const cursor = isRecord(data?.cursor) ? data.cursor : null;
-      return { items, hasMore: cursor?.hasMore === true } as SessionPage;
+      const pageCursor = isRecord(data?.cursor) ? data.cursor : null;
+      return {
+        items,
+        hasMore: pageCursor?.hasMore === true,
+        nextCursor: readString(pageCursor?.nextCursor),
+      };
     },
 
     async revokeSession(_identity, sessionId) {
@@ -124,11 +129,11 @@ function readProfile(result: TransportResult): UserProfile {
   const email = readString(data.email);
   const fullName = readString(data.fullName);
   const role = readString(data.role);
-  if (!email || !fullName || !role) throw unavailable();
+  if (!email || !fullName || !isRole(role)) throw unavailable();
 
   return {
     email,
-    role: role as UserProfile["role"],
+    role,
     fullName,
     phoneNumber: readString(data.phoneNumber),
     avatarUrl: readString(data.avatarUrl),
@@ -151,6 +156,12 @@ function toSession(value: unknown): ActiveSession | null {
 
 function isSession(value: ActiveSession | null): value is ActiveSession {
   return value !== null;
+}
+
+const roles = ["STUDENT", "ORGANIZER", "STAFF"] as const;
+
+function isRole(value: string | null): value is UserProfile["role"] {
+  return value !== null && (roles as readonly string[]).includes(value);
 }
 
 function readJwtSid(token: string | null): string | null {

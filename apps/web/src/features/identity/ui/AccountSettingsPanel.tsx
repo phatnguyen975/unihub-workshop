@@ -14,6 +14,8 @@ import {
 
 type TabId = "profile" | "security" | "sessions";
 
+const SESSIONS_PAGE_SIZE = 2;
+
 export function AccountSettingsPanel() {
   const { t } = useLocale();
   const navigate = useNavigate();
@@ -47,7 +49,8 @@ export function AccountSettingsPanel() {
 
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [hasMoreSessions, setHasMoreSessions] = useState(false);
-  const [sessionLimit, setSessionLimit] = useState(2);
+  const [sessionCursor, setSessionCursor] = useState<string | null>(null);
+  const [loadVersion, setLoadVersion] = useState(0);
   const [pendingRevoke, setPendingRevoke] = useState<
     { type: "single"; session: ActiveSession } | { type: "all" } | null
   >(null);
@@ -71,34 +74,72 @@ export function AccountSettingsPanel() {
     if (!identity || !settings) return;
     let active = true;
     void (async () => {
-      const [p, s] = await Promise.all([
+      const [profileResult, sessionsResult] = await Promise.allSettled([
         settings.getProfile(identity),
-        settings.listSessions(identity, sessionLimit),
+        settings.listSessions(identity, SESSIONS_PAGE_SIZE),
       ]);
       if (!active) return;
-      setProfile(p);
-      setFullName(p.fullName);
-      setPhoneNumber(p.phoneNumber ?? "");
-      setSessions(s.items);
-      setHasMoreSessions(s.hasMore);
-    })().catch((err) => {
-      if (!active) return;
-      if (
-        err instanceof SettingsServiceError &&
-        err.code === "SESSION_EXPIRED"
-      ) {
+
+      let failed = false;
+      if (profileResult.status === "fulfilled") {
+        const p = profileResult.value;
+        setProfile(p);
+        setFullName(p.fullName);
+        setPhoneNumber(p.phoneNumber ?? "");
+      } else if (isSessionExpired(profileResult.reason)) {
         controller.expireSession();
         return;
+      } else {
+        failed = true;
       }
-      setBanner({ type: "error", text: t("settingsGenericError") });
-    });
+
+      if (sessionsResult.status === "fulfilled") {
+        const page = sessionsResult.value;
+        setSessions(page.items);
+        setHasMoreSessions(page.hasMore);
+        setSessionCursor(page.nextCursor);
+      } else if (isSessionExpired(sessionsResult.reason)) {
+        controller.expireSession();
+        return;
+      } else {
+        failed = true;
+      }
+
+      if (failed) setBanner({ type: "error", text: t("settingsGenericError") });
+    })();
     return () => {
       active = false;
     };
-  }, [identity, settings, sessionLimit, t, controller]);
+  }, [identity, settings, loadVersion, t, controller]);
 
-  if (!identity || !profile || !settings) {
+  if (!identity || !settings) {
     return null;
+  }
+
+  if (!profile) {
+    return (
+      <div className="account-settings-page">
+        {banner && (
+          <div
+            className={`settings-banner ${banner.type === "success" ? "is-success" : "is-error"}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span>{banner.text}</span>{" "}
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={() => {
+                setBanner(null);
+                setLoadVersion((value) => value + 1);
+              }}
+            >
+              {t("retry")}
+            </button>
+          </div>
+        )}
+      </div>
+    );
   }
 
   const initials = (profile.fullName || "U")
@@ -130,6 +171,7 @@ export function AccountSettingsPanel() {
         phoneNumber: check.phoneNumber,
       });
       setProfile(updated);
+      controller.updateIdentityName(updated.fullName);
       setBanner({ type: "success", text: t("settingsProfileSaved") });
     } catch (err) {
       handleSettingsError(err);
@@ -190,9 +232,7 @@ export function AccountSettingsPanel() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      const refreshed = await settings.listSessions(identity, sessionLimit);
-      setSessions(refreshed.items);
-      setHasMoreSessions(refreshed.hasMore);
+      await refreshSessions();
       setBanner({ type: "success", text: t("settingsPasswordSaved") });
     } catch (err) {
       if (
@@ -203,6 +243,39 @@ export function AccountSettingsPanel() {
       } else {
         handleSettingsError(err);
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const refreshSessions = async () => {
+    const page = await settings.listSessions(identity, SESSIONS_PAGE_SIZE);
+    setSessions(page.items);
+    setHasMoreSessions(page.hasMore);
+    setSessionCursor(page.nextCursor);
+  };
+
+  const loadMoreSessions = async () => {
+    if (busy || !sessionCursor) return;
+    setBusy(true);
+    setBanner(null);
+    try {
+      const page = await settings.listSessions(
+        identity,
+        SESSIONS_PAGE_SIZE,
+        sessionCursor,
+      );
+      setSessions((previous) => {
+        const seen = new Set(previous.map((session) => session.id));
+        return [
+          ...previous,
+          ...page.items.filter((session) => !seen.has(session.id)),
+        ];
+      });
+      setHasMoreSessions(page.hasMore);
+      setSessionCursor(page.nextCursor);
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setBusy(false);
     }
@@ -236,9 +309,7 @@ export function AccountSettingsPanel() {
         await settings.revokeAllOtherSessions(identity);
         setBanner({ type: "success", text: t("settingsAllOtherRevoked") });
       }
-      const refreshed = await settings.listSessions(identity, sessionLimit);
-      setSessions(refreshed.items);
-      setHasMoreSessions(refreshed.hasMore);
+      await refreshSessions();
     } catch (err) {
       handleSettingsError(err);
     } finally {
@@ -329,7 +400,7 @@ export function AccountSettingsPanel() {
                   <input
                     id="settings-avatar-input"
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
                     className="sr-only"
                     onChange={handleAvatarChange}
                   />
@@ -610,7 +681,8 @@ export function AccountSettingsPanel() {
                   <button
                     type="button"
                     className="btn-outline"
-                    onClick={() => setSessionLimit((c) => c + 2)}
+                    disabled={busy}
+                    onClick={() => void loadMoreSessions()}
                   >
                     {t("settingsLoadMore")}
                   </button>
@@ -644,5 +716,11 @@ export function AccountSettingsPanel() {
         </div>
       </dialog>
     </div>
+  );
+}
+
+function isSessionExpired(error: unknown) {
+  return (
+    error instanceof SettingsServiceError && error.code === "SESSION_EXPIRED"
   );
 }

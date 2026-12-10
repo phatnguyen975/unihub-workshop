@@ -177,6 +177,52 @@ describe("HTTP identity service", () => {
     expect(store.read()).toBeNull();
   });
 
+  it("logs out with the rotated refresh token after an expired access token", async () => {
+    const { service, store, fetch } = makeService([
+      response(200, authBody()),
+      response(401),
+      response(200, {
+        success: true,
+        data: {
+          accessToken: "access-2",
+          refreshToken: "refresh-2",
+          tokenType: "Bearer",
+          expiresIn: 3600,
+        },
+      }),
+      response(204),
+    ]);
+    await service.login("student@university.edu", "StrongPass1!", () => true);
+
+    await service.logout(() => true);
+
+    const calls = (
+      fetch as unknown as { mock: { calls: [string, RequestInit][] } }
+    ).mock.calls;
+    const logoutCalls = calls.filter(([url]) =>
+      url.endsWith("/api/v1/auth/logout"),
+    );
+    expect(logoutCalls).toHaveLength(2);
+    expect(JSON.parse(String(logoutCalls[1][1].body))).toEqual({
+      refreshToken: "refresh-2",
+    });
+    expect(store.read()).toBeNull();
+  });
+
+  it("keeps the session when logout cannot refresh an expired access token", async () => {
+    const { service, store } = makeService([
+      response(200, authBody()),
+      response(401),
+      response(503),
+    ]);
+    await service.login("student@university.edu", "StrongPass1!", () => true);
+
+    await expect(service.logout(() => true)).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+    expect(store.read()).not.toBeNull();
+  });
+
   it("keeps the session locked when logout cannot be confirmed", async () => {
     const { service, store } = makeService([
       response(200, authBody()),

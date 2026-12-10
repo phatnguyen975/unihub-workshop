@@ -1,17 +1,5 @@
 import type { Identity, Role } from "../../model/access";
 
-export interface AuthUserDto {
-  id?: unknown;
-  email?: unknown;
-  fullName?: unknown;
-  role?: unknown;
-  organizationId?: unknown;
-  phoneNumber?: unknown;
-  avatarUrl?: unknown;
-  lastLoginAt?: unknown;
-  studentRecordId?: unknown;
-}
-
 export interface AuthPayload {
   accessToken: string;
   refreshToken: string;
@@ -36,10 +24,6 @@ export function parseAuthPayload(data: unknown): AuthPayload | null {
     expiresIn,
     user: isRecord(data.user) ? toIdentity(data.user) : null,
   };
-}
-
-export function parseIdentity(data: unknown): Identity | null {
-  return isRecord(data) ? toIdentity(data) : null;
 }
 
 function toIdentity(user: Record<string, unknown>): Identity | null {

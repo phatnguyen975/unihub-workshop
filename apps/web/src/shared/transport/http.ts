@@ -34,8 +34,6 @@ export interface RequestOptions {
   headers?: Record<string, string>;
 }
 
-export type PostOptions = RequestOptions;
-
 export interface HttpTransport {
   request(
     method: HttpMethod,
@@ -46,7 +44,7 @@ export interface HttpTransport {
   post(
     path: string,
     body: unknown,
-    options?: PostOptions,
+    options?: RequestOptions,
   ): Promise<TransportResult>;
   get(path: string, options?: RequestOptions): Promise<TransportResult>;
   patch(
@@ -61,12 +59,6 @@ export interface HttpTransport {
     options?: RequestOptions,
   ): Promise<TransportResult>;
 }
-
-/**
- * Backwards-compatible name for callers that only use JSON mutations.
- * The transport still never retries by itself.
- */
-export type JsonTransport = HttpTransport;
 
 export interface TransportConfig {
   baseUrl: string;

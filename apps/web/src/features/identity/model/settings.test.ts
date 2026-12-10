@@ -13,10 +13,15 @@ describe("account settings validation", () => {
     expect(validateProfileInput("Nguyen Linh", "+84901234567").valid).toBe(
       true,
     );
+    expect(validateProfileInput("x".repeat(201), "").errors.fullName).toBe(
+      "settingsFullNameTooLong",
+    );
+    expect(validateProfileInput("x".repeat(200), "").valid).toBe(true);
   });
 
   it("validates avatar file type and size", () => {
     expect(validateAvatarFile({ type: "image/png", size: 1024 })).toBeNull();
+    expect(validateAvatarFile({ type: "image/jpg", size: 1024 })).toBeNull();
     expect(validateAvatarFile({ type: "application/pdf", size: 1024 })).toBe(
       "settingsAvatarInvalid",
     );

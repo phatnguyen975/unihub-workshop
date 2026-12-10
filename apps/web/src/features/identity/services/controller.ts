@@ -6,7 +6,9 @@ import {
   type StudentActivationService,
   type StudentRegistrationService,
 } from "./contract";
+import type { Identity } from "../model/access";
 import type { AccountSettingsService } from "./settingsService";
+
 export class AccessController {
   private state: AccessState = { kind: "restoring" };
   private listeners = new Set<() => void>();
@@ -186,16 +188,23 @@ export class AccessController {
     this.set({ kind: "restoring" });
     this.restoration = this.service
       .restore(() => version === this.generation)
-      .then((identity) => {
-        if (version === this.generation)
-          this.set(
-            identity
-              ? { kind: "authenticated", identity }
-              : {
-                  kind: "anonymous",
-                  message: hadSession ? "expired" : undefined,
-                },
-          );
+      .then(async (identity) => {
+        if (version !== this.generation) return;
+        if (!identity) {
+          this.set({
+            kind: "anonymous",
+            message: hadSession ? "expired" : undefined,
+          });
+          return;
+        }
+        const profile = await this.loadProfile(identity);
+        if (version !== this.generation) return;
+        this.set({
+          kind: "authenticated",
+          identity: profile
+            ? { ...identity, name: profile.fullName }
+            : identity,
+        });
       })
       .catch(() => {
         if (version === this.generation)
@@ -206,6 +215,22 @@ export class AccessController {
       });
     return this.restoration;
   };
+  updateIdentityName = (name: string) => {
+    if (this.state.kind !== "authenticated") return;
+    this.set({
+      kind: "authenticated",
+      identity: { ...this.state.identity, name },
+      message: this.state.message,
+    });
+  };
+  private async loadProfile(identity: Identity) {
+    if (!this.settings) return null;
+    try {
+      return await this.settings.getProfile(identity);
+    } catch {
+      return null;
+    }
+  }
   logout = async () => {
     const version = ++this.generation;
     this.service.lock();
