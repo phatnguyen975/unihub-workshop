@@ -75,7 +75,7 @@ export function StudentRegistrationForm() {
         </div>
       )}
       {recoveryEmail && (
-        <div className="recovery-actions">
+        <div className="recovery-actions compact">
           <Link to={"/verify-email" + suffix} state={{ email: recoveryEmail }}>
             {t("continueVerification")}
           </Link>

@@ -111,22 +111,24 @@ export function StudentActivationForm() {
   if (activated)
     return (
       <AuthLayout>
-        <div className="success-mark" aria-hidden="true">
-          ✓
+        <div className="auth-result">
+          <div className="success-mark" aria-hidden="true">
+            ✓
+          </div>
+          <h1 id="page-title" tabIndex={-1} ref={heading} className="sr-only">
+            {t("activationSuccessTitle")}
+          </h1>
+          <p className="result-text">
+            {t(
+              feedback === "active"
+                ? "activationAlreadyActive"
+                : "activationSuccessText",
+            )}
+          </p>
+          <Link className="btn wide" to={"/login" + suffix}>
+            {t("continueToSignIn")}
+          </Link>
         </div>
-        <h1 id="page-title" tabIndex={-1} ref={heading}>
-          {t("activationSuccessTitle")}
-        </h1>
-        <p className="subtitle">
-          {t(
-            feedback === "active"
-              ? "activationAlreadyActive"
-              : "activationSuccessText",
-          )}
-        </p>
-        <Link className="btn wide" to={"/login" + suffix}>
-          {t("continueToSignIn")}
-        </Link>
       </AuthLayout>
     );
 
@@ -147,7 +149,7 @@ export function StudentActivationForm() {
           <div className="form-links" />
           <button className="btn wide">{t("continue")}</button>
         </form>
-        <Link className="back-link" to={"/login" + suffix}>
+        <Link className="back-link form-back-link" to={"/login" + suffix}>
           {t("backLogin")}
         </Link>
       </AuthLayout>
@@ -200,44 +202,42 @@ export function StudentActivationForm() {
               : ""}
           </span>
         </div>
-        <button className="btn wide" disabled={!!busyAction}>
+        <button className="btn wide verify-submit" disabled={!!busyAction}>
           {t(busyAction === "verify" ? "verifyingCode" : "verifyEmail")}
         </button>
       </form>
-      <p className="join resend-prompt">
-        {t("noCode")}{" "}
-        <button
-          type="button"
-          className="text-action"
-          disabled={!!busyAction}
-          onClick={() => void resend()}
-        >
-          {t(busyAction === "resend" ? "requestingCode" : "resendCode")}
-        </button>
-      </p>
-      {recoverable && (
-        <div className="recovery-actions">
-          {feedback === "unknownActivation" && (
-            <Link to={"/login" + suffix}>{t("signIn")}</Link>
-          )}
-          <Link to={"/verify-email" + suffix} state={null}>
-            {t("startNewVerification")}
-          </Link>
-          {feedback === "missingAccount" && (
-            <Link to={"/register" + suffix}>{t("createAccount")}</Link>
-          )}
-        </div>
-      )}
-      <Link
-        className="back-link form-back-link"
-        to={"/verify-email" + suffix}
-        state={null}
-      >
-        {t("changeEmail")}
-      </Link>
-      <Link className="back-link" to={"/login" + suffix}>
-        {t("backLogin")}
-      </Link>
+      <div className="auth-alt-actions">
+        <p className="resend-prompt">
+          {t("noCode")}{" "}
+          <button
+            type="button"
+            className="text-action"
+            disabled={!!busyAction}
+            onClick={() => void resend()}
+          >
+            {t(busyAction === "resend" ? "requestingCode" : "resendCode")}
+          </button>
+        </p>
+        {recoverable && (
+          <div className="recovery-actions">
+            {feedback === "unknownActivation" && (
+              <Link to={"/login" + suffix}>{t("signIn")}</Link>
+            )}
+            <Link to={"/verify-email" + suffix} state={null}>
+              {t("startNewVerification")}
+            </Link>
+            {feedback === "missingAccount" && (
+              <Link to={"/register" + suffix}>{t("createAccount")}</Link>
+            )}
+          </div>
+        )}
+        <Link className="back-link" to={"/verify-email" + suffix} state={null}>
+          {t("changeEmail")}
+        </Link>
+        <Link className="back-link" to={"/login" + suffix}>
+          {t("backLogin")}
+        </Link>
+      </div>
     </AuthLayout>
   );
 }
