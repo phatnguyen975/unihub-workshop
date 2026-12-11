@@ -85,6 +85,8 @@ Student registration, directory eligibility feedback, identity verification/OTP 
 
 **Product References:** `user-registration-and-identity-verification`.
 
+**Scoped UI Correction:** On 2026-12-12, direct human review of the feature-1 web UI requested a bounded presentation correction. Implementation `5ab642b` aligned the header sign-in control with the appearance/locale controls at every width, centered and evenly spaced the verification secondary actions, increased the verify-button gap, centered the resume back link, simplified the activation success to a centered tick with an accessible hidden heading and description, and compacted the duplicate-registration recovery links. [Verification](../../../specs/client/web/web-student-onboarding/verification.md#integration--scoped-ui-correction-2026-12-12) records the checks. Behavior, contracts and MOCK acceptance are unchanged; `INTEGRATION` acceptance and human visual/zoom/screen-reader confirmation remain open.
+
 ### Account Recovery
 
 **Capability:** `web-account-recovery`. **Source Owner:** `identity`.

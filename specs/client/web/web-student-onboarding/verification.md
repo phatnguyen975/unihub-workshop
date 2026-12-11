@@ -73,7 +73,7 @@ Human MOCK acceptance recorded 2026-12-01: the user approved the complete curren
 
 > **Mode / scope:** Web / `INTEGRATION` / SOI-T01 through SOI-T04 plus revision 2 full-IAM integration<br>
 > **Contracts:** `user-registration-and-identity-verification`, `authentication-and-session-management`, `password-reset`, `user-profile-management`, `active-session-management`, all `APPROVED`<br>
-> **Status:** adapters and automated code checks pass; target-environment, browser and human checks remain pending.
+> **Status:** adapters and automated code checks pass; the 2026-12-12 scoped UI correction passed automated checks, while target-environment, integrated browser and human checks remain pending.
 
 The accepted MOCK records above are unchanged. This section adds separate integration evidence and does not replace MOCK acceptance.
 
@@ -104,3 +104,37 @@ Integration behavior notes:
 - A single-flight refresh handles the first authenticated `401`. Password change opts out of replay; refresh rejection clears the session while an unavailable refresh keeps it and reports `restore-unavailable`.
 - Avatar upload sends the selected `File` as multipart form data; passwords and OTPs never enter storage, URLs or logs.
 - No live endpoint or credential is committed; `apps/web/.env` stays ignored.
+
+## INTEGRATION — Scoped UI Correction (2026-12-12)
+
+After direct human review of the feature-1 web UI, a bounded presentation correction
+was requested. Behavior, contracts and MOCK acceptance are unchanged; this is a
+scoped UI revision, not a new capability or a redesigned baseline.
+
+- The header sign-in control now matches the appearance and locale controls at every
+  width: 32px high with compact padding and a 13px label below 651px, and 44px from
+  651px. Measured at 320, 390, 650, 651, 768 and 1440px with no horizontal overflow.
+- `/verify-email` secondary actions are stacked and centered with even 36px rows and
+  2px gaps, including "Send a new code", "Change email" and "Back to sign in"; the
+  verify button has a 20px gap below the code field.
+- Activation success is presented as a centered tick, an accessible visually hidden
+  heading, the result description and one "Continue to sign in" action. No visible
+  title is rendered.
+- Duplicate-registration recovery links use compact spacing, and the reload-resume
+  back link is centered.
+
+Checks and results:
+
+| Check                 | Command or action                                                       | Environment/target                     | Actual result                                                                                                  | Evidence                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Formatting            | `npm run format`                                                        | apps/web                               | PASS                                                                                                           | Prettier rewrote only `StudentActivationForm.tsx`; all other files unchanged                                            |
+| Full web code checks  | `npm run verify`                                                        | apps/web                               | PASS, lint/typecheck, 42 test files and 289 tests, production build                                            | JS 663.43 kB minified / 196.74 kB gzip; existing >500 kB advisory only                                                  |
+| Responsive visuals    | Playwright CLI screenshots                                              | Chromium, Vite `test` mode, 320/390/768/1440px | PASS                                                                                                           | Header controls, verify form, invalid-code, recoverable and success states inspected in light/dark and EN/VI            |
+| Header measurement    | Playwright CLI `eval`                                                   | 320/390/650/651/768/1440px             | PASS                                                                                                           | Sign-in 32px with 32px icon controls below 651px; 44px with 44px icon controls from 651px; no document overflow         |
+| Secondary alignment   | Playwright CLI `eval`                                                   | 390px                                  | PASS                                                                                                           | "Send a new code", "Change email" and "Back to sign in" rows are 36px high, centered, with 2px gaps                     |
+| Success presentation  | Playwright CLI `eval`                                                   | 390px                                  | PASS                                                                                                           | Tick center matches card center (195px); heading is `sr-only`; visible text is description plus one action              |
+| Targeted E2E          | `npx playwright test -g "responsive access forms\|temporary back link centers"` | Desktop and 390px projects             | PASS                                                                                                           | Both presentation cases pass; the accessible heading remains discoverable after hiding the success title                |
+| Full E2E environment  | `npm run test:e2e`                                                      | No target backend running              | NOT RUN; environment blocked                                                                                   | 38 non-auth cases passed; 82 auth-dependent cases stopped at `/login`. Target-environment journeys remain `NOT RUN` above |
+
+Human confirmation of the corrected visuals, 200% zoom and screen-reader operation
+remains pending. Integrated acceptance is not granted by these checks.

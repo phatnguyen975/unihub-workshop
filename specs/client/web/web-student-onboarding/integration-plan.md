@@ -91,6 +91,7 @@ Cleanup check (2026-12-09): no unused overload or call site remains from the old
   - Automated checks: `npm run verify` passes with 282 tests and a production build on 2026-12-09.
 - [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). Not run in this session: the agreed policy runs unit/component checks only, and target-environment health plus real OTP retrieval are human checks.
 - [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded; browser, target, visual and human checks remain pending.
+  - 2026-12-12 scoped UI correction (`5ab642b`): the human feedback on feature-1 presentation was applied without behavior or contract changes. `npm run format`, `npm run verify` (289 tests) and the targeted responsive/back-link Playwright cases pass; [verification](verification.md#integration--scoped-ui-correction-2026-12-12) records the evidence. C4 stays open because target-environment, integrated browser and human checks have not run.
 - [ ] C5. Human decides `INTEGRATION` acceptance; record the separate delivery row.
 
 Phase C code evidence: adapter slices implemented on `feat/web-student-onboarding-integration`; revision 2 replaces the mock runtime composition with HTTP for the full IAM module and keeps the mock only for tests and development review controls.
