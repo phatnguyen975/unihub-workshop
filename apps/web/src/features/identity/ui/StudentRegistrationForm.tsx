@@ -75,11 +75,20 @@ export function StudentRegistrationForm() {
         </div>
       )}
       {recoveryEmail && (
-        <div className="recovery-actions compact">
-          <Link to={"/verify-email" + suffix} state={{ email: recoveryEmail }}>
+        <div className="mt-1 flex flex-wrap gap-x-4 text-sm font-semibold">
+          <Link
+            className="inline-flex min-h-9 items-center"
+            to={"/verify-email" + suffix}
+            state={{ email: recoveryEmail }}
+          >
             {t("continueVerification")}
           </Link>
-          <Link to={"/login" + suffix}>{t("signIn")}</Link>
+          <Link
+            className="inline-flex min-h-9 items-center"
+            to={"/login" + suffix}
+          >
+            {t("signIn")}
+          </Link>
         </div>
       )}
       <form noValidate aria-busy={busy} onSubmit={form.handleSubmit(submit)}>

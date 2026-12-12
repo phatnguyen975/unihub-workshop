@@ -22,11 +22,16 @@ export function Field({
   const { t } = useLocale();
   const [visible, setVisible] = useState(false);
   return (
-    <div className="field">
-      <label htmlFor={name}>{t(label)}</label>
-      <div className={password ? "password-wrap" : ""}>
+    <div className="field mt-5">
+      <label className="mb-2 block text-sm font-semibold" htmlFor={name}>
+        {t(label)}
+      </label>
+      <div className={password ? "relative" : ""}>
         <input
           id={name}
+          className={`min-h-12 w-full min-w-0 rounded-[9px] border border-field-line bg-surface px-[13px] py-[11px] text-ink [&[aria-invalid='true']]:border-danger ${
+            password ? "pr-14" : ""
+          }`}
           type={
             password ? (visible ? "text" : "password") : (inputType ?? "email")
           }
@@ -47,7 +52,7 @@ export function Field({
         {password && (
           <button
             type="button"
-            className="password-toggle"
+            className="absolute top-[3px] right-1 grid size-[42px] place-items-center rounded-md border-0 bg-transparent text-muted [&_svg]:size-5 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.6]"
             aria-label={t(visible ? "hidePassword" : "showPassword")}
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
@@ -61,11 +66,14 @@ export function Field({
         )}
       </div>
       {help && (
-        <p className="requirements" id={`${name}-help`}>
+        <p className="mt-[9px] text-[13px] text-muted" id={`${name}-help`}>
           {t(help)}
         </p>
       )}
-      <span className="field-error" id={`${name}-error`}>
+      <span
+        className="mt-1.5 block text-[13px] text-danger"
+        id={`${name}-error`}
+      >
         {error ? t(error) : ""}
       </span>
     </div>

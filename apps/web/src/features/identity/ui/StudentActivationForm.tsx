@@ -111,21 +111,24 @@ export function StudentActivationForm() {
   if (activated)
     return (
       <AuthLayout>
-        <div className="auth-result">
-          <div className="success-mark" aria-hidden="true">
+        <div className="flex flex-col items-center px-0 pt-2 pb-1 text-center">
+          <div
+            className="mb-[18px] grid size-16 place-items-center rounded-full bg-tint text-[30px] font-bold text-success"
+            aria-hidden="true"
+          >
             ✓
           </div>
           <h1 id="page-title" tabIndex={-1} ref={heading} className="sr-only">
             {t("activationSuccessTitle")}
           </h1>
-          <p className="result-text">
+          <p className="mb-6 max-w-[34ch] text-[1.05rem] text-muted">
             {t(
               feedback === "active"
                 ? "activationAlreadyActive"
                 : "activationSuccessText",
             )}
           </p>
-          <Link className="btn wide" to={"/login" + suffix}>
+          <Link className="btn wide max-w-[320px]" to={"/login" + suffix}>
             {t("continueToSignIn")}
           </Link>
         </div>
@@ -168,7 +171,8 @@ export function StudentActivationForm() {
         {t("verifyTitle")}
       </h1>
       <p className="subtitle">
-        {t("activationPrompt")} <span className="email-display">{email}</span>.
+        {t("activationPrompt")}{" "}
+        <span className="font-[650] break-words text-ink">{email}</span>.
       </p>
       {feedback && (
         <div
@@ -202,16 +206,16 @@ export function StudentActivationForm() {
               : ""}
           </span>
         </div>
-        <button className="btn wide verify-submit" disabled={!!busyAction}>
+        <button className="btn wide mt-5" disabled={!!busyAction}>
           {t(busyAction === "verify" ? "verifyingCode" : "verifyEmail")}
         </button>
       </form>
-      <div className="auth-alt-actions">
-        <p className="resend-prompt">
+      <div className="mt-5 flex flex-col items-center gap-0.5 border-t border-line pt-4 text-center text-sm text-muted">
+        <p className="m-0 border-0 p-0 text-center">
           {t("noCode")}{" "}
           <button
             type="button"
-            className="text-action"
+            className="text-action mt-0 min-h-9"
             disabled={!!busyAction}
             onClick={() => void resend()}
           >
@@ -219,7 +223,7 @@ export function StudentActivationForm() {
           </button>
         </p>
         {recoverable && (
-          <div className="recovery-actions">
+          <div className="recovery-actions mt-0 justify-center gap-x-4">
             {feedback === "unknownActivation" && (
               <Link to={"/login" + suffix}>{t("signIn")}</Link>
             )}
@@ -231,10 +235,14 @@ export function StudentActivationForm() {
             )}
           </div>
         )}
-        <Link className="back-link" to={"/verify-email" + suffix} state={null}>
+        <Link
+          className="back-link mt-0 min-h-9"
+          to={"/verify-email" + suffix}
+          state={null}
+        >
           {t("changeEmail")}
         </Link>
-        <Link className="back-link" to={"/login" + suffix}>
+        <Link className="back-link mt-0 min-h-9" to={"/login" + suffix}>
           {t("backLogin")}
         </Link>
       </div>
