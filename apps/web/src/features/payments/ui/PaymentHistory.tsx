@@ -12,7 +12,15 @@ import {
 } from "../model/payment";
 import { paymentViewCache } from "../model/paymentCache";
 import type { PaymentService } from "../services/contract";
-import { btn, btnSecondary, paymentStatusTone } from "@/shared/ui/styles";
+import {
+  btn,
+  btnSecondary,
+  paymentStatusTone,
+  walletCard,
+  walletCardLink,
+  walletPage,
+  walletStatePanel,
+} from "@/shared/ui/styles";
 
 export interface PaymentHistoryProps {
   studentId: string;
@@ -175,10 +183,7 @@ export function PaymentHistory({
   };
 
   return (
-    <section
-      className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
-      aria-live="polite"
-    >
+    <section className={walletPage} aria-live="polite">
       <div className="wallet-header">
         <div className="payment-header-top flex flex-wrap items-center justify-between gap-3">
           <h1
@@ -219,11 +224,11 @@ export function PaymentHistory({
       </div>
 
       {loading ? (
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+        <div className={walletStatePanel}>
           <p>{t("paymentLoading")}</p>
         </div>
       ) : errorKind ? (
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+        <div className={walletStatePanel}>
           <h2>
             {t(
               errorKind === "offline"
@@ -251,7 +256,7 @@ export function PaymentHistory({
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+        <div className={walletStatePanel}>
           <h2>
             {t(
               statusFilter === "ALL"
@@ -289,12 +294,9 @@ export function PaymentHistory({
         <>
           <ul className="wallet-list m-0 flex list-none flex-col gap-[0.85rem] p-0">
             {items.map((item) => (
-              <li
-                key={item.paymentId}
-                className="wallet-card rounded-[0.9rem] border border-line bg-surface transition-[border-color,box-shadow] duration-150 hover:border-brand"
-              >
+              <li key={item.paymentId} className={walletCard}>
                 <Link
-                  className="wallet-card-link grid grid-cols-1 items-center gap-[0.9rem_1rem] p-4 text-inherit no-underline hover:no-underline min-[640px]:grid-cols-[1fr_auto]"
+                  className={walletCardLink}
                   to={`/payments/${encodeURIComponent(item.paymentId)}`}
                 >
                   <div className="wallet-card-copy min-w-0">

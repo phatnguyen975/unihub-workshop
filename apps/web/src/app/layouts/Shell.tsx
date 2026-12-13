@@ -332,7 +332,7 @@ export function Shell({ children }: PropsWithChildren) {
           <div className="organizer-layout mx-auto my-6 grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-6 px-5 min-[651px]:grid-cols-[220px_1fr] min-[651px]:px-8">
             <aside className="sidebar self-start rounded-2xl border border-line bg-surface p-5 max-[650px]:hidden">
               <p
-                className="organization mb-6 hidden text-[13px] break-anywhere text-muted min-[651px]:block"
+                className="organization mb-6 hidden text-[13px] wrap-anywhere text-muted min-[651px]:block"
                 title={identity.organization ?? ""}
               >
                 {identity.organization}
@@ -393,7 +393,7 @@ export function Shell({ children }: PropsWithChildren) {
           <div>
             <CloseButton onClick={closeNavigation} />
             <h2 id="navigation-title">{t("management")}</h2>
-            <p className="organization mt-4 mb-6 text-[13px] break-anywhere text-muted">
+            <p className="organization mt-4 mb-6 text-[13px] wrap-anywhere text-muted">
               {identity.organization}
             </p>
             {workshopNavigation}

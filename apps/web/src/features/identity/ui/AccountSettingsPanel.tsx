@@ -354,7 +354,7 @@ export function AccountSettingsPanel() {
         >
           <div className="sidebar-profile mb-3 flex items-center gap-3 border-b border-line pb-4">
             <div
-              className="settings-avatar-circle flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-bold text-on-brand [&_img]:size-full [&_img]:object-cover"
+              className="settings-avatar-circle flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-bold text-white [&_img]:size-full [&_img]:object-cover"
               aria-hidden="true"
             >
               {profile.avatarUrl ? (
@@ -424,7 +424,7 @@ export function AccountSettingsPanel() {
 
               <div className="settings-avatar-row mb-5 flex flex-wrap items-center gap-4">
                 <div
-                  className="settings-avatar-circle lg flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-bold text-on-brand [&_img]:size-full [&_img]:object-cover"
+                  className="settings-avatar-circle lg flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-bold text-white [&_img]:size-full [&_img]:object-cover"
                   aria-hidden="true"
                 >
                   {profile.avatarUrl ? (

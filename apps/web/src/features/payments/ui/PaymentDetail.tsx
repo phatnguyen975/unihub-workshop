@@ -13,7 +13,13 @@ import {
 } from "../model/payment";
 import type { PaymentService } from "../services/contract";
 import { paymentViewCache } from "../model/paymentCache";
-import { btn, btnSecondary, paymentStatusTone } from "@/shared/ui/styles";
+import {
+  btn,
+  btnSecondary,
+  paymentStatusTone,
+  walletPage,
+  walletStatePanel,
+} from "@/shared/ui/styles";
 
 export interface PaymentDetailProps {
   studentId: string;
@@ -117,10 +123,7 @@ export function PaymentDetail({
       : "/payments";
 
   return (
-    <section
-      className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
-      aria-live="polite"
-    >
+    <section className={walletPage} aria-live="polite">
       <Link
         className="payment-context-link inline-flex min-h-11 items-center gap-1.5 text-[0.92rem] font-[650]"
         to={backToPaymentsUrl}
@@ -130,11 +133,11 @@ export function PaymentDetail({
       </Link>
 
       {state.kind === "loading" ? (
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+        <div className={walletStatePanel}>
           <p>{t("paymentLoadingDetail")}</p>
         </div>
       ) : state.kind === "unavailable" ? (
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+        <div className={walletStatePanel}>
           <h1 id="page-title" tabIndex={-1}>
             {t("paymentUnavailableTitle")}
           </h1>
@@ -146,7 +149,7 @@ export function PaymentDetail({
       ) : state.kind === "error" ||
         state.kind === "rate-limited" ||
         state.kind === "offline" ? (
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+        <div className={walletStatePanel}>
           <h1 id="page-title" tabIndex={-1}>
             {t(
               state.kind === "offline"

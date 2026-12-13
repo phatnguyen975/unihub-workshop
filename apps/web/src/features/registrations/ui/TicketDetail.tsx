@@ -14,7 +14,14 @@ import {
 import type { WalletService } from "../services/contract";
 import { CancelRegistrationDialog } from "./CancelRegistrationDialog";
 import { QrTicket } from "./QrTicket";
-import { btn, btnSecondary, statusTone } from "@/shared/ui/styles";
+import {
+  btn,
+  btnSecondary,
+  statusTone,
+  walletCardMeta,
+  walletPage,
+  walletStatePanel,
+} from "@/shared/ui/styles";
 
 export interface TicketDetailProps {
   studentId: string;
@@ -166,18 +173,11 @@ export function TicketDetail({
 
   if (state.kind === "loading") {
     return (
-      <section
-        className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
-        aria-labelledby="page-title"
-      >
+      <section className={walletPage} aria-labelledby="page-title">
         <h1 id="page-title" ref={headingRef} tabIndex={-1}>
           {t("myTickets")}
         </h1>
-        <div
-          className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl"
-          role="status"
-          aria-live="polite"
-        >
+        <div className={walletStatePanel} role="status" aria-live="polite">
           <p>{t("walletLoading")}</p>
         </div>
       </section>
@@ -186,11 +186,8 @@ export function TicketDetail({
 
   if (state.kind === "unavailable") {
     return (
-      <section
-        className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
-        aria-labelledby="page-title"
-      >
-        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
+      <section className={walletPage} aria-labelledby="page-title">
+        <div className={walletStatePanel}>
           <h1 id="page-title" ref={headingRef} tabIndex={-1}>
             {t("walletUnavailableTitle")}
           </h1>
@@ -203,14 +200,8 @@ export function TicketDetail({
 
   if (state.kind === "error" || state.kind === "offline") {
     return (
-      <section
-        className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
-        aria-labelledby="page-title"
-      >
-        <div
-          className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl"
-          role="alert"
-        >
+      <section className={walletPage} aria-labelledby="page-title">
+        <div className={walletStatePanel} role="alert">
           <h1 id="page-title" ref={headingRef} tabIndex={-1}>
             {t(
               state.kind === "offline"
@@ -243,10 +234,7 @@ export function TicketDetail({
   const { detail } = state;
 
   return (
-    <section
-      className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
-      aria-labelledby="page-title"
-    >
+    <section className={walletPage} aria-labelledby="page-title">
       <div>{backLink}</div>
 
       <article className="wallet-detail-card flex flex-col gap-4 rounded-[0.9rem] border border-line bg-surface p-5">
@@ -266,7 +254,7 @@ export function TicketDetail({
           {detail.title}
         </h1>
 
-        <dl className="wallet-card-meta m-0 flex flex-col gap-[0.35rem] text-[0.9rem] text-muted [&_dd]:m-0 [&_dd]:flex [&_dd]:items-start [&_dd]:gap-[0.45rem] [&_dd]:wrap-anywhere [&_svg]:mt-[0.15rem] [&_svg]:flex-none">
+        <dl className={walletCardMeta}>
           <div>
             <dt className="sr-only">{t("walletSchedule")}</dt>
             <dd>

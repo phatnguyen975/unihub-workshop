@@ -2,6 +2,13 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { useLocale } from "./useLocale";
+import {
+  field as fieldClass,
+  fieldError,
+  fieldInput,
+  fieldLabel,
+} from "./styles";
+
 export function Field({
   name,
   label,
@@ -22,16 +29,14 @@ export function Field({
   const { t } = useLocale();
   const [visible, setVisible] = useState(false);
   return (
-    <div className="field mt-5">
-      <label className="mb-2 block text-sm font-semibold" htmlFor={name}>
+    <div className={fieldClass}>
+      <label className={fieldLabel} htmlFor={name}>
         {t(label)}
       </label>
       <div className={password ? "relative" : ""}>
         <input
           id={name}
-          className={`min-h-12 w-full min-w-0 rounded-[9px] border border-field-line bg-surface px-[13px] py-[11px] text-ink [&[aria-invalid='true']]:border-danger ${
-            password ? "pr-14" : ""
-          }`}
+          className={`${fieldInput} ${password ? "pr-14" : ""}`}
           type={
             password ? (visible ? "text" : "password") : (inputType ?? "email")
           }
@@ -70,10 +75,7 @@ export function Field({
           {t(help)}
         </p>
       )}
-      <span
-        className="mt-1.5 block text-[13px] text-danger"
-        id={`${name}-error`}
-      >
+      <span className={fieldError} id={`${name}-error`}>
         {error ? t(error) : ""}
       </span>
     </div>

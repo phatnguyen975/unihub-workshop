@@ -38,6 +38,7 @@ import {
   dialog as dialogClass,
   dialogActions,
   notice as noticeClass,
+  statusPanel,
 } from "@/shared/ui/styles";
 const workshopService = createWorkshopService();
 const walletService = createWalletService();
@@ -87,7 +88,7 @@ function Status({
     heading.current?.focus();
   }, [title]);
   return (
-    <section className="status-panel mx-auto my-8 w-[min(560px,calc(100%-40px))] rounded-[20px] border border-line bg-surface p-9 max-[650px]:p-7">
+    <section className={statusPanel}>
       <div className="status-symbol grid size-16 place-items-center rounded-[18px] bg-tint text-brand [&_svg]:size-7 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.6]">
         <LockKeyhole />
       </div>
@@ -274,7 +275,7 @@ function Content() {
       : undefined;
   if (path === "/")
     return (
-      <section className="home mx-auto my-8 grid w-full max-w-[1080px] grid-cols-1 items-center gap-8 px-5 max-[650px]:my-10 min-[651px]:grid-cols-2 min-[651px]:gap-16 min-[651px]:px-8">
+      <section className="home mx-auto my-8 grid w-full max-w-[1080px] grid-cols-1 items-center gap-8 px-5 min-[651px]:grid-cols-2 min-[651px]:gap-16 min-[651px]:px-8">
         <div>
           <h1
             id="page-title"
@@ -432,7 +433,7 @@ function Content() {
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (
-      <section className="boundary mx-auto my-8 w-full max-w-[1080px] px-5 max-[650px]:my-8">
+      <section className="boundary mx-auto my-8 w-full max-w-[1080px] px-5 min-[651px]:px-8">
         {identity && (
           <p className="eyebrow text-sm text-muted">
             {identity.name} ·{" "}

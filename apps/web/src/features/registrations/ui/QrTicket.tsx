@@ -10,7 +10,7 @@ import {
 } from "../model/ticket";
 import { hasEnded, type RegistrationDetail } from "../model/wallet";
 import type { WalletDownloadCheckResult } from "../services/contract";
-import { btn } from "@/shared/ui/styles";
+import { btn, walletQrPanel } from "@/shared/ui/styles";
 
 export interface QrTicketProps {
   detail: RegistrationDetail;
@@ -62,10 +62,7 @@ export function QrTicket({
 
   if (!showQr) {
     return (
-      <section
-        className="wallet-qr-panel flex flex-col items-center gap-[0.85rem] rounded-[0.9rem] border border-line bg-surface p-5 text-center"
-        aria-labelledby="ticket-panel-title"
-      >
+      <section className={walletQrPanel} aria-labelledby="ticket-panel-title">
         <h2 id="ticket-panel-title">{t("walletNoTicketTitle")}</h2>
         {explanation && (
           <>
@@ -117,10 +114,7 @@ export function QrTicket({
   };
 
   return (
-    <section
-      className="wallet-qr-panel flex flex-col items-center gap-[0.85rem] rounded-[0.9rem] border border-line bg-surface p-5 text-center"
-      aria-labelledby="ticket-panel-title"
-    >
+    <section className={walletQrPanel} aria-labelledby="ticket-panel-title">
       <h2 id="ticket-panel-title">{t("walletQrTitle")}</h2>
       <div className="wallet-qr-frame inline-flex items-center justify-center rounded-xl border border-[#d9e1ea] bg-white p-3">
         {qrDataUrl && (
@@ -154,7 +148,7 @@ export function QrTicket({
       )}
       {downloadStatus?.kind === "error" && (
         <p
-          className="wallet-continuation-error m-0 text-[0.9rem] text-[#b91c1c] dark:text-[#fecaca]"
+          className="wallet-continuation-error m-0 text-[0.9rem] text-[#b91c1c]"
           role="alert"
         >
           {t("walletDownloadFailed")}

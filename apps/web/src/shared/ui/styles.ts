@@ -20,19 +20,20 @@ export const btnDanger =
   "btn-danger inline-flex cursor-pointer items-center justify-center rounded-lg border border-danger bg-transparent px-4 py-2 text-[0.9375rem] font-semibold text-danger";
 
 const noticeBase =
-  "notice rounded-[9px] border border-line border-l-[3px] border-l-brand bg-tint px-4 py-3.5 text-sm break-anywhere [&_a]:mt-3 [&_a]:inline-block [&_button]:mt-3 [&_p+p]:mt-2";
+  "notice rounded-[9px] border border-line border-l-[3px] border-l-brand bg-tint px-4 py-3.5 text-sm wrap-anywhere [&_a]:mt-3 [&_a]:inline-block [&_button]:mt-3 [&_p+p]:mt-2";
 
 export const notice = `${noticeBase} my-5`;
 
-export const noticeFlat = noticeBase;
+/** Dialog notice: callers set their own top spacing, so only the bottom gap applies. */
+export const noticeFlat = `${noticeBase} mb-5`;
 
 export const noticeError = `${noticeBase} error my-5 border-l-danger`;
 
-export const noticeErrorFlat = `${noticeBase} error border-l-danger`;
+export const noticeErrorFlat = `${noticeBase} error mb-5 border-l-danger`;
 
 export const noticeSuccess = `${noticeBase} success my-5 border-l-success`;
 
-export const noticeSuccessFlat = `${noticeBase} success border-l-success`;
+export const noticeSuccessFlat = `${noticeBase} success mb-5 border-l-success`;
 
 export const subtitle = "subtitle mt-3 mb-7 text-muted";
 
@@ -46,9 +47,9 @@ export const formBackLink =
   "back-link form-back-link mt-4 flex min-h-11 w-full items-center justify-center text-sm";
 
 export const textAction =
-  "text-action inline-flex min-h-11 items-center border-0 bg-transparent py-1 font-[650] text-brand underline underline-offset-[3px] hover:underline disabled:cursor-wait disabled:opacity-65";
+  "text-action inline-flex min-h-11 items-center border-0 bg-transparent py-1 align-middle font-[650] text-brand underline underline-offset-[3px] hover:underline disabled:cursor-wait disabled:opacity-65";
 
-export const formLinks = `${"form-links"} my-3.5 flex justify-end text-sm`;
+export const formLinks = `form-links mt-3.5 mb-6 flex justify-end text-sm`;
 
 export const dialog =
   "m-auto w-[min(480px,calc(100%-40px))] rounded-[20px] border border-line bg-surface p-8 text-ink [&::backdrop]:bg-[#0b122280] [&_h2]:pr-10 [&_p]:mt-4 [&_p]:text-muted";
@@ -65,9 +66,28 @@ export const fieldInput =
 
 export const fieldError = "mt-1.5 block text-[13px] text-danger";
 
-export const fieldHint = "mt-1 text-[0.8125rem] text-muted";
+export const statusPanel =
+  "status-panel mx-auto my-8 w-[min(560px,calc(100%-40px))] rounded-[20px] border border-line bg-surface p-9 max-[650px]:px-6 max-[650px]:py-7";
 
-export const statusBadge =
+export const walletPage =
+  "wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6";
+
+export const walletStatePanel =
+  "wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-[34rem] [&_p]:m-0 [&_p]:max-w-[34rem]";
+
+export const walletQrPanel =
+  "wallet-qr-panel flex flex-col items-center gap-[0.85rem] rounded-[0.9rem] border border-line bg-surface p-5 text-center";
+
+export const walletCard =
+  "wallet-card rounded-[0.9rem] border border-line bg-surface transition-[border-color,box-shadow] duration-150 hover:border-brand";
+
+export const walletCardLink =
+  "wallet-card-link grid grid-cols-1 items-center gap-[0.9rem_1rem] p-4 text-inherit no-underline hover:no-underline min-[640px]:grid-cols-[1fr_auto]";
+
+export const walletCardMeta =
+  "wallet-card-meta m-0 flex flex-col gap-[0.35rem] text-[0.9rem] text-muted [&_dd]:m-0 [&_dd]:flex [&_dd]:items-start [&_dd]:gap-[0.45rem] [&_dd]:wrap-anywhere [&_svg]:mt-[0.15rem] [&_svg]:flex-none";
+
+const statusBadge =
   "wallet-status inline-flex items-center rounded-full px-[0.65rem] py-[0.2rem] text-[0.8rem] font-bold";
 
 const statusTones: Record<string, string> = {
