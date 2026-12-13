@@ -12,6 +12,14 @@ import { useLocale } from "../../../shared/ui/useLocale";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
 import { Field } from "../../../shared/ui/Field";
 import { safeDestination } from "../model/access";
+import {
+  btnWide,
+  formBackLink,
+  formLinks,
+  join,
+  noticeError,
+  subtitle,
+} from "@/shared/ui/styles";
 
 export function StudentRegistrationForm() {
   const { t } = useLocale();
@@ -68,9 +76,9 @@ export function StudentRegistrationForm() {
       <h1 id="page-title" tabIndex={-1} ref={heading}>
         {t("createTitle")}
       </h1>
-      <p className="subtitle">{t("createText")}</p>
+      <p className={subtitle}>{t("createText")}</p>
       {feedback && (
-        <div className="notice error" role="alert">
+        <div className={noticeError} role="alert">
           {t(feedback)}
         </div>
       )}
@@ -113,15 +121,15 @@ export function StudentRegistrationForm() {
           error={form.formState.errors.password?.message}
           help="passwordHelp"
         />
-        <div className="form-links" />
-        <button className="btn wide" disabled={busy}>
+        <div className={formLinks} />
+        <button className={btnWide} disabled={busy}>
           {t(busy ? "creatingAccount" : "createAccount")}
         </button>
       </form>
-      <p className="join">
+      <p className={join}>
         {t("haveAccount")} <Link to={"/login" + suffix}>{t("signIn")}</Link>
       </p>
-      <Link className="back-link form-back-link" to={"/verify-email" + suffix}>
+      <Link className={formBackLink} to={"/verify-email" + suffix}>
         {t("resume")}
       </Link>
     </AuthLayout>

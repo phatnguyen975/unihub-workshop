@@ -11,6 +11,15 @@ import {
   type ActiveSession,
   type UserProfile,
 } from "../model/settings";
+import {
+  btnDanger,
+  btnOutline,
+  field,
+  fieldError,
+  fieldInput,
+  fieldLabel,
+  dialog as dialogClass,
+} from "@/shared/ui/styles";
 
 type TabId = "profile" | "security" | "sessions";
 
@@ -118,17 +127,21 @@ export function AccountSettingsPanel() {
 
   if (!profile) {
     return (
-      <div className="account-settings-page">
+      <div className="account-settings-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-12">
         {banner && (
           <div
-            className={`settings-banner ${banner.type === "success" ? "is-success" : "is-error"}`}
+            className={`settings-banner mb-4 rounded-lg border px-4 py-3 ${
+              banner.type === "success"
+                ? "is-success border-success bg-surface text-success"
+                : "is-error border-danger bg-surface text-danger"
+            }`}
             role="status"
             aria-live="polite"
           >
             <span>{banner.text}</span>{" "}
             <button
               type="button"
-              className="btn-outline"
+              className={btnOutline}
               onClick={() => {
                 setBanner(null);
                 setLoadVersion((value) => value + 1);
@@ -319,10 +332,14 @@ export function AccountSettingsPanel() {
   };
 
   return (
-    <div className="account-settings-page">
+    <div className="account-settings-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-12">
       {banner && (
         <div
-          className={`settings-banner ${banner.type === "success" ? "is-success" : "is-error"}`}
+          className={`settings-banner mb-4 rounded-lg border px-4 py-3 ${
+            banner.type === "success"
+              ? "is-success border-success bg-surface text-success"
+              : "is-error border-danger bg-surface text-danger"
+          }`}
           role="status"
           aria-live="polite"
         >
@@ -330,40 +347,63 @@ export function AccountSettingsPanel() {
         </div>
       )}
 
-      <div className="account-layout">
-        <aside className="account-sidebar" aria-label={t("settingsNavLabel")}>
-          <div className="sidebar-profile">
-            <div className="settings-avatar-circle" aria-hidden="true">
+      <div className="account-layout grid grid-cols-1 items-start gap-6 min-[768px]:grid-cols-[260px_1fr]">
+        <aside
+          className="account-sidebar rounded-xl border border-line bg-surface p-4"
+          aria-label={t("settingsNavLabel")}
+        >
+          <div className="sidebar-profile mb-3 flex items-center gap-3 border-b border-line pb-4">
+            <div
+              className="settings-avatar-circle flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-bold text-on-brand [&_img]:size-full [&_img]:object-cover"
+              aria-hidden="true"
+            >
               {profile.avatarUrl ? (
                 <img src={profile.avatarUrl} alt="" />
               ) : (
                 initials
               )}
             </div>
-            <div className="sidebar-profile-info">
+            <div className="sidebar-profile-info flex min-w-0 flex-col gap-[0.2rem] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap">
               <strong>{profile.fullName}</strong>
-              <span className="settings-role-badge">{profile.role}</span>
+              <span className="settings-role-badge inline-block w-fit rounded-full bg-tint px-2 py-[0.1rem] text-xs font-bold text-brand">
+                {profile.role}
+              </span>
             </div>
           </div>
 
-          <nav className="sidebar-nav" aria-label={t("settingsNavLabel")}>
+          <nav
+            className="sidebar-nav flex flex-col gap-1"
+            aria-label={t("settingsNavLabel")}
+          >
             <button
               type="button"
-              className={`sidebar-tab${tab === "profile" ? " active" : ""}`}
+              className={`sidebar-tab w-full cursor-pointer rounded-lg border-0 px-3 py-[0.55rem] text-left text-[0.9375rem] font-semibold text-ink hover:bg-canvas ${
+                tab === "profile"
+                  ? "active bg-tint text-brand"
+                  : "bg-transparent"
+              }`}
               onClick={() => setTab("profile")}
             >
               {t("settingsTabProfile")}
             </button>
             <button
               type="button"
-              className={`sidebar-tab${tab === "security" ? " active" : ""}`}
+              className={`sidebar-tab w-full cursor-pointer rounded-lg border-0 px-3 py-[0.55rem] text-left text-[0.9375rem] font-semibold text-ink hover:bg-canvas ${
+                tab === "security"
+                  ? "active bg-tint text-brand"
+                  : "bg-transparent"
+              }`}
               onClick={() => setTab("security")}
             >
               {t("settingsTabSecurity")}
             </button>
             <button
               type="button"
-              className={`sidebar-tab${tab === "sessions" ? " active" : ""}`}
+              className={`sidebar-tab w-full cursor-pointer rounded-lg border-0 px-3 py-[0.55rem] text-left text-[0.9375rem] font-semibold text-ink hover:bg-canvas ${
+                tab === "sessions"
+                  ? "active bg-tint text-brand"
+                  : "bg-transparent"
+              }`}
               onClick={() => setTab("sessions")}
             >
               {t("settingsTabSessions")}
@@ -374,16 +414,19 @@ export function AccountSettingsPanel() {
         <div className="account-content">
           {tab === "profile" && (
             <section
-              className="settings-card"
+              className="settings-card rounded-xl border border-line bg-surface p-6"
               aria-labelledby="settings-profile-heading"
             >
-              <div className="settings-panel-head">
+              <div className="settings-panel-head mb-5 border-b border-line pb-4 [&_h1]:mb-1 [&_h1]:text-[1.4rem] [&_p]:text-[0.9375rem] [&_p]:text-muted">
                 <h1 id="settings-profile-heading">{t("settingsTabProfile")}</h1>
                 <p>{t("settingsProfileSubtitle")}</p>
               </div>
 
-              <div className="settings-avatar-row">
-                <div className="settings-avatar-circle lg" aria-hidden="true">
+              <div className="settings-avatar-row mb-5 flex flex-wrap items-center gap-4">
+                <div
+                  className="settings-avatar-circle lg flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-bold text-on-brand [&_img]:size-full [&_img]:object-cover"
+                  aria-hidden="true"
+                >
                   {profile.avatarUrl ? (
                     <img src={profile.avatarUrl} alt="" />
                   ) : (
@@ -391,10 +434,7 @@ export function AccountSettingsPanel() {
                   )}
                 </div>
                 <div>
-                  <label
-                    htmlFor="settings-avatar-input"
-                    className="btn-outline"
-                  >
+                  <label htmlFor="settings-avatar-input" className={btnOutline}>
                     {t("settingsChooseAvatar")}
                   </label>
                   <input
@@ -404,9 +444,11 @@ export function AccountSettingsPanel() {
                     className="sr-only"
                     onChange={handleAvatarChange}
                   />
-                  <p className="settings-hint">{t("settingsAvatarHint")}</p>
+                  <p className="settings-hint mt-1 text-[0.8125rem] text-muted">
+                    {t("settingsAvatarHint")}
+                  </p>
                   {profileErrors.avatar && (
-                    <p className="field-error" role="alert">
+                    <p className={fieldError} role="alert">
                       {profileErrors.avatar}
                     </p>
                   )}
@@ -414,10 +456,13 @@ export function AccountSettingsPanel() {
               </div>
 
               <form onSubmit={handleProfileSubmit} noValidate>
-                <div className="settings-form-row">
-                  <div className="field">
-                    <label htmlFor="settings-email">{t("email")}</label>
+                <div className="settings-form-row grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
+                  <div className={field}>
+                    <label className={fieldLabel} htmlFor="settings-email">
+                      {t("email")}
+                    </label>
                     <input
+                      className={fieldInput}
                       id="settings-email"
                       type="email"
                       value={profile.email}
@@ -425,11 +470,12 @@ export function AccountSettingsPanel() {
                       disabled
                     />
                   </div>
-                  <div className="field">
-                    <label htmlFor="settings-role">
+                  <div className={field}>
+                    <label className={fieldLabel} htmlFor="settings-role">
                       {t("settingsRoleLabel")}
                     </label>
                     <input
+                      className={fieldInput}
                       id="settings-role"
                       type="text"
                       value={profile.role}
@@ -439,12 +485,13 @@ export function AccountSettingsPanel() {
                   </div>
                 </div>
 
-                <div className="settings-form-row">
-                  <div className="field">
-                    <label htmlFor="settings-fullname">
+                <div className="settings-form-row grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
+                  <div className={field}>
+                    <label className={fieldLabel} htmlFor="settings-fullname">
                       {t("settingsFullNameLabel")}
                     </label>
                     <input
+                      className={fieldInput}
                       id="settings-fullname"
                       type="text"
                       value={fullName}
@@ -452,16 +499,17 @@ export function AccountSettingsPanel() {
                       required
                     />
                     {profileErrors.fullName && (
-                      <p className="field-error" role="alert">
+                      <p className={fieldError} role="alert">
                         {profileErrors.fullName}
                       </p>
                     )}
                   </div>
-                  <div className="field">
-                    <label htmlFor="settings-phone">
+                  <div className={field}>
+                    <label className={fieldLabel} htmlFor="settings-phone">
                       {t("settingsPhoneLabel")}
                     </label>
                     <input
+                      className={fieldInput}
                       id="settings-phone"
                       type="tel"
                       value={phoneNumber}
@@ -469,7 +517,7 @@ export function AccountSettingsPanel() {
                       placeholder="+84901234567"
                     />
                     {profileErrors.phoneNumber && (
-                      <p className="field-error" role="alert">
+                      <p className={fieldError} role="alert">
                         {profileErrors.phoneNumber}
                       </p>
                     )}
@@ -478,7 +526,7 @@ export function AccountSettingsPanel() {
 
                 <button
                   type="submit"
-                  className="primary-button settings-submit-btn"
+                  className="primary-button settings-submit-btn mt-5 w-full rounded-lg border border-brand bg-brand px-4 py-[0.7rem] font-semibold text-white hover:bg-brand-hover"
                   disabled={busy}
                 >
                   {t("settingsSaveProfile")}
@@ -489,10 +537,10 @@ export function AccountSettingsPanel() {
 
           {tab === "security" && (
             <section
-              className="settings-card"
+              className="settings-card rounded-xl border border-line bg-surface p-6"
               aria-labelledby="settings-security-heading"
             >
-              <div className="settings-panel-head">
+              <div className="settings-panel-head mb-5 border-b border-line pb-4 [&_h1]:mb-1 [&_h1]:text-[1.4rem] [&_p]:text-[0.9375rem] [&_p]:text-muted">
                 <h1 id="settings-security-heading">
                   {t("settingsTabSecurity")}
                 </h1>
@@ -500,12 +548,13 @@ export function AccountSettingsPanel() {
               </div>
 
               <form onSubmit={handlePasswordSubmit} noValidate>
-                <div className="field">
-                  <label htmlFor="settings-current-pw">
+                <div className={field}>
+                  <label className={fieldLabel} htmlFor="settings-current-pw">
                     {t("settingsCurrentPwLabel")}
                   </label>
-                  <div className="settings-password-wrap">
+                  <div className="settings-password-wrap relative flex items-center [&_input]:pr-11">
                     <input
+                      className={fieldInput}
                       id="settings-current-pw"
                       type={showPw.current ? "text" : "password"}
                       value={currentPassword}
@@ -514,7 +563,7 @@ export function AccountSettingsPanel() {
                     />
                     <button
                       type="button"
-                      className="settings-eye-btn"
+                      className="settings-eye-btn absolute right-2 inline-flex items-center justify-center border-0 bg-transparent p-[0.35rem] text-muted hover:text-ink"
                       aria-label={showPw.current ? t("hide") : t("show")}
                       onClick={() =>
                         setShowPw((p) => ({ ...p, current: !p.current }))
@@ -528,18 +577,19 @@ export function AccountSettingsPanel() {
                     </button>
                   </div>
                   {pwErrors.currentPassword && (
-                    <p className="field-error" role="alert">
+                    <p className={fieldError} role="alert">
                       {pwErrors.currentPassword}
                     </p>
                   )}
                 </div>
 
-                <div className="field">
-                  <label htmlFor="settings-new-pw">
+                <div className={field}>
+                  <label className={fieldLabel} htmlFor="settings-new-pw">
                     {t("settingsNewPwLabel")}
                   </label>
-                  <div className="settings-password-wrap">
+                  <div className="settings-password-wrap relative flex items-center [&_input]:pr-11">
                     <input
+                      className={fieldInput}
                       id="settings-new-pw"
                       type={showPw.next ? "text" : "password"}
                       value={newPassword}
@@ -548,7 +598,7 @@ export function AccountSettingsPanel() {
                     />
                     <button
                       type="button"
-                      className="settings-eye-btn"
+                      className="settings-eye-btn absolute right-2 inline-flex items-center justify-center border-0 bg-transparent p-[0.35rem] text-muted hover:text-ink"
                       aria-label={showPw.next ? t("hide") : t("show")}
                       onClick={() =>
                         setShowPw((p) => ({ ...p, next: !p.next }))
@@ -561,20 +611,23 @@ export function AccountSettingsPanel() {
                       )}
                     </button>
                   </div>
-                  <p className="settings-hint">{t("settingsPwHint")}</p>
+                  <p className="settings-hint mt-1 text-[0.8125rem] text-muted">
+                    {t("settingsPwHint")}
+                  </p>
                   {pwErrors.newPassword && (
-                    <p className="field-error" role="alert">
+                    <p className={fieldError} role="alert">
                       {pwErrors.newPassword}
                     </p>
                   )}
                 </div>
 
-                <div className="field">
-                  <label htmlFor="settings-confirm-pw">
+                <div className={field}>
+                  <label className={fieldLabel} htmlFor="settings-confirm-pw">
                     {t("settingsConfirmPwLabel")}
                   </label>
-                  <div className="settings-password-wrap">
+                  <div className="settings-password-wrap relative flex items-center [&_input]:pr-11">
                     <input
+                      className={fieldInput}
                       id="settings-confirm-pw"
                       type={showPw.confirm ? "text" : "password"}
                       value={confirmPassword}
@@ -583,7 +636,7 @@ export function AccountSettingsPanel() {
                     />
                     <button
                       type="button"
-                      className="settings-eye-btn"
+                      className="settings-eye-btn absolute right-2 inline-flex items-center justify-center border-0 bg-transparent p-[0.35rem] text-muted hover:text-ink"
                       aria-label={showPw.confirm ? t("hide") : t("show")}
                       onClick={() =>
                         setShowPw((p) => ({ ...p, confirm: !p.confirm }))
@@ -597,7 +650,7 @@ export function AccountSettingsPanel() {
                     </button>
                   </div>
                   {pwErrors.confirmPassword && (
-                    <p className="field-error" role="alert">
+                    <p className={fieldError} role="alert">
                       {pwErrors.confirmPassword}
                     </p>
                   )}
@@ -605,7 +658,7 @@ export function AccountSettingsPanel() {
 
                 <button
                   type="submit"
-                  className="primary-button settings-submit-btn"
+                  className="primary-button settings-submit-btn mt-5 w-full rounded-lg border border-brand bg-brand px-4 py-[0.7rem] font-semibold text-white hover:bg-brand-hover"
                   disabled={busy}
                 >
                   {t("settingsUpdatePassword")}
@@ -616,10 +669,10 @@ export function AccountSettingsPanel() {
 
           {tab === "sessions" && (
             <section
-              className="settings-card"
+              className="settings-card rounded-xl border border-line bg-surface p-6"
               aria-labelledby="settings-sessions-heading"
             >
-              <div className="settings-sessions-head">
+              <div className="settings-sessions-head mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4 [&_h1]:mb-1 [&_h1]:text-[1.4rem] [&_p]:text-[0.9375rem] [&_p]:text-muted">
                 <div>
                   <h1 id="settings-sessions-heading">
                     {t("settingsTabSessions")}
@@ -628,7 +681,7 @@ export function AccountSettingsPanel() {
                 </div>
                 <button
                   type="button"
-                  className="btn-danger"
+                  className={btnDanger}
                   disabled={
                     busy ||
                     sessions.filter((s) => !s.isCurrentSession).length === 0
@@ -639,26 +692,29 @@ export function AccountSettingsPanel() {
                 </button>
               </div>
 
-              <ul className="settings-session-list">
+              <ul className="settings-session-list m-0 flex list-none flex-col gap-3 p-0">
                 {sessions.map((s) => (
-                  <li key={s.id} className="settings-session-item">
+                  <li
+                    key={s.id}
+                    className="settings-session-item flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-[0.875rem]"
+                  >
                     <div>
                       <div>
                         <strong>{s.deviceInfo}</strong>
                         {s.isCurrentSession && (
-                          <span className="settings-current-badge">
+                          <span className="settings-current-badge ml-2 inline-block w-fit rounded-full bg-tint px-2 py-[0.1rem] text-xs font-bold text-brand">
                             {t("settingsCurrentSession")}
                           </span>
                         )}
                       </div>
-                      <div className="settings-session-meta">
+                      <div className="settings-session-meta text-sm text-muted">
                         IP: {s.ipAddress} ·{" "}
                         {new Date(s.createdAt).toLocaleString()}
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="btn-danger"
+                      className={btnDanger}
                       disabled={busy}
                       onClick={() =>
                         openRevokeDialog({ type: "single", session: s })
@@ -671,16 +727,16 @@ export function AccountSettingsPanel() {
               </ul>
 
               {sessions.length <= 1 && (
-                <p className="settings-hint">
+                <p className="settings-hint mt-1 text-[0.8125rem] text-muted">
                   {t("settingsOnlyCurrentSession")}
                 </p>
               )}
 
               {hasMoreSessions && (
-                <div className="settings-load-more-wrap">
+                <div className="settings-load-more-wrap mt-5 flex justify-center">
                   <button
                     type="button"
-                    className="btn-outline"
+                    className={btnOutline}
                     disabled={busy}
                     onClick={() => void loadMoreSessions()}
                   >
@@ -693,7 +749,11 @@ export function AccountSettingsPanel() {
         </div>
       </div>
 
-      <dialog ref={confirmDialog} aria-labelledby="settings-confirm-title">
+      <dialog
+        className={dialogClass}
+        ref={confirmDialog}
+        aria-labelledby="settings-confirm-title"
+      >
         <h2 id="settings-confirm-title">{t("settingsConfirmTitle")}</h2>
         <p>
           {pendingRevoke?.type === "all"
@@ -702,15 +762,15 @@ export function AccountSettingsPanel() {
               ? t("settingsConfirmRevokeCurrent")
               : t("settingsConfirmRevokeSingle")}
         </p>
-        <div className="settings-dialog-actions">
+        <div className="settings-dialog-actions mt-5 flex justify-end gap-2">
           <button
             type="button"
-            className="btn-outline"
+            className={btnOutline}
             onClick={() => confirmDialog.current?.close()}
           >
             {t("cancel")}
           </button>
-          <button type="button" className="btn-danger" onClick={confirmRevoke}>
+          <button type="button" className={btnDanger} onClick={confirmRevoke}>
             {t("settingsRevoke")}
           </button>
         </div>

@@ -91,11 +91,14 @@ export default function ReviewTools({
   };
 
   return (
-    <aside className="reviewbar" aria-label="MOCK review scenarios">
-      <div className="review-top">
+    <aside
+      className="reviewbar border-b border-line bg-tint px-[max(20px,calc((100%-1216px)/2))] py-2.5 text-[13px] text-muted [&_button]:min-h-8 [&_button]:rounded-md [&_button]:border [&_button]:border-field-line [&_button]:bg-surface [&_button]:px-[9px] [&_button]:py-[5px] [&_button]:text-[13px] [&_button]:text-ink [&_select]:max-w-[230px] [&_select]:rounded-md [&_select]:border [&_select]:border-field-line [&_select]:bg-surface [&_select]:px-[9px] [&_select]:py-[5px] [&_select]:text-[13px] [&_select]:text-ink max-[650px]:[&_select]:max-w-[190px]"
+      aria-label="MOCK review scenarios"
+    >
+      <div className="review-top flex flex-wrap items-center gap-3 [&_strong]:text-ink">
         <strong>MOCK review</strong>
       </div>
-      <div className="review-controls">
+      <div className="review-controls mt-2 flex flex-wrap items-center gap-3 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5 max-[650px]:gap-2 max-[650px]:[&_label]:flex-wrap">
         <label>
           Service scenario{" "}
           <select

@@ -22,6 +22,7 @@ import artwork from "@/assets/poster-design.svg";
 import aiPoster from "@/assets/poster-ai.svg";
 import careerPoster from "@/assets/poster-career.svg";
 import type { WorkshopService } from "../data/mock/service";
+import { btn, btnWide } from "@/shared/ui/styles";
 
 const control =
   "min-h-11 rounded-[10px] border border-(--field-line) bg-(--surface) px-3 py-2 text-(--ink)! hover:bg-(--tint) disabled:cursor-default!";
@@ -180,7 +181,7 @@ export function WorkshopDiscovery({
     const item = detail.data;
     if (!item)
       return (
-        <section className="status-panel">
+        <section className="status-panel mx-auto my-8 w-[min(560px,calc(100%-40px))] rounded-[20px] border border-line bg-surface p-9 max-[650px]:p-7">
           <h1>{vi ? "Không thể xem workshop" : "Workshop unavailable"}</h1>
           <Link to="/workshops">
             {vi ? "Về danh sách" : "Back to workshops"}
@@ -275,7 +276,7 @@ export function WorkshopDiscovery({
             </p>
             {item.seats > 0 && userRole === null && (
               <Link
-                className="btn w-full"
+                className={btnWide}
                 to={"/login?next=" + encodeURIComponent(location.pathname)}
               >
                 {vi ? "Đăng nhập để tiếp tục" : "Sign in to continue"}
@@ -340,7 +341,10 @@ export function WorkshopDiscovery({
   const featuredItem = featuredItems[featuredIndex];
   if (readError)
     return (
-      <section className="status-panel" role="alert">
+      <section
+        className="status-panel mx-auto my-8 w-[min(560px,calc(100%-40px))] rounded-[20px] border border-line bg-surface p-9 max-[650px]:p-7"
+        role="alert"
+      >
         <p>{vi ? "Không thể tải danh sách." : "Could not load workshops."}</p>
         <button
           onClick={() => {
@@ -354,7 +358,10 @@ export function WorkshopDiscovery({
     );
   if (!read)
     return (
-      <section className="status-panel" role="status">
+      <section
+        className="status-panel mx-auto my-8 w-[min(560px,calc(100%-40px))] rounded-[20px] border border-line bg-surface p-9 max-[650px]:p-7"
+        role="status"
+      >
         {vi ? "Đang tải…" : "Loading…"}
       </section>
     );
@@ -443,7 +450,7 @@ export function WorkshopDiscovery({
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <button className="btn">{vi ? "Tìm kiếm" : "Search"}</button>
+            <button className={btn}>{vi ? "Tìm kiếm" : "Search"}</button>
             {query.trim().length > 200 && (
               <p role="alert">
                 {vi

@@ -8,6 +8,14 @@ import {
 } from "../model/freeRegistration";
 import type { RegistrationDetail } from "../model/wallet";
 import type { WalletService } from "../services/contract";
+import {
+  btn,
+  btnSecondary,
+  dialog,
+  dialogActions,
+  noticeError,
+  noticeSuccess,
+} from "@/shared/ui/styles";
 
 export interface FreeRegistrationWorkshopInfo {
   slug: string;
@@ -156,6 +164,7 @@ export function FreeRegistrationDialog({
   return (
     <dialog
       ref={dialogRef}
+      className={dialog}
       aria-labelledby="free-reg-dialog-title"
       aria-describedby="free-reg-dialog-desc"
       onCancel={(event) => {
@@ -172,7 +181,7 @@ export function FreeRegistrationDialog({
         <>
           <h2 id="free-reg-dialog-title">{t("freeRegSuccessTitle")}</h2>
           <p id="free-reg-dialog-desc">{t("freeRegSuccessBody")}</p>
-          <div className="notice success" role="status">
+          <div className={noticeSuccess} role="status">
             <p>
               <strong>{workshop.title}</strong>
             </p>
@@ -181,16 +190,16 @@ export function FreeRegistrationDialog({
               <code>{result.registration.id}</code>
             </p>
           </div>
-          <div className="dialog-actions">
+          <div className={dialogActions}>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               onClick={handleClose}
             >
               {t("close")}
             </button>
             <Link
-              className="btn"
+              className={btn}
               to={`/tickets/${result.registration.id}`}
               onClick={handleClose}
             >
@@ -220,7 +229,7 @@ export function FreeRegistrationDialog({
           </dl>
 
           {result && (
-            <div className="notice error" role="alert">
+            <div className={noticeError} role="alert">
               <p>{t(errorKeyFor(result))}</p>
               {existingId && (
                 <p>
@@ -232,10 +241,10 @@ export function FreeRegistrationDialog({
             </div>
           )}
 
-          <div className="dialog-actions">
+          <div className={dialogActions}>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               disabled={submitting}
               onClick={handleClose}
             >
@@ -243,7 +252,7 @@ export function FreeRegistrationDialog({
             </button>
             <button
               type="button"
-              className="btn"
+              className={btn}
               disabled={submitting}
               onClick={() => void handleSubmit()}
             >

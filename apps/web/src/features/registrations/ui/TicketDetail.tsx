@@ -14,6 +14,7 @@ import {
 import type { WalletService } from "../services/contract";
 import { CancelRegistrationDialog } from "./CancelRegistrationDialog";
 import { QrTicket } from "./QrTicket";
+import { btn, btnSecondary, statusTone } from "@/shared/ui/styles";
 
 export interface TicketDetailProps {
   studentId: string;
@@ -157,7 +158,7 @@ export function TicketDetail({
   }, [loadDetail]);
 
   const backLink = (
-    <Link to="/tickets" className="btn secondary">
+    <Link to="/tickets" className={btnSecondary}>
       <ArrowLeft size={16} aria-hidden="true" />
       <span>{t("walletBackToList")}</span>
     </Link>
@@ -165,11 +166,18 @@ export function TicketDetail({
 
   if (state.kind === "loading") {
     return (
-      <section className="wallet-page" aria-labelledby="page-title">
+      <section
+        className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
+        aria-labelledby="page-title"
+      >
         <h1 id="page-title" ref={headingRef} tabIndex={-1}>
           {t("myTickets")}
         </h1>
-        <div className="wallet-state-panel" role="status" aria-live="polite">
+        <div
+          className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl"
+          role="status"
+          aria-live="polite"
+        >
           <p>{t("walletLoading")}</p>
         </div>
       </section>
@@ -178,8 +186,11 @@ export function TicketDetail({
 
   if (state.kind === "unavailable") {
     return (
-      <section className="wallet-page" aria-labelledby="page-title">
-        <div className="wallet-state-panel">
+      <section
+        className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
+        aria-labelledby="page-title"
+      >
+        <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
           <h1 id="page-title" ref={headingRef} tabIndex={-1}>
             {t("walletUnavailableTitle")}
           </h1>
@@ -192,8 +203,14 @@ export function TicketDetail({
 
   if (state.kind === "error" || state.kind === "offline") {
     return (
-      <section className="wallet-page" aria-labelledby="page-title">
-        <div className="wallet-state-panel" role="alert">
+      <section
+        className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
+        aria-labelledby="page-title"
+      >
+        <div
+          className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl"
+          role="alert"
+        >
           <h1 id="page-title" ref={headingRef} tabIndex={-1}>
             {t(
               state.kind === "offline"
@@ -208,10 +225,10 @@ export function TicketDetail({
                 : "walletErrorText",
             )}
           </p>
-          <div className="actions">
+          <div className="mt-7 flex flex-wrap gap-3">
             <button
               type="button"
-              className="btn"
+              className={btn}
               onClick={() => void loadDetail(true)}
             >
               {t("retry")}
@@ -226,17 +243,18 @@ export function TicketDetail({
   const { detail } = state;
 
   return (
-    <section className="wallet-page" aria-labelledby="page-title">
+    <section
+      className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
+      aria-labelledby="page-title"
+    >
       <div>{backLink}</div>
 
-      <article className="wallet-detail-card">
-        <div className="wallet-card-top">
-          <span
-            className={`wallet-status wallet-status-${detail.status.toLowerCase()}`}
-          >
+      <article className="wallet-detail-card flex flex-col gap-4 rounded-[0.9rem] border border-line bg-surface p-5">
+        <div className="wallet-card-top flex flex-wrap items-center justify-between gap-2">
+          <span className={statusTone(detail.status)}>
             {t(statusCopyKey(detail.status))}
           </span>
-          <span className="wallet-registered-date">
+          <span className="wallet-registered-date text-[0.82rem] text-muted">
             {t("walletRegisteredOn").replace(
               "{date}",
               formatShortDate(detail.createdAt, locale),
@@ -248,7 +266,7 @@ export function TicketDetail({
           {detail.title}
         </h1>
 
-        <dl className="wallet-card-meta">
+        <dl className="wallet-card-meta m-0 flex flex-col gap-[0.35rem] text-[0.9rem] text-muted [&_dd]:m-0 [&_dd]:flex [&_dd]:items-start [&_dd]:gap-[0.45rem] [&_dd]:wrap-anywhere [&_svg]:mt-[0.15rem] [&_svg]:flex-none">
           <div>
             <dt className="sr-only">{t("walletSchedule")}</dt>
             <dd>
@@ -286,7 +304,7 @@ export function TicketDetail({
 
         {detail.slug && (
           <div>
-            <Link className="btn secondary" to={`/workshops/${detail.slug}`}>
+            <Link className={btnSecondary} to={`/workshops/${detail.slug}`}>
               {t("walletWorkshopLink")}
             </Link>
           </div>

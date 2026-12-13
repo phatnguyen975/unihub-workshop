@@ -15,6 +15,7 @@ import { useLocale } from "@/shared/ui/useLocale";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import logo from "@/assets/unihub-logo.svg";
 import darkLogo from "@/assets/unihub-logo-dark.svg";
+import { btn, dialog as dialogClass } from "@/shared/ui/styles";
 
 const iconButton =
   "icon-button grid size-8 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-[13px] font-[650] [&_svg]:size-[19px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.7] min-[651px]:size-11";
@@ -63,7 +64,11 @@ export function Shell({ children }: PropsWithChildren) {
   const closeNavigation = () => navigationDialog.current?.close();
   const workshopNavigation = (
     <nav className="workspace-navigation" aria-label={t("management")}>
-      <NavLink to="/organizer/workshops" onClick={closeNavigation}>
+      <NavLink
+        className="flex min-h-11 items-center gap-2.5 rounded-lg bg-tint p-3 text-sm font-semibold"
+        to="/organizer/workshops"
+        onClick={closeNavigation}
+      >
         <CalendarDays size={18} aria-hidden="true" />
         {t("workshops")}
       </NavLink>
@@ -79,7 +84,7 @@ export function Shell({ children }: PropsWithChildren) {
   return (
     <>
       <a
-        className="skip"
+        className="skip fixed top-[-70px] left-4 z-20 bg-surface p-3 focus:top-2"
         href="#main"
         onClick={(event) => {
           event.preventDefault();
@@ -304,7 +309,7 @@ export function Shell({ children }: PropsWithChildren) {
             ) : (
               !locked && (
                 <Link
-                  className="btn h-8 min-h-8 px-2.5 py-0 text-[13px] min-[651px]:h-11 min-[651px]:min-h-11 min-[651px]:px-4 min-[651px]:py-0 min-[651px]:text-sm"
+                  className={`${btn} h-8 min-h-8 px-2.5 py-0 text-[13px] min-[651px]:h-11 min-[651px]:min-h-11 min-[651px]:px-4 min-[651px]:py-0 min-[651px]:text-sm`}
                   to="/login"
                 >
                   {t("signIn")}
@@ -317,17 +322,26 @@ export function Shell({ children }: PropsWithChildren) {
       <main
         id="main"
         tabIndex={-1}
-        className={workspace ? "workspace-main" : "public-main"}
+        className={
+          workspace
+            ? "workspace-main flex"
+            : "public-main flex flex-1 flex-col items-center justify-center [&>.auth-layout]:my-8 [&>.auth-layout]:w-full [&>.home]:my-8 [&>.home]:w-full [&>.status-panel]:my-8 [&>.status-panel]:w-[min(560px,calc(100%-40px))] [&>.boundary]:my-8 [&>.boundary]:w-[min(1080px,100%)] [&>.boundary]:flex-1"
+        }
       >
         {workspace ? (
-          <div className="organizer-layout">
-            <aside className="sidebar">
-              <p className="organization" title={identity.organization ?? ""}>
+          <div className="organizer-layout mx-auto my-6 grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-6 px-5 min-[651px]:grid-cols-[220px_1fr] min-[651px]:px-8">
+            <aside className="sidebar self-start rounded-2xl border border-line bg-surface p-5 max-[650px]:hidden">
+              <p
+                className="organization mb-6 hidden text-[13px] break-anywhere text-muted min-[651px]:block"
+                title={identity.organization ?? ""}
+              >
                 {identity.organization}
               </p>
               {workshopNavigation}
             </aside>
-            <div className="workspace-content">{children}</div>
+            <div className="workspace-content min-w-0 [&_.boundary]:m-0 [&_.boundary]:w-full [&_.boundary]:p-0">
+              {children}
+            </div>
           </div>
         ) : (
           children
@@ -356,7 +370,11 @@ export function Shell({ children }: PropsWithChildren) {
           <span className="text-xs">&copy; UniHub</span>
         </div>
       </footer>
-      <dialog ref={helpDialog} aria-labelledby="help-title">
+      <dialog
+        className={dialogClass}
+        ref={helpDialog}
+        aria-labelledby="help-title"
+      >
         <CloseButton onClick={() => helpDialog.current?.close()} />
         <h2 id="help-title">{t(help)}</h2>
         <p>{t(help + "Text")}</p>
@@ -364,7 +382,7 @@ export function Shell({ children }: PropsWithChildren) {
       {workspace && (
         <dialog
           id="workspace-menu"
-          className="navigation-dialog max-w-[400px] max-[650px]:px-6 max-[650px]:py-7"
+          className={`${dialogClass} navigation-dialog max-w-[400px] max-[650px]:px-6 max-[650px]:py-7`}
           ref={navigationDialog}
           aria-labelledby="navigation-title"
           onClose={() => setMenuOpen(false)}
@@ -375,7 +393,9 @@ export function Shell({ children }: PropsWithChildren) {
           <div>
             <CloseButton onClick={closeNavigation} />
             <h2 id="navigation-title">{t("management")}</h2>
-            <p className="organization mt-4 mb-6">{identity.organization}</p>
+            <p className="organization mt-4 mb-6 text-[13px] break-anywhere text-muted">
+              {identity.organization}
+            </p>
             {workshopNavigation}
           </div>
         </dialog>

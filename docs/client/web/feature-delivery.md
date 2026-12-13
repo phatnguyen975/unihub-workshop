@@ -276,6 +276,12 @@ Leaf capabilities can still be required for platform acceptance even when they b
 
 Record test commands/results, visual inspection, platform/device, artifact revisions and pending checks in the capability verification artifact. Required native evidence is supplied through proven device access or human review. Acceptance is recorded only after an explicit human decision.
 
+## Presentation Implementation (Tailwind Utilities)
+
+The web application presentation is implemented with Tailwind CSS v4 utilities across the access shell, discovery, onboarding/auth, account settings, wallet/ticket, registration dialogs, payment history/detail and MOCK review surfaces, including capabilities whose lifecycle is still `DRAFT`. `src/app/styles/global.css` is limited to `@theme` token mappings, base resets and the session-progress keyframes; recurring compositions live in `src/shared/ui/styles.ts`. Semantic marker classes (for example `btn`, `field`, `wallet-page`, `sidebar`, `status-panel`) remain for automated checks and accessibility hooks, while their appearance comes from utility classes.
+
+Verification evidence (2026-12-13): `npm run format` and `npm run verify` pass — lint, typecheck, 42 files / 289 unit/component tests and the production build. Browser checks with the MOCK dev server at 1440x900 and 390x844 covered public entry, login, registration, recovery, discovery/detail, wallet, ticket detail/QR, payment history/detail, settings (all sections), organizer workspace and the free, paid and cancellation dialogs in light and dark themes. Local Playwright journeys pass at both viewports for access, wallet, payments, dialogs, free and paid registration. One pre-existing defect remains outside this presentation change: the locale trigger computes `font-weight: 650` while `feedback.spec.ts` expects `600`; the same mismatch reproduces on the previous revision, so it is recorded rather than silently restyled. Passwords, OTP and temporary-password logging, contracts and MOCK acceptance are unchanged; no acceptance claim is implied by this presentation record.
+
 ## Mode and Revision Records
 
 Use separate rows for each `(Capability ID, Mode)` pair. The plan column links `tasks.md` for `MOCK` and `integration-plan.md` for `INTEGRATION`. Link mode/revision-labelled verification and acceptance entries; preserve accepted mock evidence when integration begins. Required pending checks use `VERIFICATION_PENDING`, not `VERIFIED` or `ACCEPTED`. An accepted historical revision does not approve changed dependencies.

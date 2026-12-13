@@ -17,6 +17,7 @@ import {
   type TabState,
 } from "../model/walletCache";
 import type { WalletService } from "../services/contract";
+import { btn, btnSecondary, statusTone } from "@/shared/ui/styles";
 
 export interface TicketWalletProps {
   studentId: string;
@@ -266,18 +267,27 @@ export function TicketWallet({
   const now = service.now();
 
   return (
-    <section className="wallet-page" aria-labelledby="page-title">
+    <section
+      className="wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6"
+      aria-labelledby="page-title"
+    >
       <header className="wallet-header">
         <div>
-          <h1 id="page-title" tabIndex={-1}>
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="m-0 text-2xl leading-tight"
+          >
             {t("myTickets")}
           </h1>
-          <p className="wallet-subtitle">{t("walletSubtitle")}</p>
+          <p className="wallet-subtitle mt-1.5 mb-0 text-[0.95rem] text-muted">
+            {t("walletSubtitle")}
+          </p>
         </div>
       </header>
 
       <div
-        className="wallet-tabs"
+        className="wallet-tabs mb-1.5 flex gap-6 border-b border-line"
         role="tablist"
         aria-label={t("walletTabsLabel")}
       >
@@ -288,14 +298,18 @@ export function TicketWallet({
           role="tab"
           aria-selected={activeTab === "upcoming"}
           aria-controls="wallet-panel"
-          className={
-            activeTab === "upcoming" ? "wallet-tab active" : "wallet-tab"
-          }
+          className={`wallet-tab inline-flex cursor-pointer items-center border-0 border-b-[3px] bg-transparent px-0 pt-2.5 pb-3 text-[0.95rem] font-bold hover:text-brand ${
+            activeTab === "upcoming"
+              ? "border-b-brand text-ink"
+              : "border-b-transparent text-muted"
+          }`}
           onClick={() => selectTab("upcoming", true)}
           onKeyDown={handleTabKeyDown}
         >
           <span>{t("walletUpcoming")}</span>
-          <span className="wallet-tab-count">{totals.upcoming}</span>
+          <span className="wallet-tab-count ml-1.5 inline-flex min-w-[1.4rem] justify-center rounded-full bg-tint px-1.5 py-[0.05rem] text-xs text-brand">
+            {totals.upcoming}
+          </span>
         </button>
         <button
           ref={pastTabRef}
@@ -304,12 +318,18 @@ export function TicketWallet({
           role="tab"
           aria-selected={activeTab === "past"}
           aria-controls="wallet-panel"
-          className={activeTab === "past" ? "wallet-tab active" : "wallet-tab"}
+          className={`wallet-tab inline-flex cursor-pointer items-center border-0 border-b-[3px] bg-transparent px-0 pt-2.5 pb-3 text-[0.95rem] font-bold hover:text-brand ${
+            activeTab === "past"
+              ? "border-b-brand text-ink"
+              : "border-b-transparent text-muted"
+          }`}
           onClick={() => selectTab("past", true)}
           onKeyDown={handleTabKeyDown}
         >
           <span>{t("walletPast")}</span>
-          <span className="wallet-tab-count">{totals.past}</span>
+          <span className="wallet-tab-count ml-1.5 inline-flex min-w-[1.4rem] justify-center rounded-full bg-tint px-1.5 py-[0.05rem] text-xs text-brand">
+            {totals.past}
+          </span>
         </button>
       </div>
 
@@ -319,18 +339,29 @@ export function TicketWallet({
         aria-labelledby={
           activeTab === "upcoming" ? "wallet-tab-upcoming" : "wallet-tab-past"
         }
-        className="wallet-panel"
+        className="wallet-panel [&_.sr-only:focus]:outline-none"
       >
-        <h2 ref={panelHeadingRef} tabIndex={-1} className="sr-only">
+        <h2
+          ref={panelHeadingRef}
+          tabIndex={-1}
+          className="sr-only focus:outline-none"
+        >
           {activeTab === "upcoming" ? t("walletUpcoming") : t("walletPast")}
         </h2>
 
         {loading ? (
-          <div className="wallet-state-panel" role="status" aria-live="polite">
+          <div
+            className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl"
+            role="status"
+            aria-live="polite"
+          >
             <p>{t("walletLoading")}</p>
           </div>
         ) : errorKind ? (
-          <div className="wallet-state-panel" role="alert">
+          <div
+            className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl"
+            role="alert"
+          >
             <h3>
               {t(
                 errorKind === "offline"
@@ -347,14 +378,14 @@ export function TicketWallet({
             </p>
             <button
               type="button"
-              className="btn"
+              className={btn}
               onClick={() => void loadTab(activeTab, null)}
             >
               {t("retry")}
             </button>
           </div>
         ) : emptyKind ? (
-          <div className="wallet-state-panel">
+          <div className="wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-xl [&_p]:m-0 [&_p]:max-w-xl">
             <h3>
               {t(
                 emptyKind === "all"
@@ -374,14 +405,14 @@ export function TicketWallet({
               )}
             </p>
             {(emptyKind === "all" || emptyKind === "upcoming") && (
-              <Link className="btn" to="/workshops">
+              <Link className={btn} to="/workshops">
                 {t("explore")}
               </Link>
             )}
           </div>
         ) : (
           <>
-            <ul className="wallet-list">
+            <ul className="wallet-list m-0 flex list-none flex-col gap-[0.85rem] p-0">
               {currentTabState.items.map((item) => {
                 const ended = hasEnded(item, now);
                 const badge = formatDateBadge(
@@ -390,19 +421,31 @@ export function TicketWallet({
                   locale,
                 );
                 return (
-                  <li key={item.id} className="wallet-card">
+                  <li
+                    key={item.id}
+                    className="wallet-card rounded-[0.9rem] border border-line bg-surface transition-[border-color,box-shadow] duration-150 hover:border-brand"
+                  >
                     <Link
                       to={`/tickets/${item.id}`}
-                      className="wallet-card-link"
+                      className="wallet-card-link grid grid-cols-1 items-center gap-[0.9rem_1rem] p-4 text-inherit no-underline hover:no-underline min-[640px]:grid-cols-[1fr_auto]"
                     >
-                      <div className="wallet-card-main">
-                        <div className="wallet-date-badge" aria-hidden="true">
-                          <span className="month">{badge.month}</span>
-                          <span className="day">{badge.day}</span>
+                      <div className="wallet-card-main flex min-w-0 items-start gap-[0.9rem]">
+                        <div
+                          className="wallet-date-badge w-[68px] shrink-0 rounded-[11px] bg-tint px-1 py-[0.45rem] text-center leading-[1.1] text-brand"
+                          aria-hidden="true"
+                        >
+                          <span className="month block overflow-hidden text-[0.64rem] font-extrabold tracking-[0.02em] whitespace-nowrap text-ellipsis uppercase">
+                            {badge.month}
+                          </span>
+                          <span className="day block text-[1.45rem] font-extrabold">
+                            {badge.day}
+                          </span>
                         </div>
-                        <div className="wallet-card-copy">
-                          <h3 className="wallet-card-title">{item.title}</h3>
-                          <dl className="wallet-card-meta">
+                        <div className="wallet-card-copy min-w-0">
+                          <h3 className="wallet-card-title m-0 wrap-anywhere text-[1.08rem] leading-[1.35]">
+                            {item.title}
+                          </h3>
+                          <dl className="wallet-card-meta m-0 flex flex-col gap-[0.35rem] text-[0.9rem] text-muted [&_dd]:m-0 [&_dd]:flex [&_dd]:items-start [&_dd]:gap-[0.45rem] [&_dd]:wrap-anywhere [&_svg]:mt-[0.15rem] [&_svg]:flex-none">
                             <div>
                               <dt className="sr-only">{t("walletSchedule")}</dt>
                               <dd>
@@ -428,7 +471,7 @@ export function TicketWallet({
                               <dt className="sr-only">
                                 {t("walletRegisteredOn")}
                               </dt>
-                              <dd className="wallet-registered-date">
+                              <dd className="wallet-registered-date text-[0.82rem] text-muted">
                                 <Calendar size={15} aria-hidden="true" />
                                 <span>
                                   {t("walletRegisteredOn").replace(
@@ -441,13 +484,11 @@ export function TicketWallet({
                           </dl>
                         </div>
                       </div>
-                      <div className="wallet-card-side">
-                        <span
-                          className={`wallet-status wallet-status-${item.status.toLowerCase()}`}
-                        >
+                      <div className="wallet-card-side flex flex-col items-start gap-[0.35rem] min-[640px]:items-end min-[640px]:text-right">
+                        <span className={statusTone(item.status)}>
                           {t(statusCopyKey(item.status))}
                         </span>
-                        <span className="wallet-card-hint">
+                        <span className="wallet-card-hint inline-flex items-center gap-[0.35rem] text-[0.82rem] text-muted">
                           {item.status === "CONFIRMED" && !ended && (
                             <Ticket size={14} aria-hidden="true" />
                           )}
@@ -461,15 +502,18 @@ export function TicketWallet({
             </ul>
 
             {currentTabState.nextCursor && (
-              <div className="wallet-load-more">
+              <div className="wallet-load-more flex flex-col items-center gap-2 pt-2">
                 {continuationError && (
-                  <p className="wallet-continuation-error" role="alert">
+                  <p
+                    className="wallet-continuation-error m-0 text-[0.9rem] text-[#b91c1c] dark:text-[#fecaca]"
+                    role="alert"
+                  >
                     {t("walletContinuationError")}
                   </p>
                 )}
                 <button
                   type="button"
-                  className="btn secondary"
+                  className={btnSecondary}
                   disabled={loadingMore}
                   onClick={() =>
                     void loadTab(activeTab, currentTabState.nextCursor)

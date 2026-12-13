@@ -16,6 +16,19 @@ import { useAccess } from "../services/useAccess";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
 import { Field } from "../../../shared/ui/Field";
 import { useLocale } from "../../../shared/ui/useLocale";
+import {
+  btnWide,
+  field as fieldClass,
+  fieldError,
+  fieldInput,
+  fieldLabel,
+  formBackLink,
+  formLinks,
+  noticeError,
+  noticeSuccess,
+  subtitle,
+  textAction,
+} from "@/shared/ui/styles";
 
 type ActivationForm = { code: string };
 type ResumeForm = { email: string };
@@ -128,7 +141,7 @@ export function StudentActivationForm() {
                 : "activationSuccessText",
             )}
           </p>
-          <Link className="btn wide max-w-[320px]" to={"/login" + suffix}>
+          <Link className={`${btnWide} max-w-[320px]`} to={"/login" + suffix}>
             {t("continueToSignIn")}
           </Link>
         </div>
@@ -141,7 +154,7 @@ export function StudentActivationForm() {
         <h1 id="page-title" tabIndex={-1} ref={heading}>
           {t("resumeTitle")}
         </h1>
-        <p className="subtitle">{t("resumeText")}</p>
+        <p className={subtitle}>{t("resumeText")}</p>
         <form noValidate onSubmit={resume.handleSubmit(continueWithEmail)}>
           <Field
             name="email"
@@ -149,10 +162,10 @@ export function StudentActivationForm() {
             registration={resume.register("email")}
             error={resume.formState.errors.email?.message}
           />
-          <div className="form-links" />
-          <button className="btn wide">{t("continue")}</button>
+          <div className={formLinks} />
+          <button className={btnWide}>{t("continue")}</button>
         </form>
-        <Link className="back-link form-back-link" to={"/login" + suffix}>
+        <Link className={formBackLink} to={"/login" + suffix}>
           {t("backLogin")}
         </Link>
       </AuthLayout>
@@ -170,13 +183,13 @@ export function StudentActivationForm() {
       <h1 id="page-title" tabIndex={-1} ref={heading}>
         {t("verifyTitle")}
       </h1>
-      <p className="subtitle">
+      <p className={subtitle}>
         {t("activationPrompt")}{" "}
         <span className="font-[650] break-words text-ink">{email}</span>.
       </p>
       {feedback && (
         <div
-          className={"notice " + (isInfo ? "success" : "error")}
+          className={isInfo ? noticeSuccess : noticeError}
           role={isInfo ? "status" : "alert"}
         >
           {t(feedback)}
@@ -187,10 +200,13 @@ export function StudentActivationForm() {
         aria-busy={!!busyAction}
         onSubmit={form.handleSubmit(verify)}
       >
-        <div className="field">
-          <label htmlFor="activation-code">{t("activationCode")}</label>
+        <div className={fieldClass}>
+          <label className={fieldLabel} htmlFor="activation-code">
+            {t("activationCode")}
+          </label>
           <input
             id="activation-code"
+            className={fieldInput}
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -200,13 +216,13 @@ export function StudentActivationForm() {
             aria-describedby="activation-code-error"
             {...form.register("code")}
           />
-          <span className="field-error" id="activation-code-error">
+          <span className={fieldError} id="activation-code-error">
             {form.formState.errors.code
               ? t(form.formState.errors.code.message ?? "invalidCode")
               : ""}
           </span>
         </div>
-        <button className="btn wide mt-5" disabled={!!busyAction}>
+        <button className={`${btnWide} mt-5`} disabled={!!busyAction}>
           {t(busyAction === "verify" ? "verifyingCode" : "verifyEmail")}
         </button>
       </form>
@@ -215,7 +231,7 @@ export function StudentActivationForm() {
           {t("noCode")}{" "}
           <button
             type="button"
-            className="text-action mt-0 min-h-9"
+            className={`${textAction} mt-0 min-h-9`}
             disabled={!!busyAction}
             onClick={() => void resend()}
           >
@@ -223,7 +239,7 @@ export function StudentActivationForm() {
           </button>
         </p>
         {recoverable && (
-          <div className="recovery-actions mt-0 justify-center gap-x-4">
+          <div className="mt-0 flex flex-wrap justify-center gap-x-4 text-sm font-semibold [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
             {feedback === "unknownActivation" && (
               <Link to={"/login" + suffix}>{t("signIn")}</Link>
             )}
@@ -236,13 +252,13 @@ export function StudentActivationForm() {
           </div>
         )}
         <Link
-          className="back-link mt-0 min-h-9"
+          className={`${formBackLink} mt-0 min-h-9`}
           to={"/verify-email" + suffix}
           state={null}
         >
           {t("changeEmail")}
         </Link>
-        <Link className="back-link mt-0 min-h-9" to={"/login" + suffix}>
+        <Link className={`${formBackLink} mt-0 min-h-9`} to={"/login" + suffix}>
           {t("backLogin")}
         </Link>
       </div>
