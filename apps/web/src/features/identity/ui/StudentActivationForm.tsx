@@ -226,7 +226,7 @@ export function StudentActivationForm() {
           {t(busyAction === "verify" ? "verifyingCode" : "verifyEmail")}
         </button>
       </form>
-      <div className="mt-5 flex flex-col items-center gap-0.5 border-t border-line pt-4 text-center text-sm text-muted">
+      <div className="mt-5 border-t border-line pt-4 text-center text-sm text-muted">
         <p className="m-0 border-0 p-0 text-center">
           {t("noCode")}{" "}
           <button
@@ -238,29 +238,46 @@ export function StudentActivationForm() {
             {t(busyAction === "resend" ? "requestingCode" : "resendCode")}
           </button>
         </p>
-        {recoverable && (
-          <div className="mt-0 flex flex-wrap justify-center gap-x-4 text-sm font-semibold [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
-            {feedback === "unknownActivation" && (
-              <Link to={"/login" + suffix}>{t("signIn")}</Link>
-            )}
-            <Link to={"/verify-email" + suffix} state={null}>
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-[18px] gap-y-2 text-sm">
+          {recoverable && feedback === "unknownActivation" && (
+            <Link
+              className="inline-flex min-h-9 items-center font-semibold"
+              to={"/login" + suffix}
+            >
+              {t("signIn")}
+            </Link>
+          )}
+          {recoverable && (
+            <Link
+              className="inline-flex min-h-9 items-center font-semibold"
+              to={"/verify-email" + suffix}
+              state={null}
+            >
               {t("startNewVerification")}
             </Link>
-            {feedback === "missingAccount" && (
-              <Link to={"/register" + suffix}>{t("createAccount")}</Link>
-            )}
-          </div>
-        )}
-        <Link
-          className={`${formBackLink} mt-0 min-h-9`}
-          to={"/verify-email" + suffix}
-          state={null}
-        >
-          {t("changeEmail")}
-        </Link>
-        <Link className={`${formBackLink} mt-0 min-h-9`} to={"/login" + suffix}>
-          {t("backLogin")}
-        </Link>
+          )}
+          {recoverable && feedback === "missingAccount" && (
+            <Link
+              className="inline-flex min-h-9 items-center font-semibold"
+              to={"/register" + suffix}
+            >
+              {t("createAccount")}
+            </Link>
+          )}
+          <Link
+            className="inline-flex min-h-9 items-center"
+            to={"/verify-email" + suffix}
+            state={null}
+          >
+            {t("changeEmail")}
+          </Link>
+          <Link
+            className="inline-flex min-h-9 items-center"
+            to={"/login" + suffix}
+          >
+            {t("backLogin")}
+          </Link>
+        </div>
       </div>
     </AuthLayout>
   );
