@@ -88,6 +88,38 @@ describe("access controller identity", () => {
     });
   });
 
+  it("refreshes the avatar from the profile during restore and after upload", async () => {
+    const controller = new AccessController(
+      accessService(),
+      () => {},
+      settingsService({
+        getProfile: async () => ({
+          ...profile,
+          avatarUrl: "https://example.test/avatar.png",
+        }),
+      }),
+    );
+    await controller.restore();
+
+    expect(controller.getSnapshot()).toMatchObject({
+      kind: "authenticated",
+      identity: {
+        id: identity.id,
+        avatarUrl: "https://example.test/avatar.png",
+      },
+    });
+
+    controller.updateIdentityAvatar("https://example.test/new-avatar.png");
+
+    expect(controller.getSnapshot()).toMatchObject({
+      kind: "authenticated",
+      identity: {
+        id: identity.id,
+        avatarUrl: "https://example.test/new-avatar.png",
+      },
+    });
+  });
+
   it("keeps the restored identity when the profile cannot be loaded", async () => {
     const controller = new AccessController(
       accessService(),

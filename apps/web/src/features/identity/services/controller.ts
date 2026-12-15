@@ -202,7 +202,11 @@ export class AccessController {
         this.set({
           kind: "authenticated",
           identity: profile
-            ? { ...identity, name: profile.fullName }
+            ? {
+                ...identity,
+                name: profile.fullName,
+                avatarUrl: profile.avatarUrl,
+              }
             : identity,
         });
       })
@@ -220,6 +224,14 @@ export class AccessController {
     this.set({
       kind: "authenticated",
       identity: { ...this.state.identity, name },
+      message: this.state.message,
+    });
+  };
+  updateIdentityAvatar = (avatarUrl: string | null) => {
+    if (this.state.kind !== "authenticated") return;
+    this.set({
+      kind: "authenticated",
+      identity: { ...this.state.identity, avatarUrl },
       message: this.state.message,
     });
   };

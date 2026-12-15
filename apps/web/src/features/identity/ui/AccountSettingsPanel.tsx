@@ -207,6 +207,7 @@ export function AccountSettingsPanel() {
     try {
       const updated = await settings.uploadAvatar(identity, file);
       setProfile(updated);
+      controller.updateIdentityAvatar(updated.avatarUrl);
       setBanner({ type: "success", text: t("settingsAvatarSaved") });
     } catch (err) {
       handleSettingsError(err);
@@ -462,7 +463,7 @@ export function AccountSettingsPanel() {
                       {t("email")}
                     </label>
                     <input
-                      className={fieldInput}
+                      className={`${fieldInput} cursor-not-allowed`}
                       id="settings-email"
                       type="email"
                       value={profile.email}
@@ -475,7 +476,7 @@ export function AccountSettingsPanel() {
                       {t("settingsRoleLabel")}
                     </label>
                     <input
-                      className={fieldInput}
+                      className={`${fieldInput} cursor-not-allowed`}
                       id="settings-role"
                       type="text"
                       value={profile.role}

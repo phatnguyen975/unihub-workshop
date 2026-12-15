@@ -227,17 +227,21 @@ export function Shell({ children }: PropsWithChildren) {
                 }}
               >
                 <button
-                  className="avatar size-8 min-[651px]:size-11 rounded-full border-0 bg-tint text-[13px] font-bold text-brand"
+                  className="avatar size-8 min-[651px]:size-11 overflow-hidden rounded-full border-0 bg-tint text-[13px] font-bold text-brand [&_img]:size-full [&_img]:object-cover"
                   aria-label={t("account")}
                   aria-expanded={account}
                   aria-controls="account-options"
                   onClick={() => setAccount(!account)}
                 >
-                  {identity.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
+                  {identity.avatarUrl ? (
+                    <img src={identity.avatarUrl} alt="" />
+                  ) : (
+                    identity.name
+                      .split(" ")
+                      .map((part) => part[0])
+                      .slice(0, 2)
+                      .join("")
+                  )}
                 </button>
                 {account && (
                   <div

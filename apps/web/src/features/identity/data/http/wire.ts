@@ -39,6 +39,7 @@ function toIdentity(user: Record<string, unknown>): Identity | null {
     role,
     organization: readString(user.organizationId),
     temporary: false,
+    avatarUrl: readString(user.avatarUrl),
   };
 }
 

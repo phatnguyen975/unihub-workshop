@@ -1,9 +1,12 @@
-﻿import { render, screen } from "@testing-library/react";
+﻿import { render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { MemoryRouter } from "react-router";
 import { Shell } from "./Shell";
 import { IdentityProvider, AccessController } from "@/features/identity";
-import { createMockIdentity } from "@/features/identity/data/mock/index";
+import {
+  createMockIdentity,
+  MockAccountSettingsService,
+} from "@/features/identity/data/mock/index";
 import { LocaleProvider } from "@/shared/ui/locale";
 async function organizer(path: string) {
   const service = createMockIdentity({ delay: async () => {} });
@@ -58,4 +61,39 @@ it("keeps the staff workspace entry in the avatar popup rather than the header n
   expect(
     document.querySelector('.product-nav a[href="/staff/workshops"]'),
   ).toBeNull();
+});
+
+it("shows the uploaded avatar image in the header account control", async () => {
+  const service = createMockIdentity({ delay: async () => {} });
+  const settings = new MockAccountSettingsService();
+  const controller = new AccessController(service, () => {}, settings);
+  await controller.login("linh@example.test", "UniHubDemo1!");
+  const snapshot = controller.getSnapshot();
+  if (snapshot.kind !== "authenticated") throw new Error("not authenticated");
+  const updated = await settings.uploadAvatar(
+    snapshot.identity,
+    new File(["avatar"], "avatar.png", { type: "image/png" }),
+  );
+  controller.updateIdentityAvatar(updated.avatarUrl);
+  render(
+    <MemoryRouter initialEntries={["/workshops"]}>
+      <LocaleProvider>
+        <IdentityProvider controller={controller}>
+          <Shell>
+            <h1>Content</h1>
+          </Shell>
+        </IdentityProvider>
+      </LocaleProvider>
+    </MemoryRouter>,
+  );
+  const accountButton = await screen.findByRole("button", {
+    name: "Account",
+  });
+  await waitFor(() =>
+    expect(accountButton.querySelector("img")).not.toBeNull(),
+  );
+  expect(accountButton.querySelector("img")).toHaveAttribute(
+    "src",
+    updated.avatarUrl ?? "",
+  );
 });

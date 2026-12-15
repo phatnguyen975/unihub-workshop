@@ -34,9 +34,9 @@ Related IAM plans: [web-access](../web-access/integration-plan.md), [web-student
 | Mock acceptance           | `PASS`    | `web-account-settings` MOCK acceptance revision 1 on 2026-12-06; integration evidence does not replace it.                                       |
 | Approved contracts        | `PASS`    | `user-profile-management`, `active-session-management` and `authentication-and-session-management` are `APPROVED`.                               |
 | Integration plan approval | `PASS`    | Full-IAM web integration scope authorized on 2026-12-09; this plan records its `web-account-settings` scope.                                     |
-| Target environment        | `NOT_RUN` | Adapter and automated checks pass. Manual profile, avatar, password, session revocation and expiry-handoff checks remain pending.                |
+| Target environment        | `PASS`     | Manual profile, avatar, password, session revocation and expiry-handoff checks passed on the local target environment on 2026-12-16; integrated browser and accessibility checks remain pending. |
 
-No `INTEGRATION` acceptance is recorded for this capability. Passing automated checks and the separate `web-access` login/temporary-password acceptance do not accept account settings.
+`INTEGRATION` acceptance revision 1 is recorded on 2026-12-16 for the manually verified account-settings scope. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending; this plan does not claim platform-wide integration acceptance.
 
 ## Client Model and Wire Mapping
 
@@ -113,7 +113,7 @@ The owned `AccountSettingsService` contract stays unchanged; wire types and resp
 ### WASI-T04 - Verification and Acceptance Preparation
 
 - **Depends on:** WASI-T03 and a healthy target environment.
-- **Acceptance:** Automated adapter/model/component checks and `npm run verify` are recorded; manual target-profile updates, avatar upload, password change, single/bulk revocation and session-expiry handoff remain explicitly pending until supplied by the human.
+- **Acceptance:** Automated adapter/model/component checks and `npm run verify` are recorded; manual target-profile updates, avatar upload, password change, single/bulk revocation and session-expiry handoff passed on 2026-12-16 and human acceptance revision 1 is recorded in [verification](verification.md#human-integration-verification-and-acceptance-2026-12-16).
 - **Checks:** `npm run verify`, target-environment manual scenarios and recorded `NOT RUN` items.
 
 ## Error, Authentication, Retry and State Behavior
@@ -125,6 +125,7 @@ The owned `AccountSettingsService` contract stays unchanged; wire types and resp
 - `5xx` and malformed success bodies are recoverable outcomes, not success.
 - Bind asynchronous results to the active authenticated session; discard stale responses after sign-out or session expiry.
 - Passwords, avatar blobs and tokens never enter URLs, analytics, logs or persistent storage beyond the approved session store; sensitive drafts clear on success or navigation away.
+- A confirmed avatar upload updates the controller identity (`avatarUrl`), so the header account control, settings sidebar and form all show the new avatar; profile restore merges the stored avatar the same way. Read-only fields and disabled danger actions show a not-allowed cursor.
 - Revoking a remote or bulk-other session preserves the current session; revoking the current session signs out and returns to `/login`.
 - Remove at most one session per page as returned by the cursor contract; do not invent an endpoint or pagination behavior.
 
@@ -135,19 +136,20 @@ The owned `AccountSettingsService` contract stays unchanged; wire types and resp
 | Settings HTTP adapter     | `settingsService.test.ts` - 7 tests                                          | Profile, PATCH, multipart avatar, password, sessions, single/bulk revoke | Adapter-only checks                                                     | -                                      | `PASS`                                    |
 | Session-expiry handoff    | `invariants.test.ts`                                                         | `expireSession` clears service/session and reports expiry | Service/model boundary                                                  | -                                      | `PASS`                                    |
 | Full web checks           | `npm run verify`                                                             | Lint, typecheck, Vitest suite and production build    | `apps/web`                                                              | -                                      | `PASS`                                    |
-| Target settings journeys  | Manual verification                                                          | Real profile/avatar/password/session calls            | Local target environment `http://localhost`                             | User manual test                       | `NOT RUN`                                 |
+| Target settings journeys  | Manual verification                                                          | Real profile/avatar/password/session calls            | Local target environment `http://localhost`                             | User manual test                       | `PASS` (manual, 2026-12-16)               |
 | Browser journeys          | Existing MOCK coverage retained                                              | WAS-01 through WAS-07                                 | Integrated automated browser run                                        | Pending                                | `NOT RUN` per the agreed unit-only policy |
-| Human acceptance          | [Verification](verification.md) pending scope                                | Profile/avatar/password/session revocation and expiry | Target environment plus visual/copy review                              | Pending                                | No `INTEGRATION` acceptance recorded      |
+| Human acceptance          | [Human INTEGRATION Verification and Acceptance](verification.md#human-integration-verification-and-acceptance-2026-12-16) | Profile/avatar/password/session revocation and expiry | Target environment plus visual/copy review                              | User confirmed finalized         | `ACCEPTED` revision 1 on 2026-12-16       |
 
 ## Contract Gaps and Approval-Sensitive Changes
 
 - Current-session revocation compares the deleted session id with the access-token `sid` claim because the revoke response does not include a current-session flag; listed sessions still consume `isCurrentSession`. No blocking contract gap remains in the adapter scope.
 - The accepted MOCK baseline remains unchanged and is not replaced by integration evidence.
-- Target-environment verification and human acceptance remain pending rather than implied by unit checks.
+- Manual target-environment verification and human acceptance completed on 2026-12-16; integrated browser, accessibility and deployment checks remain pending rather than implied by unit checks.
 
 ## Acceptance and Evidence
 
 - Preserve every MOCK regression check and the accepted mock evidence; integration never replaces mock acceptance.
-- Automated adapter and component checks are recorded in [verification](verification.md); no `INTEGRATION` acceptance revision is recorded for `web-account-settings`.
-- The separate `web-access` login/temporary-password acceptance does not cover this capability.
+- Automated adapter and component checks are recorded in [verification](verification.md); human `INTEGRATION` acceptance revision 1 on 2026-12-16 is scoped to the manually verified profile, avatar, password-change and active-session behavior (see [acceptance record](verification.md#human-integration-verification-and-acceptance-2026-12-16)).
+- Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending for this capability.
+- Acceptance of a sibling capability does not cover this one; each capability records its own decision.
 - Remaining verification must be recorded in `verification.md` with mode, revision, command/action, target and result. Required pending checks stay `NOT RUN` or `VERIFICATION_PENDING`; never report an unrun check as passing.
