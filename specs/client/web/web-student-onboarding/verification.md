@@ -70,9 +70,9 @@ Human MOCK acceptance recorded 2026-12-01: the user approved the complete curren
 - Six-axis bounded review found no critical/should-fix issue in the tested journey, safe destination handling, mode boundary, source ownership, regression coverage or formatting. The chunk advisory above is recorded for later performance review.
 - Human checks remain pending: current UI visual review, real-browser 200% zoom and screen-reader operation. Technical verification does not imply MOCK acceptance.
 
-## INTEGRATION — Full IAM HTTP Integration
+## INTEGRATION — IAM Web Adapter Evidence
 
-> **Mode / scope:** Web / `INTEGRATION` / SOI-T01 through SOI-T04 plus revision 2 full-IAM integration<br>
+> **Mode / scope:** Web / `INTEGRATION` / `web-student-onboarding` (`SOI-T01` through `SOI-T04`) plus sibling IAM adapter checks on the shared branch<br>
 > **Contracts:** `user-registration-and-identity-verification`, `authentication-and-session-management`, `password-reset`, `user-profile-management`, `active-session-management`, all `APPROVED`<br>
 > **Status:** adapters and automated code checks pass; the scoped UI correction and code hygiene pass are recorded below. The `web-access` login and temporary-password slice was accepted on 2026-12-15; `web-student-onboarding` target-environment, integrated browser and human checks remain pending.
 

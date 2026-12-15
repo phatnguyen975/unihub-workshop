@@ -166,7 +166,7 @@ Use both injected offline/unavailable outcomes and browser connectivity checks i
 
 ### Integration Gaps Kept Separate
 
-The public login/refresh/password contracts reference bearer/session credentials. They do not select the real web storage/cookie/CSRF model. The scoped [integration plan](../web-student-onboarding/integration-plan.md) records session-storage persistence of short-lived tokens and public identity, single-flight refresh on the first `401`, session restore and the logout lock. [Integration verification](verification.md#integration--web-access-http) records the accepted login and temporary-password slice while session-lifecycle, cross-tab, browser, zoom, screen-reader and deployment checks remain pending. No `/me`, session-introspection endpoint or idempotency guarantee is invented here; typed fake outcomes do not approve missing provider behavior, and this specification does not authorize integration work.
+The public login/refresh/password contracts reference bearer/session credentials. They do not select the real web storage/cookie/CSRF model. The scoped [integration plan](integration-plan.md) records session-storage persistence of short-lived tokens and public identity, single-flight refresh on the first `401`, session restore and the logout lock. [Integration verification](verification.md#integration--web-access-http) records the accepted login and temporary-password slice while session-lifecycle, cross-tab, browser, zoom, screen-reader and deployment checks remain pending. No `/me`, session-introspection endpoint or idempotency guarantee is invented here; typed fake outcomes do not approve missing provider behavior, and this specification does not authorize integration work.
 
 ## Platform, Security and Offline Concerns
 
