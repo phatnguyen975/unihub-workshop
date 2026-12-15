@@ -157,3 +157,38 @@ acceptance and contracts are unchanged.
 
 Human visual confirmation of this adjustment remains pending. It does not grant
 integrated acceptance.
+
+## INTEGRATION - Feature-1 Hygiene Pass (2026-12-15)
+
+A read-only audit of feature-1 web, backend and worker code found no blocker and
+a few clean-code defects. The corrective pass keeps every human-tested web flow
+intact; the registration form, verify/resume form and HTTP adapter keep their
+behavior and copy except the `422` message noted below.
+
+| Finding | Action | Evidence |
+| --- | --- | --- |
+| Duplicate `readString` helper in `onboarding.mapper.ts` | Reuse `wire.readString` | `onboarding.mapper.test.ts` |
+| Dead `RegistrationResult` type and `OnboardingService` re-export | Removed | `npm run typecheck` |
+| `422` registration/resend mapped to login-only `invalid` copy | New `invalidDetails` fault and EN/VI copy | `onboarding.mapper.test.ts` |
+| Repeated `AccessError`-to-kind normalization in 4 forms | Shared `toFault` helper | typecheck and form tests |
+| Unused registration/activation i18n keys | Removed three keys in EN and VI | `npm run verify` |
+| No rendered test for activation `409 active` | Added another-tab activation test | `App.test.tsx` |
+| Password policy divergence: backend accepted `[^a-zA-Z0-9]`, web accepted the documented set | Backend DTOs now share `PasswordPolicy` using the documented set; web validators unchanged | `PasswordPolicyTest`, `AuthControllerRegisterTest`, `passwordPolicy.test.ts` |
+
+Consequence of the policy alignment: a password containing `_`, `-`, a space or
+another character outside `[!@#$%^&*(),.?":{}|<>]` is now rejected with `422` by
+backend registration, reset and temporary-password replacement; the web forms
+already rejected those characters, so no web behavior changed. Intentional
+backend OTP and temporary-password logging is preserved, as are the worker
+handler and all feature-2 login behavior.
+
+| Check | Command or action | Environment/target | Actual result | Evidence |
+| --- | --- | --- | --- | --- |
+| Formatting | `npm run format` | apps/web | PASS | Only the edited web files formatted |
+| Full web code checks | `npm run verify` | apps/web, Node 26 | PASS | lint, typecheck, 43 files / 298 tests and production build |
+| Backend targeted tests | `.\gradlew.bat test --tests ...` for `PasswordPolicyTest`, register/reset/temporary-password/change-password controller tests | apps/backend | PASS | 61 tests; no full backend suite run |
+| MOCK journeys | `npx playwright test` on the local test-mode server | Chromium 1440x900 and 390x844 | PASS 118, 2 pre-existing failures | Ran before the password-regex revert; the revert restores the accepted HEAD web behavior. Unchanged `feedback.spec.ts:156` locale-weight failures |
+
+Full backend suite, target-environment E2E and human re-confirmation of feature 1
+remain pending. Feature-2 login and temporary-password integration acceptance is
+unaffected.
