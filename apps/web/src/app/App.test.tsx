@@ -179,6 +179,45 @@ describe("access application", () => {
     ).toBeVisible();
   });
 
+  it("shows the already-active outcome when another tab activated first", async () => {
+    window.history.replaceState({}, "", "/register");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Create your account" });
+    await userEvent.type(
+      screen.getByLabelText("Full name"),
+      "Active Race Student",
+    );
+    await userEvent.type(
+      screen.getByLabelText("Email"),
+      "t03-active-race@example.test",
+    );
+    await userEvent.type(
+      screen.getByLabelText("Password", { exact: true }),
+      "StrongPass1!",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create account" }),
+    );
+    await screen.findByLabelText("Verification code");
+
+    await userEvent.type(
+      screen.getByLabelText("Activation test email"),
+      "t03-active-race@example.test",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Activate in another tab" }),
+    );
+    await userEvent.type(screen.getByLabelText("Verification code"), "527190");
+    await userEvent.click(screen.getByRole("button", { name: "Verify email" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Your account is ready" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("This account is already active. Sign in to continue."),
+    ).toBeVisible();
+  });
+
   it("resumes after a fresh app instance only after explicit email entry and resend", async () => {
     window.history.replaceState({}, "", "/register");
     const first = render(<App />);
@@ -418,5 +457,29 @@ describe("access application", () => {
     expect(
       screen.getByRole("link", { name: "Start a new verification attempt" }),
     ).toBeVisible();
+  });
+
+  it("shows the localized continue-to-sign-in action after a password reset", async () => {
+    window.history.replaceState({}, "", "/forgot-password");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Recover your account" });
+    await userEvent.type(screen.getByLabelText("Email"), "linh@example.test");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Send reset code" }),
+    );
+    await screen.findByRole("heading", { name: "Check your email" });
+    await userEvent.type(screen.getByLabelText("Verification code"), "376557");
+    await userEvent.type(
+      screen.getByLabelText("New password"),
+      "NewPassword1!",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reset password" }),
+    );
+    await screen.findByRole("heading", { name: "Password updated" });
+    expect(
+      screen.getByRole("link", { name: "Continue to sign in" }),
+    ).toBeVisible();
+    expect(screen.queryByText("continueSignIn")).not.toBeInTheDocument();
   });
 });

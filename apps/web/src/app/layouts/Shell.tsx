@@ -15,6 +15,16 @@ import { useLocale } from "@/shared/ui/useLocale";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import logo from "@/assets/unihub-logo.svg";
 import darkLogo from "@/assets/unihub-logo-dark.svg";
+import { btn, dialog as dialogClass } from "@/shared/ui/styles";
+import { Avatar } from "@/shared/ui/Avatar";
+import { organizationDisplayName } from "./organizationDisplayName";
+
+const iconButton =
+  "icon-button grid size-8 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-[13px] font-[650] [&_svg]:size-[19px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.7] min-[651px]:size-11";
+const popupItem =
+  "block min-h-11 w-full whitespace-nowrap rounded-md border-0 px-3 py-2.5 text-left text-ink hover:bg-tint hover:no-underline";
+const accountItem =
+  "flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm font-normal text-ink hover:bg-tint hover:no-underline [&_svg]:shrink-0";
 
 export function Shell({ children }: PropsWithChildren) {
   const navigate = useNavigate();
@@ -56,7 +66,11 @@ export function Shell({ children }: PropsWithChildren) {
   const closeNavigation = () => navigationDialog.current?.close();
   const workshopNavigation = (
     <nav className="workspace-navigation" aria-label={t("management")}>
-      <NavLink to="/organizer/workshops" onClick={closeNavigation}>
+      <NavLink
+        className="flex min-h-11 items-center gap-2.5 rounded-lg bg-tint p-3 text-sm font-semibold"
+        to="/organizer/workshops"
+        onClick={closeNavigation}
+      >
         <CalendarDays size={18} aria-hidden="true" />
         {t("workshops")}
       </NavLink>
@@ -72,7 +86,7 @@ export function Shell({ children }: PropsWithChildren) {
   return (
     <>
       <a
-        className="skip"
+        className="skip fixed top-[-70px] left-4 z-20 bg-surface p-3 focus:top-2"
         href="#main"
         onClick={(event) => {
           event.preventDefault();
@@ -82,19 +96,21 @@ export function Shell({ children }: PropsWithChildren) {
         {t("skip")}
       </a>
       <header
-        className="header"
+        className="sticky top-0 z-[5] border-b border-line bg-surface"
         onClickCapture={(event) => {
           if ((event.target as Element).closest("a"))
             controller.forgetTemporary();
         }}
       >
         <div
-          className={`header-inner${workspace ? " has-workspace-menu" : ""}`}
+          className={`header-inner mx-auto flex min-h-20 max-w-[1280px] flex-wrap items-center px-5 py-3.5 min-[651px]:flex-nowrap min-[651px]:gap-6 min-[651px]:px-8 min-[651px]:py-4 min-[901px]:gap-9 ${
+            workspace ? "has-workspace-menu gap-1.5" : "gap-3.5"
+          }`}
         >
           {workspace && (
             <button
               type="button"
-              className="icon-button workspace-toggle"
+              className={`${iconButton} workspace-toggle min-[651px]:hidden`}
               aria-label={t("openNavigation")}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
@@ -107,23 +123,51 @@ export function Shell({ children }: PropsWithChildren) {
               <Menu size={20} aria-hidden="true" />
             </button>
           )}
-          <Link className="brand" to="/" aria-label="UniHub home">
+          <Link className="brand shrink-0" to="/" aria-label="UniHub home">
             <img
               src={dark ? darkLogo : logo}
               width="156"
               height="41"
               alt="UniHub"
+              className="h-auto w-[120px] min-[651px]:h-[41px] min-[651px]:w-[156px]"
             />
           </Link>
-          <nav className="product-nav" aria-label={t("home")}>
-            <NavLink to="/workshops">{t("discover")}</NavLink>
+          <nav
+            className={`product-nav order-3 w-full items-center gap-7 min-[651px]:order-0 min-[651px]:w-auto min-[651px]:gap-[18px] min-[901px]:gap-7 ${
+              workspace ? "hidden min-[651px]:flex" : "flex"
+            }`}
+            aria-label={t("home")}
+          >
+            <NavLink
+              to="/workshops"
+              className={({ isActive }) =>
+                `relative py-2 text-sm font-semibold ${
+                  isActive
+                    ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-brand after:content-['']"
+                    : "text-muted"
+                }`
+              }
+            >
+              {t("discover")}
+            </NavLink>
             {identity?.role === "STUDENT" && (
-              <NavLink to="/tickets">{t("myTickets")}</NavLink>
+              <NavLink
+                to="/tickets"
+                className={({ isActive }) =>
+                  `relative py-2 text-sm font-semibold ${
+                    isActive
+                      ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-brand after:content-['']"
+                      : "text-muted"
+                  }`
+                }
+              >
+                {t("myTickets")}
+              </NavLink>
             )}
           </nav>
-          <div className="header-actions">
+          <div className="header-actions ml-auto flex items-center gap-1.5 min-[651px]:gap-2.5">
             <button
-              className="icon-button"
+              className={iconButton}
               aria-label={t("theme")}
               aria-pressed={dark}
               onClick={() => setDark(!dark)}
@@ -131,7 +175,7 @@ export function Shell({ children }: PropsWithChildren) {
               {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
             </button>
             <div
-              className="locale-control"
+              className="locale-control relative"
               ref={languageRoot}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
@@ -141,7 +185,7 @@ export function Shell({ children }: PropsWithChildren) {
               }}
             >
               <button
-                className="icon-button locale-trigger"
+                className={`${iconButton} locale-trigger`}
                 aria-label={t("language")}
                 aria-expanded={language}
                 aria-controls="locale-options"
@@ -150,11 +194,17 @@ export function Shell({ children }: PropsWithChildren) {
                 {locale === "en" ? "EN" : "VN"}
               </button>
               {language && (
-                <div className="popup locale-options" id="locale-options">
+                <div
+                  className="popup locale-options absolute right-0 top-[calc(100%+8px)] z-[8] min-w-[172px] rounded-xl border border-line bg-surface p-1.5 shadow-[0_8px_24px_#16214212]"
+                  id="locale-options"
+                >
                   {(["en", "vi"] as const).map((value) => (
                     <button
                       key={value}
                       aria-pressed={value === locale}
+                      className={`${popupItem} font-normal ${
+                        value === locale ? "bg-tint" : ""
+                      }`}
                       onClick={() => {
                         setLocale(value);
                         setLanguage(false);
@@ -169,7 +219,7 @@ export function Shell({ children }: PropsWithChildren) {
             </div>
             {identity ? (
               <div
-                className="account-control"
+                className="account-control relative"
                 ref={accountRoot}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
@@ -179,30 +229,40 @@ export function Shell({ children }: PropsWithChildren) {
                 }}
               >
                 <button
-                  className="avatar"
+                  className="avatar size-8 min-[651px]:size-11 overflow-hidden rounded-full border-0 bg-tint text-[13px] font-bold text-brand"
                   aria-label={t("account")}
                   aria-expanded={account}
                   aria-controls="account-options"
                   onClick={() => setAccount(!account)}
                 >
-                  {identity.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
+                  <Avatar
+                    name={identity.name}
+                    avatarUrl={identity.avatarUrl}
+                    className="size-full"
+                  />
                 </button>
                 {account && (
-                  <div className="popup account-options" id="account-options">
-                    <div className="identity">
-                      <strong className="account-name" title={identity.name}>
+                  <div
+                    className="popup account-options absolute right-0 top-[calc(100%+8px)] z-[8] w-[220px] min-w-[200px] rounded-xl border border-line bg-surface p-1.5 shadow-[0_8px_24px_#16214212]"
+                    id="account-options"
+                  >
+                    <div className="identity min-w-0 border-b border-line p-3 text-[13px]">
+                      <strong
+                        className="account-name block truncate text-[17px] leading-[1.4] font-[650]"
+                        title={identity.name}
+                      >
                         {identity.name}
                       </strong>
-                      <span className="account-email" title={identity.email}>
+                      <span
+                        className="account-email mt-1 block truncate text-[13px] text-muted"
+                        title={identity.email}
+                      >
                         {identity.email}
                       </span>
                     </div>
                     {identity.role === "ORGANIZER" && identity.organization && (
                       <Link
+                        className={accountItem}
                         to="/organizer/workshops"
                         onClick={() => setAccount(false)}
                       >
@@ -212,6 +272,7 @@ export function Shell({ children }: PropsWithChildren) {
                     )}
                     {identity.role === "STAFF" && (
                       <Link
+                        className={accountItem}
                         to="/staff/workshops"
                         onClick={() => setAccount(false)}
                       >
@@ -220,19 +281,27 @@ export function Shell({ children }: PropsWithChildren) {
                       </Link>
                     )}
                     {identity.role === "STUDENT" && (
-                      <Link to="/payments" onClick={() => setAccount(false)}>
+                      <Link
+                        className={accountItem}
+                        to="/payments"
+                        onClick={() => setAccount(false)}
+                      >
                         <ReceiptText size={18} aria-hidden="true" />
                         {t("paymentHistoryTitle")}
                       </Link>
                     )}
                     <Link
+                      className={accountItem}
                       to="/account/settings"
                       onClick={() => setAccount(false)}
                     >
                       <Settings size={18} aria-hidden="true" />
                       {t("settingsNavLabel")}
                     </Link>
-                    <button onClick={() => void signOut()}>
+                    <button
+                      className={accountItem}
+                      onClick={() => void signOut()}
+                    >
                       <LogOut size={18} aria-hidden="true" />
                       {t("signOut")}
                     </button>
@@ -241,7 +310,10 @@ export function Shell({ children }: PropsWithChildren) {
               </div>
             ) : (
               !locked && (
-                <Link className="btn" to="/login">
+                <Link
+                  className={`${btn} h-8 min-h-8 px-2.5 py-0 text-[13px] min-[651px]:h-11 min-[651px]:min-h-11 min-[651px]:px-4 min-[651px]:py-0 min-[651px]:text-sm`}
+                  to="/login"
+                >
                   {t("signIn")}
                 </Link>
               )
@@ -252,28 +324,41 @@ export function Shell({ children }: PropsWithChildren) {
       <main
         id="main"
         tabIndex={-1}
-        className={workspace ? "workspace-main" : "public-main"}
+        className={
+          workspace
+            ? "workspace-main flex"
+            : "public-main flex flex-1 flex-col items-center justify-center [&>.auth-layout]:my-8 [&>.auth-layout]:w-full [&>.home]:my-8 [&>.home]:w-full [&>.status-panel]:my-8 [&>.status-panel]:w-[min(560px,calc(100%-40px))] [&>.boundary]:my-8 [&>.boundary]:w-[min(1080px,100%)] [&>.boundary]:flex-1"
+        }
       >
         {workspace ? (
-          <div className="organizer-layout">
-            <aside className="sidebar">
-              <p className="organization" title={identity.organization ?? ""}>
-                {identity.organization}
+          <div className="organizer-layout mx-auto my-6 grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-6 px-5 min-[651px]:grid-cols-[220px_1fr] min-[651px]:px-8">
+            <aside className="sidebar self-start rounded-2xl border border-line bg-surface p-5 max-[650px]:hidden">
+              <p
+                className="organization mb-6 hidden text-[13px] wrap-anywhere text-muted min-[651px]:block"
+                title={organizationDisplayName(identity.organization)}
+              >
+                {organizationDisplayName(identity.organization)}
               </p>
               {workshopNavigation}
             </aside>
-            <div className="workspace-content">{children}</div>
+            <div className="workspace-content min-w-0 [&_.boundary]:m-0 [&_.boundary]:w-full [&_.boundary]:p-0">
+              {children}
+            </div>
           </div>
         ) : (
           children
         )}
       </main>
-      <footer>
-        <div className="footer-inner">
-          <p>{t("footer")}</p>
-          <nav aria-label={t("gettingStarted")}>
+      <footer className="mt-auto border-t border-line bg-surface">
+        <div className="footer-inner mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-2 px-8 py-2.5 text-sm text-muted max-[650px]:gap-x-5 max-[650px]:gap-y-1 max-[650px]:px-5">
+          <p className="m-0">{t("footer")}</p>
+          <nav
+            className="ml-auto flex flex-wrap gap-5 max-[650px]:ml-0 max-[650px]:w-full"
+            aria-label={t("gettingStarted")}
+          >
             {["about", "gettingStarted", "accessibility"].map((key) => (
               <button
+                className="min-h-11 border-0 bg-transparent py-1.5 text-brand"
                 key={key}
                 onClick={() => {
                   setHelp(key);
@@ -284,10 +369,14 @@ export function Shell({ children }: PropsWithChildren) {
               </button>
             ))}
           </nav>
-          <span>&copy; UniHub</span>
+          <span className="text-xs">&copy; UniHub</span>
         </div>
       </footer>
-      <dialog ref={helpDialog} aria-labelledby="help-title">
+      <dialog
+        className={dialogClass}
+        ref={helpDialog}
+        aria-labelledby="help-title"
+      >
         <CloseButton onClick={() => helpDialog.current?.close()} />
         <h2 id="help-title">{t(help)}</h2>
         <p>{t(help + "Text")}</p>
@@ -295,7 +384,7 @@ export function Shell({ children }: PropsWithChildren) {
       {workspace && (
         <dialog
           id="workspace-menu"
-          className="navigation-dialog"
+          className={`${dialogClass} navigation-dialog max-w-[400px] max-[650px]:px-6 max-[650px]:py-7`}
           ref={navigationDialog}
           aria-labelledby="navigation-title"
           onClose={() => setMenuOpen(false)}
@@ -306,7 +395,9 @@ export function Shell({ children }: PropsWithChildren) {
           <div>
             <CloseButton onClick={closeNavigation} />
             <h2 id="navigation-title">{t("management")}</h2>
-            <p className="organization">{identity.organization}</p>
+            <p className="organization mt-4 mb-6 text-[13px] wrap-anywhere text-muted">
+              {organizationDisplayName(identity.organization)}
+            </p>
             {workshopNavigation}
           </div>
         </dialog>

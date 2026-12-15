@@ -3,7 +3,7 @@
 > **Status:** APPROVED  
 > **Domain:** 1 — Identity & Access Management  
 > **Owner/area:** `iam` module (Spring Modulith Core Monolith)  
-> **Last revised:** 2026-09-05 — first version
+> **Last revised:** 2026-12-09 — explicit OTP resend purpose (activation vs password reset)
 
 ## 1. Overview
 
@@ -11,10 +11,11 @@ This feature enables a new user with the `STUDENT` role to self-register on the 
 
 A 6-digit numeric One-Time Password (OTP) is generated, its HMAC-SHA256 hash is persisted in the `user_verification_tokens` table with a configurable expiry TTL (default: 15 minutes, configurable via `app.auth.otp.ttl-minutes` or `.env`), and `token_type = 'ACTIVATION_OTP'`. The system publishes an `OtpRequestedEvent` to Spring Modulith's transactional outbox (`event_publication` table) externalized to RabbitMQ (`unihub.events::notifications`) so the `notifications` worker can deliver the code via email (actual worker-side email delivery is decoupled and owned by a separate worker feature).
 
-A dedicated verification endpoint (`POST /api/v1/auth/activate`) allows the user to submit the 6-digit OTP to activate their account (`is_active = true`). A shared OTP resend endpoint (`POST /api/v1/auth/otp/resend`) handles requesting fresh verification codes:
+A dedicated verification endpoint (`POST /api/v1/auth/activate`) allows the user to submit the 6-digit OTP to activate their account (`is_active = true`). A shared OTP resend endpoint (`POST /api/v1/auth/otp/resend`) accepts an optional explicit `purpose` so each flow always requests its own OTP type:
 
-- For inactive accounts (`is_active = false`), it invalidates previous active `ACTIVATION_OTP` tokens and issues a fresh `ACTIVATION_OTP`.
-- For active accounts (`is_active = true`), it delegates to the forgot-password flow (Feature 1.4) by invalidating previous active `PASSWORD_RESET_OTP` tokens and issuing a fresh `PASSWORD_RESET_OTP`.
+- `purpose=ACTIVATION` for an inactive account (`is_active = false`) invalidates previous active `ACTIVATION_OTP` tokens and issues a fresh `ACTIVATION_OTP`; for an already-active account it returns `409 Conflict` and issues nothing.
+- `purpose=PASSWORD_RESET` for an active account (`is_active = true`) delegates to the forgot-password flow (Feature 1.4) by invalidating previous active `PASSWORD_RESET_OTP` tokens and issuing a fresh `PASSWORD_RESET_OTP`; for an inactive account it returns a generic `200 OK` without issuing an OTP.
+- Omitting `purpose` preserves the legacy state-derived behavior (inactive → `ACTIVATION_OTP`, active → `PASSWORD_RESET_OTP`).
 
 This is the **only** self-service account-creation path; all other account types (`ORGANIZER`, `STAFF`) are provisioned by an `ORGANIZER` (Feature 1.5) and are out of scope here.
 
@@ -56,17 +57,28 @@ This is the **only** self-service account-creation path; all other account types
 
 ### 3.3 Shared OTP Resend
 
-- **FR-16:** The system SHALL provide a shared resend endpoint (`POST /api/v1/auth/otp/resend`) accepting `{ "email": "..." }`.
-- **FR-17:** When the submitted email belongs to an inactive account (`users.is_active = false`):
-  - The system SHALL invalidate all existing unconsumed OTP tokens for that user **scoped to `token_type = 'ACTIVATION_OTP'`** (by setting `used_at = now()`).
-  - The system SHALL generate a fresh 6-digit numeric OTP, persist its HMAC-SHA256 hash in `user_verification_tokens` with `token_type = 'ACTIVATION_OTP'` and the configured TTL.
-  - The system SHALL publish an `OtpRequestedEvent` with `purpose = 'ACTIVATION'` to the transactional outbox.
-- **FR-18:** When the submitted email belongs to an active account (`users.is_active = true`):
-  - The system SHALL invalidate all existing unconsumed OTP tokens for that user **scoped to `token_type = 'PASSWORD_RESET_OTP'`** (by setting `used_at = now()`).
-  - The system SHALL generate a fresh 6-digit numeric OTP, persist its HMAC-SHA256 hash in `user_verification_tokens` with `token_type = 'PASSWORD_RESET_OTP'` and the configured TTL.
-  - The system SHALL publish an `OtpRequestedEvent` with `purpose = 'PASSWORD_RESET'` to the transactional outbox.
+- **FR-16:** The system SHALL provide a shared resend endpoint (`POST /api/v1/auth/otp/resend`) accepting `{ "email": "...", "purpose": "ACTIVATION" | "PASSWORD_RESET" }`, where `purpose` is optional. When present, `purpose` SHALL be exactly `ACTIVATION` or `PASSWORD_RESET` (case-sensitive).
+- **FR-17:** When `purpose = 'ACTIVATION'`:
+  - If the account is inactive (`users.is_active = false`):
+    - The system SHALL invalidate all existing unconsumed OTP tokens for that user **scoped to `token_type = 'ACTIVATION_OTP'`** (by setting `used_at = now()`).
+    - The system SHALL generate a fresh 6-digit numeric OTP, persist its HMAC-SHA256 hash in `user_verification_tokens` with `token_type = 'ACTIVATION_OTP'` and the configured TTL.
+    - The system SHALL publish an `OtpRequestedEvent` with `purpose = 'ACTIVATION'` to the transactional outbox.
+    - The system SHALL return `200 OK`.
+  - If the account is already active (`users.is_active = true`):
+    - The system SHALL reject the request with `409 Conflict` (`urn:unihub:error:conflict`, detail `"Account is already active."`).
+    - The system SHALL NOT invalidate, create or publish any OTP token or event.
+- **FR-18:** When `purpose = 'PASSWORD_RESET'`:
+  - If the account is active (`users.is_active = true`):
+    - The system SHALL invalidate all existing unconsumed OTP tokens for that user **scoped to `token_type = 'PASSWORD_RESET_OTP'`** (by setting `used_at = now()`).
+    - The system SHALL generate a fresh 6-digit numeric OTP, persist its HMAC-SHA256 hash in `user_verification_tokens` with `token_type = 'PASSWORD_RESET_OTP'` and the configured TTL.
+    - The system SHALL publish an `OtpRequestedEvent` with `purpose = 'PASSWORD_RESET'` to the transactional outbox.
+  - If the account is inactive (`users.is_active = false`):
+    - The system SHALL return the generic `200 OK` response without invalidating, creating or publishing any OTP token or event, so the response never reveals the account state or mislabels an activation code as a reset code.
+- **FR-18a:** When `purpose` is omitted, the system SHALL preserve the legacy state-derived behavior:
+  - Inactive account → issue a fresh `ACTIVATION_OTP` exactly as FR-17's inactive branch.
+  - Active account → issue a fresh `PASSWORD_RESET_OTP` exactly as FR-18's active branch.
 - **FR-19:** The system SHALL reject the resend request with `404 Not Found` (`urn:unihub:error:not-found`) when no user account exists with the submitted email.
-- **FR-20:** The system SHALL reject the resend request with `422 Unprocessable Content` (`urn:unihub:error:validation`) when the email is missing or malformed (after trimming surrounding whitespace). Requests with malformed JSON syntax SHALL be rejected with `400 Bad Request`. Requests with unsupported payload Content-Type SHALL be rejected with `415 Unsupported Media Type`.
+- **FR-20:** The system SHALL reject the resend request with `422 Unprocessable Content` (`urn:unihub:error:validation`) when the email is missing or malformed (after trimming surrounding whitespace) or the `purpose` value is not a supported enum value. Requests with malformed JSON syntax SHALL be rejected with `400 Bad Request`. Requests with unsupported payload Content-Type SHALL be rejected with `415 Unsupported Media Type`.
 
 ## 4. Business Rules
 
@@ -81,6 +93,7 @@ This is the **only** self-service account-creation path; all other account types
 - **BR-09:** The role for self-registered users is always `STUDENT`. No other role can be self-assigned.
 - **BR-10:** A user account with `is_active = false` cannot authenticate (login). The login flow (Feature 1.2) enforces this gate.
 - **BR-11:** All audit fields (`created_at`, `updated_at`) must be populated. The `created_by` and `updated_by` fields are `NULL` for self-registered users.
+- **BR-12:** An explicit resend `purpose` never crosses flows: `ACTIVATION` never issues or invalidates `PASSWORD_RESET_OTP`, and `PASSWORD_RESET` never issues or invalidates `ACTIVATION_OTP`. Omitting `purpose` keeps the legacy state-derived behavior for backward compatibility.
 
 ## 5. State Transitions
 
@@ -92,9 +105,11 @@ This is the **only** self-service account-creation path; all other account types
 | _(None)_            | Registration with duplicate email    | _(Unchanged)_       |   ❌   | `409 Conflict` (`urn:unihub:error:conflict`)                |
 | `is_active = false` | Valid `ACTIVATION_OTP` submitted     | `is_active = true`  |   ✅   | `200 OK`                                                    |
 | `is_active = false` | Invalid / expired / consumed OTP     | `is_active = false` |   ❌   | `422 Unprocessable Content` (`urn:unihub:error:validation`) |
-| `is_active = false` | Resend OTP request                   | `is_active = false` |   ✅   | `200 OK` (New `ACTIVATION_OTP` issued)                      |
+| `is_active = false` | Resend OTP request (`purpose=ACTIVATION` or omitted) | `is_active = false` |   ✅   | `200 OK` (New `ACTIVATION_OTP` issued)                      |
 | `is_active = true`  | Activation attempt on active account | `is_active = true`  |   ❌   | `409 Conflict` (`urn:unihub:error:conflict`)                |
-| `is_active = true`  | Resend OTP request                   | `is_active = true`  |   ✅   | `200 OK` (New `PASSWORD_RESET_OTP` issued)                  |
+| `is_active = true`  | Resend OTP request (`purpose=ACTIVATION`) | `is_active = true` |   ❌   | `409 Conflict` (`urn:unihub:error:conflict`)                |
+| `is_active = true`  | Resend OTP request (`purpose=PASSWORD_RESET` or omitted) | `is_active = true` |   ✅   | `200 OK` (New `PASSWORD_RESET_OTP` issued)                  |
+| `is_active = false` | Resend OTP request (`purpose=PASSWORD_RESET`) | `is_active = false` |   ✅   | `200 OK` (generic; no OTP issued)                           |
 
 ### Verification Token State Transitions (`user_verification_tokens`):
 
@@ -115,6 +130,7 @@ This is the **only** self-service account-creation path; all other account types
   - Passwords and plain-text OTPs must never appear in application logs or HTTP responses.
   - OTP verification error responses use a uniform message (`"Invalid or expired activation code."`) across all OTP-level failure causes (wrong code, expired, already consumed) to prevent timing attacks and OTP brute-forcing. User-not-found on `/activate` intentionally returns `404 Not Found` to surface a clear error path without leaking OTP state.
   - OTP hashing uses HMAC-SHA256 with a server-side secret key.
+  - `purpose=PASSWORD_RESET` against an inactive account returns the same generic `200 OK` as a successful request, without issuing an OTP, so password recovery does not disclose whether an account is active.
 - **Observability:** Structured JSON logging compatible with ELK/Prometheus emitting `traceId`, `http.method`, `http.uri`, `http.status`, and `duration_ms` without logging sensitive credentials or emails.
 
 ## 7. Acceptance Criteria
@@ -192,23 +208,23 @@ When the user submits any OTP to /api/v1/auth/activate
 Then the HTTP response is 409 Conflict with error.type = "urn:unihub:error:conflict" and detail "Account is already active."
 ```
 
-### Scenario 8: Successful OTP resend for inactive account
+### Scenario 8: Successful activation OTP resend for an inactive account
 
 ```gherkin
 Given a user "student.alice@student.hcmus.edu.vn" exists with is_active = false
 And an unconsumed user_verification_tokens record exists with token_type = 'ACTIVATION_OTP'
-When the user requests OTP resend to /api/v1/auth/otp/resend with email "student.alice@student.hcmus.edu.vn"
+When the user requests OTP resend to /api/v1/auth/otp/resend with email "student.alice@student.hcmus.edu.vn" and purpose "ACTIVATION"
 Then the previous unconsumed ACTIVATION_OTP token has used_at set to now()
 And a new user_verification_tokens record is created with token_type = 'ACTIVATION_OTP' and used_at = NULL
 And a new OtpRequestedEvent (purpose: 'ACTIVATION') is published to event_publication
 And the HTTP response is 200 OK with message "A verification code has been sent to your email."
 ```
 
-### Scenario 9: Successful OTP resend for active account (Delegated to Password Reset)
+### Scenario 9: Successful password-reset OTP resend for an active account
 
 ```gherkin
 Given a user "student.alice@student.hcmus.edu.vn" exists with is_active = true
-When the user requests OTP resend to /api/v1/auth/otp/resend with email "student.alice@student.hcmus.edu.vn"
+When the user requests OTP resend to /api/v1/auth/otp/resend with email "student.alice@student.hcmus.edu.vn" and purpose "PASSWORD_RESET"
 Then any previous unconsumed PASSWORD_RESET_OTP token has used_at set to now()
 And a new user_verification_tokens record is created with token_type = 'PASSWORD_RESET_OTP' and used_at = NULL
 And a new OtpRequestedEvent (purpose: 'PASSWORD_RESET') is published to event_publication
@@ -222,6 +238,35 @@ Given no user account exists for "unknown@university.edu"
 When a resend request is submitted for "unknown@university.edu"
 Then no OTP is generated or published
 And the HTTP response is 404 Not Found with error.type = "urn:unihub:error:not-found"
+```
+
+### Scenario 11: Activation resend rejected for an active account
+
+```gherkin
+Given a user "student.alice@student.hcmus.edu.vn" exists with is_active = true
+When the user requests OTP resend to /api/v1/auth/otp/resend with email "student.alice@student.hcmus.edu.vn" and purpose "ACTIVATION"
+Then no ACTIVATION_OTP or PASSWORD_RESET_OTP token is invalidated or created
+And no OtpRequestedEvent is published
+And the HTTP response is 409 Conflict with error.type = "urn:unihub:error:conflict" and detail "Account is already active."
+```
+
+### Scenario 12: Password-reset resend for an inactive account issues nothing
+
+```gherkin
+Given a user "student.alice@student.hcmus.edu.vn" exists with is_active = false
+When the user requests OTP resend to /api/v1/auth/otp/resend with email "student.alice@student.hcmus.edu.vn" and purpose "PASSWORD_RESET"
+Then no ACTIVATION_OTP or PASSWORD_RESET_OTP token is invalidated or created
+And no OtpRequestedEvent is published
+And the HTTP response is 200 OK with the generic success message and no OTP is delivered
+```
+
+### Scenario 13: OTP resend rejected — unsupported purpose
+
+```gherkin
+Given a user "student.alice@student.hcmus.edu.vn" exists
+When the user requests OTP resend to /api/v1/auth/otp/resend with purpose "SIGNUP"
+Then no OTP is generated or published
+And the HTTP response is 422 Unprocessable Content with error.type = "urn:unihub:error:validation"
 ```
 
 ## 8. Out of Scope

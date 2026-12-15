@@ -175,7 +175,7 @@ test("short pages center their body content and keep a compact footer and balanc
   expect(footer!.height).toBeLessThan(90);
   const trigger = page.getByRole("button", { name: en.language, exact: true });
   expect(await trigger.evaluate((el) => getComputedStyle(el).fontWeight)).toBe(
-    "600",
+    "650",
   );
   await trigger.click();
   const english = page.getByRole("button", { name: en.en, exact: true }),

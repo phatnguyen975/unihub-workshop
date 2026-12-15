@@ -49,6 +49,8 @@ Run `npm run build` before standalone `test:e2e`; `verify:all` already does so. 
 
 The default production UI remains UniHub Web. Tailwind is installed through the Vite plugin; its utilities do not approve design tokens or a UI library. No product API adapter, credentials, endpoint or active feature mock is created by setup. Future features inject deterministic service fakes through app composition, keeping data adapters away from view imports. Test-only form/service probes demonstrate schema resolution, async loading/failure and isolation without adding product flows or network endpoints.
 
+All current product surfaces use Tailwind utilities; `app/styles/global.css` holds only `@theme` token mappings and base resets, and reusable compositions live in `shared/ui/styles.ts`. Keep new presentation in utilities and avoid reintroducing component CSS that could silently override the utility layer.
+
 ## Import Boundaries
 
 ESLint enforces source direction for static imports, re-exports and literal lazy imports: shared cannot import app/features, features cannot import app or one another, and source modules cannot reach outside web source into another app/repository internals. App composition consumes feature public exports or explicit `features/<feature>/data/{mock,http}/index.ts` adapter factory entrypoints. The tested local rule is in `tooling/eslint-boundaries.js`. Keep feature-internal imports relative and public composition imports explicit; broad barrels and computed module paths must not bypass review.

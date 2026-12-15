@@ -483,3 +483,4 @@ export function createMockIdentity(options: MockOptions = {}) {
   });
 }
 export type MockIdentityService = ReturnType<typeof createMockIdentity>;
+export { MockAccountSettingsService } from "../../services/settingsService";

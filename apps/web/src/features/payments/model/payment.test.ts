@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatPaymentMoney,
   isPaymentId,
   maskProviderReference,
   mergePayments,
   parsePaymentFilterStatus,
   sortPaymentsNewestFirst,
 } from "./payment";
+import { formatCurrency } from "@/shared/lib/format";
 import { STUDENT_PAYMENT_FIXTURES } from "../data/mock/fixtures";
 
 describe("payment model helpers", () => {
@@ -48,7 +48,7 @@ describe("payment model helpers", () => {
   });
 
   it("formats currency from response currency code", () => {
-    const formatted = formatPaymentMoney(250000, "VND", "vi");
+    const formatted = formatCurrency(250000, "VND", "vi");
     expect(formatted).toContain("250.000");
   });
 });

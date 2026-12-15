@@ -105,31 +105,3 @@ export function paymentStatusExplanationKey(status: PaymentStatus): string {
       return "paymentExplainRefunded";
   }
 }
-
-export function formatPaymentMoney(
-  amount: number,
-  currency: string,
-  locale: string,
-): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    return new Intl.NumberFormat(tag, {
-      style: "currency",
-      currency,
-    }).format(amount);
-  } catch {
-    return `${amount} ${currency}`;
-  }
-}
-
-export function formatPaymentDateTime(iso: string, locale: string): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    return new Intl.DateTimeFormat(tag, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}

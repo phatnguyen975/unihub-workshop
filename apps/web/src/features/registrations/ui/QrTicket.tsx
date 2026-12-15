@@ -10,6 +10,7 @@ import {
 } from "../model/ticket";
 import { hasEnded, type RegistrationDetail } from "../model/wallet";
 import type { WalletDownloadCheckResult } from "../services/contract";
+import { btn, walletQrPanel } from "@/shared/ui/styles";
 
 export interface QrTicketProps {
   detail: RegistrationDetail;
@@ -61,7 +62,7 @@ export function QrTicket({
 
   if (!showQr) {
     return (
-      <section className="wallet-qr-panel" aria-labelledby="ticket-panel-title">
+      <section className={walletQrPanel} aria-labelledby="ticket-panel-title">
         <h2 id="ticket-panel-title">{t("walletNoTicketTitle")}</h2>
         {explanation && (
           <>
@@ -113,11 +114,12 @@ export function QrTicket({
   };
 
   return (
-    <section className="wallet-qr-panel" aria-labelledby="ticket-panel-title">
+    <section className={walletQrPanel} aria-labelledby="ticket-panel-title">
       <h2 id="ticket-panel-title">{t("walletQrTitle")}</h2>
-      <div className="wallet-qr-frame">
+      <div className="wallet-qr-frame inline-flex items-center justify-center rounded-xl border border-[#d9e1ea] bg-white p-3">
         {qrDataUrl && (
           <img
+            className="block h-[220px] w-[220px] max-w-full"
             src={qrDataUrl}
             alt={t("walletQrAlt").replace("{title}", detail.title)}
             width={220}
@@ -128,7 +130,7 @@ export function QrTicket({
 
       <button
         type="button"
-        className="btn"
+        className={btn}
         disabled={downloading}
         onClick={() => void handleDownload()}
       >
@@ -145,7 +147,10 @@ export function QrTicket({
         </p>
       )}
       {downloadStatus?.kind === "error" && (
-        <p className="wallet-continuation-error" role="alert">
+        <p
+          className="wallet-continuation-error m-0 text-[0.9rem] text-[#b91c1c]"
+          role="alert"
+        >
           {t("walletDownloadFailed")}
         </p>
       )}

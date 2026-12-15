@@ -12,6 +12,7 @@ import com.unihub.workshop.iam.domain.model.User;
 import com.unihub.workshop.iam.domain.model.UserRole;
 import com.unihub.workshop.iam.domain.model.UserVerificationToken;
 import com.unihub.workshop.shared.events.OtpRequestedEvent;
+import com.unihub.workshop.shared.exception.ConflictException;
 import com.unihub.workshop.shared.exception.NotFoundException;
 import java.util.Optional;
 import java.util.UUID;
@@ -73,7 +74,7 @@ class ResendOtpUseCaseImplTest {
             )
         ).thenAnswer(i -> i.getArgument(0));
 
-        useCase.resendOtp(email);
+        useCase.resendOtp(email, OtpRequestedEvent.PURPOSE_ACTIVATION);
 
         verify(userVerificationTokenRepository).invalidateActiveTokens(
             userId,
@@ -110,7 +111,7 @@ class ResendOtpUseCaseImplTest {
         String email = "unknown@university.edu";
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> useCase.resendOtp(email))
+        assertThatThrownBy(() -> useCase.resendOtp(email, null))
             .isInstanceOf(NotFoundException.class)
             .hasMessage("No account found for this email.");
 
@@ -152,7 +153,7 @@ class ResendOtpUseCaseImplTest {
             )
         ).thenAnswer(i -> i.getArgument(0));
 
-        useCase.resendOtp(email);
+        useCase.resendOtp(email, OtpRequestedEvent.PURPOSE_PASSWORD_RESET);
 
         verify(userVerificationTokenRepository).invalidateActiveTokens(
             userId,
@@ -192,10 +193,164 @@ class ResendOtpUseCaseImplTest {
             Optional.empty()
         );
 
-        assertThatThrownBy(() -> useCase.resendOtp(rawEmail)).isInstanceOf(
+        assertThatThrownBy(() -> useCase.resendOtp(rawEmail, null)).isInstanceOf(
             NotFoundException.class
         );
 
         verify(userRepository).findByEmail(normalizedEmail);
+    }
+
+    @Test
+    void shouldRejectActivationResendWhenAccountAlreadyActive() {
+        String email = "active@university.edu";
+        UUID userId = UUID.randomUUID();
+        User activeUser = User.builder()
+            .id(userId)
+            .organizationId(UUID.randomUUID())
+            .role(UserRole.STUDENT)
+            .email(email)
+            .passwordHash("hash")
+            .isActive(true)
+            .isTemporaryPassword(false)
+            .lastLoginAt(null)
+            .build();
+
+        when(userRepository.findByEmail(email)).thenReturn(
+            Optional.of(activeUser)
+        );
+
+        assertThatThrownBy(() ->
+            useCase.resendOtp(email, OtpRequestedEvent.PURPOSE_ACTIVATION)
+        )
+            .isInstanceOf(ConflictException.class)
+            .hasMessage("Account is already active.");
+
+        verify(userVerificationTokenRepository, never()).invalidateActiveTokens(
+            any(),
+            any()
+        );
+        verify(otpService, never()).generateOtp();
+        verify(userVerificationTokenRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    void shouldIssueNothingWhenPasswordResetRequestedForInactiveAccount() {
+        String email = "inactive@university.edu";
+        UUID userId = UUID.randomUUID();
+        User inactiveUser = User.builder()
+            .id(userId)
+            .organizationId(UUID.randomUUID())
+            .role(UserRole.STUDENT)
+            .email(email)
+            .passwordHash("hash")
+            .isActive(false)
+            .isTemporaryPassword(false)
+            .lastLoginAt(null)
+            .build();
+
+        when(userRepository.findByEmail(email)).thenReturn(
+            Optional.of(inactiveUser)
+        );
+
+        useCase.resendOtp(email, OtpRequestedEvent.PURPOSE_PASSWORD_RESET);
+
+        verify(userVerificationTokenRepository, never()).invalidateActiveTokens(
+            any(),
+            any()
+        );
+        verify(otpService, never()).generateOtp();
+        verify(userVerificationTokenRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    void shouldResendActivationOtpWhenPurposeOmittedAndAccountInactive() {
+        String email = "student@university.edu";
+        UUID userId = UUID.randomUUID();
+        User inactiveUser = User.builder()
+            .id(userId)
+            .organizationId(UUID.randomUUID())
+            .role(UserRole.STUDENT)
+            .email(email)
+            .passwordHash("hash")
+            .isActive(false)
+            .isTemporaryPassword(false)
+            .lastLoginAt(null)
+            .build();
+
+        when(userRepository.findByEmail(email)).thenReturn(
+            Optional.of(inactiveUser)
+        );
+        when(otpService.generateOtp()).thenReturn("987654");
+        when(otpService.hashOtp("987654")).thenReturn("newOtpHash");
+        when(otpService.calculateExpiryInstant()).thenReturn(
+            java.time.Instant.now().plus(java.time.Duration.ofMinutes(15))
+        );
+        when(
+            userVerificationTokenRepository.save(
+                any(UserVerificationToken.class)
+            )
+        ).thenAnswer(i -> i.getArgument(0));
+
+        useCase.resendOtp(email, null);
+
+        verify(userVerificationTokenRepository).invalidateActiveTokens(
+            userId,
+            UserVerificationToken.TYPE_ACTIVATION_OTP
+        );
+
+        ArgumentCaptor<OtpRequestedEvent> eventCaptor = ArgumentCaptor.forClass(
+            OtpRequestedEvent.class
+        );
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().purpose()).isEqualTo(
+            OtpRequestedEvent.PURPOSE_ACTIVATION
+        );
+    }
+
+    @Test
+    void shouldResendPasswordResetOtpWhenPurposeOmittedAndAccountActive() {
+        String email = "active@university.edu";
+        UUID userId = UUID.randomUUID();
+        User activeUser = User.builder()
+            .id(userId)
+            .organizationId(UUID.randomUUID())
+            .role(UserRole.STUDENT)
+            .email(email)
+            .passwordHash("hash")
+            .isActive(true)
+            .isTemporaryPassword(false)
+            .lastLoginAt(null)
+            .build();
+
+        when(userRepository.findByEmail(email)).thenReturn(
+            Optional.of(activeUser)
+        );
+        when(otpService.generateOtp()).thenReturn("123456");
+        when(otpService.hashOtp("123456")).thenReturn("resetOtpHash");
+        when(otpService.calculateExpiryInstant()).thenReturn(
+            java.time.Instant.now().plus(java.time.Duration.ofMinutes(15))
+        );
+        when(
+            userVerificationTokenRepository.save(
+                any(UserVerificationToken.class)
+            )
+        ).thenAnswer(i -> i.getArgument(0));
+
+        useCase.resendOtp(email, null);
+
+        verify(userVerificationTokenRepository).invalidateActiveTokens(
+            userId,
+            UserVerificationToken.TYPE_PASSWORD_RESET_OTP
+        );
+
+        ArgumentCaptor<OtpRequestedEvent> eventCaptor = ArgumentCaptor.forClass(
+            OtpRequestedEvent.class
+        );
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().purpose()).isEqualTo(
+            OtpRequestedEvent.PURPOSE_PASSWORD_RESET
+        );
     }
 }

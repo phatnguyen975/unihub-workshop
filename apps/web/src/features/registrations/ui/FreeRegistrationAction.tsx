@@ -7,6 +7,7 @@ import {
   FreeRegistrationDialog,
   type FreeRegistrationWorkshopInfo,
 } from "./FreeRegistrationDialog";
+import { btnWide } from "@/shared/ui/styles";
 
 export interface FreeRegistrationActionProps {
   studentId: string;
@@ -48,7 +49,7 @@ export function FreeRegistrationAction({
         <p className="inline-flex items-center rounded-full bg-(--tint) px-3 py-1 text-xs font-semibold text-(--brand)">
           {t(isPending ? "freeRegPendingBadge" : "freeRegRegisteredBadge")}
         </p>
-        <Link className="btn w-full" to={`/tickets/${activeRegistration.id}`}>
+        <Link className={btnWide} to={`/tickets/${activeRegistration.id}`}>
           {t("freeRegViewTicket")}
         </Link>
       </div>
@@ -67,7 +68,7 @@ export function FreeRegistrationAction({
     <>
       <button
         type="button"
-        className="btn w-full"
+        className={btnWide}
         onClick={() => setDialogOpen(true)}
       >
         {t("freeRegCta")}

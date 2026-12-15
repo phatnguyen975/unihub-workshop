@@ -6,6 +6,7 @@ export interface StoragePort {
 }
 export type Fault =
   | "invalid"
+  | "invalidDetails"
   | "disabled"
   | "unavailable"
   | "rate"
@@ -23,10 +24,17 @@ export type Fault =
   | "unknownReset";
 export class AccessError extends Error {
   kind: Fault;
-  constructor(kind: Fault) {
+  retryAfterSeconds?: number;
+  constructor(kind: Fault, retryAfterSeconds?: number) {
     super(kind);
     this.kind = kind;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+/** Normalizes an unknown thrown value to a user-facing fault kind. */
+export function toFault(error: unknown): Fault {
+  return error instanceof AccessError ? error.kind : "unavailable";
 }
 export interface IdentityService {
   current(): Identity | null;

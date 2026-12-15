@@ -224,3 +224,44 @@ Scoped technical review: sizing/menu and public/private navigation behavior reta
 ### Acceptance-Stage Verification
 
 The code identity above is unchanged from the latest reviewed implementation. Fresh acceptance-stage `npm run verify` passed lint, TypeScript, 53 unit/component tests and the standard build. `npm run test:e2e -- --workers=2` passed all 76 Chromium browser tests in 2.0 minutes, including both configured projects and their bilingual/theme/viewport/accessibility matrices. No test was skipped or weakened. `git diff --check` and changed-document link checks passed. Previous visual/UI evidence remains applicable to that same code identity. The canonical catalog and task completion record use this exact acceptance decision; Git publication does not establish a further approval or merge.
+
+## INTEGRATION — Web Access HTTP
+
+> **Mode / scope:** Web / `INTEGRATION` / access and session surface of IAM<br>
+> **Contracts:** [`authentication-and-session-management`](../../../../contracts/http/features/authentication-and-session-management.md), [`password-reset`](../../../../contracts/http/features/password-reset.md) (temporary password)<br>
+> **Status:** adapter and unit/component checks pass; the login and temporary-password target-environment verification passed on 2026-12-15 and is accepted below. Session-lifecycle, integrated-browser and accessibility checks remain pending.
+
+The MOCK acceptance records above are unchanged and apply only to Web / `MOCK`. This section adds separate integration evidence.
+
+### Implemented behavior
+
+- `POST /api/v1/auth/login` stores the access token, refresh token and public identity in session storage (see `data/http/sessionStore.ts`).
+- `403` with `urn:unihub:error:temporary-password` enters the temporary-password state; `POST /api/v1/auth/password/temporary` replaces the password and stores the issued session.
+- `POST /api/v1/auth/refresh` restores a reloaded session. Refresh `401` clears the session; an unreachable refresh keeps it and shows `restore-unavailable` rather than silently signing out.
+- Authenticated calls attach `Authorization: Bearer`. A single-flight refresh runs on the first `401` and only the failed request is replayed.
+- `POST /api/v1/auth/logout` clears the local session on `200`/`204`/`401`. An unreachable logout keeps the lock and reports `logout-unconfirmed`.
+- Passwords and tokens are never written to logs, URLs or persistent storage; only session storage holds the short-lived tokens.
+- The organizer workspace shows a temporary organization display name ("Career Development Center") when the identity carries only a UUID-shaped `organizationId`; the identifier still governs presence/scoping and is not rendered. A contract-provided name replaces the placeholder when available.
+- The runtime uses HTTP only. The deterministic mock accounts listed above are now test/dev fixtures, not the runtime identity provider.
+
+### Checks
+
+| Check               | Command or action                                                        | Actual result                                                               |
+| ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Access HTTP adapter | `npx vitest run src/features/identity/data/http/identityService.test.ts` | PASS, 12 tests: login, temporary password, status mapping, restore, logout   |
+| Authorized API      | `npx vitest run src/features/identity/data/http/api.test.ts`             | PASS, 5 tests: bearer, single-flight refresh, replay, opt-out, session clear |
+| Organization display | `npx vitest run src/app/layouts/Shell.test.tsx`                          | PASS, 6 tests: UUID-shaped organization renders the temporary display name in the organizer workspace; named organizations pass through unchanged |
+| Full web checks     | `npm run verify`                                                         | PASS, lint, typecheck, Vitest suite and production build                     |
+| Target environment  | Login and temporary-password flows against the local target environment  | PASS; human manual test on 2026-12-15 (see below)                           |
+| Session lifecycle   | Refresh, expiry, restore and logout target checks                        | NOT RUN; human manual test pending                                          |
+| Browser journeys    | Role login, reload, expiry, logout                                       | NOT RUN per the agreed unit-only policy                                     |
+
+## Human INTEGRATION Verification and Acceptance: 2026-12-15
+
+- **Decision:** `ACCEPTED`, acceptance revision 1, Web / `INTEGRATION` / `web-access`, scoped to login and temporary-password behavior.
+- **Reviewed revision:** branch `feat/web-student-onboarding-integration` at `b5a3328`; the access adapter last changed at `b09dbc6`. Subsequent commits are documentation, a shared presentation/fault helper and aligning backend password special-character validation with the client policy; they do not alter the accepted login or temporary-password behavior.
+- **Human evidence:** the user manually verified the `web-access` login and temporary-password flows against the local target environment and reported every case passed. Covered function: role redirect after login, `?next=` return, generic invalid-credential feedback, disabled account, login rate limit with retry countdown, temporary-password redirect, successful change with automatic sign-in, new password equal to the temporary password, weak password, mismatched confirmation, empty or invalid email, empty password, backend unavailable, account no longer temporary, and a clean session after logout and re-login. Covered UI: field error focus, show/hide password, disabled/loading submit, auth links, rate-limit countdown and mobile layout with the virtual keyboard.
+- **Pending:** the session-lifecycle checks (restore on reload/new tab, access-token refresh, refresh expiry, expired-token logout, unavailable restore/logout, token tampering, multiple tabs and deep links) were outside this acceptance and remain `NOT RUN`. Integrated browser automation, 200% zoom, screen-reader operation and production deployment also remain open. The manual results are user-reported evidence, not agent-run accessibility certification.
+- **Boundary:** this accepts the `web-access` integration slice only. It does not accept `web-student-onboarding`, `web-account-recovery`, `web-account-settings`, the full IAM integration scope or deployment. No blocking finding remains in the accepted scope.
+
+Human acceptance of the remaining integration scope is a separate decision.

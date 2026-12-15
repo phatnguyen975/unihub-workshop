@@ -1,6 +1,7 @@
 package com.unihub.workshop.workers.search_sync.outbound.elasticsearch;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,6 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.SearchHit;
+import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 
 class ElasticsearchWorkshopIndexAdapterTest {
 
@@ -141,5 +145,66 @@ class ElasticsearchWorkshopIndexAdapterTest {
             WORKSHOP_ID.toString(),
             WorkshopEsDocument.class
         );
+    }
+
+    @Test
+    @DisplayName("findById: maps the ES document back to the domain model")
+    void shouldReturnDocumentById() {
+        WorkshopEsDocument esDoc = new WorkshopEsDocument();
+        esDoc.setId(WORKSHOP_ID.toString());
+        esDoc.setOrganizationId(ORG_ID.toString());
+        esDoc.setTitle("Design Sprint");
+        esDoc.setSlug("design-sprint");
+        esDoc.setLocation("Room A101");
+        esDoc.setTimezone("Asia/Ho_Chi_Minh");
+        esDoc.setStatus("PUBLISHED");
+        when(
+            elasticsearchOperations.get(
+                WORKSHOP_ID.toString(),
+                WorkshopEsDocument.class
+            )
+        ).thenReturn(esDoc);
+
+        var found = adapter.findById(WORKSHOP_ID);
+
+        assertThat(found).isPresent();
+        assertThat(found.get().id()).isEqualTo(WORKSHOP_ID);
+        assertThat(found.get().organizationId()).isEqualTo(ORG_ID);
+        assertThat(found.get().title()).isEqualTo("Design Sprint");
+    }
+
+    @Test
+    @DisplayName("findById: empty when the document is missing")
+    void shouldReturnEmptyWhenDocumentMissing() {
+        when(
+            elasticsearchOperations.get(
+                WORKSHOP_ID.toString(),
+                WorkshopEsDocument.class
+            )
+        ).thenReturn(null);
+
+        assertThat(adapter.findById(WORKSHOP_ID)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("findAllIds: collects ids from indexed documents")
+    void shouldCollectAllIds() {
+        WorkshopEsDocument esDoc = new WorkshopEsDocument();
+        esDoc.setId(WORKSHOP_ID.toString());
+        SearchHit<WorkshopEsDocument> hit = mock(SearchHit.class);
+        when(hit.getId()).thenReturn(WORKSHOP_ID.toString());
+        SearchHits<WorkshopEsDocument> hits = mock(SearchHits.class);
+        when(hits.getSearchHits()).thenReturn(List.of(hit));
+        when(
+            elasticsearchOperations.search(
+                org.mockito.ArgumentMatchers.any(
+                    org.springframework.data.elasticsearch.core.query.Query.class
+                ),
+                eq(WorkshopEsDocument.class),
+                org.mockito.ArgumentMatchers.any(IndexCoordinates.class)
+            )
+        ).thenReturn(hits);
+
+        assertThat(adapter.findAllIds()).containsExactly(WORKSHOP_ID);
     }
 }

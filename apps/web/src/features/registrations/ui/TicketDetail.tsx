@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, Calendar, Clock, MapPin } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
+import { formatDateRange, formatShortDate } from "@/shared/lib/format";
 import {
   evaluateCancellationEligibility,
   type CancelRegistrationRefund,
@@ -14,6 +15,14 @@ import {
 import type { WalletService } from "../services/contract";
 import { CancelRegistrationDialog } from "./CancelRegistrationDialog";
 import { QrTicket } from "./QrTicket";
+import {
+  btn,
+  btnSecondary,
+  statusTone,
+  walletCardMeta,
+  walletPage,
+  walletStatePanel,
+} from "@/shared/ui/styles";
 
 export interface TicketDetailProps {
   studentId: string;
@@ -28,47 +37,6 @@ type DetailState =
   | { kind: "unavailable" }
   | { kind: "error" }
   | { kind: "offline" };
-
-function formatDateRange(
-  startsAt: string,
-  endsAt: string,
-  timezone: string,
-  locale: string,
-): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    const start = new Date(startsAt);
-    const end = new Date(endsAt);
-    const dateFmt = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    const timeFmt = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    return `${dateFmt.format(start)} · ${timeFmt.format(start)} – ${timeFmt.format(end)} (${timezone})`;
-  } catch {
-    return `${startsAt} – ${endsAt} (${timezone})`;
-  }
-}
-
-function formatShortDate(iso: string, locale: string): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    return new Intl.DateTimeFormat(tag, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
 
 export function TicketDetail({
   studentId,
@@ -157,7 +125,7 @@ export function TicketDetail({
   }, [loadDetail]);
 
   const backLink = (
-    <Link to="/tickets" className="btn secondary">
+    <Link to="/tickets" className={btnSecondary}>
       <ArrowLeft size={16} aria-hidden="true" />
       <span>{t("walletBackToList")}</span>
     </Link>
@@ -165,11 +133,11 @@ export function TicketDetail({
 
   if (state.kind === "loading") {
     return (
-      <section className="wallet-page" aria-labelledby="page-title">
+      <section className={walletPage} aria-labelledby="page-title">
         <h1 id="page-title" ref={headingRef} tabIndex={-1}>
           {t("myTickets")}
         </h1>
-        <div className="wallet-state-panel" role="status" aria-live="polite">
+        <div className={walletStatePanel} role="status" aria-live="polite">
           <p>{t("walletLoading")}</p>
         </div>
       </section>
@@ -178,8 +146,8 @@ export function TicketDetail({
 
   if (state.kind === "unavailable") {
     return (
-      <section className="wallet-page" aria-labelledby="page-title">
-        <div className="wallet-state-panel">
+      <section className={walletPage} aria-labelledby="page-title">
+        <div className={walletStatePanel}>
           <h1 id="page-title" ref={headingRef} tabIndex={-1}>
             {t("walletUnavailableTitle")}
           </h1>
@@ -192,8 +160,8 @@ export function TicketDetail({
 
   if (state.kind === "error" || state.kind === "offline") {
     return (
-      <section className="wallet-page" aria-labelledby="page-title">
-        <div className="wallet-state-panel" role="alert">
+      <section className={walletPage} aria-labelledby="page-title">
+        <div className={walletStatePanel} role="alert">
           <h1 id="page-title" ref={headingRef} tabIndex={-1}>
             {t(
               state.kind === "offline"
@@ -208,10 +176,10 @@ export function TicketDetail({
                 : "walletErrorText",
             )}
           </p>
-          <div className="actions">
+          <div className="mt-7 flex flex-wrap gap-3">
             <button
               type="button"
-              className="btn"
+              className={btn}
               onClick={() => void loadDetail(true)}
             >
               {t("retry")}
@@ -226,17 +194,15 @@ export function TicketDetail({
   const { detail } = state;
 
   return (
-    <section className="wallet-page" aria-labelledby="page-title">
+    <section className={walletPage} aria-labelledby="page-title">
       <div>{backLink}</div>
 
-      <article className="wallet-detail-card">
-        <div className="wallet-card-top">
-          <span
-            className={`wallet-status wallet-status-${detail.status.toLowerCase()}`}
-          >
+      <article className="wallet-detail-card flex flex-col gap-4 rounded-[0.9rem] border border-line bg-surface p-5">
+        <div className="wallet-card-top flex flex-wrap items-center justify-between gap-2">
+          <span className={statusTone(detail.status)}>
             {t(statusCopyKey(detail.status))}
           </span>
-          <span className="wallet-registered-date">
+          <span className="wallet-registered-date text-[0.82rem] text-muted">
             {t("walletRegisteredOn").replace(
               "{date}",
               formatShortDate(detail.createdAt, locale),
@@ -248,7 +214,7 @@ export function TicketDetail({
           {detail.title}
         </h1>
 
-        <dl className="wallet-card-meta">
+        <dl className={walletCardMeta}>
           <div>
             <dt className="sr-only">{t("walletSchedule")}</dt>
             <dd>
@@ -286,7 +252,7 @@ export function TicketDetail({
 
         {detail.slug && (
           <div>
-            <Link className="btn secondary" to={`/workshops/${detail.slug}`}>
+            <Link className={btnSecondary} to={`/workshops/${detail.slug}`}>
               {t("walletWorkshopLink")}
             </Link>
           </div>

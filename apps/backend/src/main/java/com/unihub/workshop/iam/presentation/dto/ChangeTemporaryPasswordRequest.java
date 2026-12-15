@@ -1,5 +1,6 @@
 package com.unihub.workshop.iam.presentation.dto;
 
+import com.unihub.workshop.iam.domain.PasswordPolicy;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -17,10 +18,7 @@ public record ChangeTemporaryPasswordRequest(
         max = 255,
         message = "Password must be between 8 and 255 characters"
     )
-    @Pattern(
-        regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).+$",
-        message = "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character"
-    )
+    @Pattern(regexp = PasswordPolicy.PATTERN, message = PasswordPolicy.MESSAGE)
     String newPassword
 ) {
     public ChangeTemporaryPasswordRequest {

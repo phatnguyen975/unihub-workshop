@@ -19,6 +19,7 @@ export interface ActiveSession {
 export interface SessionPage {
   items: ActiveSession[];
   hasMore: boolean;
+  nextCursor: string | null;
 }
 
 export type SettingsErrorCode =
@@ -37,8 +38,14 @@ export class SettingsServiceError extends Error {
 const PHONE_RE = /^\+?[0-9]{8,15}$/;
 const PASSWORD_RE =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,255}$/;
-const ALLOWED_AVATAR_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const ALLOWED_AVATAR_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+]);
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_FULL_NAME_LENGTH = 200;
 
 export function validateProfileInput(fullName: string, phoneNumber: string) {
   const trimmedName = fullName.trim();
@@ -47,6 +54,8 @@ export function validateProfileInput(fullName: string, phoneNumber: string) {
 
   if (!trimmedName) {
     errors.fullName = "settingsFullNameRequired";
+  } else if (trimmedName.length > MAX_FULL_NAME_LENGTH) {
+    errors.fullName = "settingsFullNameTooLong";
   }
   if (trimmedPhone && !PHONE_RE.test(trimmedPhone)) {
     errors.phoneNumber = "settingsPhoneInvalid";

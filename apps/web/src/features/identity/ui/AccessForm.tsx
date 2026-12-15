@@ -12,6 +12,15 @@ import { useAccess } from "../services/useAccess";
 import { useLocale } from "../../../shared/ui/useLocale";
 import { Field } from "../../../shared/ui/Field";
 import { AuthLayout } from "@/shared/ui/AuthLayout";
+import {
+  btnWide,
+  formBackLink,
+  formLinks,
+  join,
+  notice,
+  noticeError,
+  subtitle,
+} from "@/shared/ui/styles";
 
 export function AccessForm({ temporary = false }: { temporary?: boolean }) {
   const { t } = useLocale();
@@ -77,14 +86,14 @@ export function AccessForm({ temporary = false }: { temporary?: boolean }) {
       <h1 id="page-title" tabIndex={-1} ref={heading}>
         {t(temporary ? "temporaryTitle" : "welcome")}
       </h1>
-      <p className="subtitle">{t(temporary ? "temporaryText" : "loginText")}</p>
+      <p className={subtitle}>{t(temporary ? "temporaryText" : "loginText")}</p>
       {state.kind === "anonymous" && state.message && (
-        <div className="notice" role="status">
+        <div className={notice} role="status">
           {t(state.message)}
         </div>
       )}
       {error && (
-        <div className="notice error" role="alert">
+        <div className={noticeError} role="alert">
           {t(error)}
           {error === "unknownPassword" && (
             <>
@@ -102,7 +111,7 @@ export function AccessForm({ temporary = false }: { temporary?: boolean }) {
         </div>
       )}
       {controller.storageFailed() && (
-        <div className="notice" role="status">
+        <div className={notice} role="status">
           {t("storage")}
         </div>
       )}
@@ -154,8 +163,8 @@ export function AccessForm({ temporary = false }: { temporary?: boolean }) {
             registration={replacement.register("confirmation")}
             error={replacement.formState.errors.confirmation?.message}
           />
-          <div className="form-links" />
-          <button className="btn wide" disabled={busy || retrySeconds > 0}>
+          <div className={formLinks} />
+          <button className={btnWide} disabled={busy || retrySeconds > 0}>
             {t(busy ? "saving" : "updatePassword")}
           </button>
         </form>
@@ -185,10 +194,10 @@ export function AccessForm({ temporary = false }: { temporary?: boolean }) {
             registration={login.register("password")}
             error={login.formState.errors.password?.message}
           />
-          <div className="form-links">
+          <div className={formLinks}>
             <Link to={"/forgot-password" + suffix}>{t("forgot")}</Link>
           </div>
-          <button className="btn wide" disabled={busy || retrySeconds > 0}>
+          <button className={btnWide} disabled={busy || retrySeconds > 0}>
             {t(busy ? "working" : "signIn")}
           </button>
         </form>
@@ -196,14 +205,14 @@ export function AccessForm({ temporary = false }: { temporary?: boolean }) {
 
       {temporary ? (
         <Link
-          className="back-link form-back-link"
+          className={formBackLink}
           onClick={() => controller.forgetTemporary()}
           to={"/login" + suffix}
         >
           {t("backLogin")}
         </Link>
       ) : (
-        <p className="join">
+        <p className={join}>
           {t("noAccount")}{" "}
           <Link to={"/register" + suffix}>{t("createAccount")}</Link>
         </p>

@@ -195,3 +195,14 @@ Tasks are sequenced: the worker (T1) is built first because the ES index it main
 ## Open Questions
 
 None. All questions have been resolved and confirmed by the human reviewer.
+
+## Amendment Task — Index Reconciliation (2026-12-16)
+
+- [x] **T-REC — `search_sync` index reconciliation job (workers):** scheduled
+  (cron `app.search.reconciliation.cron`, default every 15 minutes) under a
+  Redis distributed lock; compares PostgreSQL `PUBLISHED` workshops with the
+  ES index, upserts missing/drifted documents (seeding the capacity counter),
+  deletes documents no longer published, and invalidates the `search:*` SWR
+  cache only when something changed. Approved by the human on 2026-12-16 as
+  amendment FR-26A in `SPEC.md`. Covered by unit tests (application,
+  infrastructure adapters) in `apps/workers`; no integration tests.

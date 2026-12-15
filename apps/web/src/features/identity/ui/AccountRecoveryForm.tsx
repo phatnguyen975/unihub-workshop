@@ -9,11 +9,19 @@ import {
   type RecoveryReset,
 } from "../model/recovery";
 import { safeDestination } from "../model/access";
-import { AccessError } from "../services/contract";
+import { toFault } from "../services/contract";
 import { useAccess } from "../services/useAccess";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
 import { Field } from "../../../shared/ui/Field";
 import { useLocale } from "../../../shared/ui/useLocale";
+import {
+  btnWide,
+  formBackLink,
+  formLinks,
+  notice,
+  subtitle,
+  textAction,
+} from "@/shared/ui/styles";
 
 type Step = "request" | "reset" | "success";
 type BusyAction = "request" | "reset" | "resend" | null;
@@ -57,7 +65,7 @@ export function AccountRecoveryForm() {
         setStep("reset");
       }
     } catch (error) {
-      setFeedback(error instanceof AccessError ? error.kind : "unavailable");
+      setFeedback(toFault(error));
     } finally {
       setBusyAction(null);
     }
@@ -79,7 +87,7 @@ export function AccountRecoveryForm() {
         setStep("success");
       }
     } catch (error) {
-      setFeedback(error instanceof AccessError ? error.kind : "unavailable");
+      setFeedback(toFault(error));
     } finally {
       setBusyAction(null);
     }
@@ -99,7 +107,7 @@ export function AccountRecoveryForm() {
         setFeedback("recoverySent");
       }
     } catch (error) {
-      setFeedback(error instanceof AccessError ? error.kind : "unavailable");
+      setFeedback(toFault(error));
     } finally {
       setBusyAction(null);
     }
@@ -118,9 +126,9 @@ export function AccountRecoveryForm() {
         <h1 ref={heading} id="page-title" tabIndex={-1}>
           {t("recoverySuccessTitle")}
         </h1>
-        <p className="subtitle">{t("recoverySuccessText")}</p>
-        <Link className="btn wide" to={"/login" + suffix}>
-          {t("continueSignIn")}
+        <p className={subtitle}>{t("recoverySuccessText")}</p>
+        <Link className={btnWide} to={"/login" + suffix}>
+          {t("continueToSignIn")}
         </Link>
       </AuthLayout>
     );
@@ -132,12 +140,12 @@ export function AccountRecoveryForm() {
         <h1 ref={heading} id="page-title" tabIndex={-1}>
           {t("recoveryResetTitle")}
         </h1>
-        <p className="subtitle">
+        <p className={subtitle}>
           {t("recoveryResetText")} <strong>{attemptEmail}</strong>
           {t("recoveryResetTextSuffix")}
         </p>
         {feedback && (
-          <p className="notice" role="status">
+          <p className={notice} role="status">
             {t(feedback)}
           </p>
         )}
@@ -161,7 +169,7 @@ export function AccountRecoveryForm() {
             registration={resetForm.register("newPassword")}
           />
           <button
-            className="btn wide mt-4!"
+            className={`${btnWide} mt-4!`}
             type="submit"
             disabled={busyAction !== null}
           >
@@ -171,7 +179,7 @@ export function AccountRecoveryForm() {
         <div className="mt-3! flex items-center justify-center gap-4">
           <button
             type="button"
-            className="bg-transparent border-0 p-0 text-sm font-medium text-[#1453e8] dark:text-[#7da6ff] cursor-pointer hover:underline"
+            className="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium text-brand hover:underline"
             disabled={busyAction !== null}
             onClick={resend}
           >
@@ -179,7 +187,7 @@ export function AccountRecoveryForm() {
           </button>
           <button
             type="button"
-            className="bg-transparent border-0 p-0 text-sm font-medium text-[#1453e8] dark:text-[#7da6ff] cursor-pointer hover:underline"
+            className="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium text-brand hover:underline"
             disabled={busyAction !== null}
             onClick={changeEmail}
           >
@@ -195,14 +203,14 @@ export function AccountRecoveryForm() {
       <h1 ref={heading} id="page-title" tabIndex={-1}>
         {t("recoveryTitle")}
       </h1>
-      <p className="subtitle">{t("recoveryRequestText")}</p>
+      <p className={subtitle}>{t("recoveryRequestText")}</p>
       {feedback && (
-        <p className="notice" role="status">
+        <p className={notice} role="status">
           {t(feedback)}
         </p>
       )}
       {controller.storageFailed() && (
-        <p className="notice" role="status">
+        <p className={notice} role="status">
           {t("storage")}
         </p>
       )}
@@ -219,7 +227,7 @@ export function AccountRecoveryForm() {
           registration={requestForm.register("email")}
         />
         <button
-          className="btn wide mt-4!"
+          className={`${btnWide} mt-4!`}
           type="submit"
           disabled={busyAction !== null}
         >
@@ -227,10 +235,10 @@ export function AccountRecoveryForm() {
         </button>
       </form>
       {feedback === "unknownResetRequest" && (
-        <div className="form-links mt-4!">
+        <div className={`${formLinks} mt-4!`}>
           <button
             type="button"
-            className="link-button"
+            className={textAction}
             onClick={() => {
               const email = requestForm.getValues("email").trim();
               if (email) {
@@ -244,7 +252,7 @@ export function AccountRecoveryForm() {
           </button>
         </div>
       )}
-      <Link className="back-link form-back-link mt-6!" to={"/login" + suffix}>
+      <Link className={`${formBackLink} mt-6!`} to={"/login" + suffix}>
         {t("backLogin")}
       </Link>
     </AuthLayout>

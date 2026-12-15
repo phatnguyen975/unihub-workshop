@@ -17,13 +17,33 @@ public interface WorkshopDocumentMapper {
     )
     WorkshopEsDocument toEsDocument(WorkshopDocument doc);
 
+    @Mapping(target = "id", source = "id", qualifiedByName = "stringToUuid")
+    @Mapping(
+        target = "organizationId",
+        source = "organizationId",
+        qualifiedByName = "stringToUuid"
+    )
+    WorkshopDocument toDocument(WorkshopEsDocument doc);
+
     @Mapping(target = "id", source = "id", qualifiedByName = "uuidToString")
     WorkshopEsDocument.SpeakerEsSubDocument toSpeakerEsSubDocument(
         WorkshopDocument.SpeakerDocument speaker
     );
 
+    @Mapping(target = "id", source = "id", qualifiedByName = "stringToUuid")
+    WorkshopDocument.SpeakerDocument toSpeakerDocument(
+        WorkshopEsDocument.SpeakerEsSubDocument speaker
+    );
+
     @Named("uuidToString")
     default String uuidToString(UUID uuid) {
         return uuid != null ? uuid.toString() : null;
+    }
+
+    @Named("stringToUuid")
+    default UUID stringToUuid(String value) {
+        return value != null && !value.isBlank()
+            ? UUID.fromString(value)
+            : null;
     }
 }

@@ -7,6 +7,7 @@ export interface Identity {
   role: Role;
   organization: string | null;
   temporary: boolean;
+  avatarUrl?: string | null;
 }
 export const loginSchema = z.object({
   email: z.string().trim().email("emailInvalid").max(254, "emailInvalid"),

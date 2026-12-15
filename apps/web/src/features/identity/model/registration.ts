@@ -19,6 +19,3 @@ export const studentRegistrationSchema = z.object({
 });
 
 export type StudentRegistration = z.infer<typeof studentRegistrationSchema>;
-
-export type RegistrationResult =
-  { kind: "created"; email: string } | { kind: "duplicate" };

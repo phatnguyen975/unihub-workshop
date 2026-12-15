@@ -6,12 +6,20 @@ import {
   studentRegistrationSchema,
   type StudentRegistration,
 } from "../model/registration";
-import { AccessError } from "../services/contract";
+import { toFault } from "../services/contract";
 import { useAccess } from "../services/useAccess";
 import { useLocale } from "../../../shared/ui/useLocale";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
 import { Field } from "../../../shared/ui/Field";
 import { safeDestination } from "../model/access";
+import {
+  btnWide,
+  formBackLink,
+  formLinks,
+  join,
+  noticeError,
+  subtitle,
+} from "@/shared/ui/styles";
 
 export function StudentRegistrationForm() {
   const { t } = useLocale();
@@ -53,7 +61,7 @@ export function StudentRegistrationForm() {
         navigate("/verify-email" + suffix, { state: { email: values.email } });
       }
     } catch (error) {
-      const kind = error instanceof AccessError ? error.kind : "unavailable";
+      const kind = toFault(error);
       setFeedback(kind);
       if (kind === "duplicate" || kind === "unknownRegistration")
         setRecoveryEmail(values.email.trim());
@@ -68,18 +76,27 @@ export function StudentRegistrationForm() {
       <h1 id="page-title" tabIndex={-1} ref={heading}>
         {t("createTitle")}
       </h1>
-      <p className="subtitle">{t("createText")}</p>
+      <p className={subtitle}>{t("createText")}</p>
       {feedback && (
-        <div className="notice error" role="alert">
+        <div className={noticeError} role="alert">
           {t(feedback)}
         </div>
       )}
       {recoveryEmail && (
-        <div className="recovery-actions">
-          <Link to={"/verify-email" + suffix} state={{ email: recoveryEmail }}>
+        <div className="mt-1 flex flex-wrap gap-x-4 text-sm font-semibold">
+          <Link
+            className="inline-flex min-h-9 items-center"
+            to={"/verify-email" + suffix}
+            state={{ email: recoveryEmail }}
+          >
             {t("continueVerification")}
           </Link>
-          <Link to={"/login" + suffix}>{t("signIn")}</Link>
+          <Link
+            className="inline-flex min-h-9 items-center"
+            to={"/login" + suffix}
+          >
+            {t("signIn")}
+          </Link>
         </div>
       )}
       <form noValidate aria-busy={busy} onSubmit={form.handleSubmit(submit)}>
@@ -104,15 +121,15 @@ export function StudentRegistrationForm() {
           error={form.formState.errors.password?.message}
           help="passwordHelp"
         />
-        <div className="form-links" />
-        <button className="btn wide" disabled={busy}>
+        <div className={formLinks} />
+        <button className={btnWide} disabled={busy}>
           {t(busy ? "creatingAccount" : "createAccount")}
         </button>
       </form>
-      <p className="join">
+      <p className={join}>
         {t("haveAccount")} <Link to={"/login" + suffix}>{t("signIn")}</Link>
       </p>
-      <Link className="back-link form-back-link" to={"/verify-email" + suffix}>
+      <Link className={formBackLink} to={"/verify-email" + suffix}>
         {t("resume")}
       </Link>
     </AuthLayout>

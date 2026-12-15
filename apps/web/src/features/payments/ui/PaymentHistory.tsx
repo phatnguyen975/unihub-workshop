@@ -2,16 +2,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
-  formatPaymentDateTime,
-  formatPaymentMoney,
   mergePayments,
   parsePaymentFilterStatus,
   paymentStatusCopyKey,
   type PaymentFilterStatus,
   type PaymentRecord,
 } from "../model/payment";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import { paymentViewCache } from "../model/paymentCache";
 import type { PaymentService } from "../services/contract";
+import {
+  btn,
+  btnSecondary,
+  paymentStatusTone,
+  walletCard,
+  walletCardLink,
+  walletPage,
+  walletStatePanel,
+} from "@/shared/ui/styles";
 
 export interface PaymentHistoryProps {
   studentId: string;
@@ -31,19 +39,6 @@ const FILTER_OPTIONS: readonly {
 ];
 
 type LoadErrorKind = "error" | "rate-limited" | "offline" | null;
-
-function statusClass(status: PaymentRecord["status"]): string {
-  switch (status) {
-    case "COMPLETED":
-      return "wallet-status wallet-status-confirmed";
-    case "PENDING":
-      return "wallet-status wallet-status-pending";
-    case "FAILED":
-      return "wallet-status wallet-status-failed";
-    case "REFUNDED":
-      return "wallet-status wallet-status-refunded";
-  }
-}
 
 export function PaymentHistory({
   studentId,
@@ -187,21 +182,30 @@ export function PaymentHistory({
   };
 
   return (
-    <section className="wallet-page" aria-live="polite">
+    <section className={walletPage} aria-live="polite">
       <div className="wallet-header">
-        <div className="payment-header-top">
-          <h1 id="page-title" tabIndex={-1}>
+        <div className="payment-header-top flex flex-wrap items-center justify-between gap-3">
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="m-0 text-2xl leading-tight"
+          >
             {t("paymentHistoryTitle")}
           </h1>
-          <Link className="payment-context-link" to="/tickets">
+          <Link
+            className="payment-context-link inline-flex min-h-11 items-center gap-1.5 text-[0.92rem] font-[650]"
+            to="/tickets"
+          >
             {t("paymentGoToTickets")} →
           </Link>
         </div>
-        <p className="wallet-subtitle">{t("paymentHistorySubtitle")}</p>
+        <p className="wallet-subtitle mt-1.5 mb-0 text-[0.95rem] text-muted">
+          {t("paymentHistorySubtitle")}
+        </p>
       </div>
 
       <div
-        className="payment-filter-bar"
+        className="payment-filter-bar flex flex-wrap gap-2 pb-1"
         role="group"
         aria-label={t("paymentFilterLabel")}
       >
@@ -209,7 +213,7 @@ export function PaymentHistory({
           <button
             key={opt.value}
             type="button"
-            className="payment-filter-chip"
+            className="payment-filter-chip min-h-10 rounded-full border border-line bg-surface px-[0.85rem] py-[0.4rem] text-[0.88rem] font-[650] text-muted transition-[border-color,background-color,color] duration-150 hover:border-brand hover:text-brand aria-pressed:border-brand aria-pressed:bg-tint aria-pressed:text-brand"
             aria-pressed={statusFilter === opt.value}
             onClick={() => handleFilterChange(opt.value)}
           >
@@ -219,11 +223,11 @@ export function PaymentHistory({
       </div>
 
       {loading ? (
-        <div className="wallet-state-panel">
+        <div className={walletStatePanel}>
           <p>{t("paymentLoading")}</p>
         </div>
       ) : errorKind ? (
-        <div className="wallet-state-panel">
+        <div className={walletStatePanel}>
           <h2>
             {t(
               errorKind === "offline"
@@ -244,14 +248,14 @@ export function PaymentHistory({
           </p>
           <button
             type="button"
-            className="btn"
+            className={btn}
             onClick={() => void loadPage(statusFilter, null, false)}
           >
             {t("paymentRetry")}
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="wallet-state-panel">
+        <div className={walletStatePanel}>
           <h2>
             {t(
               statusFilter === "ALL"
@@ -267,18 +271,18 @@ export function PaymentHistory({
             )}
           </p>
           {statusFilter === "ALL" ? (
-            <div className="actions">
-              <Link className="btn" to="/workshops">
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link className={btn} to="/workshops">
                 {t("paymentDiscoverWorkshops")}
               </Link>
-              <Link className="btn secondary" to="/tickets">
+              <Link className={btnSecondary} to="/tickets">
                 {t("paymentGoToTickets")}
               </Link>
             </div>
           ) : (
             <button
               type="button"
-              className="btn"
+              className={btn}
               onClick={() => handleFilterChange("ALL")}
             >
               {t("paymentShowAll")}
@@ -287,35 +291,37 @@ export function PaymentHistory({
         </div>
       ) : (
         <>
-          <ul className="wallet-list">
+          <ul className="wallet-list m-0 flex list-none flex-col gap-[0.85rem] p-0">
             {items.map((item) => (
-              <li key={item.paymentId} className="wallet-card">
+              <li key={item.paymentId} className={walletCard}>
                 <Link
-                  className="wallet-card-link"
+                  className={walletCardLink}
                   to={`/payments/${encodeURIComponent(item.paymentId)}`}
                 >
-                  <div className="wallet-card-copy">
-                    <h2 className="wallet-card-title">{item.workshopTitle}</h2>
-                    <div className="payment-card-meta-row">
+                  <div className="wallet-card-copy min-w-0">
+                    <h2 className="wallet-card-title m-0 wrap-anywhere text-[1.08rem] leading-[1.35]">
+                      {item.workshopTitle}
+                    </h2>
+                    <div className="payment-card-meta-row flex flex-wrap gap-x-4 gap-y-[0.35rem] text-[0.86rem] text-muted">
                       <span>
                         {t("paymentProviderRef")}:{" "}
                         {item.providerReferenceMasked}
                       </span>
                       <span>
                         {t("paymentStatusOccurredLabel")}:{" "}
-                        {formatPaymentDateTime(item.statusOccurredAt, locale)}
+                        {formatDateTime(item.statusOccurredAt, locale)}
                       </span>
                       <span>
                         {t("paymentCreatedLabel")}:{" "}
-                        {formatPaymentDateTime(item.createdAt, locale)}
+                        {formatDateTime(item.createdAt, locale)}
                       </span>
                     </div>
                   </div>
-                  <div className="wallet-card-side">
-                    <span className="payment-amount">
-                      {formatPaymentMoney(item.amount, item.currency, locale)}
+                  <div className="wallet-card-side flex flex-col items-start gap-[0.35rem] min-[640px]:items-end min-[640px]:text-right">
+                    <span className="payment-amount text-[1.08rem] font-[750] tabular-nums">
+                      {formatCurrency(item.amount, item.currency, locale)}
                     </span>
-                    <span className={statusClass(item.status)}>
+                    <span className={paymentStatusTone(item.status)}>
                       {t(paymentStatusCopyKey(item.status))}
                     </span>
                   </div>
@@ -324,15 +330,18 @@ export function PaymentHistory({
             ))}
           </ul>
           {hasMore && (
-            <div className="wallet-load-more">
+            <div className="wallet-load-more flex flex-col items-center gap-2 pt-2">
               {continuationError && (
-                <p className="wallet-continuation-error" role="alert">
+                <p
+                  className="wallet-continuation-error m-0 text-[0.9rem] text-[#b91c1c] dark:text-[#fecaca]"
+                  role="alert"
+                >
                   {t("paymentContinuationError")}
                 </p>
               )}
               <button
                 type="button"
-                className="btn secondary"
+                className={btnSecondary}
                 disabled={loadingMore}
                 onClick={() => void loadPage(statusFilter, nextCursor, true)}
               >

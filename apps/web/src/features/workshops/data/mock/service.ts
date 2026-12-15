@@ -13,10 +13,6 @@ export function createWorkshopService() {
       current = value;
       failed = false;
     },
-    reset() {
-      current = "normal";
-      failed = false;
-    },
     async list(criteria: Criteria, locale: "en" | "vi") {
       if (current === "list-error" && !failed) {
         failed = true;
@@ -45,4 +41,4 @@ export function createWorkshopService() {
   };
 }
 
-export type WorkshopService = ReturnType<typeof createWorkshopService>;
+export type MockWorkshopService = ReturnType<typeof createWorkshopService>;

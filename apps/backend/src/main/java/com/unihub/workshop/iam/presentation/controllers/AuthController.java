@@ -101,7 +101,7 @@ public class AuthController {
     public ApiResponse<Void> resendOtp(
         @Valid @RequestBody ResendOtpRequest request
     ) {
-        resendOtpUseCase.resendOtp(request.email());
+        resendOtpUseCase.resendOtp(request.email(), request.purpose());
         return ApiResponse.success(
             null,
             "A verification code has been sent to your email."

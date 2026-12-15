@@ -2,21 +2,18 @@ import {
   PaymentDetail,
   PaymentHistory,
   clearPaymentViewCache,
-  createPaymentService,
 } from "@/features/payments";
-import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
+import { WorkshopDiscovery } from "@/features/workshops";
 import {
   FreeRegistrationAction,
   PaidRegistrationAction,
   TicketDetail,
   TicketWallet,
   clearWalletViewCache,
-  createWalletService,
 } from "@/features/registrations";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { LockKeyhole } from "lucide-react";
 import {
   AccessForm,
   AccountRecoveryForm,
@@ -30,67 +27,21 @@ import {
 } from "@/features/identity";
 import { useLocale } from "@/shared/ui/useLocale";
 import { Shell } from "../layouts/Shell";
+import { StatusPage } from "./StatusPage";
+import {
+  paymentService,
+  walletService,
+  workshopService,
+} from "../review/scenarioWiring";
 import artwork from "@/assets/poster-design.svg";
-const workshopService = createWorkshopService();
-const walletService = createWalletService();
-const paymentService = createPaymentService();
-if (import.meta.env.DEV) {
-  const scenario = sessionStorage.getItem("unihub.workshops.scenario");
-  if (scenario) workshopService.scenario(scenario);
-  window.addEventListener("unihub:workshop-scenario", (event) => {
-    workshopService.scenario((event as CustomEvent<string>).detail);
-    window.dispatchEvent(new Event("unihub:workshop-scenario-updated"));
-  });
-  const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
-  if (walletScenario) walletService.scenario(walletScenario);
-  const paidScenario = sessionStorage.getItem("unihub.paid.scenario");
-  if (paidScenario) walletService.scenario(paidScenario);
-  window.addEventListener("unihub:wallet-scenario", (event) => {
-    walletService.scenario((event as CustomEvent<string>).detail);
-    window.dispatchEvent(new Event("unihub:wallet-scenario-updated"));
-  });
-  window.addEventListener("unihub:paid-scenario", (event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    sessionStorage.setItem("unihub.paid.scenario", detail);
-    walletService.scenario(detail);
-    window.dispatchEvent(new Event("unihub:paid-scenario-updated"));
-  });
-  const paymentScenario = sessionStorage.getItem("unihub.payment.scenario");
-  if (paymentScenario) paymentService.scenario?.(paymentScenario);
-  window.addEventListener("unihub:payment-scenario", (event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    sessionStorage.setItem("unihub.payment.scenario", detail);
-    paymentService.scenario?.(detail);
-    window.dispatchEvent(new Event("unihub:payment-scenario-updated"));
-  });
-}
-function Status({
-  title,
-  text,
-  children,
-}: {
-  title: string;
-  text: string;
-  children?: React.ReactNode;
-}) {
-  const { t } = useLocale();
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    heading.current?.focus();
-  }, [title]);
-  return (
-    <section className="status-panel">
-      <div className="status-symbol">
-        <LockKeyhole />
-      </div>
-      <h1 id="page-title" ref={heading} tabIndex={-1}>
-        {t(title)}
-      </h1>
-      <p>{t(text)}</p>
-      <div className="actions">{children}</div>
-    </section>
-  );
-}
+import {
+  backLink,
+  btn,
+  btnSecondary,
+  dialog as dialogClass,
+  dialogActions,
+  notice as noticeClass,
+} from "@/shared/ui/styles";
 function Content() {
   const navigate = useNavigate();
   const { state, controller } = useAccess();
@@ -126,7 +77,7 @@ function Content() {
   }, [path, t]);
   if (["restoring", "renewing", "logging-out"].includes(state.kind))
     return (
-      <Status
+      <StatusPage
         title={
           state.kind === "logging-out"
             ? "signingOut"
@@ -137,7 +88,7 @@ function Content() {
         text={state.kind === "logging-out" ? "signingOutText" : "restoringText"}
       >
         <div
-          className="session-progress"
+          className="session-progress relative h-[5px] w-[180px] overflow-hidden rounded-lg bg-tint [&>span]:block [&>span]:h-full [&>span]:w-[45%] [&>span]:rounded-[inherit] [&>span]:bg-brand [&>span]:animate-[session-progress_1.3s_ease-in-out_infinite_alternate]"
           role="progressbar"
           aria-label={t(
             state.kind === "logging-out"
@@ -149,7 +100,7 @@ function Content() {
         >
           <span />
         </div>
-      </Status>
+      </StatusPage>
     );
   if (
     state.kind === "restore-unavailable" ||
@@ -157,7 +108,7 @@ function Content() {
   )
     return (
       <>
-        <Status
+        <StatusPage
           title={
             state.kind === "restore-unavailable"
               ? "restoreError"
@@ -170,7 +121,7 @@ function Content() {
           }
         >
           <button
-            className="btn"
+            className={btn}
             onClick={() => {
               void (state.kind === "restore-unavailable"
                 ? controller.restore()
@@ -183,13 +134,14 @@ function Content() {
             {t("retry")}
           </button>
           <button
-            className="btn secondary"
+            className={btnSecondary}
             onClick={() => dialog.current?.showModal()}
           >
             {t("removeLocal")}
           </button>
-        </Status>
+        </StatusPage>
         <dialog
+          className={dialogClass}
           ref={dialog}
           aria-labelledby="remove-title"
           aria-describedby="remove-description"
@@ -197,16 +149,16 @@ function Content() {
           <CloseButton onClick={() => dialog.current?.close()} />
           <h2 id="remove-title">{t("removeTitle")}</h2>
           <p id="remove-description">{t("removeText")}</p>
-          <div className="dialog-actions">
+          <div className={dialogActions}>
             <button
               autoFocus
-              className="btn secondary"
+              className={btnSecondary}
               onClick={() => dialog.current?.close()}
             >
               {t("cancel")}
             </button>
             <button
-              className="btn"
+              className={btn}
               onClick={() => {
                 dialog.current?.close();
                 controller.clearLocal();
@@ -235,11 +187,11 @@ function Content() {
   ) {
     const missing = identity.role !== "STUDENT" && !identity.organization;
     return (
-      <Status title="denied" text={missing ? "missingOrg" : "deniedText"}>
-        <Link className="btn" to={missing ? "/" : landing(identity.role)}>
+      <StatusPage title="denied" text={missing ? "missingOrg" : "deniedText"}>
+        <Link className={btn} to={missing ? "/" : landing(identity.role)}>
           {t(missing ? "backHome" : "goToWorkshops")}
         </Link>
-      </Status>
+      </StatusPage>
     );
   }
   if (path === "/login" || path === "/change-temporary-password") {
@@ -265,29 +217,39 @@ function Content() {
       : undefined;
   if (path === "/")
     return (
-      <section className="home">
+      <section className="home mx-auto my-8 grid w-full max-w-[1080px] grid-cols-1 items-center gap-8 px-5 min-[651px]:grid-cols-2 min-[651px]:gap-16 min-[651px]:px-8">
         <div>
-          <h1 id="page-title" tabIndex={-1}>
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="max-w-[500px] text-[clamp(2rem,4.5vw,3.4rem)]"
+          >
             {t("homeTitle")}
           </h1>
-          <p>{t("homeText")}</p>
+          <p className="mt-5 mb-7 max-w-[420px] text-muted">{t("homeText")}</p>
           {notice && (
-            <div className="notice" role="status">
+            <div className={noticeClass} role="status">
               {t(notice)}
             </div>
           )}
-          <div className="actions">
-            <Link className="btn" to="/workshops">
+          <div className="flex flex-wrap gap-3">
+            <Link className={btn} to="/workshops">
               {t("explore")}
             </Link>
             {!identity && (
-              <Link className="btn secondary" to="/login">
+              <Link className={btnSecondary} to="/login">
                 {t("signIn")}
               </Link>
             )}
           </div>
         </div>
-        <img src={artwork} width="800" height="500" alt="" />
+        <img
+          className="rounded-3xl max-[650px]:max-h-[220px] max-[650px]:w-full max-[650px]:object-cover"
+          src={artwork}
+          width="800"
+          height="500"
+          alt=""
+        />
       </section>
     );
   if (path === "/workshops" || /^\/workshops\/[a-z0-9-]+$/.test(path))
@@ -413,9 +375,9 @@ function Content() {
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (
-      <section className="boundary">
+      <section className="boundary mx-auto my-8 w-full max-w-[1080px] px-5 min-[651px]:px-8">
         {identity && (
-          <p className="eyebrow">
+          <p className="eyebrow text-sm text-muted">
             {identity.name} ·{" "}
             {t(
               "role" +
@@ -427,31 +389,31 @@ function Content() {
             )}
           </p>
         )}
-        <h1 id="page-title" tabIndex={-1}>
+        <h1 id="page-title" tabIndex={-1} className="mt-2 mb-6">
           {t(title)}
         </h1>
         {notice && (
-          <div className="notice" role="status">
+          <div className={noticeClass} role="status">
             {t(notice)}
           </div>
         )}
         {controller.storageFailed() && (
-          <div className="notice" role="status">
+          <div className={noticeClass} role="status">
             {t("storage")}
           </div>
         )}
-        <Link className="back-link" to="/">
+        <Link className={backLink} to="/">
           {t("backHome")}
         </Link>
       </section>
     );
   }
   return (
-    <Status title="notFound" text="notFoundText">
-      <Link className="btn" to="/">
+    <StatusPage title="notFound" text="notFoundText">
+      <Link className={btn} to="/">
         {t("backHome")}
       </Link>
-    </Status>
+    </StatusPage>
   );
 }
 export function AppRoutes() {

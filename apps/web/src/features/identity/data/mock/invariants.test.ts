@@ -104,6 +104,23 @@ describe("failure, persistence and renewal invariants", () => {
     c.clearLocal();
     expect(service.current()).toBeNull();
   });
+  it("expires the session without claiming a server logout", async () => {
+    const service = create();
+    let cleared = false;
+    const c = new AccessController(service, () => {
+      cleared = true;
+    });
+    await c.login("linh@example.test", "UniHubDemo1!");
+
+    c.expireSession();
+
+    expect(service.current()).toBeNull();
+    expect(cleared).toBe(true);
+    expect(c.getSnapshot()).toMatchObject({
+      kind: "anonymous",
+      message: "expired",
+    });
+  });
   it("isolates fresh tab storage", async () => {
     const c = new AccessController(create(), () => {});
     await c.login("linh@example.test", "UniHubDemo1!");

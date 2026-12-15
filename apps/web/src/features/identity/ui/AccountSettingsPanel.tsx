@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { Eye, EyeOff } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
+import { Avatar } from "@/shared/ui/Avatar";
 import { useAccess } from "../services/useAccess";
-import { accountSettingsService } from "../services/settingsService";
 import {
   SettingsServiceError,
   validateAvatarFile,
@@ -12,13 +11,24 @@ import {
   type ActiveSession,
   type UserProfile,
 } from "../model/settings";
+import {
+  btnDanger,
+  btnOutline,
+  dialog as dialogClass,
+} from "@/shared/ui/styles";
+import { ProfileSettingsTab } from "./settings/ProfileSettingsTab";
+import { SecuritySettingsTab } from "./settings/SecuritySettingsTab";
+import { SessionsSettingsTab } from "./settings/SessionsSettingsTab";
 
 type TabId = "profile" | "security" | "sessions";
+
+const SESSIONS_PAGE_SIZE = 2;
 
 export function AccountSettingsPanel() {
   const { t } = useLocale();
   const navigate = useNavigate();
   const { state, controller } = useAccess();
+  const settings = controller.settings;
   const identity = state.kind === "authenticated" ? state.identity : null;
 
   const [tab, setTab] = useState<TabId>("profile");
@@ -47,7 +57,8 @@ export function AccountSettingsPanel() {
 
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [hasMoreSessions, setHasMoreSessions] = useState(false);
-  const [sessionLimit, setSessionLimit] = useState(2);
+  const [sessionCursor, setSessionCursor] = useState<string | null>(null);
+  const [loadVersion, setLoadVersion] = useState(0);
   const [pendingRevoke, setPendingRevoke] = useState<
     { type: "single"; session: ActiveSession } | { type: "all" } | null
   >(null);
@@ -59,36 +70,89 @@ export function AccountSettingsPanel() {
     text: string;
   } | null>(null);
 
+  const handleSettingsError = (err: unknown) => {
+    if (err instanceof SettingsServiceError && err.code === "SESSION_EXPIRED") {
+      controller.expireSession();
+      return;
+    }
+    setBanner({ type: "error", text: t("settingsGenericError") });
+  };
+
   useEffect(() => {
-    if (!identity) return;
+    if (!identity || !settings) return;
     let active = true;
     void (async () => {
-      const [p, s] = await Promise.all([
-        accountSettingsService.getProfile(identity),
-        accountSettingsService.listSessions(identity, sessionLimit),
+      const [profileResult, sessionsResult] = await Promise.allSettled([
+        settings.getProfile(identity),
+        settings.listSessions(identity, SESSIONS_PAGE_SIZE),
       ]);
       if (!active) return;
-      setProfile(p);
-      setFullName(p.fullName);
-      setPhoneNumber(p.phoneNumber ?? "");
-      setSessions(s.items);
-      setHasMoreSessions(s.hasMore);
+
+      let failed = false;
+      if (profileResult.status === "fulfilled") {
+        const p = profileResult.value;
+        setProfile(p);
+        setFullName(p.fullName);
+        setPhoneNumber(p.phoneNumber ?? "");
+      } else if (isSessionExpired(profileResult.reason)) {
+        controller.expireSession();
+        return;
+      } else {
+        failed = true;
+      }
+
+      if (sessionsResult.status === "fulfilled") {
+        const page = sessionsResult.value;
+        setSessions(page.items);
+        setHasMoreSessions(page.hasMore);
+        setSessionCursor(page.nextCursor);
+      } else if (isSessionExpired(sessionsResult.reason)) {
+        controller.expireSession();
+        return;
+      } else {
+        failed = true;
+      }
+
+      if (failed) setBanner({ type: "error", text: t("settingsGenericError") });
     })();
     return () => {
       active = false;
     };
-  }, [identity, sessionLimit]);
+  }, [identity, settings, loadVersion, t, controller]);
 
-  if (!identity || !profile) {
+  if (!identity || !settings) {
     return null;
   }
 
-  const initials = (profile.fullName || "U")
-    .split(" ")
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0].toUpperCase())
-    .join("");
+  if (!profile) {
+    return (
+      <div className="account-settings-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-12">
+        {banner && (
+          <div
+            className={`settings-banner mb-4 rounded-lg border px-4 py-3 ${
+              banner.type === "success"
+                ? "is-success border-success bg-surface text-success"
+                : "is-error border-danger bg-surface text-danger"
+            }`}
+            role="status"
+            aria-live="polite"
+          >
+            <span>{banner.text}</span>{" "}
+            <button
+              type="button"
+              className={btnOutline}
+              onClick={() => {
+                setBanner(null);
+                setLoadVersion((value) => value + 1);
+              }}
+            >
+              {t("retry")}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,12 +171,15 @@ export function AccountSettingsPanel() {
     setProfileErrors({});
     setBusy(true);
     try {
-      const updated = await accountSettingsService.updateProfile(identity, {
+      const updated = await settings.updateProfile(identity, {
         fullName: check.fullName,
         phoneNumber: check.phoneNumber,
       });
       setProfile(updated);
+      controller.updateIdentityName(updated.fullName);
       setBanner({ type: "success", text: t("settingsProfileSaved") });
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setBusy(false);
     }
@@ -130,10 +197,12 @@ export function AccountSettingsPanel() {
     setProfileErrors((prev) => ({ ...prev, avatar: undefined }));
     setBusy(true);
     try {
-      const url = URL.createObjectURL(file);
-      const updated = await accountSettingsService.uploadAvatar(identity, url);
+      const updated = await settings.uploadAvatar(identity, file);
       setProfile(updated);
+      controller.updateIdentityAvatar(updated.avatarUrl);
       setBanner({ type: "success", text: t("settingsAvatarSaved") });
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setBusy(false);
     }
@@ -165,16 +234,11 @@ export function AccountSettingsPanel() {
     setPwErrors({});
     setBusy(true);
     try {
-      await accountSettingsService.changePassword(identity, currentPassword);
+      await settings.changePassword(identity, currentPassword, newPassword);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      const refreshed = await accountSettingsService.listSessions(
-        identity,
-        sessionLimit,
-      );
-      setSessions(refreshed.items);
-      setHasMoreSessions(refreshed.hasMore);
+      await refreshSessions();
       setBanner({ type: "success", text: t("settingsPasswordSaved") });
     } catch (err) {
       if (
@@ -183,8 +247,41 @@ export function AccountSettingsPanel() {
       ) {
         setPwErrors({ currentPassword: t("settingsWrongCurrentPassword") });
       } else {
-        setBanner({ type: "error", text: t("settingsGenericError") });
+        handleSettingsError(err);
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const refreshSessions = async () => {
+    const page = await settings.listSessions(identity, SESSIONS_PAGE_SIZE);
+    setSessions(page.items);
+    setHasMoreSessions(page.hasMore);
+    setSessionCursor(page.nextCursor);
+  };
+
+  const loadMoreSessions = async () => {
+    if (busy || !sessionCursor) return;
+    setBusy(true);
+    setBanner(null);
+    try {
+      const page = await settings.listSessions(
+        identity,
+        SESSIONS_PAGE_SIZE,
+        sessionCursor,
+      );
+      setSessions((previous) => {
+        const seen = new Set(previous.map((session) => session.id));
+        return [
+          ...previous,
+          ...page.items.filter((session) => !seen.has(session.id)),
+        ];
+      });
+      setHasMoreSessions(page.hasMore);
+      setSessionCursor(page.nextCursor);
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setBusy(false);
     }
@@ -204,7 +301,7 @@ export function AccountSettingsPanel() {
     setBanner(null);
     try {
       if (pendingRevoke.type === "single") {
-        const res = await accountSettingsService.revokeSession(
+        const res = await settings.revokeSession(
           identity,
           pendingRevoke.session.id,
         );
@@ -215,15 +312,12 @@ export function AccountSettingsPanel() {
         }
         setBanner({ type: "success", text: t("settingsSessionRevoked") });
       } else {
-        await accountSettingsService.revokeAllOtherSessions(identity);
+        await settings.revokeAllOtherSessions(identity);
         setBanner({ type: "success", text: t("settingsAllOtherRevoked") });
       }
-      const refreshed = await accountSettingsService.listSessions(
-        identity,
-        sessionLimit,
-      );
-      setSessions(refreshed.items);
-      setHasMoreSessions(refreshed.hasMore);
+      await refreshSessions();
+    } catch (err) {
+      handleSettingsError(err);
     } finally {
       setPendingRevoke(null);
       setBusy(false);
@@ -231,10 +325,14 @@ export function AccountSettingsPanel() {
   };
 
   return (
-    <div className="account-settings-page">
+    <div className="account-settings-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-12">
       {banner && (
         <div
-          className={`settings-banner ${banner.type === "success" ? "is-success" : "is-error"}`}
+          className={`settings-banner mb-4 rounded-lg border px-4 py-3 ${
+            banner.type === "success"
+              ? "is-success border-success bg-surface text-success"
+              : "is-error border-danger bg-surface text-danger"
+          }`}
           role="status"
           aria-live="polite"
         >
@@ -242,40 +340,58 @@ export function AccountSettingsPanel() {
         </div>
       )}
 
-      <div className="account-layout">
-        <aside className="account-sidebar" aria-label={t("settingsNavLabel")}>
-          <div className="sidebar-profile">
-            <div className="settings-avatar-circle" aria-hidden="true">
-              {profile.avatarUrl ? (
-                <img src={profile.avatarUrl} alt="" />
-              ) : (
-                initials
-              )}
-            </div>
-            <div className="sidebar-profile-info">
+      <div className="account-layout grid grid-cols-1 items-start gap-6 min-[768px]:grid-cols-[260px_1fr]">
+        <aside
+          className="account-sidebar rounded-xl border border-line bg-surface p-4"
+          aria-label={t("settingsNavLabel")}
+        >
+          <div className="sidebar-profile mb-3 flex items-center gap-3 border-b border-line pb-4">
+            <Avatar
+              name={profile.fullName}
+              avatarUrl={profile.avatarUrl}
+              className="settings-avatar-circle size-11 bg-brand font-bold text-white"
+            />
+            <div className="sidebar-profile-info flex min-w-0 flex-col gap-[0.2rem] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap">
               <strong>{profile.fullName}</strong>
-              <span className="settings-role-badge">{profile.role}</span>
+              <span className="settings-role-badge inline-block w-fit rounded-full bg-tint px-2 py-[0.1rem] text-xs font-bold text-brand">
+                {profile.role}
+              </span>
             </div>
           </div>
 
-          <nav className="sidebar-nav" aria-label={t("settingsNavLabel")}>
+          <nav
+            className="sidebar-nav flex flex-col gap-1"
+            aria-label={t("settingsNavLabel")}
+          >
             <button
               type="button"
-              className={`sidebar-tab${tab === "profile" ? " active" : ""}`}
+              className={`sidebar-tab w-full cursor-pointer rounded-lg border-0 px-3 py-[0.55rem] text-left text-[0.9375rem] font-semibold text-ink hover:bg-canvas ${
+                tab === "profile"
+                  ? "active bg-tint text-brand"
+                  : "bg-transparent"
+              }`}
               onClick={() => setTab("profile")}
             >
               {t("settingsTabProfile")}
             </button>
             <button
               type="button"
-              className={`sidebar-tab${tab === "security" ? " active" : ""}`}
+              className={`sidebar-tab w-full cursor-pointer rounded-lg border-0 px-3 py-[0.55rem] text-left text-[0.9375rem] font-semibold text-ink hover:bg-canvas ${
+                tab === "security"
+                  ? "active bg-tint text-brand"
+                  : "bg-transparent"
+              }`}
               onClick={() => setTab("security")}
             >
               {t("settingsTabSecurity")}
             </button>
             <button
               type="button"
-              className={`sidebar-tab${tab === "sessions" ? " active" : ""}`}
+              className={`sidebar-tab w-full cursor-pointer rounded-lg border-0 px-3 py-[0.55rem] text-left text-[0.9375rem] font-semibold text-ink hover:bg-canvas ${
+                tab === "sessions"
+                  ? "active bg-tint text-brand"
+                  : "bg-transparent"
+              }`}
               onClick={() => setTab("sessions")}
             >
               {t("settingsTabSessions")}
@@ -285,326 +401,61 @@ export function AccountSettingsPanel() {
 
         <div className="account-content">
           {tab === "profile" && (
-            <section
-              className="settings-card"
-              aria-labelledby="settings-profile-heading"
-            >
-              <div className="settings-panel-head">
-                <h1 id="settings-profile-heading">{t("settingsTabProfile")}</h1>
-                <p>{t("settingsProfileSubtitle")}</p>
-              </div>
-
-              <div className="settings-avatar-row">
-                <div className="settings-avatar-circle lg" aria-hidden="true">
-                  {profile.avatarUrl ? (
-                    <img src={profile.avatarUrl} alt="" />
-                  ) : (
-                    initials
-                  )}
-                </div>
-                <div>
-                  <label
-                    htmlFor="settings-avatar-input"
-                    className="btn-outline"
-                  >
-                    {t("settingsChooseAvatar")}
-                  </label>
-                  <input
-                    id="settings-avatar-input"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="sr-only"
-                    onChange={handleAvatarChange}
-                  />
-                  <p className="settings-hint">{t("settingsAvatarHint")}</p>
-                  {profileErrors.avatar && (
-                    <p className="field-error" role="alert">
-                      {profileErrors.avatar}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <form onSubmit={handleProfileSubmit} noValidate>
-                <div className="settings-form-row">
-                  <div className="field">
-                    <label htmlFor="settings-email">{t("email")}</label>
-                    <input
-                      id="settings-email"
-                      type="email"
-                      value={profile.email}
-                      readOnly
-                      disabled
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="settings-role">
-                      {t("settingsRoleLabel")}
-                    </label>
-                    <input
-                      id="settings-role"
-                      type="text"
-                      value={profile.role}
-                      readOnly
-                      disabled
-                    />
-                  </div>
-                </div>
-
-                <div className="settings-form-row">
-                  <div className="field">
-                    <label htmlFor="settings-fullname">
-                      {t("settingsFullNameLabel")}
-                    </label>
-                    <input
-                      id="settings-fullname"
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                    />
-                    {profileErrors.fullName && (
-                      <p className="field-error" role="alert">
-                        {profileErrors.fullName}
-                      </p>
-                    )}
-                  </div>
-                  <div className="field">
-                    <label htmlFor="settings-phone">
-                      {t("settingsPhoneLabel")}
-                    </label>
-                    <input
-                      id="settings-phone"
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      placeholder="+84901234567"
-                    />
-                    {profileErrors.phoneNumber && (
-                      <p className="field-error" role="alert">
-                        {profileErrors.phoneNumber}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="primary-button settings-submit-btn"
-                  disabled={busy}
-                >
-                  {t("settingsSaveProfile")}
-                </button>
-              </form>
-            </section>
+            <ProfileSettingsTab
+              profile={profile}
+              fullName={fullName}
+              phoneNumber={phoneNumber}
+              onFullNameChange={setFullName}
+              onPhoneNumberChange={setPhoneNumber}
+              fullNameError={profileErrors.fullName}
+              phoneNumberError={profileErrors.phoneNumber}
+              avatarError={profileErrors.avatar}
+              busy={busy}
+              onSubmit={handleProfileSubmit}
+              onAvatarChange={handleAvatarChange}
+            />
           )}
-
           {tab === "security" && (
-            <section
-              className="settings-card"
-              aria-labelledby="settings-security-heading"
-            >
-              <div className="settings-panel-head">
-                <h1 id="settings-security-heading">
-                  {t("settingsTabSecurity")}
-                </h1>
-                <p>{t("settingsSecuritySubtitle")}</p>
-              </div>
-
-              <form onSubmit={handlePasswordSubmit} noValidate>
-                <div className="field">
-                  <label htmlFor="settings-current-pw">
-                    {t("settingsCurrentPwLabel")}
-                  </label>
-                  <div className="settings-password-wrap">
-                    <input
-                      id="settings-current-pw"
-                      type={showPw.current ? "text" : "password"}
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      autoComplete="current-password"
-                    />
-                    <button
-                      type="button"
-                      className="settings-eye-btn"
-                      aria-label={showPw.current ? t("hide") : t("show")}
-                      onClick={() =>
-                        setShowPw((p) => ({ ...p, current: !p.current }))
-                      }
-                    >
-                      {showPw.current ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  {pwErrors.currentPassword && (
-                    <p className="field-error" role="alert">
-                      {pwErrors.currentPassword}
-                    </p>
-                  )}
-                </div>
-
-                <div className="field">
-                  <label htmlFor="settings-new-pw">
-                    {t("settingsNewPwLabel")}
-                  </label>
-                  <div className="settings-password-wrap">
-                    <input
-                      id="settings-new-pw"
-                      type={showPw.next ? "text" : "password"}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      autoComplete="new-password"
-                    />
-                    <button
-                      type="button"
-                      className="settings-eye-btn"
-                      aria-label={showPw.next ? t("hide") : t("show")}
-                      onClick={() =>
-                        setShowPw((p) => ({ ...p, next: !p.next }))
-                      }
-                    >
-                      {showPw.next ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  <p className="settings-hint">{t("settingsPwHint")}</p>
-                  {pwErrors.newPassword && (
-                    <p className="field-error" role="alert">
-                      {pwErrors.newPassword}
-                    </p>
-                  )}
-                </div>
-
-                <div className="field">
-                  <label htmlFor="settings-confirm-pw">
-                    {t("settingsConfirmPwLabel")}
-                  </label>
-                  <div className="settings-password-wrap">
-                    <input
-                      id="settings-confirm-pw"
-                      type={showPw.confirm ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      autoComplete="new-password"
-                    />
-                    <button
-                      type="button"
-                      className="settings-eye-btn"
-                      aria-label={showPw.confirm ? t("hide") : t("show")}
-                      onClick={() =>
-                        setShowPw((p) => ({ ...p, confirm: !p.confirm }))
-                      }
-                    >
-                      {showPw.confirm ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  {pwErrors.confirmPassword && (
-                    <p className="field-error" role="alert">
-                      {pwErrors.confirmPassword}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="primary-button settings-submit-btn"
-                  disabled={busy}
-                >
-                  {t("settingsUpdatePassword")}
-                </button>
-              </form>
-            </section>
+            <SecuritySettingsTab
+              currentPassword={currentPassword}
+              newPassword={newPassword}
+              confirmPassword={confirmPassword}
+              onCurrentPasswordChange={setCurrentPassword}
+              onNewPasswordChange={setNewPassword}
+              onConfirmPasswordChange={setConfirmPassword}
+              showPassword={showPw}
+              onTogglePasswordVisibility={(fieldName) =>
+                setShowPw((previous) => ({
+                  ...previous,
+                  [fieldName]: !previous[fieldName],
+                }))
+              }
+              currentPasswordError={pwErrors.currentPassword}
+              newPasswordError={pwErrors.newPassword}
+              confirmPasswordError={pwErrors.confirmPassword}
+              busy={busy}
+              onSubmit={handlePasswordSubmit}
+            />
           )}
-
           {tab === "sessions" && (
-            <section
-              className="settings-card"
-              aria-labelledby="settings-sessions-heading"
-            >
-              <div className="settings-sessions-head">
-                <div>
-                  <h1 id="settings-sessions-heading">
-                    {t("settingsTabSessions")}
-                  </h1>
-                  <p>{t("settingsSessionsSubtitle")}</p>
-                </div>
-                <button
-                  type="button"
-                  className="btn-danger"
-                  disabled={
-                    busy ||
-                    sessions.filter((s) => !s.isCurrentSession).length === 0
-                  }
-                  onClick={() => openRevokeDialog({ type: "all" })}
-                >
-                  {t("settingsRevokeAll")}
-                </button>
-              </div>
-
-              <ul className="settings-session-list">
-                {sessions.map((s) => (
-                  <li key={s.id} className="settings-session-item">
-                    <div>
-                      <div>
-                        <strong>{s.deviceInfo}</strong>
-                        {s.isCurrentSession && (
-                          <span className="settings-current-badge">
-                            {t("settingsCurrentSession")}
-                          </span>
-                        )}
-                      </div>
-                      <div className="settings-session-meta">
-                        IP: {s.ipAddress} ·{" "}
-                        {new Date(s.createdAt).toLocaleString()}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn-danger"
-                      disabled={busy}
-                      onClick={() =>
-                        openRevokeDialog({ type: "single", session: s })
-                      }
-                    >
-                      {t("settingsRevoke")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              {sessions.length <= 1 && (
-                <p className="settings-hint">
-                  {t("settingsOnlyCurrentSession")}
-                </p>
-              )}
-
-              {hasMoreSessions && (
-                <div className="settings-load-more-wrap">
-                  <button
-                    type="button"
-                    className="btn-outline"
-                    onClick={() => setSessionLimit((c) => c + 2)}
-                  >
-                    {t("settingsLoadMore")}
-                  </button>
-                </div>
-              )}
-            </section>
+            <SessionsSettingsTab
+              sessions={sessions}
+              hasMore={hasMoreSessions}
+              busy={busy}
+              onLoadMore={() => void loadMoreSessions()}
+              onRevokeSingle={(session) =>
+                openRevokeDialog({ type: "single", session })
+              }
+              onRevokeAll={() => openRevokeDialog({ type: "all" })}
+            />
           )}
         </div>
       </div>
-
-      <dialog ref={confirmDialog} aria-labelledby="settings-confirm-title">
+      <dialog
+        className={dialogClass}
+        ref={confirmDialog}
+        aria-labelledby="settings-confirm-title"
+      >
         <h2 id="settings-confirm-title">{t("settingsConfirmTitle")}</h2>
         <p>
           {pendingRevoke?.type === "all"
@@ -613,19 +464,25 @@ export function AccountSettingsPanel() {
               ? t("settingsConfirmRevokeCurrent")
               : t("settingsConfirmRevokeSingle")}
         </p>
-        <div className="settings-dialog-actions">
+        <div className="settings-dialog-actions mt-5 flex justify-end gap-2">
           <button
             type="button"
-            className="btn-outline"
+            className={btnOutline}
             onClick={() => confirmDialog.current?.close()}
           >
             {t("cancel")}
           </button>
-          <button type="button" className="btn-danger" onClick={confirmRevoke}>
+          <button type="button" className={btnDanger} onClick={confirmRevoke}>
             {t("settingsRevoke")}
           </button>
         </div>
       </dialog>
     </div>
+  );
+}
+
+function isSessionExpired(error: unknown) {
+  return (
+    error instanceof SettingsServiceError && error.code === "SESSION_EXPIRED"
   );
 }

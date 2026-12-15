@@ -8,9 +8,11 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
+import { initialsOf } from "@/shared/lib/initials";
 import { useQuery } from "@tanstack/react-query";
 import {
   normalizeSearch,
@@ -21,19 +23,26 @@ import {
 import artwork from "@/assets/poster-design.svg";
 import aiPoster from "@/assets/poster-ai.svg";
 import careerPoster from "@/assets/poster-career.svg";
-import type { WorkshopService } from "../data/mock/service";
+import type { WorkshopService } from "../services/contract";
+import { btn, btnWide, statusPanel } from "@/shared/ui/styles";
 
 const control =
-  "min-h-11 rounded-[10px] border border-(--field-line) bg-(--surface) px-3 py-2 text-(--ink)! hover:bg-(--tint) disabled:cursor-default!";
-const arrowControl = control + " grid size-11 place-items-center p-0";
+  "min-h-11 rounded-[10px] border border-(--field-line) bg-(--surface) px-3 py-2 text-(--ink)! hover:bg-(--tint)";
+const arrowControl =
+  control +
+  " grid size-11 place-items-center p-0 disabled:cursor-not-allowed disabled:opacity-60";
 
 function WorkshopPoster({ item }: { item: Workshop }) {
   const src =
-    item.poster === "ai"
-      ? aiPoster
-      : item.poster === "career"
-        ? careerPoster
-        : artwork;
+    item.poster.startsWith("http://") ||
+    item.poster.startsWith("https://") ||
+    item.poster.startsWith("/")
+      ? item.poster
+      : item.poster === "ai"
+        ? aiPoster
+        : item.poster === "career"
+          ? careerPoster
+          : artwork;
   return (
     <img
       src={src}
@@ -46,16 +55,9 @@ function WorkshopPoster({ item }: { item: Workshop }) {
 }
 
 function facts(item: Workshop, locale: "en" | "vi") {
-  const time = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: item.timezone,
-  }).format(new Date(item.startsAt));
+  const time = formatDateTime(item.startsAt, locale, item.timezone);
   const price = item.price
-    ? new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: "VND",
-      }).format(item.price)
+    ? formatCurrency(item.price, "VND", locale)
     : locale === "vi"
       ? "Miễn phí"
       : "Free";
@@ -84,6 +86,7 @@ export function WorkshopDiscovery({
   const [dateFrom, setDateFrom] = useState(params.get("from") ?? "");
   const [dateTo, setDateTo] = useState(params.get("to") ?? "");
   const [featured, setFeatured] = useState(0);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const [retry, setRetry] = useState(0);
   const [read, setRead] = useState<{
     key: string;
@@ -115,6 +118,18 @@ export function WorkshopDiscovery({
     enabled: !!slug,
     retry: false,
   });
+  useEffect(() => {
+    const closeFiltersOnOutsideClick = (event: PointerEvent) => {
+      const container = filtersRef.current;
+      if (!container || container.contains(event.target as Node)) return;
+      container.querySelectorAll("details").forEach((popup) => {
+        popup.open = false;
+      });
+    };
+    document.addEventListener("pointerdown", closeFiltersOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeFiltersOnOutsideClick);
+  }, []);
   useEffect(() => {
     if (slug) return;
     let active = true;
@@ -180,8 +195,10 @@ export function WorkshopDiscovery({
     const item = detail.data;
     if (!item)
       return (
-        <section className="status-panel">
-          <h1>{vi ? "Không thể xem workshop" : "Workshop unavailable"}</h1>
+        <section className={statusPanel}>
+          <h1 className="mt-5 mb-3.5">
+            {vi ? "Không thể xem workshop" : "Workshop unavailable"}
+          </h1>
           <Link to="/workshops">
             {vi ? "Về danh sách" : "Back to workshops"}
           </Link>
@@ -219,13 +236,7 @@ export function WorkshopDiscovery({
                 <ul className="mb-4 grid gap-2 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li_span]:grid [&_li_span]:size-9 [&_li_span]:place-items-center [&_li_span]:rounded-full [&_li_span]:bg-(--tint) [&_li_span]:font-bold">
                   {item.speakers.map(({ name }) => (
                     <li key={name}>
-                      <span aria-hidden="true">
-                        {name
-                          .split(" ")
-                          .slice(0, 2)
-                          .map((part) => part[0])
-                          .join("")}
-                      </span>
+                      <span aria-hidden="true">{initialsOf(name)}</span>
                       {name}
                     </li>
                   ))}
@@ -275,7 +286,7 @@ export function WorkshopDiscovery({
             </p>
             {item.seats > 0 && userRole === null && (
               <Link
-                className="btn w-full"
+                className={btnWide}
                 to={"/login?next=" + encodeURIComponent(location.pathname)}
               >
                 {vi ? "Đăng nhập để tiếp tục" : "Sign in to continue"}
@@ -340,8 +351,10 @@ export function WorkshopDiscovery({
   const featuredItem = featuredItems[featuredIndex];
   if (readError)
     return (
-      <section className="status-panel" role="alert">
-        <p>{vi ? "Không thể tải danh sách." : "Could not load workshops."}</p>
+      <section className={statusPanel} role="alert">
+        <p className="text-muted">
+          {vi ? "Không thể tải danh sách." : "Could not load workshops."}
+        </p>
         <button
           onClick={() => {
             setReadError(false);
@@ -354,7 +367,7 @@ export function WorkshopDiscovery({
     );
   if (!read)
     return (
-      <section className="status-panel" role="status">
+      <section className={statusPanel} role="status">
         {vi ? "Đang tải…" : "Loading…"}
       </section>
     );
@@ -423,7 +436,7 @@ export function WorkshopDiscovery({
         id="workshop-results"
       >
         <h2>{vi ? "Danh sách workshop" : "Workshop catalog"}</h2>
-        <div className="mb-3 flex flex-wrap items-end gap-2">
+        <div className="mb-3 flex flex-wrap items-end gap-2" ref={filtersRef}>
           <form
             className="grid min-w-0 flex-[1_1_310px] grid-cols-[minmax(0,1fr)_auto] gap-2 [&_p]:col-span-full"
             onSubmit={(e) => {
@@ -443,7 +456,7 @@ export function WorkshopDiscovery({
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <button className="btn">{vi ? "Tìm kiếm" : "Search"}</button>
+            <button className={btn}>{vi ? "Tìm kiếm" : "Search"}</button>
             {query.trim().length > 200 && (
               <p role="alert">
                 {vi

@@ -20,36 +20,36 @@ The platform experience map and UI baseline live in `docs/client/web/experience-
 
 ## Delivery Index
 
-> **Inventory Revision:** 1. **Inventory Status:** APPROVED. **Approval:** Human confirmed the 22 web capabilities, scope, recommended order and dependencies on 2026-11-11, aligned with experience-map revision 1. **Mode:** MOCK. The initial inventory lifecycle was `DRAFT`; current capability states are recorded below; local implementation tooling/code/browser smoke is verified under [Web Tooling](tooling.md). Human approved [Web UI Design](ui-design.md) revision 6 and its foundation prototype revision 6 on 2026-11-12. Initial readiness was `WAITING_BUNDLE`; each capability requires compatible spec/prototype/task approval and its declared prerequisites, with subsequent decisions recorded below. Platform scope/foundation approval does not approve capability implementation or acceptance.
+> **Inventory Revision:** 1. **Inventory Status:** APPROVED. **Approval:** Human confirmed the 22 web capabilities, scope, recommended order and dependencies on 2026-11-11, aligned with experience-map revision 1. **Mode:** MOCK. The initial inventory lifecycle was `DRAFT`; the inventory state recorded below is `MOCK`; scoped `INTEGRATION` status is summarized in the `Integration` column and detailed in each capability entry and its verification artifact. Local implementation tooling/code/browser smoke is verified under [Web Tooling](tooling.md). Human approved [Web UI Design](ui-design.md) revision 6 and its foundation prototype revision 6 on 2026-11-12. Initial readiness was `WAITING_BUNDLE`; each capability requires compatible spec/prototype/task approval and its declared prerequisites, with subsequent decisions recorded below. Platform scope/foundation approval does not approve capability implementation or acceptance.
 
 Dependency and size definitions are owned by [Client Capability Planning](../feature-planning.md). [Experience Map](experience-map.md) owns the journey/screen/state inventory. Order is recommended; only named prerequisites are hard edges. All capabilities also require the common scope/tooling/foundation/bundle gates.
 
-| Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State   | Readiness        |
-| ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ------- | ---------------- |
-| 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `DONE`  | `VERIFIED`       |
-| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `DONE`  | `VERIFIED`       |
-| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
-| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
-| 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
-| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       |
-| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       |
-| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       |
-| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       |
-| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`     | `VERIFIED`       |
-| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
-| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
-| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` |
-| 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` |
-| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` |
-| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` |
-| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` |
-| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` |
-| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
-| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` |
-| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` |
-| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` |
+| Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State   | Readiness        | Integration   |
+| ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ------- | ---------------- | ------------- |
+| 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
+| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `DONE`  | `VERIFIED`       | `ACCEPTED` |
+| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
+| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
+| 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
+| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
+| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
+| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
+| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
+| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
+| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 
-When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped.
+When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped. The `Integration` column reports the separate `INTEGRATION` lifecycle for each capability: `NOT_STARTED` until integration is scoped, `VERIFICATION_PENDING` while adapter or required checks remain incomplete, and `ACCEPTED` only within the scope recorded in that capability's entry.
 
 ## Capability Scope and Traceability
 
@@ -63,13 +63,17 @@ Visitor entry, role-specific login, initial temporary-password change, session r
 
 **MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-access/SPEC.md) revision 1 on 2026-11-14, [Capability Prototype](../../../specs/client/web/web-access/prototype-review.md) revision 2 and [Task Plan](../../../specs/client/web/web-access/tasks.md) revision 1 as a coherent MOCK bundle on 2026-11-15, with experience/inventory 1 and UI baseline/foundation 6. The explicitly requested React presentation corrections through implementation `72d1160` are approved scoped exceptions recorded at [Web UI Design](ui-design.md#approved-scoped-exceptions-and-dependent-artifacts); historical HTML artifacts retain their original revisions.
 
-**MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-11-16 for implementation `72d116078aba07ce9ee4528eefa98f5d198d2823`. The user explicitly accepted the current capability and confirmed real browser 200% zoom, screen-reader and Edge password-reveal checks passed. [Verification and Acceptance](../../../specs/client/web/web-access/verification.md#human-mock-acceptance-2026-11-16) records 53 unit/component and 76 browser tests, inspected visuals, technical review, human-reported evidence and task closure WA-T01 through WA-T06. No required MOCK check or blocking finding remains. Readiness remains `READY_FOR_BUILD` because all dependency gates are satisfied; lifecycle records completed acceptance. No live API integration, platform all-mock acceptance or next capability is started.
+**MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-11-16 for implementation `72d116078aba07ce9ee4528eefa98f5d198d2823`. The user explicitly accepted the current capability and confirmed real browser 200% zoom, screen-reader and Edge password-reveal checks passed. [Verification and Acceptance](../../../specs/client/web/web-access/verification.md#human-mock-acceptance-2026-11-16) records 53 unit/component and 76 browser tests, inspected visuals, technical review, human-reported evidence and task closure WA-T01 through WA-T06. No required MOCK check or blocking finding remains. Readiness remains `READY_FOR_BUILD` because all dependency gates are satisfied; lifecycle records completed acceptance. No live API integration, platform all-mock acceptance or next capability was part of that MOCK acceptance.
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-15, scoped to login and temporary-password behavior only. See [Integration Plan](../../../specs/client/web/web-access/integration-plan.md) and [Verification](../../../specs/client/web/web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) for scope, evidence and pending checks. Session-lifecycle and related checks remain pending, as recorded in the verification artifact.
 
 ### Workshop Discovery and Details
 
 **Capability:** `web-workshop-discovery`. **Source Owner:** `workshops`.
 
 **MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-workshop-discovery/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-workshop-discovery/prototype-review.md) revision 3 and [Task Plan](../../../specs/client/web/web-workshop-discovery/tasks.md) revision 1 as a coherent MOCK bundle on 2026-11-25. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum. Capability lifecycle/readiness are `APPROVED / READY_FOR_BUILD`.
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-16, scoped to the manually verified catalog, search/filter, paging and public detail behavior. See [Integration Plan](../../../specs/client/web/web-workshop-discovery/integration-plan.md) and [Verification](../../../specs/client/web/web-workshop-discovery/verification.md#human-integration-verification-and-acceptance-2026-12-16) for evidence and pending checks. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 Public catalog, text/filter search, pagination, workshop schedule/speaker/location/brochure details and available-seat presentation; preserve intended destination when login is needed.
 
@@ -85,6 +89,8 @@ Student registration, directory eligibility feedback, identity verification/OTP 
 
 **Product References:** `user-registration-and-identity-verification`.
 
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-16, scoped to the manually verified registration, activation and resend behavior. See [Integration Plan](../../../specs/client/web/web-student-onboarding/integration-plan.md) and [Verification](../../../specs/client/web/web-student-onboarding/verification.md#human-integration-verification-and-acceptance-2026-12-16) for evidence and pending checks. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
+
 ### Account Recovery
 
 **Capability:** `web-account-recovery`. **Source Owner:** `identity`.
@@ -93,6 +99,8 @@ Forgot-password request, verification, reset and return to login with anti-enume
 
 **Product References:** `password-reset`.
 
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-16, scoped to the manually verified password-reset behavior. See [Integration Plan](../../../specs/client/web/web-account-recovery/integration-plan.md) and [Verification](../../../specs/client/web/web-account-recovery/verification.md#human-integration-verification-and-acceptance-2026-12-16) for evidence and pending checks. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
+
 ### Profile and Account Security
 
 **Capability:** `web-account-settings`. **Source Owner:** `identity`.
@@ -100,6 +108,8 @@ Forgot-password request, verification, reset and return to login with anti-enume
 Own profile/avatar, authenticated password change, active sessions and session revocation for supported web roles. Temporary-password entry remains owned by access.
 
 **Product References:** `user-profile-management`, `active-session-management`.
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-16, scoped to the manually verified profile, avatar, password-change and active-session behavior. See [Integration Plan](../../../specs/client/web/web-account-settings/integration-plan.md) and [Verification](../../../specs/client/web/web-account-settings/verification.md#human-integration-verification-and-acceptance-2026-12-16) for evidence and pending checks. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 ### Registrations and QR Tickets
 
@@ -274,9 +284,25 @@ Leaf capabilities can still be required for platform acceptance even when they b
 
 Record test commands/results, visual inspection, platform/device, artifact revisions and pending checks in the capability verification artifact. Required native evidence is supplied through proven device access or human review. Acceptance is recorded only after an explicit human decision.
 
+## Presentation Implementation (Tailwind Utilities)
+
+Web product surfaces follow a utility-first presentation convention. Use Tailwind CSS v4 utilities for new and revised UI; keep `src/app/styles/global.css` limited to `@theme` token mappings, base resets and shared keyframes, and place recurring compositions in `src/shared/ui/styles.ts`. Semantic marker classes may remain as automated-test and accessibility hooks while appearance comes from utility classes. New capabilities must not reintroduce component CSS that can silently override the utility layer or duplicate shared compositions.
+
+Verify presentation changes against the affected capability and record commands, viewports, locales, themes, inspection results and pending human checks in that capability's `verification.md`. Capability-level presentation evidence does not imply platform-wide verification, MOCK acceptance or integration acceptance, and each capability's verification record owns its own scope and status.
+
 ## Mode and Revision Records
 
 Use separate rows for each `(Capability ID, Mode)` pair. The plan column links `tasks.md` for `MOCK` and `integration-plan.md` for `INTEGRATION`. Link mode/revision-labelled verification and acceptance entries; preserve accepted mock evidence when integration begins. Required pending checks use `VERIFICATION_PENDING`, not `VERIFIED` or `ACCEPTED`. An accepted historical revision does not approve changed dependencies.
+
+This catalog is the shared web delivery index for every current and future capability. Capability entries follow the same pattern regardless of scope:
+
+1. `Capability`, source owner, outcome scope and product references.
+2. `MOCK` design and acceptance summaries, linked to the capability `SPEC.md`, prototype review, `tasks.md` and `verification.md` when those artifacts exist.
+3. `INTEGRATION` status or acceptance summary, added only when integration is scoped for that capability, linked to its `integration-plan.md` and the `INTEGRATION` section of its `verification.md`.
+
+Keep detailed scope boundaries, mappings, commands, targets, evidence and pending checks in the capability artifacts, not repeated here. A catalog entry records only the capability ID, mode, linked revision, decision state and any explicit acceptance scope needed to interpret that evidence. Acceptance is capability- and mode-scoped: it does not imply acceptance of another capability, a sibling integration plan, platform-wide integration, or deployment.
+
+New capabilities use the same entry pattern from the delivery index: add the capability row and section skeleton when the capability is established, then fill design, acceptance and integration fields only as their artifacts and human decisions exist.
 
 ## Platform Mock Acceptance
 

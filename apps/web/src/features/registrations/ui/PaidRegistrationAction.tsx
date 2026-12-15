@@ -7,6 +7,7 @@ import {
   PaidRegistrationDialog,
   type PaidRegistrationWorkshopInfo,
 } from "./PaidRegistrationDialog";
+import { btnWide } from "@/shared/ui/styles";
 
 export interface PaidRegistrationActionProps {
   studentId: string;
@@ -78,7 +79,7 @@ export function PaidRegistrationAction({
           <p className="inline-flex items-center rounded-full bg-(--tint) px-3 py-1 text-xs font-semibold text-(--brand)">
             {t("paidConfirmedBadge")}
           </p>
-          <Link className="btn w-full" to={`/tickets/${activeRegistration.id}`}>
+          <Link className={btnWide} to={`/tickets/${activeRegistration.id}`}>
             {t("paidViewTicket")}
           </Link>
         </div>
@@ -94,7 +95,7 @@ export function PaidRegistrationAction({
             </p>
             <button
               type="button"
-              className="btn w-full"
+              className={btnWide}
               onClick={() => openResumeDialog(activeRegistration)}
             >
               {t("paidContinuePayment")}
@@ -134,7 +135,7 @@ export function PaidRegistrationAction({
             {advisorySeats > 0 ? (
               <button
                 type="button"
-                className="btn w-full"
+                className={btnWide}
                 onClick={openFreshDialog}
               >
                 {t("paidCta")}
@@ -172,7 +173,7 @@ export function PaidRegistrationAction({
 
   return (
     <>
-      <button type="button" className="btn w-full" onClick={openFreshDialog}>
+      <button type="button" className={btnWide} onClick={openFreshDialog}>
         {t("paidCta")}
       </button>
       <PaidRegistrationDialog

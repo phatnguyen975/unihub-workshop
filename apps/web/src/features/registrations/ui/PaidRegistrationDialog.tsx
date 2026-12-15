@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useLocale } from "@/shared/ui/useLocale";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import {
   createIdempotencyKey,
   type PaidReservation,
@@ -11,6 +12,15 @@ import {
 import type { RegistrationDetail } from "../model/wallet";
 import type { WalletService } from "../services/contract";
 import { PaidProgressIndicator, type PaidStep } from "./PaidProgressIndicator";
+import {
+  btn,
+  btnSecondary,
+  dialog as dialogClass,
+  dialogActions,
+  noticeErrorFlat,
+  noticeFlat,
+  noticeSuccessFlat,
+} from "@/shared/ui/styles";
 
 export interface PaidRegistrationWorkshopInfo {
   workshopId: string;
@@ -147,26 +157,14 @@ export function PaidRegistrationDialog({
     }
   }, [stage, open, busy]);
 
-  const amount = reservation
-    ? new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: reservation.currency,
-      }).format(reservation.priceAtRegistration)
-    : new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: workshop.currency,
-      }).format(workshop.price);
+  const amount = formatCurrency(
+    reservation ? reservation.priceAtRegistration : workshop.price,
+    reservation ? reservation.currency : workshop.currency,
+    locale,
+  );
 
-  const start = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: workshop.timezone,
-  }).format(new Date(workshop.startsAt));
-  const end = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: workshop.timezone,
-  }).format(new Date(workshop.endsAt));
+  const start = formatDateTime(workshop.startsAt, locale, workshop.timezone);
+  const end = formatDateTime(workshop.endsAt, locale, workshop.timezone);
 
   const seatsCopy = t("paidSeatsValue").replace("{count}", String(seats));
 
@@ -398,6 +396,7 @@ export function PaidRegistrationDialog({
   return (
     <dialog
       ref={dialogRef}
+      className={dialogClass}
       aria-labelledby="paid-reg-title"
       aria-describedby="paid-reg-desc"
       onCancel={(event) => {
@@ -456,23 +455,23 @@ export function PaidRegistrationDialog({
       )}
 
       {stage === "pay" && (
-        <p className="notice mt-4">{t("paidExpiryNotice")}</p>
+        <p className={`${noticeFlat} mt-4`}>{t("paidExpiryNotice")}</p>
       )}
 
       {stage === "processing" && statusError && (
-        <p className="notice error mt-4" role="alert">
+        <p className={`${noticeErrorFlat} mt-4`} role="alert">
           {t(statusError)}
         </p>
       )}
 
       {stage === "timeout" && statusError && (
-        <p className="notice error mt-4" role="alert">
+        <p className={`${noticeErrorFlat} mt-4`} role="alert">
           {t(statusError)}
         </p>
       )}
 
       {(stage === "timeout" || stage === "expired" || stage === "failed") && (
-        <p className="notice error mt-4" role="alert">
+        <p className={`${noticeErrorFlat} mt-4`} role="alert">
           {t(
             stage === "timeout"
               ? "paidTimeoutAlert"
@@ -484,7 +483,7 @@ export function PaidRegistrationDialog({
       )}
 
       {stage === "confirmed" && confirmation && (
-        <div className="notice success mt-4" role="status">
+        <div className={`${noticeSuccessFlat} mt-4`} role="status">
           <p>
             <strong>{workshop.title}</strong>
           </p>
@@ -496,7 +495,7 @@ export function PaidRegistrationDialog({
       )}
 
       {stage === "reserve" && reserveError && (
-        <div className="notice error mt-4" role="alert">
+        <div className={`${noticeErrorFlat} mt-4`} role="alert">
           <p>{t(reserveErrorKey(reserveError))}</p>
           {existingRegistrationLink && (
             <p>
@@ -512,7 +511,7 @@ export function PaidRegistrationDialog({
       )}
 
       {stage === "pay" && payError && (
-        <p className="notice error mt-4" role="alert">
+        <p className={`${noticeErrorFlat} mt-4`} role="alert">
           {t(
             payError.kind === "offline"
               ? "paidErrOffline"
@@ -521,12 +520,12 @@ export function PaidRegistrationDialog({
         </p>
       )}
 
-      <div className="dialog-actions">
+      <div className={dialogActions}>
         {stage === "reserve" && (
           <>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               disabled={isBusy}
               onClick={handleClose}
             >
@@ -535,7 +534,7 @@ export function PaidRegistrationDialog({
             <button
               ref={primaryRef}
               type="button"
-              className="btn"
+              className={btn}
               disabled={isBusy}
               onClick={() => void reserve(idempotencyKey)}
             >
@@ -552,7 +551,7 @@ export function PaidRegistrationDialog({
           <>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               disabled={isBusy}
               onClick={handleClose}
             >
@@ -561,7 +560,7 @@ export function PaidRegistrationDialog({
             <button
               ref={primaryRef}
               type="button"
-              className="btn"
+              className={btn}
               disabled={isBusy}
               onClick={() => void pay()}
             >
@@ -578,7 +577,7 @@ export function PaidRegistrationDialog({
           <>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               disabled={isBusy}
               onClick={handleClose}
             >
@@ -587,7 +586,7 @@ export function PaidRegistrationDialog({
             <button
               ref={primaryRef}
               type="button"
-              className="btn"
+              className={btn}
               disabled={isBusy}
               onClick={() => void checkStatus()}
             >
@@ -600,7 +599,7 @@ export function PaidRegistrationDialog({
           <>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               disabled={isBusy}
               onClick={handleClose}
             >
@@ -609,7 +608,7 @@ export function PaidRegistrationDialog({
             <button
               ref={primaryRef}
               type="button"
-              className="btn"
+              className={btn}
               disabled={isBusy}
               onClick={tryAgain}
             >
@@ -622,13 +621,13 @@ export function PaidRegistrationDialog({
           <>
             <button
               type="button"
-              className="btn secondary"
+              className={btnSecondary}
               onClick={handleClose}
             >
               {t("close")}
             </button>
             <Link
-              className="btn"
+              className={btn}
               to={`/tickets/${confirmation.registration.id}`}
               onClick={onClose}
             >

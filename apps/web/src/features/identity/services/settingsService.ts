@@ -37,7 +37,31 @@ const DEFAULT_SESSIONS: ActiveSession[] = [
   },
 ];
 
-export class MockAccountSettingsService {
+export interface AccountSettingsService {
+  getProfile(identity: Identity): Promise<UserProfile>;
+  updateProfile(
+    identity: Identity,
+    patch: { fullName: string; phoneNumber: string | null },
+  ): Promise<UserProfile>;
+  uploadAvatar(identity: Identity, file: File): Promise<UserProfile>;
+  changePassword(
+    identity: Identity,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void>;
+  listSessions(
+    identity: Identity,
+    limit?: number,
+    cursor?: string | null,
+  ): Promise<SessionPage>;
+  revokeSession(
+    identity: Identity,
+    sessionId: string,
+  ): Promise<{ revokedCurrent: boolean }>;
+  revokeAllOtherSessions(identity: Identity): Promise<void>;
+}
+
+export class MockAccountSettingsService implements AccountSettingsService {
   private profiles = new Map<string, UserProfile>();
   private sessions = new Map<string, ActiveSession[]>();
   private pageSize = 2;
@@ -80,12 +104,13 @@ export class MockAccountSettingsService {
     return { ...updated };
   }
 
-  async uploadAvatar(
-    identity: Identity,
-    avatarUrl: string,
-  ): Promise<UserProfile> {
+  async uploadAvatar(identity: Identity, file: File): Promise<UserProfile> {
     this.ensureUser(identity);
     const current = this.profiles.get(identity.email)!;
+    const avatarUrl =
+      typeof URL.createObjectURL === "function"
+        ? URL.createObjectURL(file)
+        : `blob:${identity.email}/${file.name}`;
     const updated: UserProfile = { ...current, avatarUrl };
     this.profiles.set(identity.email, updated);
     return { ...updated };
@@ -94,7 +119,10 @@ export class MockAccountSettingsService {
   async changePassword(
     identity: Identity,
     currentPassword: string,
+    newPassword: string,
   ): Promise<void> {
+    void identity;
+    void newPassword;
     this.ensureUser(identity);
     if (currentPassword === "wrong-password") {
       throw new SettingsServiceError(
@@ -109,14 +137,19 @@ export class MockAccountSettingsService {
     );
   }
 
-  async listSessions(identity: Identity, limit?: number): Promise<SessionPage> {
+  async listSessions(
+    identity: Identity,
+    limit?: number,
+    cursor?: string | null,
+  ): Promise<SessionPage> {
     this.ensureUser(identity);
     const all = this.sessions.get(identity.email) ?? [];
     const count = limit ?? this.pageSize;
-    return {
-      items: all.slice(0, count).map((s) => ({ ...s })),
-      hasMore: count < all.length,
-    };
+    const offset = cursor ? Number.parseInt(cursor, 10) || 0 : 0;
+    const items = all.slice(offset, offset + count).map((s) => ({ ...s }));
+    const next = offset + items.length;
+    const hasMore = next < all.length;
+    return { items, hasMore, nextCursor: hasMore ? String(next) : null };
   }
 
   async revokeSession(
@@ -143,5 +176,3 @@ export class MockAccountSettingsService {
     );
   }
 }
-
-export const accountSettingsService = new MockAccountSettingsService();

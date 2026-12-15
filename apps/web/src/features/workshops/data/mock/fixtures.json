@@ -1,44 +1,5 @@
 {
-  "accounts": {
-    "student": { "name": "Linh Nguyen", "email": "student@example.test" },
-    "organizer": { "name": "Minh Tran", "email": "minh@example.test" },
-    "staff": { "name": "An Le", "email": "an@example.test" }
-  },
-  "pageSize": 3,
   "featured": ["design-sprint", "ai-lab", "career-studio"],
-  "scenarios": {
-    "normal": {},
-    "empty": {
-      "empty": true
-    },
-    "no-featured": {
-      "noFeatured": true
-    },
-    "slow": {
-      "delay": 1600
-    },
-    "list-error": {
-      "fault": "catalog"
-    },
-    "detail-error": {
-      "fault": "detail"
-    },
-    "offline": {
-      "fault": "offline"
-    },
-    "temporary-password": {
-      "temporary": true
-    },
-    "race": {
-      "delay": 1500
-    },
-    "organizer": {
-      "role": "organizer"
-    },
-    "staff": {
-      "role": "staff"
-    }
-  },
   "workshops": [
     {
       "workshopId": "ws-design-sprint",

@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.unihub.workshop.iam.application.ports.in.ResendOtpUseCase;
+import com.unihub.workshop.shared.exception.ConflictException;
 import com.unihub.workshop.shared.exception.NotFoundException;
 import com.unihub.workshop.shared.web.GlobalExceptionHandler;
 import com.unihub.workshop.shared.web.GlobalResponseBodyAdvice;
@@ -57,14 +58,17 @@ class AuthControllerResendOtpTest {
                 )
             );
 
-        verify(resendOtpUseCase).resendOtp("student@university.edu");
+        verify(resendOtpUseCase).resendOtp(
+            "student@university.edu",
+            null
+        );
     }
 
     @Test
     void shouldReturn404WhenUserNotFound() throws Exception {
         doThrow(new NotFoundException("No account found for this email."))
             .when(resendOtpUseCase)
-            .resendOtp(any());
+            .resendOtp(any(), any());
 
         String requestBody = """
         {
@@ -151,7 +155,85 @@ class AuthControllerResendOtpTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.success").value(true));
 
-        verify(resendOtpUseCase).resendOtp("student@university.edu");
+        verify(resendOtpUseCase).resendOtp("student@university.edu", null);
+    }
+
+    @Test
+    void shouldPassExplicitActivationPurposeToUseCase() throws Exception {
+        String requestBody = """
+        {
+            "email": "student@university.edu",
+            "purpose": "ACTIVATION"
+        }
+        """;
+
+        mockMvc
+            .perform(
+                post("/api/v1/auth/otp/resend")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.success").value(true));
+
+        verify(resendOtpUseCase).resendOtp(
+            "student@university.edu",
+            "ACTIVATION"
+        );
+    }
+
+    @Test
+    void shouldReturn409WhenActivationRequestedForActiveAccount() throws Exception {
+        doThrow(new ConflictException("Account is already active."))
+            .when(resendOtpUseCase)
+            .resendOtp(any(), any());
+
+        String requestBody = """
+        {
+            "email": "active@university.edu",
+            "purpose": "ACTIVATION"
+        }
+        """;
+
+        mockMvc
+            .perform(
+                post("/api/v1/auth/otp/resend")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+            )
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(
+                jsonPath("$.error.type").value("urn:unihub:error:conflict")
+            )
+            .andExpect(
+                jsonPath("$.error.detail").value("Account is already active.")
+            );
+    }
+
+    @Test
+    void shouldReturn422OnUnsupportedPurpose() throws Exception {
+        String requestBody = """
+        {
+            "email": "student@university.edu",
+            "purpose": "SIGNUP"
+        }
+        """;
+
+        mockMvc
+            .perform(
+                post("/api/v1/auth/otp/resend")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+            )
+            .andExpect(status().is(422))
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(
+                jsonPath("$.error.type").value("urn:unihub:error:validation")
+            )
+            .andExpect(jsonPath("$.error.validationErrors[0]").exists());
+
+        verifyNoInteractions(resendOtpUseCase);
     }
 
     @Test
