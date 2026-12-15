@@ -13,10 +13,6 @@ export function createWorkshopService() {
       current = value;
       failed = false;
     },
-    reset() {
-      current = "normal";
-      failed = false;
-    },
     async list(criteria: Criteria, locale: "en" | "vi") {
       if (current === "list-error" && !failed) {
         failed = true;
