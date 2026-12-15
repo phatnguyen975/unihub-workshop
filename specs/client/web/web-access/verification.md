@@ -241,6 +241,7 @@ The MOCK acceptance records above are unchanged and apply only to Web / `MOCK`. 
 - Authenticated calls attach `Authorization: Bearer`. A single-flight refresh runs on the first `401` and only the failed request is replayed.
 - `POST /api/v1/auth/logout` clears the local session on `200`/`204`/`401`. An unreachable logout keeps the lock and reports `logout-unconfirmed`.
 - Passwords and tokens are never written to logs, URLs or persistent storage; only session storage holds the short-lived tokens.
+- The organizer workspace shows a temporary organization display name ("Career Development Center") when the identity carries only a UUID-shaped `organizationId`; the identifier still governs presence/scoping and is not rendered. A contract-provided name replaces the placeholder when available.
 - The runtime uses HTTP only. The deterministic mock accounts listed above are now test/dev fixtures, not the runtime identity provider.
 
 ### Checks
@@ -249,6 +250,7 @@ The MOCK acceptance records above are unchanged and apply only to Web / `MOCK`. 
 | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | Access HTTP adapter | `npx vitest run src/features/identity/data/http/identityService.test.ts` | PASS, 12 tests: login, temporary password, status mapping, restore, logout   |
 | Authorized API      | `npx vitest run src/features/identity/data/http/api.test.ts`             | PASS, 5 tests: bearer, single-flight refresh, replay, opt-out, session clear |
+| Organization display | `npx vitest run src/app/layouts/Shell.test.tsx`                          | PASS, 6 tests: UUID-shaped organization renders the temporary display name in the organizer workspace; named organizations pass through unchanged |
 | Full web checks     | `npm run verify`                                                         | PASS, lint, typecheck, Vitest suite and production build                     |
 | Target environment  | Login and temporary-password flows against the local target environment  | PASS; human manual test on 2026-12-15 (see below)                           |
 | Session lifecycle   | Refresh, expiry, restore and logout target checks                        | NOT RUN; human manual test pending                                          |

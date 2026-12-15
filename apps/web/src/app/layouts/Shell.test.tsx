@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { MemoryRouter } from "react-router";
 import { Shell } from "./Shell";
+import { organizationDisplayName } from "./organizationDisplayName";
 import { IdentityProvider, AccessController } from "@/features/identity";
 import {
   createMockIdentity,
@@ -26,6 +27,16 @@ async function organizer(path: string) {
   await screen.findByRole("button", { name: "Account" });
 }
 describe("organizer shell boundaries", () => {
+  it("shows a temporary organization name instead of a UUID", () => {
+    expect(
+      organizationDisplayName("550e8400-e29b-41d4-a716-446655440000"),
+    ).toBe("Career Development Center");
+    expect(organizationDisplayName("Career Development Center")).toBe(
+      "Career Development Center",
+    );
+    expect(organizationDisplayName(null)).toBe("");
+  });
+
   it("does not wrap public home in the management sidebar", async () => {
     await organizer("/");
     expect(document.querySelector(".sidebar")).toBeNull();
@@ -39,6 +50,13 @@ describe("organizer shell boundaries", () => {
     expect(
       screen.getByRole("button", { name: "Open workshop navigation" }),
     ).toBeInTheDocument();
+    const organizationLabels = screen.getAllByText("Career Development Center");
+    expect(organizationLabels.length).toBeGreaterThan(0);
+    expect(
+      organizationLabels.every(
+        (element) => element.textContent === "Career Development Center",
+      ),
+    ).toBe(true);
   });
 });
 

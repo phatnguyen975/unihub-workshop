@@ -16,6 +16,7 @@ import { CloseButton } from "@/shared/ui/CloseButton";
 import logo from "@/assets/unihub-logo.svg";
 import darkLogo from "@/assets/unihub-logo-dark.svg";
 import { btn, dialog as dialogClass } from "@/shared/ui/styles";
+import { organizationDisplayName } from "./organizationDisplayName";
 
 const iconButton =
   "icon-button grid size-8 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-[13px] font-[650] [&_svg]:size-[19px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.7] min-[651px]:size-11";
@@ -337,9 +338,9 @@ export function Shell({ children }: PropsWithChildren) {
             <aside className="sidebar self-start rounded-2xl border border-line bg-surface p-5 max-[650px]:hidden">
               <p
                 className="organization mb-6 hidden text-[13px] wrap-anywhere text-muted min-[651px]:block"
-                title={identity.organization ?? ""}
+                title={organizationDisplayName(identity.organization)}
               >
-                {identity.organization}
+                {organizationDisplayName(identity.organization)}
               </p>
               {workshopNavigation}
             </aside>
@@ -398,7 +399,7 @@ export function Shell({ children }: PropsWithChildren) {
             <CloseButton onClick={closeNavigation} />
             <h2 id="navigation-title">{t("management")}</h2>
             <p className="organization mt-4 mb-6 text-[13px] wrap-anywhere text-muted">
-              {identity.organization}
+              {organizationDisplayName(identity.organization)}
             </p>
             {workshopNavigation}
           </div>

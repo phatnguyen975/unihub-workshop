@@ -129,6 +129,7 @@ The client keeps `IdentityService` as the owned abstraction; wire types remain p
 - Logout `200`/`204`/`401` clears local state; unreachable logout keeps the lock and reports `logout-unconfirmed`.
 - Passwords and tokens never enter URLs, analytics, logs or persistent storage; only short-lived tokens and the public identity live in session storage.
 - Role selection and safe `next` return intent follow the accepted access model; no new role or authorization behavior is introduced.
+- The login payload carries only `organizationId`; workspace scoping uses its presence, while the organizer sidebar and mobile navigation display a temporary organization name ("Career Development Center") instead of the UUID until the contract provides a name.
 
 ## Verification Matrix
 
