@@ -76,4 +76,30 @@ class PostgresPublishedWorkshopCatalogAdapterTest {
 
         assertThat(adapter.findPublishedWorkshops()).isEmpty();
     }
+
+    @Test
+    void shouldMapSpeakerEmailReturnedAsNonStringObject() {
+        // CITEXT columns arrive as PGobject at runtime; any non-String
+        // value whose toString() is the text must map the same way.
+        Object email = new StringBuilder("jane@example.com");
+        Map<String, Object> row = new HashMap<>();
+        row.put("id", WORKSHOP_ID);
+        row.put("organization_id", ORG_ID);
+        row.put("title", "Design Sprint");
+        row.put("slug", "design-sprint");
+        row.put("location", "Room A101");
+        row.put("timezone", "Asia/Ho_Chi_Minh");
+        row.put("status", "PUBLISHED");
+        row.put("speaker_id", SPEAKER_ID);
+        row.put("speaker_name", "Jane Doe");
+        row.put("speaker_email", email);
+        row.put("speaker_sort_order", 0);
+
+        JdbcTemplate jdbcTemplate = mock(JdbcTemplate.class);
+        when(jdbcTemplate.queryForList(anyString())).thenReturn(List.of(row));
+        var adapter = new PostgresPublishedWorkshopCatalogAdapter(jdbcTemplate);
+
+        assertThat(adapter.findPublishedWorkshops().get(0).speakers().get(0).email())
+            .isEqualTo("jane@example.com");
+    }
 }

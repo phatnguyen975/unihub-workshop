@@ -63,11 +63,11 @@ public class PostgresPublishedWorkshopCatalogAdapter
     ) {
         return new WorkshopDocument.SpeakerDocument(
             (UUID) row.get("speaker_id"),
-            (String) row.get("speaker_name"),
-            (String) row.get("speaker_bio"),
-            (String) row.get("speaker_avatar_url"),
-            (String) row.get("speaker_linkedin_url"),
-            (String) row.get("speaker_email"),
+            asString(row.get("speaker_name")),
+            asString(row.get("speaker_bio")),
+            asString(row.get("speaker_avatar_url")),
+            asString(row.get("speaker_linkedin_url")),
+            asString(row.get("speaker_email")),
             asInteger(row.get("speaker_sort_order"))
         );
     }
