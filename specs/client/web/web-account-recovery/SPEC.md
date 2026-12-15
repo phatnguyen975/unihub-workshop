@@ -57,7 +57,7 @@ Failures have typed causes and localized recovery messages. Retry timing is opti
 
 ### Integration Compatibility
 
-The [provider spec](../../../server/password-reset/SPEC.md) is the behavioral reference (`POST /api/v1/auth/otp/resend` and `POST /api/v1/auth/password/reset`). Note that the server spec currently returns `404 Not Found` for unknown emails on those endpoints, whereas `web-account-recovery` requires anti-enumeration guidance in the UI (`BR-002`). Before API integration, reconcile the anti-enumeration response handling at the contract/adapter boundary.
+The [provider spec](../../../server/password-reset/SPEC.md) is the behavioral reference (`POST /api/v1/auth/otp/resend` and `POST /api/v1/auth/password/reset`). The shared resend endpoint returns `404 Not Found` for unknown emails, whereas `web-account-recovery` requires anti-enumeration guidance in the UI (`BR-002`). The HTTP adapter resolves this at the boundary: a `404` during request or resend maps to the same generic acceptance outcome and never surfaces a missing account, while a `404` during reset still maps to `missingAccount` because a code must already be held. The [integration verification](verification.md#anti-enumeration-decision) records the decision.
 
 ## Platform, Security and Offline Concerns
 

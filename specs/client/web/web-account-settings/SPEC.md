@@ -62,7 +62,7 @@ Failures have typed causes and localized recovery messages. Use deterministic sy
 
 ### Integration Compatibility
 
-The [user-profile-management spec](../../../server/user-profile-management/SPEC.md) and [active-session-management spec](../../../server/active-session-management/SPEC.md) are the behavioral references (`GET/PATCH /api/v1/users/me`, `POST /api/v1/users/me/avatar`, `POST /api/v1/users/me/password`, `GET /api/v1/users/me/sessions`, `DELETE /api/v1/users/me/sessions/:id`, `DELETE /api/v1/users/me/sessions`). Client models remain decoupled from backend database schemas and map to public contracts during `$client-integrate`.
+The [user-profile-management spec](../../../server/user-profile-management/SPEC.md) and [active-session-management spec](../../../server/active-session-management/SPEC.md) are the behavioral references (`GET/PATCH /api/v1/users/me`, `POST /api/v1/users/me/avatar`, `POST /api/v1/users/me/password`, `GET /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}`, `DELETE /api/v1/auth/sessions`). Client models remain decoupled from backend database schemas and map to the public contracts through the scoped [integration plan](../web-student-onboarding/integration-plan.md) and the adapter recorded in [verification](verification.md).
 
 ## Platform, Security and Offline Concerns
 

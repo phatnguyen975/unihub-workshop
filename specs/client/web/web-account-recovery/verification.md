@@ -2,9 +2,12 @@
 
 > **Platform / mode / scope:** Web / `INTEGRATION` / `WAR-01` through `WAR-07`<br>
 > **Contracts:** [`password-reset`](../../../../contracts/http/features/password-reset.md) and the shared OTP resend operation in [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md)<br>
-> **Status:** adapter and unit/component checks pass; ready for the human target-environment check of `WAR-01` through `WAR-07`. No `INTEGRATION` acceptance is recorded yet.
+> **Status:** adapter and unit/component checks pass; target-environment, browser and human checks remain pending. No `INTEGRATION` acceptance is recorded yet.
 
-The accepted MOCK behavior remains the product baseline. This record covers the HTTP adapter added on `feat/web-student-onboarding-integration`.
+The accepted MOCK behavior remains the product baseline. This record covers the
+HTTP adapter added on `feat/web-student-onboarding-integration`. The accepted
+`web-access` login and temporary-password slice is a separate prerequisite
+decision and does not accept this capability.
 
 ## Implemented Behavior
 
@@ -29,8 +32,16 @@ The accepted MOCK behavior remains the product baseline. This record covers the 
 | Target environment       | Real reset OTP retrieval and password reset against `http://localhost`     | NOT RUN; human manual test                                                                  |
 | Browser journeys         | `WAR-01` through `WAR-07`                                                  | NOT RUN per the agreed unit-only policy                                                     |
 
-## Next Human Verification Scope
+## Pending Human Verification
 
-The next step is a manual run against the local target environment covering: request then code + new password; reset with a valid code; sign in with the new password and rejection of the old one; resend; change email returning to the request step; unknown email producing neutral copy; invalid/expired code; weak and non-six-digit codes; network failure with retry; and a lost response that never claims success and points back to sign-in. Record the confirmed cases before any `INTEGRATION` acceptance decision.
+The next manual run against the local target environment covers:
 
-Human acceptance of this integration remains a separate decision.
+- request a password reset for a registered email and reach the code and new-password step;
+- reset with a valid code, then sign in with the new password and confirm the old password is rejected;
+- resend for `PASSWORD_RESET` and change-email returning to the request step;
+- unknown email producing the same neutral copy without surfacing a missing account;
+- invalid, expired or reused code, weak new password and non-six-digit code;
+- network failure with explicit retry, and a lost response that never claims success and points back to sign-in.
+
+Record the confirmed cases before any `INTEGRATION` acceptance decision. Human
+acceptance of this integration remains a separate decision.

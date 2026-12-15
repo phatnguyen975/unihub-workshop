@@ -33,9 +33,9 @@ Out of scope:
 | Approved contract revision         | `PASS`    | A3 approved 2026-12-09; both contract headers are `APPROVED` and record `Last revised: 2026-12-09`.                                             |
 | Backend support for amended resend | `PASS`    | Implemented in T4 as `0167d62`: explicit purpose, active-account `409`, inactive-account reset no-op, legacy default. Unit suite passed 2026-12-09. |
 | Integration plan approval          | `PASS`    | Human approved revision 1 on 2026-12-09 for Phase C implementation.                                                                            |
-| Target environment                 | `PENDING` | `http://localhost` (Nginx in Docker, host port 80). Health, CORS and OTP retrieval must be confirmed before integrated acceptance.             |
+| Target environment                 | `PARTIAL` | `http://localhost` (Nginx in Docker, host port 80) passed on 2026-12-15 for the `web-access` login and temporary-password flows. Verification of `web-student-onboarding`, `web-account-recovery`, `web-account-settings` and session lifecycle remains pending. |
 
-Readiness is `READY_FOR_INTEGRATED_ACCEPTANCE_PREP` for the web adapter: the code adapter and automated checks pass, while target-environment and browser verification remain pending. Target verification stays blocked until the environment is confirmed.
+Readiness is `READY_FOR_INTEGRATED_ACCEPTANCE_PREP` for the remaining web adapter surface: the code adapter and automated checks pass, and the `web-access` login/temporary-password slice is accepted; target-environment, browser and human verification for the remaining IAM flows remain pending.
 
 ## Cross-Scope Execution Checklist
 
@@ -89,11 +89,12 @@ Cleanup check (2026-12-09): no unused overload or call site remains from the old
   - `composition.ts` wires one transport/store across all IAM capabilities; the mock is now test/dev scaffolding only.
   - Added `apps/web/.env.example` (`VITE_API_BASE_URL=http://localhost`); no real environment file is committed.
   - Automated checks: `npm run verify` passes with 282 tests and a production build on 2026-12-09.
-- [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). The 2026-12-15 human check covered login and temporary password only; the remaining IAM target journeys are still pending.
-- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded and the feature-2 slice is accepted; browser, target, visual and human checks for the remaining IAM surface remain pending.
-  - 2026-12-12 scoped UI correction (`5ab642b`): the human feedback on feature-1 presentation was applied without behavior or contract changes. `npm run format`, `npm run verify` (289 tests) and the targeted responsive/back-link Playwright cases pass; [verification](verification.md#integration--scoped-ui-correction-2026-12-12) records the evidence. C4 stays open because target-environment, integrated browser and human checks have not run.
+- [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). The 2026-12-15 target-environment check covered only the `web-access` login and temporary-password flows; the remaining target journeys for `web-student-onboarding`, `web-account-recovery`, `web-account-settings` and the session lifecycle remain pending.
+- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded and the `web-access` login and temporary-password slice is accepted; browser, target, visual and human checks for the remaining IAM surface remain pending.
+  - 2026-12-12 scoped UI correction (`5ab642b`): the `web-student-onboarding` presentation adjustments were applied without behavior or contract changes. `npm run format`, `npm run verify` (289 tests), targeted responsive/back-link Playwright cases and the 2026-12-15 spacing follow-up (`b5a3328`) pass; [verification](verification.md#scoped-ui-correction) records the evidence. C4 stays open because target-environment, integrated browser and human checks have not run.
+  - 2026-12-15 code hygiene: dead code and duplicate helpers were removed, `422` registration/resend responses map to dedicated `invalidDetails` copy, the rendered already-active activation test was added, and backend password validation now shares the documented special-character set through `PasswordPolicy`; [hygiene record](verification.md#code-hygiene-pass).
 - [ ] C5. Human decides `INTEGRATION` acceptance; record the separate delivery row.
-  - 2026-12-15 feature-2 check: the user completed the manual IAM checklist section 2 (login and temporary password) against the local target environment and every case passed. `web-access` `INTEGRATION` acceptance revision 1 is recorded in [web-access verification](../web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) and the delivery catalog. C3, C4 and C5 remain open for account recovery, account settings and the section-4 session lifecycle, plus integrated browser and accessibility checks.
+  - 2026-12-15 `web-access` acceptance: after manual target-environment verification of login and temporary-password behavior, `web-access` `INTEGRATION` acceptance revision 1 is recorded in [web-access verification](../web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) and the [delivery catalog](../../../../docs/client/web/feature-delivery.md#access-and-role-navigation). C3, C4 and C5 remain open for `web-student-onboarding`, `web-account-recovery`, `web-account-settings` and the session-lifecycle checks, plus integrated browser and accessibility verification.
 
 Phase C code evidence: adapter slices implemented on `feat/web-student-onboarding-integration`; revision 2 replaces the mock runtime composition with HTTP for the full IAM module and keeps the mock only for tests and development review controls.
 
@@ -116,7 +117,7 @@ Request body: `{ email, password, fullName }` (trimmed by the client before send
 | `400` malformed JSON                       | `unavailable`           | Recoverable service message.                                                                                                    |
 | `409` conflict                             | `duplicate`             | Keep recovery actions from FR-004.                                                                                              |
 | `415`                                      | `unavailable`           | Internal mapping defect; log once without PII.                                                                                  |
-| `422` validation                           | `invalid`               | Keep editable values; show server field feedback when `validationErrors` can be associated safely, otherwise a general message. |
+| `422` validation                           | `invalidDetails`        | Keep editable values; show the dedicated validation message.                                                                        |
 | `429`                                      | `rate`                  | Show rate-limit guidance and any retry hint.                                                                                    |
 | `500`/`502`/`503`/`504`                    | `unavailable`           | Recoverable; explicit retry only.                                                                                               |
 | Network failure / timeout before response  | `unavailable`           | No success claim; allow explicit retry.                                                                                         |
@@ -145,7 +146,7 @@ Request body after the amendment: `{ email, purpose: "ACTIVATION" }`. The client
 | `200`                                      | success                 | Clear the code field; announce a new activation code and ask for the latest code. |
 | `404`                                      | `missingAccount`        | Keep recovery controls.                                                           |
 | `409` (active account)                     | `active`                | Route to sign-in; no password-reset code is claimed.                              |
-| `422`                                      | `invalid`               | Keep recovery controls.                                                           |
+| `422`                                      | `invalidDetails`        | Keep recovery controls.                                                           |
 | `429`                                      | `rate`                  | Show retry restriction.                                                           |
 | `5xx` / timeout / network                  | `unavailable`           | Recoverable.                                                                      |
 | `200` received but body unreadable/aborted | `unknownResend`         | Advise checking email for the latest code and allow a deliberate retry.           |
@@ -294,7 +295,7 @@ Directory-match data is not present in the register response and must not be inf
 ### G2 — Sign-in integration (resolved by revision 2)
 
 - Revision 1 left `POST /api/v1/auth/login` on the accepted MOCK adapter. Revision 2 integrates login, refresh, logout, temporary-password replacement, session restore and account settings on the same branch at the user's request.
-- Consequence: the integrated journey now continues through real sign-in and the authenticated IAM screens. This is still not acceptance; target-environment and human checks remain pending.
+- Consequence: the integrated journey now continues through real sign-in and the authenticated IAM screens. This is still not acceptance of the full plan; target-environment verification for the remaining flows and human acceptance remain pending.
 
 ### G3 — Contract revision identity
 

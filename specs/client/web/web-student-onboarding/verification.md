@@ -4,7 +4,8 @@
 > **Spec / prototype / UI revisions:** 1 / 1 / baseline 6 with Access React addendum  
 > **Capability lifecycle:** `ACCEPTED`; bundle remains approved<br>
 > **Readiness and blockers:** `READY_FOR_BUILD`; technical checks complete<br>
-> **Human acceptance:** `ACCEPTED`; user confirmed all current tasks on 2026-12-01
+> **Human acceptance:** `ACCEPTED`; user confirmed all current tasks on 2026-12-01<br>
+> **Integration status:** HTTP adapter and regression checks complete; the scoped UI correction and code hygiene pass are recorded below. `web-access` login and temporary-password integration was accepted on 2026-12-15; `web-student-onboarding` target-environment verification, integrated browser checks, human visual/zoom/screen-reader confirmation and acceptance remain pending.
 
 ## Checks and Results
 
@@ -73,7 +74,7 @@ Human MOCK acceptance recorded 2026-12-01: the user approved the complete curren
 
 > **Mode / scope:** Web / `INTEGRATION` / SOI-T01 through SOI-T04 plus revision 2 full-IAM integration<br>
 > **Contracts:** `user-registration-and-identity-verification`, `authentication-and-session-management`, `password-reset`, `user-profile-management`, `active-session-management`, all `APPROVED`<br>
-> **Status:** adapters and automated code checks pass; the 2026-12-12 scoped UI correction passed automated checks, while target-environment, integrated browser and human checks remain pending.
+> **Status:** adapters and automated code checks pass; the scoped UI correction and code hygiene pass are recorded below. The `web-access` login and temporary-password slice was accepted on 2026-12-15; `web-student-onboarding` target-environment, integrated browser and human checks remain pending.
 
 The accepted MOCK records above are unchanged. This section adds separate integration evidence and does not replace MOCK acceptance.
 
@@ -90,9 +91,9 @@ The accepted MOCK records above are unchanged. This section adds separate integr
 | Full web code checks     | `npm run verify`                                                                                                      | apps/web, Node 26  | PASS, lint, typecheck, 282 tests, production build| Build reports the existing advisory for a 661.33 kB JS chunk; no build failure                                                                  |
 | Formatting               | `npm run format`                                                                                                      | apps/web           | PASS                                              | All matched files use Prettier style                                                                                                           |
 | Backend related tests    | `.\gradlew.bat test --tests "com.unihub.workshop.iam.*"`                                                              | apps/backend       | PASS                                              | IAM unit and architecture tests pass after the Phase B cleanup                                                                                 |
-| Target environment       | Backend/worker health, CORS, real OTP retrieval                                                                        | `http://localhost` | NOT RUN                                           | Human check; requires Docker services and real registration/login requests                                                                     |
-| Integrated browser journeys | Onboarding, access, recovery and settings scenarios                                                                 | Chromium           | NOT RUN                                           | Deferred to human manual testing per the agreed unit-only policy                                                                               |
-| Manual API/database checks | Register/login/refresh/logout, reset, profile, avatar, sessions                                                      | Target environment | NOT RUN                                           | Human check; no database access was performed in this session                                                                                 |
+| Target environment       | Backend/worker health, CORS, real OTP retrieval                                                                        | `http://localhost` | PARTIAL                                           | 2026-12-15 manual check passed for `web-access` login and temporary-password flows; `web-student-onboarding`, `web-account-recovery`, `web-account-settings` and session-lifecycle target checks remain `NOT RUN` |
+| Integrated browser journeys | Automated onboarding, access, recovery and settings scenarios                                                        | Chromium           | NOT RUN                                           | Deferred per the agreed unit-only policy; the `web-access` login and temporary-password flows were verified manually on 2026-12-15 |
+| Manual API/database checks | Register/refresh/logout, reset, profile, avatar, sessions                                                             | Target environment | NOT RUN                                           | Human check; no database access was performed in this session |
 | Visual/accessibility review | Responsive, themes, keyboard, 200% zoom, screen reader                                                               | Browser            | NOT RUN                                           | Human check; no product UI was redesigned                                                                                                     |
 
 Integration behavior notes:
@@ -105,90 +106,80 @@ Integration behavior notes:
 - Avatar upload sends the selected `File` as multipart form data; passwords and OTPs never enter storage, URLs or logs.
 - No live endpoint or credential is committed; `apps/web/.env` stays ignored.
 
-## INTEGRATION — Scoped UI Correction (2026-12-12)
+### Scoped UI Correction
 
-After direct human review of the feature-1 web UI, a bounded presentation correction
-was requested. Behavior, contracts and MOCK acceptance are unchanged; this is a
-scoped UI revision, not a new capability or a redesigned baseline.
+After direct human review of the `web-student-onboarding` web UI, a bounded
+presentation correction was requested and applied without behavior, contract or
+MOCK-acceptance changes; this is a scoped UI revision, not a new capability or
+redesigned baseline.
 
-- The header sign-in control now matches the appearance and locale controls at every
-  width: 32px high with compact padding and a 13px label below 651px, and 44px from
-  651px. Measured at 320, 390, 650, 651, 768 and 1440px with no horizontal overflow.
-- `/verify-email` secondary actions are stacked and centered with even 36px rows and
-  2px gaps, including "Send a new code", "Change email" and "Back to sign in"; the
-  verify button has a 20px gap below the code field.
-- Activation success is presented as a centered tick, an accessible visually hidden
-  heading, the result description and one "Continue to sign in" action. No visible
-  title is rendered.
-- Duplicate-registration recovery links use compact spacing, and the reload-resume
-  back link is centered.
+- The header sign-in control matches the appearance and locale controls at every
+  width: 32px high with compact padding and a 13px label below 651px, and 44px
+  from 651px. Measured at 320, 390, 650, 651, 768 and 1440px with no horizontal
+  overflow.
+- On `/verify-email`, implementation `5ab642b` initially centered "Send a new
+  code", "Change email" and "Back to sign in" in evenly spaced 36px rows. The
+  2026-12-15 follow-up (`b5a3328`) placed "Change email" and "Back to sign in"
+  in one centered row directly under "Send a new code": 4px below it with an
+  18px horizontal gap, wrapping at narrow widths. All three actions use 36px
+  rows, and the verify button has a 20px gap below the code field.
+- Activation success is presented as a centered tick, an accessible visually
+  hidden heading, the result description and one "Continue to sign in" action.
+  No visible title is rendered.
+- Duplicate-registration recovery links use compact spacing, and the
+  reload-resume back link is centered.
 
 Checks and results:
 
-| Check                 | Command or action                                                       | Environment/target                     | Actual result                                                                                                  | Evidence                                                                                                               |
-| --------------------- | ----------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Formatting            | `npm run format`                                                        | apps/web                               | PASS                                                                                                           | Prettier rewrote only `StudentActivationForm.tsx`; all other files unchanged                                            |
-| Full web code checks  | `npm run verify`                                                        | apps/web                               | PASS, lint/typecheck, 42 test files and 289 tests, production build                                            | JS 663.43 kB minified / 196.74 kB gzip; existing >500 kB advisory only                                                  |
-| Responsive visuals    | Playwright CLI screenshots                                              | Chromium, Vite `test` mode, 320/390/768/1440px | PASS                                                                                                           | Header controls, verify form, invalid-code, recoverable and success states inspected in light/dark and EN/VI            |
-| Header measurement    | Playwright CLI `eval`                                                   | 320/390/650/651/768/1440px             | PASS                                                                                                           | Sign-in 32px with 32px icon controls below 651px; 44px with 44px icon controls from 651px; no document overflow         |
-| Secondary alignment   | Playwright CLI `eval`                                                   | 390px                                  | PASS                                                                                                           | "Send a new code", "Change email" and "Back to sign in" rows are 36px high, centered, with 2px gaps                     |
-| Success presentation  | Playwright CLI `eval`                                                   | 390px                                  | PASS                                                                                                           | Tick center matches card center (195px); heading is `sr-only`; visible text is description plus one action              |
-| Targeted E2E          | `npx playwright test -g "responsive access forms\|temporary back link centers"` | Desktop and 390px projects             | PASS                                                                                                           | Both presentation cases pass; the accessible heading remains discoverable after hiding the success title                |
-| Full E2E environment  | `npm run test:e2e`                                                      | No target backend running              | NOT RUN; environment blocked                                                                                   | 38 non-auth cases passed; 82 auth-dependent cases stopped at `/login`. Target-environment journeys remain `NOT RUN` above |
+| Check                 | Command or action                                                       | Environment/target                            | Actual result                                                                                                  | Evidence                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Formatting            | `npm run format`                                                        | apps/web                                      | PASS                                           | Prettier rewrote only `StudentActivationForm.tsx`; all other files unchanged                                           |
+| Full web code checks  | `npm run verify`                                                        | apps/web, Node 26                             | PASS, lint/typecheck, 42 files and 289 tests, production build | Passed for the initial correction and the spacing follow-up; existing >500 kB chunk advisory only                      |
+| Responsive visuals    | Playwright CLI screenshots                                              | Chromium, Vite `test` mode, 320/390/768/1440px | PASS                                           | Header controls, verify form, invalid-code, recoverable and success states inspected in light/dark and EN/VI           |
+| Header measurement    | Playwright CLI `eval`                                                   | 320/390/650/651/768/1440px                    | PASS                                           | Sign-in 32px with 32px icon controls below 651px; 44px with 44px icon controls from 651px; no document overflow        |
+| Secondary link spacing | Playwright CLI screenshots and `boundingBox`                           | Chromium, Vite `test` mode, 320/390/768/1440px | PASS                                           | Links share one centered row, 18px gap, 4px below the resend action, no horizontal overflow, light/dark               |
+| Success presentation  | Playwright CLI `eval`                                                   | 390px                                         | PASS                                           | Tick center matches card center (195px); heading is `sr-only`; visible text is description plus one action             |
+| Targeted E2E          | `npx playwright test -g "responsive access forms\|temporary back link centers"` | Desktop and 390px projects                    | PASS                                           | Both presentation cases pass; the accessible heading remains discoverable after hiding the success title               |
+| MOCK journeys         | `npx playwright test` on the local test-mode server                     | Chromium 1440x900 and 390x844                 | PASS 118, 2 pre-existing failures              | `feedback.spec.ts:156` locale font-weight assertions (`600` vs `650`) remain; no new failure                            |
+| Full E2E environment  | `npm run test:e2e`                                                      | No target backend running                     | NOT RUN; environment blocked                   | 38 non-auth cases passed; 82 auth-dependent cases stopped at `/login`. Target-environment journeys remain `NOT RUN`    |
 
-Human confirmation of the corrected visuals, 200% zoom and screen-reader operation
-remains pending. Integrated acceptance is not granted by these checks.
+Human confirmation of the corrected visuals, 200% zoom and screen-reader
+operation remains pending. It does not grant integrated acceptance.
 
-## INTEGRATION — Secondary Link Spacing (2026-12-15)
+### Code Hygiene Pass
 
-Direct human review reported that "Change email" and "Back to sign in" still sat too
-far below "Send a new code". Implementation `b5a3328` replaced the stacked rows with
-a single centered row directly under the resend action. All three actions use 36px
-rows; the link row sits 4px below the resend action with an 18px horizontal gap and
-wraps to the next line on narrow screens. Behavior, copy, navigation targets, MOCK
-acceptance and contracts are unchanged.
+A read-only audit of the `web-student-onboarding` web surface, the HTTP adapter
+and the backend IAM registration, reset and temporary-password validation found
+no blocker and a few clean-code defects. The corrective pass keeps every
+human-tested web flow intact; registration, verification and resend behavior and
+copy are unchanged except the dedicated `422` validation message noted below.
 
-| Check                | Command or action                                            | Environment/target                    | Actual result | Evidence                                                                     |
-| -------------------- | ------------------------------------------------------------ | ------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
-| Formatting           | `npm run format`                                             | apps/web                              | PASS          | Only `StudentActivationForm.tsx` formatted                                   |
-| Full web code checks | `npm run verify`                                             | apps/web, Node 26                     | PASS          | lint, typecheck, 42 files / 289 tests and production build                   |
-| Responsive layout    | Playwright screenshots and `boundingBox`                     | Chromium, Vite `test` mode, 320/390/768/1440px | PASS  | Same-row links, 18px gap, 4px from resend, no horizontal overflow, light/dark |
-| MOCK journeys        | `npx playwright test` with the local test-mode server        | Chromium 1440x900 and 390x844         | PASS 118      | The two pre-existing locale font-weight assertions still fail; no new failure |
-
-Human visual confirmation of this adjustment remains pending. It does not grant
-integrated acceptance.
-
-## INTEGRATION - Feature-1 Hygiene Pass (2026-12-15)
-
-A read-only audit of feature-1 web, backend and worker code found no blocker and
-a few clean-code defects. The corrective pass keeps every human-tested web flow
-intact; the registration form, verify/resume form and HTTP adapter keep their
-behavior and copy except the `422` message noted below.
-
-| Finding | Action | Evidence |
-| --- | --- | --- |
-| Duplicate `readString` helper in `onboarding.mapper.ts` | Reuse `wire.readString` | `onboarding.mapper.test.ts` |
-| Dead `RegistrationResult` type and `OnboardingService` re-export | Removed | `npm run typecheck` |
-| `422` registration/resend mapped to login-only `invalid` copy | New `invalidDetails` fault and EN/VI copy | `onboarding.mapper.test.ts` |
-| Repeated `AccessError`-to-kind normalization in 4 forms | Shared `toFault` helper | typecheck and form tests |
-| Unused registration/activation i18n keys | Removed three keys in EN and VI | `npm run verify` |
-| No rendered test for activation `409 active` | Added another-tab activation test | `App.test.tsx` |
-| Password policy divergence: backend accepted `[^a-zA-Z0-9]`, web accepted the documented set | Backend DTOs now share `PasswordPolicy` using the documented set; web validators unchanged | `PasswordPolicyTest`, `AuthControllerRegisterTest`, `passwordPolicy.test.ts` |
+| Finding                                                                                         | Action                                                                                              | Evidence                                                            |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Duplicate `readString` helper in `onboarding.mapper.ts`                                         | Reuse `wire.readString`                                                                             | `onboarding.mapper.test.ts`                                         |
+| Dead `RegistrationResult` type and `OnboardingService` re-export                                | Removed                                                                                             | `npm run typecheck`                                                 |
+| `422` registration/resend mapped to the login-only `invalid` copy                               | New `invalidDetails` fault and EN/VI copy                                                           | `onboarding.mapper.test.ts`                                         |
+| Repeated `AccessError`-to-kind normalization in the identity forms                              | Shared `toFault` helper                                                                             | typecheck and form tests                                            |
+| Unused registration/activation i18n keys                                                        | Removed three keys in EN and VI                                                                     | `npm run verify`                                                    |
+| No rendered test for activation `409 active`                                                    | Added another-tab activation test                                                                   | `App.test.tsx`                                                      |
+| Password policy divergence: backend accepted `[^a-zA-Z0-9]`, while web enforced the documented set | Backend DTOs now share `PasswordPolicy` using the documented set; web validators unchanged          | `PasswordPolicyTest`, `AuthControllerRegisterTest`, `passwordPolicy.test.ts` |
 
 Consequence of the policy alignment: a password containing `_`, `-`, a space or
 another character outside `[!@#$%^&*(),.?":{}|<>]` is now rejected with `422` by
 backend registration, reset and temporary-password replacement; the web forms
 already rejected those characters, so no web behavior changed. Intentional
-backend OTP and temporary-password logging is preserved, as are the worker
-handler and all feature-2 login behavior.
+backend OTP and temporary-password logging, the worker notification handler and
+all `web-access` login behavior are unchanged.
 
-| Check | Command or action | Environment/target | Actual result | Evidence |
-| --- | --- | --- | --- | --- |
-| Formatting | `npm run format` | apps/web | PASS | Only the edited web files formatted |
-| Full web code checks | `npm run verify` | apps/web, Node 26 | PASS | lint, typecheck, 43 files / 298 tests and production build |
-| Backend targeted tests | `.\gradlew.bat test --tests ...` for `PasswordPolicyTest`, register/reset/temporary-password/change-password controller tests | apps/backend | PASS | 61 tests; no full backend suite run |
-| MOCK journeys | `npx playwright test` on the local test-mode server | Chromium 1440x900 and 390x844 | PASS 118, 2 pre-existing failures | Ran before the password-regex revert; the revert restores the accepted HEAD web behavior. Unchanged `feedback.spec.ts:156` locale-weight failures |
+| Check                    | Command or action                                                                                                  | Environment/target      | Actual result              | Evidence                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Formatting               | `npm run format`                                                                                                   | apps/web                | PASS                       | Only the edited web files formatted                                                                                          |
+| Full web code checks     | `npm run verify`                                                                                                   | apps/web, Node 26       | PASS                       | lint, typecheck, 43 files / 298 tests and production build                                                                    |
+| Backend targeted tests   | `.\gradlew.bat test --tests ...` for `PasswordPolicyTest`, register/reset/temporary-password/change-password suites | apps/backend            | PASS                       | 61 tests; no full backend suite run                                                                                          |
+| MOCK journeys            | `npx playwright test` on the local test-mode server                                                                | Chromium 1440x900/390x844 | PASS 118, 2 pre-existing failures | Run during the pass; the only later web change restored the password regular expressions to their MOCK-accepted values. `feedback.spec.ts:156` locale-weight failures remain |
 
-Full backend suite, target-environment E2E and human re-confirmation of feature 1
-remain pending. Feature-2 login and temporary-password integration acceptance is
-unaffected.
+### Remaining Verification
+
+Full backend suite, target-environment registration/activation E2E and human
+re-confirmation for `web-student-onboarding` remain pending. The `web-access`
+integration acceptance recorded in its own verification is unaffected.
