@@ -65,7 +65,7 @@ Visitor entry, role-specific login, initial temporary-password change, session r
 
 **MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-11-16 for implementation `72d116078aba07ce9ee4528eefa98f5d198d2823`. The user explicitly accepted the current capability and confirmed real browser 200% zoom, screen-reader and Edge password-reveal checks passed. [Verification and Acceptance](../../../specs/client/web/web-access/verification.md#human-mock-acceptance-2026-11-16) records 53 unit/component and 76 browser tests, inspected visuals, technical review, human-reported evidence and task closure WA-T01 through WA-T06. No required MOCK check or blocking finding remains. Readiness remains `READY_FOR_BUILD` because all dependency gates are satisfied; lifecycle records completed acceptance. No live API integration, platform all-mock acceptance or next capability was part of that MOCK acceptance.
 
-**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-15 on branch `feat/web-student-onboarding-integration` (`b5a3328`), scoped to the `web-access` login and temporary-password behavior. The user manually verified role redirect, `?next=` return, generic invalid-credential feedback, disabled account, rate limiting, temporary-password redirect and replacement with automatic sign-in, password-policy and confirmation errors, backend unavailability, and a clean session after logout and re-login against the local target environment, and reported every case passed. [Verification](../../../specs/client/web/web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) records the scope and evidence. Session-lifecycle checks (restore, refresh, expiry, expired-token logout, unavailable restore/logout, multiple tabs, deep links), integrated browser automation, 200% zoom, screen reader and deployment remain pending. This acceptance does not cover `web-student-onboarding`, `web-account-recovery`, `web-account-settings` or the full IAM integration scope.
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-15, scoped to login and temporary-password behavior only. See [Integration Plan](../../../specs/client/web/web-access/integration-plan.md) and [Verification](../../../specs/client/web/web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) for scope, evidence and pending checks. Session-lifecycle and related checks remain pending, as recorded in the verification artifact.
 
 ### Workshop Discovery and Details
 
@@ -87,7 +87,7 @@ Student registration, directory eligibility feedback, identity verification/OTP 
 
 **Product References:** `user-registration-and-identity-verification`.
 
-**INTEGRATION Status:** The HTTP adapter and automated checks are complete; the bounded UI correction (`5ab642b`, followed by spacing `b5a3328`) and [code hygiene pass](../../../specs/client/web/web-student-onboarding/verification.md#code-hygiene-pass) are recorded in [Verification](../../../specs/client/web/web-student-onboarding/verification.md#scoped-ui-correction). Behavior, contracts and MOCK acceptance are unchanged. The hygiene pass removed dead code and i18n keys, deduplicated helpers, mapped registration/resend `422` to a dedicated `invalidDetails` message, added the rendered already-active activation test, and aligned backend password validation with the documented special-character set through `PasswordPolicy`; intentional OTP/password logging and `web-access` login behavior are unchanged. Target-environment registration/activation verification, integrated browser checks, human visual/zoom/screen-reader confirmation and `INTEGRATION` acceptance remain pending.
+**INTEGRATION Status:** HTTP adapter and automated checks recorded; no `INTEGRATION` acceptance recorded. See [Integration Plan](../../../specs/client/web/web-student-onboarding/integration-plan.md) and [Verification](../../../specs/client/web/web-student-onboarding/verification.md#integration--iam-web-adapter-evidence) for scope, checks and pending items, including the scoped UI correction and code hygiene evidence retained there.
 
 ### Account Recovery
 
@@ -97,7 +97,7 @@ Forgot-password request, verification, reset and return to login with anti-enume
 
 **Product References:** `password-reset`.
 
-**INTEGRATION Status:** the password-reset HTTP adapter for request, resend and reset is implemented on `feat/web-student-onboarding-integration`; unit/component checks pass, as recorded in [Verification](../../../specs/client/web/web-account-recovery/verification.md). Human target-environment verification of request/resend, expired or reused code, anti-enumeration handling and reset-then-sign-in remains pending. No `INTEGRATION` acceptance is recorded; the accepted MOCK baseline is unchanged, and the `web-access` login acceptance does not cover this capability.
+**INTEGRATION Status:** HTTP adapter and automated checks recorded; no `INTEGRATION` acceptance recorded. See [Integration Plan](../../../specs/client/web/web-account-recovery/integration-plan.md) and [Verification](../../../specs/client/web/web-account-recovery/verification.md) for scope, checks and pending items.
 
 ### Profile and Account Security
 
@@ -107,7 +107,7 @@ Own profile/avatar, authenticated password change, active sessions and session r
 
 **Product References:** `user-profile-management`, `active-session-management`.
 
-**INTEGRATION Status:** the profile, avatar, password-change and active-session HTTP adapter plus the session-expiry handoff are implemented on `feat/web-student-onboarding-integration`; unit/component checks pass, as recorded in [Verification](../../../specs/client/web/web-account-settings/verification.md). Human target-environment verification of profile updates, avatar upload, password change and session revocation remains pending. No `INTEGRATION` acceptance is recorded; the accepted MOCK baseline is unchanged, and the `web-access` login acceptance does not cover this capability.
+**INTEGRATION Status:** HTTP adapter and automated checks recorded; no `INTEGRATION` acceptance recorded. See [Integration Plan](../../../specs/client/web/web-account-settings/integration-plan.md) and [Verification](../../../specs/client/web/web-account-settings/verification.md) for scope, checks and pending items.
 
 ### Registrations and QR Tickets
 
@@ -291,6 +291,16 @@ Verify presentation changes against the affected capability and record commands,
 ## Mode and Revision Records
 
 Use separate rows for each `(Capability ID, Mode)` pair. The plan column links `tasks.md` for `MOCK` and `integration-plan.md` for `INTEGRATION`. Link mode/revision-labelled verification and acceptance entries; preserve accepted mock evidence when integration begins. Required pending checks use `VERIFICATION_PENDING`, not `VERIFIED` or `ACCEPTED`. An accepted historical revision does not approve changed dependencies.
+
+This catalog is the shared web delivery index for every current and future capability. Capability entries follow the same pattern regardless of scope:
+
+1. `Capability`, source owner, outcome scope and product references.
+2. `MOCK` design and acceptance summaries, linked to the capability `SPEC.md`, prototype review, `tasks.md` and `verification.md` when those artifacts exist.
+3. `INTEGRATION` status or acceptance summary, added only when integration is scoped for that capability, linked to its `integration-plan.md` and the `INTEGRATION` section of its `verification.md`.
+
+Keep detailed scope boundaries, mappings, commands, targets, evidence and pending checks in the capability artifacts, not repeated here. A catalog entry records only the capability ID, mode, linked revision, decision state and any explicit acceptance scope needed to interpret that evidence. Acceptance is capability- and mode-scoped: it does not imply acceptance of another capability, a sibling integration plan, platform-wide integration, or deployment.
+
+New capabilities use the same entry pattern from the delivery index: add the capability row and section skeleton when the capability is established, then fill design, acceptance and integration fields only as their artifacts and human decisions exist.
 
 ## Platform Mock Acceptance
 
