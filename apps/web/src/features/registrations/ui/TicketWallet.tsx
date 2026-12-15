@@ -3,6 +3,11 @@ import { Link } from "react-router";
 import { Calendar, Clock, MapPin, Ticket } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
+  formatDateBadge,
+  formatDateRange,
+  formatShortDate,
+} from "@/shared/lib/format";
+import {
   emptyStateFor,
   hasEnded,
   mergeRegistrations,
@@ -33,69 +38,6 @@ export interface TicketWalletProps {
   service: WalletService;
   initialTab?: WalletTab;
   onSessionExpired?: () => void;
-}
-
-function formatDateRange(
-  startsAt: string,
-  endsAt: string,
-  timezone: string,
-  locale: string,
-): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    const start = new Date(startsAt);
-    const end = new Date(endsAt);
-    const dateFmt = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    const timeFmt = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    return `${dateFmt.format(start)} · ${timeFmt.format(start)} – ${timeFmt.format(end)} (${timezone})`;
-  } catch {
-    return `${startsAt} – ${endsAt} (${timezone})`;
-  }
-}
-
-function formatDateBadge(
-  iso: string,
-  timezone: string,
-  locale: string,
-): { month: string; day: string } {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    const d = new Date(iso);
-    const month = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      month: "short",
-    }).format(d);
-    const day = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      day: "2-digit",
-    }).format(d);
-    return { month, day };
-  } catch {
-    return { month: "", day: "" };
-  }
-}
-
-function formatShortDate(iso: string, locale: string): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    return new Intl.DateTimeFormat(tag, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
 }
 
 export function TicketWallet({

@@ -2,21 +2,18 @@ import {
   PaymentDetail,
   PaymentHistory,
   clearPaymentViewCache,
-  createPaymentService,
 } from "@/features/payments";
-import { WorkshopDiscovery, createWorkshopService } from "@/features/workshops";
+import { WorkshopDiscovery } from "@/features/workshops";
 import {
   FreeRegistrationAction,
   PaidRegistrationAction,
   TicketDetail,
   TicketWallet,
   clearWalletViewCache,
-  createWalletService,
 } from "@/features/registrations";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { LockKeyhole } from "lucide-react";
 import {
   AccessForm,
   AccountRecoveryForm,
@@ -30,6 +27,12 @@ import {
 } from "@/features/identity";
 import { useLocale } from "@/shared/ui/useLocale";
 import { Shell } from "../layouts/Shell";
+import { StatusPage } from "./StatusPage";
+import {
+  paymentService,
+  walletService,
+  workshopService,
+} from "../review/scenarioWiring";
 import artwork from "@/assets/poster-design.svg";
 import {
   backLink,
@@ -38,68 +41,7 @@ import {
   dialog as dialogClass,
   dialogActions,
   notice as noticeClass,
-  statusPanel,
 } from "@/shared/ui/styles";
-const workshopService = createWorkshopService();
-const walletService = createWalletService();
-const paymentService = createPaymentService();
-if (import.meta.env.DEV) {
-  const scenario = sessionStorage.getItem("unihub.workshops.scenario");
-  if (scenario) workshopService.scenario(scenario);
-  window.addEventListener("unihub:workshop-scenario", (event) => {
-    workshopService.scenario((event as CustomEvent<string>).detail);
-    window.dispatchEvent(new Event("unihub:workshop-scenario-updated"));
-  });
-  const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
-  if (walletScenario) walletService.scenario(walletScenario);
-  const paidScenario = sessionStorage.getItem("unihub.paid.scenario");
-  if (paidScenario) walletService.scenario(paidScenario);
-  window.addEventListener("unihub:wallet-scenario", (event) => {
-    walletService.scenario((event as CustomEvent<string>).detail);
-    window.dispatchEvent(new Event("unihub:wallet-scenario-updated"));
-  });
-  window.addEventListener("unihub:paid-scenario", (event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    sessionStorage.setItem("unihub.paid.scenario", detail);
-    walletService.scenario(detail);
-    window.dispatchEvent(new Event("unihub:paid-scenario-updated"));
-  });
-  const paymentScenario = sessionStorage.getItem("unihub.payment.scenario");
-  if (paymentScenario) paymentService.scenario?.(paymentScenario);
-  window.addEventListener("unihub:payment-scenario", (event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    sessionStorage.setItem("unihub.payment.scenario", detail);
-    paymentService.scenario?.(detail);
-    window.dispatchEvent(new Event("unihub:payment-scenario-updated"));
-  });
-}
-function Status({
-  title,
-  text,
-  children,
-}: {
-  title: string;
-  text: string;
-  children?: React.ReactNode;
-}) {
-  const { t } = useLocale();
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    heading.current?.focus();
-  }, [title]);
-  return (
-    <section className={statusPanel}>
-      <div className="status-symbol grid size-16 place-items-center rounded-[18px] bg-tint text-brand [&_svg]:size-7 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.6]">
-        <LockKeyhole />
-      </div>
-      <h1 id="page-title" ref={heading} tabIndex={-1} className="mt-5 mb-3.5">
-        {t(title)}
-      </h1>
-      <p className="text-muted">{t(text)}</p>
-      <div className="mt-7 flex flex-wrap gap-3">{children}</div>
-    </section>
-  );
-}
 function Content() {
   const navigate = useNavigate();
   const { state, controller } = useAccess();
@@ -135,7 +77,7 @@ function Content() {
   }, [path, t]);
   if (["restoring", "renewing", "logging-out"].includes(state.kind))
     return (
-      <Status
+      <StatusPage
         title={
           state.kind === "logging-out"
             ? "signingOut"
@@ -158,7 +100,7 @@ function Content() {
         >
           <span />
         </div>
-      </Status>
+      </StatusPage>
     );
   if (
     state.kind === "restore-unavailable" ||
@@ -166,7 +108,7 @@ function Content() {
   )
     return (
       <>
-        <Status
+        <StatusPage
           title={
             state.kind === "restore-unavailable"
               ? "restoreError"
@@ -197,7 +139,7 @@ function Content() {
           >
             {t("removeLocal")}
           </button>
-        </Status>
+        </StatusPage>
         <dialog
           className={dialogClass}
           ref={dialog}
@@ -245,11 +187,11 @@ function Content() {
   ) {
     const missing = identity.role !== "STUDENT" && !identity.organization;
     return (
-      <Status title="denied" text={missing ? "missingOrg" : "deniedText"}>
+      <StatusPage title="denied" text={missing ? "missingOrg" : "deniedText"}>
         <Link className={btn} to={missing ? "/" : landing(identity.role)}>
           {t(missing ? "backHome" : "goToWorkshops")}
         </Link>
-      </Status>
+      </StatusPage>
     );
   }
   if (path === "/login" || path === "/change-temporary-password") {
@@ -467,11 +409,11 @@ function Content() {
     );
   }
   return (
-    <Status title="notFound" text="notFoundText">
+    <StatusPage title="notFound" text="notFoundText">
       <Link className={btn} to="/">
         {t("backHome")}
       </Link>
-    </Status>
+    </StatusPage>
   );
 }
 export function AppRoutes() {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { Eye, EyeOff } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
+import { Avatar } from "@/shared/ui/Avatar";
 import { useAccess } from "../services/useAccess";
 import {
   SettingsServiceError,
@@ -14,12 +14,11 @@ import {
 import {
   btnDanger,
   btnOutline,
-  field,
-  fieldError,
-  fieldInput,
-  fieldLabel,
   dialog as dialogClass,
 } from "@/shared/ui/styles";
+import { ProfileSettingsTab } from "./settings/ProfileSettingsTab";
+import { SecuritySettingsTab } from "./settings/SecuritySettingsTab";
+import { SessionsSettingsTab } from "./settings/SessionsSettingsTab";
 
 type TabId = "profile" | "security" | "sessions";
 
@@ -154,13 +153,6 @@ export function AccountSettingsPanel() {
       </div>
     );
   }
-
-  const initials = (profile.fullName || "U")
-    .split(" ")
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0].toUpperCase())
-    .join("");
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -354,16 +346,11 @@ export function AccountSettingsPanel() {
           aria-label={t("settingsNavLabel")}
         >
           <div className="sidebar-profile mb-3 flex items-center gap-3 border-b border-line pb-4">
-            <div
-              className="settings-avatar-circle flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-bold text-white [&_img]:size-full [&_img]:object-cover"
-              aria-hidden="true"
-            >
-              {profile.avatarUrl ? (
-                <img src={profile.avatarUrl} alt="" />
-              ) : (
-                initials
-              )}
-            </div>
+            <Avatar
+              name={profile.fullName}
+              avatarUrl={profile.avatarUrl}
+              className="settings-avatar-circle size-11 bg-brand font-bold text-white"
+            />
             <div className="sidebar-profile-info flex min-w-0 flex-col gap-[0.2rem] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap">
               <strong>{profile.fullName}</strong>
               <span className="settings-role-badge inline-block w-fit rounded-full bg-tint px-2 py-[0.1rem] text-xs font-bold text-brand">
@@ -414,342 +401,56 @@ export function AccountSettingsPanel() {
 
         <div className="account-content">
           {tab === "profile" && (
-            <section
-              className="settings-card rounded-xl border border-line bg-surface p-6"
-              aria-labelledby="settings-profile-heading"
-            >
-              <div className="settings-panel-head mb-5 border-b border-line pb-4 [&_h1]:mb-1 [&_h1]:text-[1.4rem] [&_p]:text-[0.9375rem] [&_p]:text-muted">
-                <h1 id="settings-profile-heading">{t("settingsTabProfile")}</h1>
-                <p>{t("settingsProfileSubtitle")}</p>
-              </div>
-
-              <div className="settings-avatar-row mb-5 flex flex-wrap items-center gap-4">
-                <div
-                  className="settings-avatar-circle lg flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-bold text-white [&_img]:size-full [&_img]:object-cover"
-                  aria-hidden="true"
-                >
-                  {profile.avatarUrl ? (
-                    <img src={profile.avatarUrl} alt="" />
-                  ) : (
-                    initials
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="settings-avatar-input" className={btnOutline}>
-                    {t("settingsChooseAvatar")}
-                  </label>
-                  <input
-                    id="settings-avatar-input"
-                    type="file"
-                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                    className="sr-only"
-                    onChange={handleAvatarChange}
-                  />
-                  <p className="settings-hint mt-1 text-[0.8125rem] text-muted">
-                    {t("settingsAvatarHint")}
-                  </p>
-                  {profileErrors.avatar && (
-                    <p className={fieldError} role="alert">
-                      {profileErrors.avatar}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <form onSubmit={handleProfileSubmit} noValidate>
-                <div className="settings-form-row grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
-                  <div className={field}>
-                    <label className={fieldLabel} htmlFor="settings-email">
-                      {t("email")}
-                    </label>
-                    <input
-                      className={`${fieldInput} cursor-not-allowed`}
-                      id="settings-email"
-                      type="email"
-                      value={profile.email}
-                      readOnly
-                      disabled
-                    />
-                  </div>
-                  <div className={field}>
-                    <label className={fieldLabel} htmlFor="settings-role">
-                      {t("settingsRoleLabel")}
-                    </label>
-                    <input
-                      className={`${fieldInput} cursor-not-allowed`}
-                      id="settings-role"
-                      type="text"
-                      value={profile.role}
-                      readOnly
-                      disabled
-                    />
-                  </div>
-                </div>
-
-                <div className="settings-form-row grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
-                  <div className={field}>
-                    <label className={fieldLabel} htmlFor="settings-fullname">
-                      {t("settingsFullNameLabel")}
-                    </label>
-                    <input
-                      className={fieldInput}
-                      id="settings-fullname"
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                    />
-                    {profileErrors.fullName && (
-                      <p className={fieldError} role="alert">
-                        {profileErrors.fullName}
-                      </p>
-                    )}
-                  </div>
-                  <div className={field}>
-                    <label className={fieldLabel} htmlFor="settings-phone">
-                      {t("settingsPhoneLabel")}
-                    </label>
-                    <input
-                      className={fieldInput}
-                      id="settings-phone"
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      placeholder="+84901234567"
-                    />
-                    {profileErrors.phoneNumber && (
-                      <p className={fieldError} role="alert">
-                        {profileErrors.phoneNumber}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="primary-button settings-submit-btn mt-5 w-full rounded-lg border border-brand bg-brand px-4 py-[0.7rem] font-semibold text-white hover:bg-brand-hover"
-                  disabled={busy}
-                >
-                  {t("settingsSaveProfile")}
-                </button>
-              </form>
-            </section>
+            <ProfileSettingsTab
+              profile={profile}
+              fullName={fullName}
+              phoneNumber={phoneNumber}
+              onFullNameChange={setFullName}
+              onPhoneNumberChange={setPhoneNumber}
+              fullNameError={profileErrors.fullName}
+              phoneNumberError={profileErrors.phoneNumber}
+              avatarError={profileErrors.avatar}
+              busy={busy}
+              onSubmit={handleProfileSubmit}
+              onAvatarChange={handleAvatarChange}
+            />
           )}
-
           {tab === "security" && (
-            <section
-              className="settings-card rounded-xl border border-line bg-surface p-6"
-              aria-labelledby="settings-security-heading"
-            >
-              <div className="settings-panel-head mb-5 border-b border-line pb-4 [&_h1]:mb-1 [&_h1]:text-[1.4rem] [&_p]:text-[0.9375rem] [&_p]:text-muted">
-                <h1 id="settings-security-heading">
-                  {t("settingsTabSecurity")}
-                </h1>
-                <p>{t("settingsSecuritySubtitle")}</p>
-              </div>
-
-              <form onSubmit={handlePasswordSubmit} noValidate>
-                <div className={field}>
-                  <label className={fieldLabel} htmlFor="settings-current-pw">
-                    {t("settingsCurrentPwLabel")}
-                  </label>
-                  <div className="settings-password-wrap relative flex items-center [&_input]:pr-11">
-                    <input
-                      className={fieldInput}
-                      id="settings-current-pw"
-                      type={showPw.current ? "text" : "password"}
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      autoComplete="current-password"
-                    />
-                    <button
-                      type="button"
-                      className="settings-eye-btn absolute right-2 inline-flex items-center justify-center border-0 bg-transparent p-[0.35rem] text-muted hover:text-ink"
-                      aria-label={showPw.current ? t("hide") : t("show")}
-                      onClick={() =>
-                        setShowPw((p) => ({ ...p, current: !p.current }))
-                      }
-                    >
-                      {showPw.current ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  {pwErrors.currentPassword && (
-                    <p className={fieldError} role="alert">
-                      {pwErrors.currentPassword}
-                    </p>
-                  )}
-                </div>
-
-                <div className={field}>
-                  <label className={fieldLabel} htmlFor="settings-new-pw">
-                    {t("settingsNewPwLabel")}
-                  </label>
-                  <div className="settings-password-wrap relative flex items-center [&_input]:pr-11">
-                    <input
-                      className={fieldInput}
-                      id="settings-new-pw"
-                      type={showPw.next ? "text" : "password"}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      autoComplete="new-password"
-                    />
-                    <button
-                      type="button"
-                      className="settings-eye-btn absolute right-2 inline-flex items-center justify-center border-0 bg-transparent p-[0.35rem] text-muted hover:text-ink"
-                      aria-label={showPw.next ? t("hide") : t("show")}
-                      onClick={() =>
-                        setShowPw((p) => ({ ...p, next: !p.next }))
-                      }
-                    >
-                      {showPw.next ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  <p className="settings-hint mt-1 text-[0.8125rem] text-muted">
-                    {t("settingsPwHint")}
-                  </p>
-                  {pwErrors.newPassword && (
-                    <p className={fieldError} role="alert">
-                      {pwErrors.newPassword}
-                    </p>
-                  )}
-                </div>
-
-                <div className={field}>
-                  <label className={fieldLabel} htmlFor="settings-confirm-pw">
-                    {t("settingsConfirmPwLabel")}
-                  </label>
-                  <div className="settings-password-wrap relative flex items-center [&_input]:pr-11">
-                    <input
-                      className={fieldInput}
-                      id="settings-confirm-pw"
-                      type={showPw.confirm ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      autoComplete="new-password"
-                    />
-                    <button
-                      type="button"
-                      className="settings-eye-btn absolute right-2 inline-flex items-center justify-center border-0 bg-transparent p-[0.35rem] text-muted hover:text-ink"
-                      aria-label={showPw.confirm ? t("hide") : t("show")}
-                      onClick={() =>
-                        setShowPw((p) => ({ ...p, confirm: !p.confirm }))
-                      }
-                    >
-                      {showPw.confirm ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  {pwErrors.confirmPassword && (
-                    <p className={fieldError} role="alert">
-                      {pwErrors.confirmPassword}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="primary-button settings-submit-btn mt-5 w-full rounded-lg border border-brand bg-brand px-4 py-[0.7rem] font-semibold text-white hover:bg-brand-hover"
-                  disabled={busy}
-                >
-                  {t("settingsUpdatePassword")}
-                </button>
-              </form>
-            </section>
+            <SecuritySettingsTab
+              currentPassword={currentPassword}
+              newPassword={newPassword}
+              confirmPassword={confirmPassword}
+              onCurrentPasswordChange={setCurrentPassword}
+              onNewPasswordChange={setNewPassword}
+              onConfirmPasswordChange={setConfirmPassword}
+              showPassword={showPw}
+              onTogglePasswordVisibility={(fieldName) =>
+                setShowPw((previous) => ({
+                  ...previous,
+                  [fieldName]: !previous[fieldName],
+                }))
+              }
+              currentPasswordError={pwErrors.currentPassword}
+              newPasswordError={pwErrors.newPassword}
+              confirmPasswordError={pwErrors.confirmPassword}
+              busy={busy}
+              onSubmit={handlePasswordSubmit}
+            />
           )}
-
           {tab === "sessions" && (
-            <section
-              className="settings-card rounded-xl border border-line bg-surface p-6"
-              aria-labelledby="settings-sessions-heading"
-            >
-              <div className="settings-sessions-head mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4 [&_h1]:mb-1 [&_h1]:text-[1.4rem] [&_p]:text-[0.9375rem] [&_p]:text-muted">
-                <div>
-                  <h1 id="settings-sessions-heading">
-                    {t("settingsTabSessions")}
-                  </h1>
-                  <p>{t("settingsSessionsSubtitle")}</p>
-                </div>
-                <button
-                  type="button"
-                  className={btnDanger}
-                  disabled={
-                    busy ||
-                    sessions.filter((s) => !s.isCurrentSession).length === 0
-                  }
-                  onClick={() => openRevokeDialog({ type: "all" })}
-                >
-                  {t("settingsRevokeAll")}
-                </button>
-              </div>
-
-              <ul className="settings-session-list m-0 flex list-none flex-col gap-3 p-0">
-                {sessions.map((s) => (
-                  <li
-                    key={s.id}
-                    className="settings-session-item flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-[0.875rem]"
-                  >
-                    <div>
-                      <div>
-                        <strong>{s.deviceInfo}</strong>
-                        {s.isCurrentSession && (
-                          <span className="settings-current-badge ml-2 inline-block w-fit rounded-full bg-tint px-2 py-[0.1rem] text-xs font-bold text-brand">
-                            {t("settingsCurrentSession")}
-                          </span>
-                        )}
-                      </div>
-                      <div className="settings-session-meta text-sm text-muted">
-                        IP: {s.ipAddress} ·{" "}
-                        {new Date(s.createdAt).toLocaleString()}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className={btnDanger}
-                      disabled={busy}
-                      onClick={() =>
-                        openRevokeDialog({ type: "single", session: s })
-                      }
-                    >
-                      {t("settingsRevoke")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              {sessions.length <= 1 && (
-                <p className="settings-hint mt-1 text-[0.8125rem] text-muted">
-                  {t("settingsOnlyCurrentSession")}
-                </p>
-              )}
-
-              {hasMoreSessions && (
-                <div className="settings-load-more-wrap mt-5 flex justify-center">
-                  <button
-                    type="button"
-                    className={btnOutline}
-                    disabled={busy}
-                    onClick={() => void loadMoreSessions()}
-                  >
-                    {t("settingsLoadMore")}
-                  </button>
-                </div>
-              )}
-            </section>
+            <SessionsSettingsTab
+              sessions={sessions}
+              hasMore={hasMoreSessions}
+              busy={busy}
+              onLoadMore={() => void loadMoreSessions()}
+              onRevokeSingle={(session) =>
+                openRevokeDialog({ type: "single", session })
+              }
+              onRevokeAll={() => openRevokeDialog({ type: "all" })}
+            />
           )}
         </div>
       </div>
-
       <dialog
         className={dialogClass}
         ref={confirmDialog}

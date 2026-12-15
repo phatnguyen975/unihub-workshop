@@ -6,7 +6,7 @@ import {
 import type { AccountSettingsService } from "../../services/settingsService";
 import type { TransportResult } from "../../../../shared/transport/http";
 import type { AuthorizedApi } from "./api";
-import { isRecord, readString } from "./wire";
+import { isRecord, readString } from "../../../../shared/lib/typeGuards";
 
 const profilePath = "/api/v1/users/me";
 const avatarPath = "/api/v1/users/me/avatar";

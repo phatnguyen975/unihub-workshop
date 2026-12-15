@@ -31,7 +31,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4180 --strictPort",
+      "node ./node_modules/vite/bin/vite.js --mode test --host 127.0.0.1 --port 4180 --strictPort",
     url: "http://127.0.0.1:4180",
     reuseExistingServer: false,
     gracefulShutdown: { signal: "SIGINT", timeout: 1_000 },

@@ -16,12 +16,13 @@ import { CloseButton } from "@/shared/ui/CloseButton";
 import logo from "@/assets/unihub-logo.svg";
 import darkLogo from "@/assets/unihub-logo-dark.svg";
 import { btn, dialog as dialogClass } from "@/shared/ui/styles";
+import { Avatar } from "@/shared/ui/Avatar";
 import { organizationDisplayName } from "./organizationDisplayName";
 
 const iconButton =
   "icon-button grid size-8 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-[13px] font-[650] [&_svg]:size-[19px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.7] min-[651px]:size-11";
 const popupItem =
-  "block min-h-11 w-full whitespace-nowrap rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-ink hover:bg-tint hover:no-underline";
+  "block min-h-11 w-full whitespace-nowrap rounded-md border-0 px-3 py-2.5 text-left text-ink hover:bg-tint hover:no-underline";
 const accountItem =
   "flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm font-normal text-ink hover:bg-tint hover:no-underline [&_svg]:shrink-0";
 
@@ -228,21 +229,17 @@ export function Shell({ children }: PropsWithChildren) {
                 }}
               >
                 <button
-                  className="avatar size-8 min-[651px]:size-11 overflow-hidden rounded-full border-0 bg-tint text-[13px] font-bold text-brand [&_img]:size-full [&_img]:object-cover"
+                  className="avatar size-8 min-[651px]:size-11 overflow-hidden rounded-full border-0 bg-tint text-[13px] font-bold text-brand"
                   aria-label={t("account")}
                   aria-expanded={account}
                   aria-controls="account-options"
                   onClick={() => setAccount(!account)}
                 >
-                  {identity.avatarUrl ? (
-                    <img src={identity.avatarUrl} alt="" />
-                  ) : (
-                    identity.name
-                      .split(" ")
-                      .map((part) => part[0])
-                      .slice(0, 2)
-                      .join("")
-                  )}
+                  <Avatar
+                    name={identity.name}
+                    avatarUrl={identity.avatarUrl}
+                    className="size-full"
+                  />
                 </button>
                 {account && (
                   <div

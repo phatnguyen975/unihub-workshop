@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useLocale } from "@/shared/ui/useLocale";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import {
   createIdempotencyKey,
   type PaidReservation,
@@ -156,26 +157,14 @@ export function PaidRegistrationDialog({
     }
   }, [stage, open, busy]);
 
-  const amount = reservation
-    ? new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: reservation.currency,
-      }).format(reservation.priceAtRegistration)
-    : new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: workshop.currency,
-      }).format(workshop.price);
+  const amount = formatCurrency(
+    reservation ? reservation.priceAtRegistration : workshop.price,
+    reservation ? reservation.currency : workshop.currency,
+    locale,
+  );
 
-  const start = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: workshop.timezone,
-  }).format(new Date(workshop.startsAt));
-  const end = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: workshop.timezone,
-  }).format(new Date(workshop.endsAt));
+  const start = formatDateTime(workshop.startsAt, locale, workshop.timezone);
+  const end = formatDateTime(workshop.endsAt, locale, workshop.timezone);
 
   const seatsCopy = t("paidSeatsValue").replace("{count}", String(seats));
 

@@ -11,6 +11,8 @@ import {
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
+import { initialsOf } from "@/shared/lib/initials";
 import { useQuery } from "@tanstack/react-query";
 import {
   normalizeSearch,
@@ -47,16 +49,9 @@ function WorkshopPoster({ item }: { item: Workshop }) {
 }
 
 function facts(item: Workshop, locale: "en" | "vi") {
-  const time = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: item.timezone,
-  }).format(new Date(item.startsAt));
+  const time = formatDateTime(item.startsAt, locale, item.timezone);
   const price = item.price
-    ? new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: "VND",
-      }).format(item.price)
+    ? formatCurrency(item.price, "VND", locale)
     : locale === "vi"
       ? "Miễn phí"
       : "Free";
@@ -222,13 +217,7 @@ export function WorkshopDiscovery({
                 <ul className="mb-4 grid gap-2 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li_span]:grid [&_li_span]:size-9 [&_li_span]:place-items-center [&_li_span]:rounded-full [&_li_span]:bg-(--tint) [&_li_span]:font-bold">
                   {item.speakers.map(({ name }) => (
                     <li key={name}>
-                      <span aria-hidden="true">
-                        {name
-                          .split(" ")
-                          .slice(0, 2)
-                          .map((part) => part[0])
-                          .join("")}
-                      </span>
+                      <span aria-hidden="true">{initialsOf(name)}</span>
                       {name}
                     </li>
                   ))}

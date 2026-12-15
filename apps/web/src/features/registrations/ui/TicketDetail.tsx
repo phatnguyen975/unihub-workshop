@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, Calendar, Clock, MapPin } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
+import { formatDateRange, formatShortDate } from "@/shared/lib/format";
 import {
   evaluateCancellationEligibility,
   type CancelRegistrationRefund,
@@ -36,47 +37,6 @@ type DetailState =
   | { kind: "unavailable" }
   | { kind: "error" }
   | { kind: "offline" };
-
-function formatDateRange(
-  startsAt: string,
-  endsAt: string,
-  timezone: string,
-  locale: string,
-): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    const start = new Date(startsAt);
-    const end = new Date(endsAt);
-    const dateFmt = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    const timeFmt = new Intl.DateTimeFormat(tag, {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    return `${dateFmt.format(start)} · ${timeFmt.format(start)} – ${timeFmt.format(end)} (${timezone})`;
-  } catch {
-    return `${startsAt} – ${endsAt} (${timezone})`;
-  }
-}
-
-function formatShortDate(iso: string, locale: string): string {
-  const tag = locale === "vi" ? "vi-VN" : "en-US";
-  try {
-    return new Intl.DateTimeFormat(tag, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
 
 export function TicketDetail({
   studentId,

@@ -4,7 +4,7 @@ import {
   type TransportResponse,
   type TransportResult,
 } from "../../../../shared/transport/http";
-import { readString } from "./wire";
+import { readString } from "../../../../shared/lib/typeGuards";
 import type { RegisterStudentResponse } from "./onboarding.dto";
 
 export type Outcome<T> =

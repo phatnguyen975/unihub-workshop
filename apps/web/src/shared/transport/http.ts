@@ -1,3 +1,5 @@
+import { isRecord } from "../lib/typeGuards";
+
 export interface SuccessEnvelope {
   message?: string;
   data?: Record<string, unknown>;
@@ -235,8 +237,4 @@ function createCorrelationId(): string {
   if (source && typeof source.randomUUID === "function")
     return source.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

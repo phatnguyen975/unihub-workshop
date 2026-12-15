@@ -63,6 +63,19 @@ flowchart TD
 
 Follow [Client Source Boundaries](../source-boundaries.md) for feature ownership, dependency direction, mock/API seams, state/live updates and testing. Capability plans map approved work to cohesive modules; a spec ID does not require a matching source folder. Platform-specific composition and lifecycle rules below complement those shared boundaries.
 
+## Shared Foundations and Placement Conventions
+
+These are the stable foundations new web work builds on; extend them instead of creating feature-local copies.
+
+- `shared/lib/` holds small pure helpers with no React or feature imports: `format.ts` (locale tags, currency and date formatting for every feature), `initials.ts` (avatar initials) and `typeGuards.ts` (`isRecord`, `readString` for wire/session parsing). Feature code imports these; do not reimplement them per feature.
+- `shared/ui/` holds reusable controls and compositions: `Avatar` (image or initials fallback), `Field`, `AuthLayout`, `CloseButton`, locale provider/copy (`en.json`/`vi.json`), toast notifications and `styles.ts` (shared Tailwind class compositions such as `btn`, `btnDanger`, `fieldInput`, `statusTone`). New shared appearance goes into `styles.ts` compositions or a new `shared/ui/` component, never into a CSS file.
+- `shared/transport/` owns the generic HTTP transport; feature HTTP adapters under `features/<feature>/data/http/` own wire DTOs/mapping only and must not import `app/` or other features.
+- Feature screen components live in `features/<feature>/ui/` (forms, panels, dialogs); multi-section screens split into a `ui/<area>/` subfolder of tab/section components orchestrated by the feature panel (e.g. `features/identity/ui/settings/`). `app/routes/` composes feature public surfaces (`features/<feature>/index.ts`) and owns guards/fallbacks (`StatusPage`); do not add routing or cross-feature wiring inside features.
+- `app/review/` is DEV-only review tooling: `ReviewTools` controls and `scenarioWiring.ts` (singleton mock services plus scenario listeners). Nothing there may affect production behavior beyond selecting mock scenarios in `DEV`.
+- `app/layouts/` owns the shell and role navigation; small shell-only display helpers (e.g. organization display name) live beside the shell component.
+- Unit/component tests are colocated with the code they cover (`*.test.ts(x)` next to the source file); browser journeys live in `tests/journeys/` and run against the Vite `test` mode server configured in `playwright.config.ts`.
+- Styling is Tailwind utilities in `className` compositions. The only stylesheet, `src/app/styles/global.css`, contains configuration and base rules only: Tailwind import, theme tokens, semantic CSS variables for light/dark, element resets, focus visibility, reduced-motion handling and shared keyframes. Semantic marker classes (e.g. `btn`, `field`, `sidebar`) may remain as test/accessibility hooks but must not carry CSS rules. Inline `style` is reserved for library-required dynamic values (e.g. react-hot-toast visibility/opacity), not static presentation.
+
 ## UniHub Web Verification Focus
 
 Exercise discovery/filtering and pagination, login/expiry, free/paid registration, duplicate submissions, payment pending/failure/reconciliation, ticket/cancellation and authorized organizer/staff journeys when in approved scope. Treat displayed seat counts as advisory; provider responses determine reservations. Event-driven counts must reconcile with canonical queries. Test tenant/account transitions and keyboard/responsive flows, not only individual happy-path pages.

@@ -1,4 +1,5 @@
 import type { Identity } from "../../model/access";
+import { isRecord } from "../../../../shared/lib/typeGuards";
 
 export interface StoredSession {
   accessToken: string;
@@ -117,8 +118,4 @@ function isStoredSession(value: unknown): value is StoredSession {
     typeof value.user.id === "string" &&
     typeof value.user.email === "string"
   );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

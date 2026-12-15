@@ -2,14 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
-  formatPaymentDateTime,
-  formatPaymentMoney,
   mergePayments,
   parsePaymentFilterStatus,
   paymentStatusCopyKey,
   type PaymentFilterStatus,
   type PaymentRecord,
 } from "../model/payment";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import { paymentViewCache } from "../model/paymentCache";
 import type { PaymentService } from "../services/contract";
 import {
@@ -310,17 +309,17 @@ export function PaymentHistory({
                       </span>
                       <span>
                         {t("paymentStatusOccurredLabel")}:{" "}
-                        {formatPaymentDateTime(item.statusOccurredAt, locale)}
+                        {formatDateTime(item.statusOccurredAt, locale)}
                       </span>
                       <span>
                         {t("paymentCreatedLabel")}:{" "}
-                        {formatPaymentDateTime(item.createdAt, locale)}
+                        {formatDateTime(item.createdAt, locale)}
                       </span>
                     </div>
                   </div>
                   <div className="wallet-card-side flex flex-col items-start gap-[0.35rem] min-[640px]:items-end min-[640px]:text-right">
                     <span className="payment-amount text-[1.08rem] font-[750] tabular-nums">
-                      {formatPaymentMoney(item.amount, item.currency, locale)}
+                      {formatCurrency(item.amount, item.currency, locale)}
                     </span>
                     <span className={paymentStatusTone(item.status)}>
                       {t(paymentStatusCopyKey(item.status))}

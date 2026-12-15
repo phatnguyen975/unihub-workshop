@@ -3,14 +3,13 @@ import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
-  formatPaymentDateTime,
-  formatPaymentMoney,
   isPaymentId,
   paymentStatusCopyKey,
   paymentStatusExplanationKey,
   type LinkedRegistrationStatus,
   type PaymentRecord,
 } from "../model/payment";
+import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import type { PaymentService } from "../services/contract";
 import { paymentViewCache } from "../model/paymentCache";
 import {
@@ -194,7 +193,7 @@ export function PaymentDetail({
                   {state.payment.workshopTitle}
                 </h2>
                 <p className="wallet-subtitle mt-1.5 mb-0 text-[0.95rem] text-muted">
-                  {formatPaymentMoney(
+                  {formatCurrency(
                     state.payment.amount,
                     state.payment.currency,
                     locale,
@@ -240,10 +239,7 @@ export function PaymentDetail({
                   {t("paymentStatusOccurredLabel")}
                 </dt>
                 <dd className="m-0 wrap-anywhere font-[650]">
-                  {formatPaymentDateTime(
-                    state.payment.statusOccurredAt,
-                    locale,
-                  )}
+                  {formatDateTime(state.payment.statusOccurredAt, locale)}
                 </dd>
               </div>
               <div className="payment-detail-item flex flex-col gap-[0.2rem]">
@@ -251,7 +247,7 @@ export function PaymentDetail({
                   {t("paymentCreatedLabel")}
                 </dt>
                 <dd className="m-0 wrap-anywhere font-[650]">
-                  {formatPaymentDateTime(state.payment.createdAt, locale)}
+                  {formatDateTime(state.payment.createdAt, locale)}
                 </dd>
               </div>
               <div className="payment-detail-item flex flex-col gap-[0.2rem]">
@@ -259,7 +255,7 @@ export function PaymentDetail({
                   {t("paymentUpdatedLabel")}
                 </dt>
                 <dd className="m-0 wrap-anywhere font-[650]">
-                  {formatPaymentDateTime(state.payment.updatedAt, locale)}
+                  {formatDateTime(state.payment.updatedAt, locale)}
                 </dd>
               </div>
             </dl>

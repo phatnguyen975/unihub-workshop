@@ -1,4 +1,5 @@
 import type { Identity, Role } from "../../model/access";
+import { isRecord, readString } from "../../../../shared/lib/typeGuards";
 
 export interface AuthPayload {
   accessToken: string;
@@ -47,12 +48,4 @@ export function problemType(
   problem: { type?: string } | null | undefined,
 ): string {
   return problem?.type ?? "";
-}
-
-export function readString(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
