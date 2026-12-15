@@ -81,6 +81,10 @@ Visitors and signed-in students browse the same public catalog. Public access re
 
 The model defines UI needs. The approved detail response currently has no dedicated brochure field. Keep the synthetic asset in MOCK and record that gap for a future integration specification. Date conversion also needs explicit mapping at integration because the public contract accepts UTC bounds and MOCK filters calendar dates in each event timezone. Neither gap delays the MOCK design.
 
+### Integration Compatibility
+
+The [catalog contract](../../../../contracts/http/features/workshop-catalog-browsing.md) is the behavioral reference (`GET /api/v1/workshops`, `GET /api/v1/workshops/{identifier}`). At integration the adapter resolves the recorded gaps at the boundary: calendar ranges convert to `Asia/Ho_Chi_Minh` UTC day bounds, featured derives from the first three unfiltered published workshops, integrated detail has no brochure (contract gap), and single-string `title`/`description` populate both client locales. The scoped [integration plan](integration-plan.md) records the mappings, and the [integration verification](verification.md#integration--workshop-discovery-http) records checks and pending items.
+
 ## Platform, Security and Offline Concerns
 
 - Use mobile-first base CSS or unprefixed Tailwind. Enhance at wider breakpoints. Review 320, 390, 768 and 1440 px, and exercise the shell at 650/651 px when checking new routes. Include long authored content, EN/VI and both themes.

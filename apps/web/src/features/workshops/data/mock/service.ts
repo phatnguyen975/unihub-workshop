@@ -45,4 +45,4 @@ export function createWorkshopService() {
   };
 }
 
-export type WorkshopService = ReturnType<typeof createWorkshopService>;
+export type MockWorkshopService = ReturnType<typeof createWorkshopService>;

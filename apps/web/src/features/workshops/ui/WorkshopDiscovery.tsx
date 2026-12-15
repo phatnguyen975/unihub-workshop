@@ -23,7 +23,7 @@ import {
 import artwork from "@/assets/poster-design.svg";
 import aiPoster from "@/assets/poster-ai.svg";
 import careerPoster from "@/assets/poster-career.svg";
-import type { WorkshopService } from "../data/mock/service";
+import type { WorkshopService } from "../services/contract";
 import { btn, btnWide, statusPanel } from "@/shared/ui/styles";
 
 const control =
@@ -32,11 +32,15 @@ const arrowControl = control + " grid size-11 place-items-center p-0";
 
 function WorkshopPoster({ item }: { item: Workshop }) {
   const src =
-    item.poster === "ai"
-      ? aiPoster
-      : item.poster === "career"
-        ? careerPoster
-        : artwork;
+    item.poster.startsWith("http://") ||
+    item.poster.startsWith("https://") ||
+    item.poster.startsWith("/")
+      ? item.poster
+      : item.poster === "ai"
+        ? aiPoster
+        : item.poster === "career"
+          ? careerPoster
+          : artwork;
   return (
     <img
       src={src}

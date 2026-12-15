@@ -1,24 +1,31 @@
 import { createPaymentService } from "@/features/payments";
 import { createWorkshopService } from "@/features/workshops";
+import { createHttpWorkshops } from "@/features/workshops/data/http/index";
 import { createWalletService } from "@/features/registrations";
+import { readRuntimeConfig } from "../config/runtime";
 
 /**
- * DEV-only review scenario wiring. The singleton mock services are created
- * here so routes and the review toolbar share one instance; scenario
- * listeners never ship behavior into the production bundle beyond this
- * import-time DEV guard.
+ * Singleton service wiring for routes. Workshop discovery uses the real
+ * HTTP catalog in runtime and the deterministic mock only in test mode;
+ * wallet/payment remain mock until their own integration. DEV scenario
+ * listeners apply to the mock instances only.
  */
-export const workshopService = createWorkshopService();
+const mockWorkshopService =
+  import.meta.env.MODE === "test" ? createWorkshopService() : null;
+export const workshopService =
+  mockWorkshopService ?? createHttpWorkshops(readRuntimeConfig().apiBaseUrl);
 export const walletService = createWalletService();
 export const paymentService = createPaymentService();
 
 if (import.meta.env.DEV) {
-  const scenario = sessionStorage.getItem("unihub.workshops.scenario");
-  if (scenario) workshopService.scenario(scenario);
-  window.addEventListener("unihub:workshop-scenario", (event) => {
-    workshopService.scenario((event as CustomEvent<string>).detail);
-    window.dispatchEvent(new Event("unihub:workshop-scenario-updated"));
-  });
+  if (mockWorkshopService) {
+    const scenario = sessionStorage.getItem("unihub.workshops.scenario");
+    if (scenario) mockWorkshopService.scenario(scenario);
+    window.addEventListener("unihub:workshop-scenario", (event) => {
+      mockWorkshopService.scenario((event as CustomEvent<string>).detail);
+      window.dispatchEvent(new Event("unihub:workshop-scenario-updated"));
+    });
+  }
   const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
   if (walletScenario) walletService.scenario(walletScenario);
   const paidScenario = sessionStorage.getItem("unihub.paid.scenario");
