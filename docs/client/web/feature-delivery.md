@@ -24,30 +24,30 @@ The platform experience map and UI baseline live in `docs/client/web/experience-
 
 Dependency and size definitions are owned by [Client Capability Planning](../feature-planning.md). [Experience Map](experience-map.md) owns the journey/screen/state inventory. Order is recommended; only named prerequisites are hard edges. All capabilities also require the common scope/tooling/foundation/bundle gates.
 
-| Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State   | Readiness | Integration |
-| ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ------- | ---------------- | ----------- |
-| 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `DONE`  | `VERIFIED`       | `ACCEPTED` |
-| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
-| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
+| Order | Capability ID                   | Outcome                               | Size | Hard Prerequisites                                                                  | State   | Readiness        | Integration            |
+| ----- | ------------------------------- | ------------------------------------- | ---- | ----------------------------------------------------------------------------------- | ------- | ---------------- | ---------------------- |
+| 01    | `web-access`                    | Access and Role Navigation            | M    | None                                                                                | `DONE`  | `VERIFIED`       | `ACCEPTED`             |
+| 02    | `web-workshop-discovery`        | Workshop Discovery and Details        | M    | None                                                                                | `DONE`  | `VERIFIED`       | `NOT_STARTED`          |
+| 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED` |
+| 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED` |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
-| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`     | `VERIFIED`       | `NOT_STARTED` |
-| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
-| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `NOT_STARTED`          |
+| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED`          |
+| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED`          |
+| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `NOT_STARTED`          |
+| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `NOT_STARTED`          |
+| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
+| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED`          |
 
 When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped. The `Integration` column reports the separate `INTEGRATION` lifecycle for each capability: `NOT_STARTED` until integration is scoped, `VERIFICATION_PENDING` while adapter or required checks remain incomplete, and `ACCEPTED` only within the scope recorded in that capability's entry.
 
@@ -87,7 +87,7 @@ Student registration, directory eligibility feedback, identity verification/OTP 
 
 **Product References:** `user-registration-and-identity-verification`.
 
-**INTEGRATION Status:** HTTP adapter and automated checks recorded; no `INTEGRATION` acceptance recorded. See [Integration Plan](../../../specs/client/web/web-student-onboarding/integration-plan.md) and [Verification](../../../specs/client/web/web-student-onboarding/verification.md#integration--iam-web-adapter-evidence) for scope, checks and pending items, including the scoped UI correction and code hygiene evidence retained there.
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-16, scoped to the manually verified registration, activation and resend behavior. See [Integration Plan](../../../specs/client/web/web-student-onboarding/integration-plan.md) and [Verification](../../../specs/client/web/web-student-onboarding/verification.md#human-integration-verification-and-acceptance-2026-12-16) for evidence and pending checks. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 ### Account Recovery
 
@@ -97,7 +97,7 @@ Forgot-password request, verification, reset and return to login with anti-enume
 
 **Product References:** `password-reset`.
 
-**INTEGRATION Status:** HTTP adapter and automated checks recorded; no `INTEGRATION` acceptance recorded. See [Integration Plan](../../../specs/client/web/web-account-recovery/integration-plan.md) and [Verification](../../../specs/client/web/web-account-recovery/verification.md) for scope, checks and pending items.
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-16, scoped to the manually verified password-reset behavior. See [Integration Plan](../../../specs/client/web/web-account-recovery/integration-plan.md) and [Verification](../../../specs/client/web/web-account-recovery/verification.md#human-integration-verification-and-acceptance-2026-12-16) for evidence and pending checks. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 ### Profile and Account Security
 

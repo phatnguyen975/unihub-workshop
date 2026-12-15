@@ -5,7 +5,7 @@
 > **Capability lifecycle:** `ACCEPTED`; bundle remains approved<br>
 > **Readiness and blockers:** `READY_FOR_BUILD`; technical checks complete<br>
 > **Human acceptance:** `ACCEPTED`; user confirmed all current tasks on 2026-12-01<br>
-> **Integration status:** HTTP adapter and regression checks complete; the scoped UI correction and code hygiene pass are recorded below. `web-access` login and temporary-password integration was accepted on 2026-12-15; `web-student-onboarding` target-environment verification, integrated browser checks, human visual/zoom/screen-reader confirmation and acceptance remain pending.
+> **Integration status:** HTTP adapter and regression checks complete; the scoped UI correction and code hygiene pass are recorded below. `INTEGRATION` acceptance revision 1 was recorded on 2026-12-16 from manual target-environment verification of registration, activation and resend; integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 ## Checks and Results
 
@@ -74,7 +74,7 @@ Human MOCK acceptance recorded 2026-12-01: the user approved the complete curren
 
 > **Mode / scope:** Web / `INTEGRATION` / `web-student-onboarding` (`SOI-T01` through `SOI-T04`) plus sibling IAM adapter checks on the shared branch<br>
 > **Contracts:** `user-registration-and-identity-verification`, `authentication-and-session-management`, `password-reset`, `user-profile-management`, `active-session-management`, all `APPROVED`<br>
-> **Status:** adapters and automated code checks pass; the scoped UI correction and code hygiene pass are recorded below. The `web-access` login and temporary-password slice was accepted on 2026-12-15; `web-student-onboarding` target-environment, integrated browser and human checks remain pending.
+> **Status:** adapters and automated code checks pass; the scoped UI correction and code hygiene pass are recorded below. Manual target-environment verification of the onboarding flows passed and `INTEGRATION` acceptance revision 1 is recorded on 2026-12-16; integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 The accepted MOCK records above are unchanged. This section adds separate integration evidence and does not replace MOCK acceptance.
 
@@ -91,9 +91,9 @@ The accepted MOCK records above are unchanged. This section adds separate integr
 | Full web code checks     | `npm run verify`                                                                                                      | apps/web, Node 26  | PASS, lint, typecheck, 282 tests, production build| Build reports the existing advisory for a 661.33 kB JS chunk; no build failure                                                                  |
 | Formatting               | `npm run format`                                                                                                      | apps/web           | PASS                                              | All matched files use Prettier style                                                                                                           |
 | Backend related tests    | `.\gradlew.bat test --tests "com.unihub.workshop.iam.*"`                                                              | apps/backend       | PASS                                              | IAM unit and architecture tests pass after the Phase B cleanup                                                                                 |
-| Target environment       | Backend/worker health, CORS, real OTP retrieval                                                                        | `http://localhost` | PARTIAL                                           | 2026-12-15 manual check passed for `web-access` login and temporary-password flows; `web-student-onboarding`, `web-account-recovery`, `web-account-settings` and session-lifecycle target checks remain `NOT RUN` |
-| Integrated browser journeys | Automated onboarding, access, recovery and settings scenarios                                                        | Chromium           | NOT RUN                                           | Deferred per the agreed unit-only policy; the `web-access` login and temporary-password flows were verified manually on 2026-12-15 |
-| Manual API/database checks | Register/refresh/logout, reset, profile, avatar, sessions                                                             | Target environment | NOT RUN                                           | Human check; no database access was performed in this session |
+| Target environment       | Backend/worker health, CORS, real OTP retrieval                                                                        | `http://localhost` | PASS (manual)                                   | 2026-12-16 human manual verification passed for `web-student-onboarding` registration, activation and resend flows (see acceptance below); `web-account-settings` and deployment checks remain separate |
+| Integrated browser journeys | Automated onboarding, access, recovery and settings scenarios                                                        | Chromium           | NOT RUN                                           | Deferred per the agreed unit-only policy; onboarding, access and recovery flows were verified manually on the target environment |
+| Manual API/database checks | Register/activate/resend against the target environment                                                                | Target environment | PASS (manual)                                   | Human manual check on 2026-12-16; no direct database access was performed in this session |
 | Visual/accessibility review | Responsive, themes, keyboard, 200% zoom, screen reader                                                               | Browser            | NOT RUN                                           | Human check; no product UI was redesigned                                                                                                     |
 
 Integration behavior notes:
@@ -144,7 +144,9 @@ Checks and results:
 | Full E2E environment  | `npm run test:e2e`                                                      | No target backend running                     | NOT RUN; environment blocked                   | 38 non-auth cases passed; 82 auth-dependent cases stopped at `/login`. Target-environment journeys remain `NOT RUN`    |
 
 Human confirmation of the corrected visuals, 200% zoom and screen-reader
-operation remains pending. It does not grant integrated acceptance.
+operation remained pending at that point; manual visual confirmation was
+completed with the 2026-12-16 acceptance below, while real 200% zoom and
+screen-reader certification remain pending.
 
 ### Code Hygiene Pass
 
@@ -180,6 +182,32 @@ all `web-access` login behavior are unchanged.
 
 ### Remaining Verification
 
-Full backend suite, target-environment registration/activation E2E and human
-re-confirmation for `web-student-onboarding` remain pending. The `web-access`
-integration acceptance recorded in its own verification is unaffected.
+Full backend suite, integrated browser automation, real-browser 200% zoom,
+screen-reader certification and production deployment remain pending. Manual
+target-environment verification and human re-confirmation for
+`web-student-onboarding` completed on 2026-12-16.
+
+### Human INTEGRATION Verification and Acceptance: 2026-12-16
+
+- **Decision:** `ACCEPTED`, acceptance revision 1, Web / `INTEGRATION` /
+  `web-student-onboarding`, scoped to the manually verified registration,
+  activation and resend behavior on the local target environment.
+- **Reviewed revision:** branch `feat/web-student-onboarding-integration` at
+  `f9fde95`; the onboarding adapter behavior is unchanged by that commit, which
+  corrected account-recovery success-screen copy.
+- **Human evidence:** the user manually verified the onboarding flows against
+  the local target environment and reported every case passed, then confirmed
+  the capability is finalized. Covered function: valid registration and move
+  to verification, correct 6-digit activation and explicit sign-in afterwards,
+  invalid email/password/name handling, duplicate registration recovery,
+  invalid or expired code, resend with the latest code, already-active
+  handling, direct `/verify-email` entry and reload resume. Covered UI: form
+  layout and spacing, field-level errors, password visibility, loading states,
+  mobile responsiveness and EN/VI switching.
+- **Pending:** integrated browser automation, real 200% zoom, screen-reader
+  certification, the full backend suite and production deployment remain
+  `NOT RUN`. The manual results are user-reported evidence, not agent-run
+  accessibility certification.
+- **Boundary:** this accepts the `web-student-onboarding` integration scope
+  only. It does not accept `web-account-settings`, platform-wide integration
+  or deployment. No blocking finding remains in the accepted scope.

@@ -33,9 +33,9 @@ Related IAM plans: [web-access](../web-access/integration-plan.md), [web-account
 | Contract amendment                 | `PASS`    | Shared resend contract amended with explicit purpose, active-account `409` and legacy omitted-purpose behavior; approved 2026-12-09 (`e775c2f`). |
 | Backend support for amended resend | `PASS`    | Implemented in Phase B (`0167d62`); targeted IAM unit and architecture tests passed.                                                            |
 | Integration plan approval          | `PASS`    | Revision 1 approved 2026-12-09 for onboarding implementation; revision 3 records the capability split directed on 2026-12-16.                    |
-| Target environment                 | `NOT_RUN` | Automated adapter and code checks pass. Manual registration, activation, resend, duplicate and active-account flows against `http://localhost` remain pending. |
+| Target environment                 | `PASS`    | Manual registration, activation, resend, duplicate and active-account flows against `http://localhost` passed on 2026-12-16; integrated browser and accessibility checks remain pending. |
 
-No `INTEGRATION` acceptance is recorded for `web-student-onboarding`. The accepted `web-access` login/temporary-password slice is a separate capability decision and does not accept onboarding.
+`INTEGRATION` acceptance revision 1 is recorded on 2026-12-16 for the manually verified onboarding scope. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending; this plan does not claim platform-wide integration acceptance.
 
 ## Cross-Scope Prerequisites
 
@@ -55,9 +55,9 @@ No `INTEGRATION` acceptance is recorded for `web-student-onboarding`. The accept
 
 - [x] C1. Human approved this `integration-plan.md` revision against the approved contract revision on 2026-12-09.
 - [x] C2. Implement `SOI-T01` through `SOI-T04`: shared runtime/transport foundation, onboarding DTO/mapper/adapter and runtime composition.
-- [ ] C3. Run target-environment onboarding journeys (`SOI-T05`). Manual testing on 2026-12-15 covered `web-access` login and temporary-password flows only; onboarding journeys remain `NOT RUN`.
-- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Automated checks, adapter tests, the scoped UI correction and code hygiene pass are recorded in [verification](verification.md); target-environment, integrated browser, visual/zoom and screen-reader checks remain pending.
-- [ ] C5. Human decides `INTEGRATION` acceptance; no revision is recorded. Record the separate acceptance only after the pending human checks.
+- [ ] C3. Run target-environment onboarding journeys (`SOI-T05`). Manual target-environment journeys passed on 2026-12-16; the automated integrated-browser part remains `NOT RUN` per the agreed unit-only policy.
+- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Automated checks, adapter tests, the scoped UI correction and code hygiene pass are recorded in [verification](verification.md); manual target-environment verification passed on 2026-12-16, while integrated browser, visual/zoom and screen-reader checks remain pending.
+- [x] C5. Human decides `INTEGRATION` acceptance. Revision 1 recorded on 2026-12-16 in [verification](verification.md#human-integration-verification-and-acceptance-2026-12-16), scoped to the manually verified registration, activation and resend behavior.
 
 Phase C code evidence: onboarding adapter and shared runtime composition implemented on `feat/web-student-onboarding-integration`; sibling capability adapters and their checks are owned by their separate plans and verification records.
 
@@ -214,7 +214,7 @@ Directory-match data is not present in the register response and must not be inf
 | Target journeys      | Manual registration, activation, resend, duplicate and active flows    | Real OTP retrieval and contract behavior              | Local target environment `http://localhost`                             | User manual test         | `NOT RUN`                                 |
 | Browser journeys     | Existing MOCK coverage retained                                        | Onboarding scenarios                                  | Integrated automated browser run                                        | Pending                  | `NOT RUN` per the agreed unit-only policy |
 | Visual/accessibility | Responsive, themes, keyboard, 200% zoom, screen reader                 | WEB-UI-001/003/006/007/012                            | Browser and assistive technology                                        | Pending                  | `NOT RUN`                                 |
-| Human acceptance     | [Remaining Verification](verification.md#remaining-verification)        | Onboarding target journeys and visual checks          | Target environment plus human review                                    | Pending                  | No `INTEGRATION` acceptance recorded      |
+| Human acceptance     | [Human INTEGRATION Verification and Acceptance](verification.md#human-integration-verification-and-acceptance-2026-12-16) | Onboarding target journeys and visual checks          | Target environment plus human review                                    | User confirmed finalized         | `ACCEPTED` revision 1 on 2026-12-16       |
 
 ## Contract Gaps and Approval-Sensitive Changes
 
@@ -242,6 +242,7 @@ Directory-match data is not present in the register response and must not be inf
 ## Acceptance and Evidence
 
 - Preserve every MOCK regression check and the accepted mock evidence; integration never replaces MOCK acceptance.
-- Automated adapter, composition and full-web checks plus the scoped UI correction and code hygiene pass are recorded in [verification](verification.md); target-environment onboarding journeys, integrated browser checks, visual/zoom/screen-reader confirmation and human `INTEGRATION` acceptance remain pending.
-- The separate `web-access` login/temporary-password acceptance does not cover onboarding.
+- Automated adapter, composition and full-web checks plus the scoped UI correction and code hygiene pass are recorded in [verification](verification.md); human `INTEGRATION` acceptance revision 1 on 2026-12-16 is scoped to the manually verified registration, activation and resend behavior (see [acceptance record](verification.md#human-integration-verification-and-acceptance-2026-12-16)).
+- Integrated browser automation, real 200% zoom, screen-reader certification and production deployment remain pending for this capability.
+- Acceptance of a sibling capability does not cover onboarding; each capability records its own decision.
 - Remaining verification must be recorded in `verification.md` with mode, revision, command/action, target and result. Required pending checks stay `NOT RUN` or `VERIFICATION_PENDING`; never report an unrun check as passing.

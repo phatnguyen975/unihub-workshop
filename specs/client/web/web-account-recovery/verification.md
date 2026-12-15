@@ -2,7 +2,7 @@
 
 > **Platform / mode / scope:** Web / `INTEGRATION` / `WAR-01` through `WAR-07`<br>
 > **Contracts:** [`password-reset`](../../../../contracts/http/features/password-reset.md) and the shared OTP resend operation in [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md)<br>
-> **Status:** adapter and unit/component checks pass; target-environment, browser and human checks remain pending. No `INTEGRATION` acceptance is recorded yet.
+> **Status:** adapter and unit/component checks pass; manual target-environment verification passed and `INTEGRATION` acceptance revision 1 is recorded on 2026-12-16. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 The accepted MOCK behavior remains the product baseline. This record covers the
 HTTP adapter added on `feat/web-student-onboarding-integration`. The accepted
@@ -30,19 +30,35 @@ decision and does not accept this capability.
 | Controller/form wiring   | `npx vitest run src/features/identity/model/recovery.test.ts src/features/identity/data/mock/recovery.test.ts` | PASS: schema, request → reset, resend and expiry at the service/model boundary |
 | Success-screen copy      | `npx vitest run src/app/App.test.tsx -t "continue-to-sign-in"`              | PASS, 1 test: completed reset shows "Password updated" with the localized "Continue to sign in" link and no raw locale key |
 | Full web checks          | `npm run verify`                                                           | PASS, lint, typecheck, Vitest suite and production build                                    |
-| Target environment       | Real reset OTP retrieval and password reset against `http://localhost`     | NOT RUN; human manual test                                                                  |
+| Target environment       | Real reset OTP retrieval and password reset against `http://localhost`     | PASS (manual); human manual test on 2026-12-16 (see acceptance below) |
 | Browser journeys         | `WAR-01` through `WAR-07`                                                  | NOT RUN per the agreed unit-only policy                                                     |
 
-## Pending Human Verification
+## Human INTEGRATION Verification and Acceptance: 2026-12-16
 
-The next manual run against the local target environment covers:
+- **Decision:** `ACCEPTED`, acceptance revision 1, Web / `INTEGRATION` /
+  `web-account-recovery`, scoped to the manually verified password-reset
+  behavior on the local target environment.
+- **Reviewed revision:** branch `feat/web-student-onboarding-integration` at
+  `f9fde95`, which includes the success-screen copy correction
+  (`continueToSignIn`) made after human feedback on that screen.
+- **Human evidence:** the user manually verified the recovery flows against
+  the local target environment and reported every case passed, then confirmed
+  the capability is finalized. Covered function: reset request advancing to
+  code entry, successful reset with a valid code, sign-in with the new
+  password and rejection of the old password, resend, change-email returning
+  to the request step, unknown email producing the same neutral copy,
+  invalid/expired code, weak new password, non-six-digit code, network
+  failure with explicit retry, and a lost response that never claims success.
+  Covered UI: step clarity, attempted-email display, per-action loading
+  states, back-to-sign-in navigation and EN/VI switching. The one copy defect
+  found in that review (raw `continueSignIn` key on the success screen) is
+  fixed and covered by the automated success-screen copy test above.
+- **Pending:** integrated browser automation, real 200% zoom, screen-reader
+  certification and production deployment remain `NOT RUN`. The manual
+  results are user-reported evidence, not agent-run accessibility
+  certification.
+- **Boundary:** this accepts the `web-account-recovery` integration scope
+  only. It does not accept `web-account-settings`, platform-wide integration
+  or deployment. No blocking finding remains in the accepted scope.
 
-- request a password reset for a registered email and reach the code and new-password step;
-- reset with a valid code, then sign in with the new password and confirm the old password is rejected;
-- resend for `PASSWORD_RESET` and change-email returning to the request step;
-- unknown email producing the same neutral copy without surfacing a missing account;
-- invalid, expired or reused code, weak new password and non-six-digit code;
-- network failure with explicit retry, and a lost response that never claims success and points back to sign-in.
-
-Record the confirmed cases before any `INTEGRATION` acceptance decision. Human
-acceptance of this integration remains a separate decision.
+Human acceptance of the remaining integration scope is a separate decision.

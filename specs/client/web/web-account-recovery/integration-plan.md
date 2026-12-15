@@ -31,9 +31,9 @@ Related IAM plans: [web-access](../web-access/integration-plan.md), [web-student
 | MOCK baseline             | `PASS`     | Retained from the `web-account-recovery` MOCK bundle; integration verification and accepted behavior are not replaced.                           |
 | Approved contracts        | `PASS`     | `password-reset` and the amended shared resend operation in `user-registration-and-identity-verification` are `APPROVED`.                        |
 | Integration plan approval | `PASS`     | Full-IAM web integration scope authorized on 2026-12-09; this plan records its `web-account-recovery` scope.                                     |
-| Target environment        | `NOT_RUN`  | Adapter and automated checks pass. Manual request/resend, expired or reused code, anti-enumeration and reset-then-sign-in checks remain pending. |
+| Target environment        | `PASS`     | Manual request/resend, expired or reused code, anti-enumeration and reset-then-sign-in checks passed on the local target environment on 2026-12-16; integrated browser and accessibility checks remain pending. |
 
-No `INTEGRATION` acceptance is recorded for this capability. Passing automated checks and the separate `web-access` login/temporary-password acceptance do not accept password recovery.
+`INTEGRATION` acceptance revision 1 is recorded on 2026-12-16 for the manually verified password-reset scope. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending; this plan does not claim platform-wide integration acceptance.
 
 ## Client Model and Wire Mapping
 
@@ -127,19 +127,20 @@ Email is trimmed before send; OTP is trimmed only where the contract allows it; 
 | Recovery HTTP adapter     | `recoveryService.test.ts` - 11 tests                                         | Purpose, reset payload, status mapping, anti-enumeration, lost response | Adapter-only checks                                                     | -                                      | `PASS`                                    |
 | Controller/form wiring    | `recovery.test.ts` model and mock suites                                     | Schema, request/reset/resend and expiry boundaries    | Service/model boundary                                                  | -                                      | `PASS`                                    |
 | Full web checks           | `npm run verify`                                                             | Lint, typecheck, Vitest suite and production build    | `apps/web`                                                              | -                                      | `PASS`                                    |
-| Target recovery journey   | Manual verification                                                          | Real reset OTP retrieval and password reset            | Local target environment `http://localhost`                             | User manual test                       | `NOT RUN`                                 |
+| Target recovery journey   | Manual verification                                                          | Real reset OTP retrieval and password reset            | Local target environment `http://localhost`                             | User manual test                       | `PASS` (manual, 2026-12-16)               |
 | Browser journeys          | Existing MOCK coverage retained                                              | WAR-01 through WAR-07                                 | Integrated automated browser run                                        | Pending                                | `NOT RUN` per the agreed unit-only policy |
-| Human acceptance          | [Pending Human Verification](verification.md#pending-human-verification)      | Request/resend/reset, failure recovery and anti-enumeration | Target environment plus visual/copy review                         | Pending                                | No `INTEGRATION` acceptance recorded      |
+| Human acceptance          | [Human INTEGRATION Verification and Acceptance](verification.md#human-integration-verification-and-acceptance-2026-12-16) | Request/resend/reset, failure recovery and anti-enumeration | Target environment plus visual/copy review                         | User confirmed finalized         | `ACCEPTED` revision 1 on 2026-12-16       |
 
 ## Contract Gaps and Approval-Sensitive Changes
 
 - The shared resend endpoint returns `404` for unknown emails, while `BR-002` requires non-enumerating recovery guidance. This is resolved at the adapter boundary and recorded in the [anti-enumeration decision](verification.md#anti-enumeration-decision) and [spec compatibility note](SPEC.md#integration-compatibility).
-- No blocking contract gap remains in the implemented adapter scope. Target-environment verification and human acceptance remain pending rather than implied by unit checks.
+- No blocking contract gap remains in the implemented adapter scope. Manual target-environment verification and human acceptance completed on 2026-12-16; integrated browser, accessibility and deployment checks remain pending rather than implied by unit checks.
 - The accepted MOCK baseline remains unchanged and is not replaced by integration evidence.
 
 ## Acceptance and Evidence
 
 - Preserve every MOCK regression check and the accepted mock evidence; integration never replaces mock acceptance.
-- Automated adapter and component checks are recorded in [verification](verification.md); no `INTEGRATION` acceptance revision is recorded for `web-account-recovery`.
-- The separate `web-access` login/temporary-password acceptance does not cover this capability.
+- Automated adapter and component checks are recorded in [verification](verification.md); human `INTEGRATION` acceptance revision 1 on 2026-12-16 is scoped to the manually verified password-reset behavior (see [acceptance record](verification.md#human-integration-verification-and-acceptance-2026-12-16)).
+- Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending for this capability.
+- Acceptance of a sibling capability does not cover this one; each capability records its own decision.
 - Remaining verification must be recorded in `verification.md` with mode, revision, command/action, target and result. Required pending checks stay `NOT RUN` or `VERIFICATION_PENDING`; never report an unrun check as passing.
