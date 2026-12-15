@@ -65,6 +65,8 @@ Visitor entry, role-specific login, initial temporary-password change, session r
 
 **MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-11-16 for implementation `72d116078aba07ce9ee4528eefa98f5d198d2823`. The user explicitly accepted the current capability and confirmed real browser 200% zoom, screen-reader and Edge password-reveal checks passed. [Verification and Acceptance](../../../specs/client/web/web-access/verification.md#human-mock-acceptance-2026-11-16) records 53 unit/component and 76 browser tests, inspected visuals, technical review, human-reported evidence and task closure WA-T01 through WA-T06. No required MOCK check or blocking finding remains. Readiness remains `READY_FOR_BUILD` because all dependency gates are satisfied; lifecycle records completed acceptance. No live API integration, platform all-mock acceptance or next capability is started.
 
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-15 on branch `feat/web-student-onboarding-integration` (`b5a3328`), scoped to login and temporary-password behavior. The user completed the manual IAM checklist section 2 against the local target environment and confirmed every case passed, including role redirect, `next` return, generic invalid-credential feedback, disabled account, rate limiting, temporary-password redirect and replacement with automatic sign-in, password-policy and confirmation errors, backend unavailability, and a clean session after logout and re-login. [Verification](../../../specs/client/web/web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) records the scope and evidence. The section-4 session lifecycle checks (restore, refresh, expiry, expired-token logout, unavailable restore/logout, multiple tabs, deep links), integrated browser automation, 200% zoom, screen reader and deployment remain pending. This acceptance does not cover recovery, settings or the full IAM integration plan.
+
 ### Workshop Discovery and Details
 
 **Capability:** `web-workshop-discovery`. **Source Owner:** `workshops`.
@@ -85,7 +87,7 @@ Student registration, directory eligibility feedback, identity verification/OTP 
 
 **Product References:** `user-registration-and-identity-verification`.
 
-**Scoped UI Correction:** On 2026-12-12, direct human review of the feature-1 web UI requested a bounded presentation correction. Implementation `5ab642b` aligned the header sign-in control with the appearance/locale controls at every width, centered and evenly spaced the verification secondary actions, increased the verify-button gap, centered the resume back link, simplified the activation success to a centered tick with an accessible hidden heading and description, and compacted the duplicate-registration recovery links. [Verification](../../../specs/client/web/web-student-onboarding/verification.md#integration--scoped-ui-correction-2026-12-12) records the checks. Behavior, contracts and MOCK acceptance are unchanged; `INTEGRATION` acceptance and human visual/zoom/screen-reader confirmation remain open.
+**Scoped UI Correction:** On 2026-12-12, direct human review of the feature-1 web UI requested a bounded presentation correction. Implementation `5ab642b` aligned the header sign-in control with the appearance/locale controls at every width, centered and evenly spaced the verification secondary actions, increased the verify-button gap, centered the resume back link, simplified the activation success to a centered tick with an accessible hidden heading and description, and compacted the duplicate-registration recovery links. [Verification](../../../specs/client/web/web-student-onboarding/verification.md#integration--scoped-ui-correction-2026-12-12) records the checks. A follow-up on 2026-12-15 (`b5a3328`) placed "Change email" and "Back to sign in" in one centered row directly under "Send a new code", as recorded in the [spacing check](../../../specs/client/web/web-student-onboarding/verification.md#integration--secondary-link-spacing-2026-12-15). Behavior, contracts and MOCK acceptance are unchanged; `INTEGRATION` acceptance and human visual/zoom/screen-reader confirmation remain open.
 
 ### Account Recovery
 
@@ -94,6 +96,8 @@ Student registration, directory eligibility feedback, identity verification/OTP 
 Forgot-password request, verification, reset and return to login with anti-enumeration and expired/reused challenge states.
 
 **Product References:** `password-reset`.
+
+**INTEGRATION Status (2026-12-15):** the HTTP adapter for password-reset request/resend and reset is implemented on branch `feat/web-student-onboarding-integration` and its unit/component checks pass, as recorded in the [capability verification](../../../specs/client/web/web-account-recovery/verification.md). The human target-environment check of request, resend, expired/reused code, anti-enumeration and reset-then-sign-in is the next step. No `INTEGRATION` acceptance is recorded yet; the accepted MOCK baseline is unchanged.
 
 ### Profile and Account Security
 

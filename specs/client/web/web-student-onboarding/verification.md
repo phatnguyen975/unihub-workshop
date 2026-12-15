@@ -138,3 +138,22 @@ Checks and results:
 
 Human confirmation of the corrected visuals, 200% zoom and screen-reader operation
 remains pending. Integrated acceptance is not granted by these checks.
+
+## INTEGRATION — Secondary Link Spacing (2026-12-15)
+
+Direct human review reported that "Change email" and "Back to sign in" still sat too
+far below "Send a new code". Implementation `b5a3328` replaced the stacked rows with
+a single centered row directly under the resend action. All three actions use 36px
+rows; the link row sits 4px below the resend action with an 18px horizontal gap and
+wraps to the next line on narrow screens. Behavior, copy, navigation targets, MOCK
+acceptance and contracts are unchanged.
+
+| Check                | Command or action                                            | Environment/target                    | Actual result | Evidence                                                                     |
+| -------------------- | ------------------------------------------------------------ | ------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| Formatting           | `npm run format`                                             | apps/web                              | PASS          | Only `StudentActivationForm.tsx` formatted                                   |
+| Full web code checks | `npm run verify`                                             | apps/web, Node 26                     | PASS          | lint, typecheck, 42 files / 289 tests and production build                   |
+| Responsive layout    | Playwright screenshots and `boundingBox`                     | Chromium, Vite `test` mode, 320/390/768/1440px | PASS  | Same-row links, 18px gap, 4px from resend, no horizontal overflow, light/dark |
+| MOCK journeys        | `npx playwright test` with the local test-mode server        | Chromium 1440x900 and 390x844         | PASS 118      | The two pre-existing locale font-weight assertions still fail; no new failure |
+
+Human visual confirmation of this adjustment remains pending. It does not grant
+integrated acceptance.

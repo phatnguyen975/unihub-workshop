@@ -229,7 +229,7 @@ The code identity above is unchanged from the latest reviewed implementation. Fr
 
 > **Mode / scope:** Web / `INTEGRATION` / access and session surface of IAM<br>
 > **Contracts:** [`authentication-and-session-management`](../../../../contracts/http/features/authentication-and-session-management.md), [`password-reset`](../../../../contracts/http/features/password-reset.md) (temporary password)<br>
-> **Status:** adapter and unit/component checks pass; target-environment, browser and human checks remain pending.
+> **Status:** adapter and unit/component checks pass; the login and temporary-password target-environment check passed on 2026-12-15. Session-lifecycle, integrated-browser and accessibility checks remain pending.
 
 The MOCK acceptance records above are unchanged and apply only to Web / `MOCK`. This section adds separate integration evidence.
 
@@ -250,7 +250,16 @@ The MOCK acceptance records above are unchanged and apply only to Web / `MOCK`. 
 | Access HTTP adapter | `npx vitest run src/features/identity/data/http/identityService.test.ts` | PASS, 12 tests: login, temporary password, status mapping, restore, logout   |
 | Authorized API      | `npx vitest run src/features/identity/data/http/api.test.ts`             | PASS, 5 tests: bearer, single-flight refresh, replay, opt-out, session clear |
 | Full web checks     | `npm run verify`                                                         | PASS, lint, typecheck, Vitest suite and production build                     |
-| Target environment  | Login/refresh/logout against `http://localhost`                          | NOT RUN; human manual test                                                  |
+| Target environment  | Login and temporary-password flows against the local target environment  | PASS; human manual test on 2026-12-15 (see below)                           |
+| Session lifecycle   | Refresh, expiry, restore and logout target checks                        | NOT RUN; human manual test pending                                          |
 | Browser journeys    | Role login, reload, expiry, logout                                       | NOT RUN per the agreed unit-only policy                                     |
 
-Human acceptance of this integration remains a separate decision.
+## Human INTEGRATION Verification and Acceptance: 2026-12-15
+
+- **Decision:** `ACCEPTED`, acceptance revision 1, Web / `INTEGRATION` / `web-access`, scoped to login and temporary-password behavior.
+- **Reviewed revision:** branch `feat/web-student-onboarding-integration` at `b5a3328`; access implementation last changed at `b09dbc6`, with later commits limited to presentation utilities and onboarding spacing.
+- **Human evidence:** the user completed the manual IAM checklist section 2 against the local target environment and confirmed every case passed. Covered function: role redirect after login, `?next=` return, generic invalid-credential feedback, disabled account, login rate limit with retry countdown, temporary-password redirect, successful change with automatic sign-in, new password equal to the temporary password, weak password, mismatched confirmation, empty/invalid email, empty password, backend unavailable, account no longer temporary, and a clean session after logout and re-login. Covered UI: field error focus, show/hide password, disabled/loading submit, auth links, rate-limit countdown and mobile layout with the virtual keyboard.
+- **Pending:** the section-4 session lifecycle checks (restore on reload/new tab, access-token refresh, refresh expiry, expired-token logout, unavailable restore/logout, token tampering, multiple tabs and deep links) were not part of this acceptance and remain `NOT RUN`. Integrated browser automation, 200% zoom, screen-reader operation and production deployment remain open. A passing manual checklist is user-reported evidence, not agent-run accessibility certification.
+- **Boundary:** this accepts the `web-access` integration slice only. It does not accept account recovery, account settings, the full IAM integration plan or deployment. No blocking finding remains in the accepted scope.
+
+Human acceptance of the remaining integration scope is a separate decision.

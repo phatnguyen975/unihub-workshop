@@ -89,16 +89,17 @@ Cleanup check (2026-12-09): no unused overload or call site remains from the old
   - `composition.ts` wires one transport/store across all IAM capabilities; the mock is now test/dev scaffolding only.
   - Added `apps/web/.env.example` (`VITE_API_BASE_URL=http://localhost`); no real environment file is committed.
   - Automated checks: `npm run verify` passes with 282 tests and a production build on 2026-12-09.
-- [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). Not run in this session: the agreed policy runs unit/component checks only, and target-environment health plus real OTP retrieval are human checks.
-- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded; browser, target, visual and human checks remain pending.
+- [ ] C3. Run component and browser journeys against the target environment (`SOI-T05`). The 2026-12-15 human check covered login and temporary password only; the remaining IAM target journeys are still pending.
+- [ ] C4. Complete verification, technical review and acceptance preparation (`SOI-T06`). Unit evidence is recorded and the feature-2 slice is accepted; browser, target, visual and human checks for the remaining IAM surface remain pending.
   - 2026-12-12 scoped UI correction (`5ab642b`): the human feedback on feature-1 presentation was applied without behavior or contract changes. `npm run format`, `npm run verify` (289 tests) and the targeted responsive/back-link Playwright cases pass; [verification](verification.md#integration--scoped-ui-correction-2026-12-12) records the evidence. C4 stays open because target-environment, integrated browser and human checks have not run.
 - [ ] C5. Human decides `INTEGRATION` acceptance; record the separate delivery row.
+  - 2026-12-15 feature-2 check: the user completed the manual IAM checklist section 2 (login and temporary password) against the local target environment and every case passed. `web-access` `INTEGRATION` acceptance revision 1 is recorded in [web-access verification](../web-access/verification.md#human-integration-verification-and-acceptance-2026-12-15) and the delivery catalog. C3, C4 and C5 remain open for account recovery, account settings and the section-4 session lifecycle, plus integrated browser and accessibility checks.
 
 Phase C code evidence: adapter slices implemented on `feat/web-student-onboarding-integration`; revision 2 replaces the mock runtime composition with HTTP for the full IAM module and keeps the mock only for tests and development review controls.
 
 ### Phase D — Git delivery
 
-- [ ] D1. Commit the approved web slices on `feat/web-student-onboarding-integration`.
+- [x] D1. Commit the approved web slices on `feat/web-student-onboarding-integration`.
 - [ ] D2. Push or open a PR only if requested.
 
 ## Client Model and Wire Mapping

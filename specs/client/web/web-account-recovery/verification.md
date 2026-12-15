@@ -2,7 +2,7 @@
 
 > **Platform / mode / scope:** Web / `INTEGRATION` / `WAR-01` through `WAR-07`<br>
 > **Contracts:** [`password-reset`](../../../../contracts/http/features/password-reset.md) and the shared OTP resend operation in [`user-registration-and-identity-verification`](../../../../contracts/http/features/user-registration-and-identity-verification.md)<br>
-> **Status:** adapter and unit/component checks pass; target-environment, browser and human checks remain pending.
+> **Status:** adapter and unit/component checks pass; ready for the human target-environment check of `WAR-01` through `WAR-07`. No `INTEGRATION` acceptance is recorded yet.
 
 The accepted MOCK behavior remains the product baseline. This record covers the HTTP adapter added on `feat/web-student-onboarding-integration`.
 
@@ -28,5 +28,9 @@ The accepted MOCK behavior remains the product baseline. This record covers the 
 | Full web checks          | `npm run verify`                                                           | PASS, lint, typecheck, Vitest suite and production build                                    |
 | Target environment       | Real reset OTP retrieval and password reset against `http://localhost`     | NOT RUN; human manual test                                                                  |
 | Browser journeys         | `WAR-01` through `WAR-07`                                                  | NOT RUN per the agreed unit-only policy                                                     |
+
+## Next Human Verification Scope
+
+The next step is a manual run against the local target environment covering: request then code + new password; reset with a valid code; sign in with the new password and rejection of the old one; resend; change email returning to the request step; unknown email producing neutral copy; invalid/expired code; weak and non-six-digit codes; network failure with retry; and a lost response that never claims success and points back to sign-in. Record the confirmed cases before any `INTEGRATION` acceptance decision.
 
 Human acceptance of this integration remains a separate decision.
