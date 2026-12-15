@@ -61,6 +61,10 @@ app:
     bucket: unihub-csv-drops
   ttl-cleanup:
     cron: ${TTL_CLEANUP_CRON:0 0 */6 * * *}
+  search:
+    reconciliation:
+      cron: ${SEARCH_RECONCILIATION_CRON:0 */15 * * * *}
+      lock-timeout-seconds: ${SEARCH_RECONCILIATION_LOCK_TIMEOUT_SECONDS:600}
   ai:
     queue: ${AI_SUMMARIZATION_QUEUE:q.ai.summarization}
     exchange: ${AI_SUMMARIZATION_EXCHANGE:unihub.events}

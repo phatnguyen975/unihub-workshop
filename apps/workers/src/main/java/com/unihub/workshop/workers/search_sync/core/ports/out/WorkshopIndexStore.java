@@ -2,6 +2,8 @@ package com.unihub.workshop.workers.search_sync.core.ports.out;
 
 import com.unihub.workshop.workers.search_sync.core.models.WorkshopDocument;
 import java.time.Instant;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -9,6 +11,10 @@ import java.util.UUID;
  */
 public interface WorkshopIndexStore {
     void upsert(WorkshopDocument document);
+
+    Optional<WorkshopDocument> findById(UUID workshopId);
+
+    Set<UUID> findAllIds();
 
     void updateSchedule(
         UUID workshopId,
