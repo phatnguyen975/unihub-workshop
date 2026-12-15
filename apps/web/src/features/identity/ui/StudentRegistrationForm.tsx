@@ -6,7 +6,7 @@ import {
   studentRegistrationSchema,
   type StudentRegistration,
 } from "../model/registration";
-import { AccessError } from "../services/contract";
+import { toFault } from "../services/contract";
 import { useAccess } from "../services/useAccess";
 import { useLocale } from "../../../shared/ui/useLocale";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
@@ -61,7 +61,7 @@ export function StudentRegistrationForm() {
         navigate("/verify-email" + suffix, { state: { email: values.email } });
       }
     } catch (error) {
-      const kind = error instanceof AccessError ? error.kind : "unavailable";
+      const kind = toFault(error);
       setFeedback(kind);
       if (kind === "duplicate" || kind === "unknownRegistration")
         setRecoveryEmail(values.email.trim());

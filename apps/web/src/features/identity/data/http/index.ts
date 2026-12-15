@@ -46,5 +46,4 @@ export function createHttpAccess(baseUrl: string): HttpAccessComposition {
   };
 }
 
-export type { OnboardingService } from "./onboardingService";
 export type { SessionStore } from "./sessionStore";

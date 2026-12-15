@@ -9,7 +9,7 @@ import {
   type RecoveryReset,
 } from "../model/recovery";
 import { safeDestination } from "../model/access";
-import { AccessError } from "../services/contract";
+import { toFault } from "../services/contract";
 import { useAccess } from "../services/useAccess";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
 import { Field } from "../../../shared/ui/Field";
@@ -65,7 +65,7 @@ export function AccountRecoveryForm() {
         setStep("reset");
       }
     } catch (error) {
-      setFeedback(error instanceof AccessError ? error.kind : "unavailable");
+      setFeedback(toFault(error));
     } finally {
       setBusyAction(null);
     }
@@ -87,7 +87,7 @@ export function AccountRecoveryForm() {
         setStep("success");
       }
     } catch (error) {
-      setFeedback(error instanceof AccessError ? error.kind : "unavailable");
+      setFeedback(toFault(error));
     } finally {
       setBusyAction(null);
     }
@@ -107,7 +107,7 @@ export function AccountRecoveryForm() {
         setFeedback("recoverySent");
       }
     } catch (error) {
-      setFeedback(error instanceof AccessError ? error.kind : "unavailable");
+      setFeedback(toFault(error));
     } finally {
       setBusyAction(null);
     }

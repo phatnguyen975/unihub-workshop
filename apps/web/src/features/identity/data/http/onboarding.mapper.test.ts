@@ -43,7 +43,7 @@ describe("registration mapping", () => {
     [400, undefined, { ok: false, fault: "unavailable" }],
     [415, undefined, { ok: false, fault: "unavailable" }],
     [409, undefined, { ok: false, fault: "duplicate" }],
-    [422, undefined, { ok: false, fault: "invalid" }],
+    [422, undefined, { ok: false, fault: "invalidDetails" }],
     [500, undefined, { ok: false, fault: "unavailable" }],
     [503, undefined, { ok: false, fault: "unavailable" }],
     [200, { success: true }, { ok: false, fault: "unavailable" }],
@@ -113,7 +113,7 @@ describe("resend mapping", () => {
     [200, { success: false }, { ok: false, fault: "unknownResend" }],
     [404, undefined, { ok: false, fault: "missingAccount" }],
     [409, undefined, { ok: false, fault: "active" }],
-    [422, undefined, { ok: false, fault: "invalid" }],
+    [422, undefined, { ok: false, fault: "invalidDetails" }],
     [500, undefined, { ok: false, fault: "unavailable" }],
   ] as const)("maps status %s", (status, body, expected) => {
     expect(mapResendResult(response(status, body))).toEqual(expected);

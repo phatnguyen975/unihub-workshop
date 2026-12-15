@@ -4,6 +4,7 @@ import {
   type TransportResponse,
   type TransportResult,
 } from "../../../../shared/transport/http";
+import { readString } from "./wire";
 import type { RegisterStudentResponse } from "./onboarding.dto";
 
 export type Outcome<T> =
@@ -23,13 +24,15 @@ export function mapRegistrationResult(
       return response.envelope
         ? {
             ok: true,
-            value: { userId: readString(response.envelope.data?.userId) },
+            value: {
+              userId: readString(response.envelope.data?.userId) ?? undefined,
+            },
           }
         : { ok: false, fault: "unknownRegistration" };
     case 409:
       return { ok: false, fault: "duplicate" };
     case 422:
-      return { ok: false, fault: "invalid" };
+      return { ok: false, fault: "invalidDetails" };
     case 429:
       return rateLimited(response);
     default:
@@ -73,7 +76,7 @@ export function mapResendResult(result: TransportResult): Outcome<true> {
     case 409:
       return { ok: false, fault: "active" };
     case 422:
-      return { ok: false, fault: "invalid" };
+      return { ok: false, fault: "invalidDetails" };
     case 429:
       return rateLimited(response);
     default:
@@ -89,8 +92,4 @@ function rateLimited(
     fault: "rate",
     retryAfterSeconds: readRetryHint(response, RATE_LIMIT_FALLBACK_SECONDS),
   };
-}
-
-function readString(value: unknown): string | undefined {
-  return typeof value === "string" && value !== "" ? value : undefined;
 }

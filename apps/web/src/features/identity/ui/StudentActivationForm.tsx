@@ -11,7 +11,7 @@ import {
 import { z } from "zod";
 import { activationCodeSchema } from "../model/registration";
 import { safeDestination } from "../model/access";
-import { AccessError } from "../services/contract";
+import { toFault } from "../services/contract";
 import { useAccess } from "../services/useAccess";
 import { AuthLayout } from "../../../shared/ui/AuthLayout";
 import { Field } from "../../../shared/ui/Field";
@@ -84,7 +84,7 @@ export function StudentActivationForm() {
         setActivated(true);
       }
     } catch (error) {
-      const kind = error instanceof AccessError ? error.kind : "unavailable";
+      const kind = toFault(error);
       setFeedback(kind);
       if (kind === "active") setActivated(true);
     } finally {
@@ -106,7 +106,7 @@ export function StudentActivationForm() {
         setFeedback("sent");
       }
     } catch (error) {
-      const kind = error instanceof AccessError ? error.kind : "unavailable";
+      const kind = toFault(error);
       setFeedback(kind);
       if (kind === "active") setActivated(true);
       if (kind === "unknownResend") form.reset({ code: "" });
