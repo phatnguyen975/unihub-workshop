@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatCurrency, formatDateTime } from "@/shared/lib/format";
@@ -27,8 +27,10 @@ import type { WorkshopService } from "../services/contract";
 import { btn, btnWide, statusPanel } from "@/shared/ui/styles";
 
 const control =
-  "min-h-11 rounded-[10px] border border-(--field-line) bg-(--surface) px-3 py-2 text-(--ink)! hover:bg-(--tint) disabled:cursor-default!";
-const arrowControl = control + " grid size-11 place-items-center p-0";
+  "min-h-11 rounded-[10px] border border-(--field-line) bg-(--surface) px-3 py-2 text-(--ink)! hover:bg-(--tint)";
+const arrowControl =
+  control +
+  " grid size-11 place-items-center p-0 disabled:cursor-not-allowed disabled:opacity-60";
 
 function WorkshopPoster({ item }: { item: Workshop }) {
   const src =
@@ -84,6 +86,7 @@ export function WorkshopDiscovery({
   const [dateFrom, setDateFrom] = useState(params.get("from") ?? "");
   const [dateTo, setDateTo] = useState(params.get("to") ?? "");
   const [featured, setFeatured] = useState(0);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const [retry, setRetry] = useState(0);
   const [read, setRead] = useState<{
     key: string;
@@ -115,6 +118,18 @@ export function WorkshopDiscovery({
     enabled: !!slug,
     retry: false,
   });
+  useEffect(() => {
+    const closeFiltersOnOutsideClick = (event: PointerEvent) => {
+      const container = filtersRef.current;
+      if (!container || container.contains(event.target as Node)) return;
+      container.querySelectorAll("details").forEach((popup) => {
+        popup.open = false;
+      });
+    };
+    document.addEventListener("pointerdown", closeFiltersOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeFiltersOnOutsideClick);
+  }, []);
   useEffect(() => {
     if (slug) return;
     let active = true;
@@ -421,7 +436,7 @@ export function WorkshopDiscovery({
         id="workshop-results"
       >
         <h2>{vi ? "Danh sách workshop" : "Workshop catalog"}</h2>
-        <div className="mb-3 flex flex-wrap items-end gap-2">
+        <div className="mb-3 flex flex-wrap items-end gap-2" ref={filtersRef}>
           <form
             className="grid min-w-0 flex-[1_1_310px] grid-cols-[minmax(0,1fr)_auto] gap-2 [&_p]:col-span-full"
             onSubmit={(e) => {

@@ -34,7 +34,7 @@ The follow-up alignment with prototype revision 3 restored the catalog hero, wor
 
 > **Platform / mode / scope:** Web / `INTEGRATION` / WD-01 through WD-08<br>
 > **Contract:** [`workshop-catalog-browsing`](../../../../contracts/http/features/workshop-catalog-browsing.md), `APPROVED`<br>
-> **Status:** HTTP adapter and automated checks pass; target-environment and human checks remain pending. No `INTEGRATION` acceptance is recorded yet.
+> **Status:** HTTP adapter and automated checks pass; manual target-environment verification passed and `INTEGRATION` acceptance revision 1 is recorded on 2026-12-16. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending.
 
 The accepted MOCK behavior remains the product baseline. This record covers the
 HTTP adapter added on `feat/web-student-onboarding-integration` at the user's
@@ -61,8 +61,33 @@ Unknown and non-public detail identifiers both arrive as `404` and render the sa
 | Mock regressions       | `npx vitest run src/features/workshops`                                                                          | PASS: existing model/service suites unchanged                                                                     |
 | Full web checks        | `npm run verify`                                                                                                 | PASS, lint, typecheck, Vitest suite and production build                                                          |
 | Browser journeys       | `npm run test:e2e` (test-mode server)                                                                            | PASS: existing MOCK journeys unchanged                                                                            |
-| Target environment     | Real catalog/detail/search reads against `http://localhost`                                                      | NOT RUN; human manual test                                                                                        |
-| Human acceptance       | Catalog, filters, paging, detail and sign-in return on the target environment                                    | Pending; no `INTEGRATION` acceptance recorded                                                                     |
+| Target environment     | Real catalog/detail/search reads against `http://localhost`                                                      | PASS (manual); human manual test on 2026-12-16 (see acceptance below)                                                                                        |
+| Human acceptance       | Catalog, filters, paging, detail and sign-in return on the target environment                                    | User confirmed finalized on 2026-12-16; `ACCEPTED` revision 1 (see acceptance below)        |
 
-Record the confirmed cases before any `INTEGRATION` acceptance decision. Human
-acceptance of this integration remains a separate decision.
+## Human INTEGRATION Verification and Acceptance: 2026-12-16
+
+- **Decision:** `ACCEPTED`, acceptance revision 1, Web / `INTEGRATION` /
+  `web-workshop-discovery`, scoped to the manually verified catalog list,
+  search/filter, paging and public detail behavior on the local target
+  environment.
+- **Reviewed revision:** branch `feat/web-student-onboarding-integration`
+  including the HTTP adapter, pagination/filter presentation corrections and
+  the workers index-reconciliation job; automated checks pass on that
+  revision (see Checks).
+- **Human evidence:** the user manually verified integrated discovery against
+  the local target environment (including investigating catalog visibility
+  after direct database edits, which led to the reconciliation job), gave
+  presentation feedback on pagination-button disabled states and filter
+  popover dismissal, and then confirmed the capability is finalized. Covered:
+  catalog browse, text search, price/date filters, paging boundaries, detail
+  by slug, unavailable detail, and sign-in return. Registration/payment
+  actions on detail remain outside this acceptance (their own features).
+- **Pending:** integrated browser automation against the live backend, real
+  200% zoom, screen-reader certification and production deployment remain
+  `NOT RUN`. The manual results are user-reported evidence, not agent-run
+  accessibility certification.
+- **Boundary:** this accepts the `web-workshop-discovery` integration scope
+  only. Registration, payment and ticket flows remain unintegrated. No
+  blocking finding remains in the accepted scope.
+
+Human acceptance of the remaining integration scope is a separate decision.

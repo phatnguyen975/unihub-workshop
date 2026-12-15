@@ -30,9 +30,9 @@ Out of scope:
 | Approved contract         | `PASS`     | `workshop-catalog-browsing` is `APPROVED`; backend exposes list and detail endpoints.                                                              |
 | Backend endpoints         | `PASS`     | `WorkshopSearchController` (list/search) and `PublicWorkshopController` (detail) exist in `apps/backend`.                                       |
 | Integration plan approval | `PASS`     | User directed integration and the three mapping decisions below on 2026-12-16.                                                                   |
-| Target environment        | `NOT_RUN`  | Adapter and automated checks pass. Manual catalog/detail verification against the local target environment remains pending human confirmation.     |
+| Target environment        | `PASS`     | Manual catalog/detail/search/filter verification passed on the local target environment on 2026-12-16; integrated browser and accessibility checks remain pending. |
 
-No `INTEGRATION` acceptance is recorded for this capability. Automated checks do not imply target-environment acceptance.
+`INTEGRATION` acceptance revision 1 is recorded on 2026-12-16 for the manually verified discovery scope. Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending; this plan does not claim registration/payment integration.
 
 ## Client Model and Wire Mapping
 
@@ -115,8 +115,8 @@ Field mapping decisions (human-confirmed 2026-12-16):
 | Mock regressions          | Existing workshops model/service/component suites                                | MOCK behavior unchanged                               | Vitest `test` mode composition                                          | -                                      | `PASS`                                    |
 | Full web checks           | `npm run verify`                                                                 | Lint, typecheck, Vitest suite and production build    | `apps/web`                                                              | -                                      | `PASS`                                    |
 | Browser journeys          | Existing MOCK Playwright suites                                                  | Catalog/detail journeys in test mode                  | Playwright test server                                                  | -                                      | `PASS` (MOCK)                             |
-| Target discovery journey  | Manual verification                                                              | Real published catalog/detail/search/filter reads     | Local target environment `http://localhost`                             | User manual test                       | `NOT RUN`                                 |
-| Human acceptance          | [Verification](verification.md) pending scope                                    | Catalog, search/filter, paging, detail and sign-in return | Target environment plus visual/copy review                          | Pending                                | No `INTEGRATION` acceptance recorded      |
+| Target discovery journey  | Manual verification                                                              | Real published catalog/detail/search/filter reads     | Local target environment `http://localhost`                             | User manual test                       | `PASS` (manual, 2026-12-16)               |
+| Human acceptance          | [Human INTEGRATION Verification and Acceptance](verification.md#human-integration-verification-and-acceptance-2026-12-16) | Catalog, search/filter, paging, detail and sign-in return | Target environment plus visual/copy review                              | User confirmed finalized         | `ACCEPTED` revision 1 on 2026-12-16       |
 
 ## Contract Gaps and Approval-Sensitive Changes
 
@@ -129,6 +129,7 @@ Field mapping decisions (human-confirmed 2026-12-16):
 ## Acceptance and Evidence
 
 - Preserve every MOCK regression check; integration never replaces mock acceptance.
-- Automated adapter checks are recorded in [verification](verification.md); no `INTEGRATION` acceptance revision is recorded for `web-workshop-discovery`.
-- Acceptance of sibling IAM capabilities does not cover discovery; this capability records its own decision.
+- Automated adapter checks are recorded in [verification](verification.md); human `INTEGRATION` acceptance revision 1 on 2026-12-16 is scoped to the manually verified catalog, search/filter, paging and public detail behavior (see [acceptance record](verification.md#human-integration-verification-and-acceptance-2026-12-16)).
+- Integrated browser automation, real 200% zoom, screen-reader certification and deployment remain pending for this capability.
+- Acceptance of a sibling capability does not cover discovery; registration and payment flows are separate features.
 - Remaining verification must be recorded in `verification.md` with mode, revision, command/action, target and result. Required pending checks stay `NOT RUN` or `VERIFICATION_PENDING`; never report an unrun check as passing.
