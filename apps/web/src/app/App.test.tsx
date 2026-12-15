@@ -458,4 +458,28 @@ describe("access application", () => {
       screen.getByRole("link", { name: "Start a new verification attempt" }),
     ).toBeVisible();
   });
+
+  it("shows the localized continue-to-sign-in action after a password reset", async () => {
+    window.history.replaceState({}, "", "/forgot-password");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Recover your account" });
+    await userEvent.type(screen.getByLabelText("Email"), "linh@example.test");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Send reset code" }),
+    );
+    await screen.findByRole("heading", { name: "Check your email" });
+    await userEvent.type(screen.getByLabelText("Verification code"), "376557");
+    await userEvent.type(
+      screen.getByLabelText("New password"),
+      "NewPassword1!",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reset password" }),
+    );
+    await screen.findByRole("heading", { name: "Password updated" });
+    expect(
+      screen.getByRole("link", { name: "Continue to sign in" }),
+    ).toBeVisible();
+    expect(screen.queryByText("continueSignIn")).not.toBeInTheDocument();
+  });
 });

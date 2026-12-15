@@ -128,7 +128,7 @@ export function AccountRecoveryForm() {
         </h1>
         <p className={subtitle}>{t("recoverySuccessText")}</p>
         <Link className={btnWide} to={"/login" + suffix}>
-          {t("continueSignIn")}
+          {t("continueToSignIn")}
         </Link>
       </AuthLayout>
     );

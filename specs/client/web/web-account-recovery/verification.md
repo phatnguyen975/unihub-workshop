@@ -14,7 +14,7 @@ decision and does not accept this capability.
 - `requestPasswordReset` and `resendPasswordReset` send `POST /api/v1/auth/otp/resend` with `purpose: "PASSWORD_RESET"`.
 - `resetPassword` sends `POST /api/v1/auth/password/reset` with `{ email, otp, newPassword }`.
 - Email, OTP and passwords are trimmed only where the contract allows it; no secret is stored or logged.
-- A reset success clears any local session and leaves the UI anonymous until explicit sign-in.
+- A reset success clears any local session and leaves the UI anonymous until explicit sign-in. The success step's sign-in action uses the localized `continueToSignIn` copy ("Continue to sign in" / "Tiếp tục đăng nhập").
 - Network/timeout after a reset submission maps to `unknownReset`; success is never claimed for a lost response. Mutations are not replayed automatically.
 - `429` uses `X-RateLimit-Retry-After`, then `Retry-After`, else the contract fallback.
 
@@ -28,6 +28,7 @@ decision and does not accept this capability.
 | ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Recovery HTTP adapter    | `npx vitest run src/features/identity/data/http/recoveryService.test.ts`   | PASS, 11 tests: purpose, reset payload, status mapping, anti-enumeration, lost response     |
 | Controller/form wiring   | `npx vitest run src/features/identity/model/recovery.test.ts src/features/identity/data/mock/recovery.test.ts` | PASS: schema, request → reset, resend and expiry at the service/model boundary |
+| Success-screen copy      | `npx vitest run src/app/App.test.tsx -t "continue-to-sign-in"`              | PASS, 1 test: completed reset shows "Password updated" with the localized "Continue to sign in" link and no raw locale key |
 | Full web checks          | `npm run verify`                                                           | PASS, lint, typecheck, Vitest suite and production build                                    |
 | Target environment       | Real reset OTP retrieval and password reset against `http://localhost`     | NOT RUN; human manual test                                                                  |
 | Browser journeys         | `WAR-01` through `WAR-07`                                                  | NOT RUN per the agreed unit-only policy                                                     |
