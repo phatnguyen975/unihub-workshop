@@ -284,6 +284,30 @@ class AuthControllerRegisterTest {
     }
 
     @Test
+    void shouldReturn422WhenPasswordUsesUndocumentedSpecialCharacter()
+        throws Exception {
+        String requestBody = """
+        {
+            "email": "alice@university.edu",
+            "password": "Str0ng_Pass1",
+            "fullName": "Alice Smith"
+        }
+        """;
+
+        mockMvc
+            .perform(
+                post("/api/v1/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+            )
+            .andExpect(status().is(422))
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(
+                jsonPath("$.error.type").value("urn:unihub:error:validation")
+            );
+    }
+
+    @Test
     void shouldReturn400OnMalformedJsonBody() throws Exception {
         String malformedJson = "{ \"email\": \"alice@university.edu\", ";
 
