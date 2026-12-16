@@ -2,11 +2,8 @@ import { AccessFeedback } from "../providers/AccessFeedback";
 import { useState, lazy, Suspense } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccessController, IdentityProvider } from "@/features/identity";
-import { readRuntimeConfig } from "../config/runtime";
-import {
-  createAccessComposition,
-  createMockAccessComposition,
-} from "./composition";
+import { createMockAccessComposition } from "./composition";
+import { getRuntimeAppComposition } from "./runtimeApp";
 import type { PropsWithChildren } from "react";
 const ReviewTools = import.meta.env.DEV
   ? lazy(() => import("../review/ReviewTools"))
@@ -16,7 +13,7 @@ export function AccessServices({ children }: PropsWithChildren) {
   const [composition] = useState(() =>
     import.meta.env.MODE === "test"
       ? createMockAccessComposition()
-      : createAccessComposition(readRuntimeConfig()),
+      : getRuntimeAppComposition().access,
   );
   const [controller] = useState(
     () =>

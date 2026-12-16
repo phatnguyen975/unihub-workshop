@@ -1,21 +1,32 @@
 import { createPaymentService } from "@/features/payments";
 import { createWorkshopService } from "@/features/workshops";
-import { createHttpWorkshops } from "@/features/workshops/data/http/index";
 import { createWalletService } from "@/features/registrations";
-import { readRuntimeConfig } from "../config/runtime";
+import { getRuntimeAppComposition } from "../services/runtimeApp";
 
 /**
- * Singleton service wiring for routes. Workshop discovery uses the real
- * HTTP catalog in runtime and the deterministic mock only in test mode;
- * wallet/payment remain mock until their own integration. DEV scenario
- * listeners apply to the mock instances only.
+ * Service wiring for routes. Runtime uses the shared HTTP composition (one
+ * authorized API/session store across identity, workshop, wallet and payment
+ * services); deterministic mocks are selected only in `test` mode. DEV review
+ * scenario listeners apply to the mock instances only.
  */
-const mockWorkshopService =
-  import.meta.env.MODE === "test" ? createWorkshopService() : null;
+const testMode = import.meta.env.MODE === "test";
+
+const mockWorkshopService = testMode ? createWorkshopService() : null;
+const mockWalletService = testMode ? createWalletService() : null;
+const mockPaymentService = testMode ? createPaymentService() : null;
+const runtime = testMode ? null : getRuntimeAppComposition();
+
 export const workshopService =
-  mockWorkshopService ?? createHttpWorkshops(readRuntimeConfig().apiBaseUrl);
-export const walletService = createWalletService();
-export const paymentService = createPaymentService();
+  runtime?.workshopService ?? requireMock(mockWorkshopService);
+export const walletService =
+  runtime?.walletService ?? requireMock(mockWalletService);
+export const paymentService =
+  runtime?.paymentService ?? requireMock(mockPaymentService);
+
+function requireMock<T>(value: T | null): T {
+  if (value === null) throw new Error("Test service composition missing");
+  return value;
+}
 
 if (import.meta.env.DEV) {
   if (mockWorkshopService) {
@@ -26,26 +37,30 @@ if (import.meta.env.DEV) {
       window.dispatchEvent(new Event("unihub:workshop-scenario-updated"));
     });
   }
-  const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
-  if (walletScenario) walletService.scenario(walletScenario);
-  const paidScenario = sessionStorage.getItem("unihub.paid.scenario");
-  if (paidScenario) walletService.scenario(paidScenario);
-  window.addEventListener("unihub:wallet-scenario", (event) => {
-    walletService.scenario((event as CustomEvent<string>).detail);
-    window.dispatchEvent(new Event("unihub:wallet-scenario-updated"));
-  });
-  window.addEventListener("unihub:paid-scenario", (event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    sessionStorage.setItem("unihub.paid.scenario", detail);
-    walletService.scenario(detail);
-    window.dispatchEvent(new Event("unihub:paid-scenario-updated"));
-  });
-  const paymentScenario = sessionStorage.getItem("unihub.payment.scenario");
-  if (paymentScenario) paymentService.scenario?.(paymentScenario);
-  window.addEventListener("unihub:payment-scenario", (event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    sessionStorage.setItem("unihub.payment.scenario", detail);
-    paymentService.scenario?.(detail);
-    window.dispatchEvent(new Event("unihub:payment-scenario-updated"));
-  });
+  if (mockWalletService) {
+    const walletScenario = sessionStorage.getItem("unihub.wallet.scenario");
+    if (walletScenario) mockWalletService.scenario(walletScenario);
+    const paidScenario = sessionStorage.getItem("unihub.paid.scenario");
+    if (paidScenario) mockWalletService.scenario(paidScenario);
+    window.addEventListener("unihub:wallet-scenario", (event) => {
+      mockWalletService.scenario((event as CustomEvent<string>).detail);
+      window.dispatchEvent(new Event("unihub:wallet-scenario-updated"));
+    });
+    window.addEventListener("unihub:paid-scenario", (event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      sessionStorage.setItem("unihub.paid.scenario", detail);
+      mockWalletService.scenario(detail);
+      window.dispatchEvent(new Event("unihub:paid-scenario-updated"));
+    });
+  }
+  if (mockPaymentService) {
+    const paymentScenario = sessionStorage.getItem("unihub.payment.scenario");
+    if (paymentScenario) mockPaymentService.scenario?.(paymentScenario);
+    window.addEventListener("unihub:payment-scenario", (event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      sessionStorage.setItem("unihub.payment.scenario", detail);
+      mockPaymentService.scenario?.(detail);
+      window.dispatchEvent(new Event("unihub:payment-scenario-updated"));
+    });
+  }
 }

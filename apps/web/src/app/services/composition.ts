@@ -4,6 +4,9 @@ import {
 } from "@/features/identity/data/mock/index";
 import type { MockIdentityService } from "@/features/identity/data/mock/index";
 import { createHttpAccess } from "@/features/identity/data/http/index";
+import { createHttpWorkshopService } from "@/features/workshops/data/http/index";
+import { createHttpRegistrations } from "@/features/registrations/data/http/index";
+import { createHttpPayments } from "@/features/payments/data/http/index";
 import type {
   AccountRecoveryService,
   AccountSettingsService,
@@ -11,6 +14,9 @@ import type {
   StudentActivationService,
   StudentRegistrationService,
 } from "@/features/identity";
+import type { WorkshopService } from "@/features/workshops";
+import type { WalletService } from "@/features/registrations";
+import type { PaymentService } from "@/features/payments";
 import type { RuntimeConfig } from "../config/runtime";
 
 export interface AccessComposition {
@@ -23,12 +29,36 @@ export interface AccessComposition {
   mock: MockIdentityService | null;
 }
 
+export interface RuntimeAppComposition {
+  access: AccessComposition;
+  workshopService: WorkshopService;
+  walletService: WalletService;
+  paymentService: PaymentService;
+}
+
 /** Real IAM composition used by the application. */
 export function createAccessComposition(
   config: RuntimeConfig,
 ): AccessComposition {
   const http = createHttpAccess(config.apiBaseUrl);
   return { service: http.service, settings: http.settings, mock: null };
+}
+
+/**
+ * Builds the runtime application services over one shared transport,
+ * authorized API and session store so identity and the authenticated
+ * registration/payment capabilities act on the same student session.
+ */
+export function createRuntimeAppComposition(
+  config: RuntimeConfig,
+): RuntimeAppComposition {
+  const http = createHttpAccess(config.apiBaseUrl);
+  return {
+    access: { service: http.service, settings: http.settings, mock: null },
+    workshopService: createHttpWorkshopService(http.transport),
+    walletService: createHttpRegistrations({ api: http.api }),
+    paymentService: createHttpPayments({ api: http.api }),
+  };
 }
 
 /**

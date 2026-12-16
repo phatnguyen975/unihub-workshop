@@ -1,0 +1,676 @@
+import { describe, expect, it } from "vitest";
+import type {
+  AuthorizedHttpClient,
+  AuthorizedRequestOptions,
+  HttpMethod,
+  SessionReader,
+  TransportResult,
+} from "../../../../shared/transport/http";
+import { createHttpWalletService } from "./walletService";
+
+const STUDENT_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_STUDENT_ID = "22222222-2222-4222-8222-222222222222";
+const WORKSHOP_ONE = "33333333-3333-4333-8333-333333333331";
+const WORKSHOP_TWO = "33333333-3333-4333-8333-333333333332";
+const WORKSHOP_THREE = "33333333-3333-4333-8333-333333333333";
+const REG_ONE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1";
+const REG_TWO = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2";
+const REG_THREE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3";
+const REG_FOUR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4";
+const NOW = Date.parse("2026-12-06T09:00:00Z");
+
+function ok(data: unknown, status = 200): TransportResult {
+  return {
+    kind: "response",
+    response: {
+      status,
+      retryAfterSeconds: null,
+      bodyReadable: true,
+      body: { success: true, data },
+      envelope: { message: "ok", data: data as Record<string, unknown> },
+      problem: null,
+    },
+  };
+}
+
+function failure(status: number): TransportResult {
+  return {
+    kind: "response",
+    response: {
+      status,
+      retryAfterSeconds: null,
+      bodyReadable: false,
+      body: undefined,
+      envelope: null,
+      problem: null,
+    },
+  };
+}
+
+interface RecordedRequest {
+  method: HttpMethod;
+  path: string;
+  body: unknown;
+  options?: AuthorizedRequestOptions;
+}
+
+function makeSession(
+  overrides: Partial<SessionReader> = {},
+): SessionReader {
+  return {
+    user: () => ({ id: STUDENT_ID }),
+    accessToken: () => "access-1",
+    refreshToken: () => "refresh-1",
+    locked: () => false,
+    ...overrides,
+  };
+}
+
+function makeService(
+  handler: (
+    method: HttpMethod,
+    path: string,
+    body: unknown,
+    options?: AuthorizedRequestOptions,
+  ) => TransportResult | Promise<TransportResult>,
+  store: SessionReader = makeSession(),
+) {
+  const requests: RecordedRequest[] = [];
+  const api: AuthorizedHttpClient = {
+    store,
+    async request(method, path, body, options) {
+      requests.push({ method, path, body, options });
+      return handler(method, path, body, options);
+    },
+  };
+  const service = createHttpWalletService({ api, now: () => NOW });
+  return { service, requests, store };
+}
+
+function listItem(
+  id: string,
+  workshopId: string,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    id,
+    workshopId,
+    workshopTitle: "Workshop Title",
+    workshopStartsAt: "2026-12-07T02:00:00Z",
+    workshopEndsAt: "2026-12-07T05:00:00Z",
+    status: "CONFIRMED",
+    createdAt: "2026-11-26T08:15:00Z",
+    ...overrides,
+  };
+}
+
+function detailWire(overrides: Record<string, unknown> = {}) {
+  return {
+    id: REG_ONE,
+    workshopId: WORKSHOP_ONE,
+    workshopTitle: "Design Sprint",
+    workshopStartsAt: "2026-12-07T02:00:00Z",
+    workshopEndsAt: "2026-12-07T05:00:00Z",
+    workshopLocation: "Room B4-101",
+    studentId: STUDENT_ID,
+    status: "CONFIRMED",
+    createdAt: "2026-11-26T08:15:00Z",
+    qrPayload: '{"registrationId":"reg-1"}',
+    qrSignature: "signature-1",
+    qrIssuedAt: "2026-11-26T08:15:05Z",
+    ...overrides,
+  };
+}
+
+function workshopDetail(overrides: Record<string, unknown> = {}) {
+  return {
+    id: WORKSHOP_ONE,
+    slug: "design-sprint",
+    title: "Design Sprint",
+    timezone: "Asia/Ho_Chi_Minh",
+    location: "Room A101",
+    ...overrides,
+  };
+}
+
+const pageOneItems = [
+  listItem(REG_ONE, WORKSHOP_ONE, {
+    workshopTitle: "Design Sprint",
+    workshopStartsAt: "2026-12-07T02:00:00Z",
+    workshopEndsAt: "2026-12-07T05:00:00Z",
+    createdAt: "2026-11-26T08:15:00Z",
+  }),
+  listItem(REG_TWO, WORKSHOP_TWO, {
+    workshopTitle: "Applied AI Lab",
+    status: "PENDING",
+    workshopStartsAt: "2026-12-08T02:00:00Z",
+    workshopEndsAt: "2026-12-08T05:00:00Z",
+    createdAt: "2026-11-25T08:15:00Z",
+  }),
+];
+
+const pageTwoItems = [
+  listItem(REG_THREE, WORKSHOP_ONE, {
+    workshopTitle: "Past Design Sprint",
+    workshopStartsAt: "2026-11-28T02:00:00Z",
+    workshopEndsAt: "2026-11-28T05:00:00Z",
+    createdAt: "2026-11-20T08:15:00Z",
+  }),
+  listItem(REG_FOUR, WORKSHOP_THREE, {
+    workshopTitle: "Canceled Future Workshop",
+    status: "CANCELED",
+    workshopStartsAt: "2026-12-09T02:00:00Z",
+    workshopEndsAt: "2026-12-09T05:00:00Z",
+    createdAt: "2026-11-19T08:15:00Z",
+  }),
+];
+
+function listHandler(
+  calls: { listPages: number; workshopRequests: string[] },
+  options: { workshopOneStatus?: number } = {},
+): (
+  method: HttpMethod,
+  path: string,
+  body: unknown,
+  requestOptions?: AuthorizedRequestOptions,
+) => TransportResult {
+  return (_method, path) => {
+    if (path.startsWith("/api/v1/registrations/me")) {
+      const url = new URL(path, "http://localhost");
+      const cursor = url.searchParams.get("cursor");
+      calls.listPages += 1;
+      if (!cursor) {
+        return ok({
+          items: pageOneItems,
+          cursor: { nextCursor: "cursor-2", hasMore: true },
+        });
+      }
+      return ok({
+        items: pageTwoItems,
+        cursor: { nextCursor: null, hasMore: false },
+      });
+    }
+    if (path.startsWith("/api/v1/workshops/")) {
+      calls.workshopRequests.push(path);
+      const id = path.split("/").pop();
+      if (id === WORKSHOP_ONE) {
+        if (options.workshopOneStatus && options.workshopOneStatus !== 200) {
+          return failure(options.workshopOneStatus);
+        }
+        return ok(workshopDetail());
+      }
+      return failure(404);
+    }
+    throw new Error(`Unexpected path ${path}`);
+  };
+}
+
+describe("HTTP wallet service - list registrations", () => {
+  it("follows bounded wire cursors, resolves metadata and applies local tab/totals/paging", async () => {
+    const calls = { listPages: 0, workshopRequests: [] as string[] };
+    const { service, requests } = makeService(listHandler(calls));
+
+    const first = await service.listRegistrations({
+      studentId: STUDENT_ID,
+      tab: "upcoming",
+      limit: 2,
+    });
+
+    expect(first.kind).toBe("ok");
+    if (first.kind !== "ok") return;
+    expect(first.totals).toEqual({ all: 4, upcoming: 3, past: 1 });
+    expect(first.items.map((item) => item.id)).toEqual([REG_ONE, REG_TWO]);
+    expect(first.items[0]).toMatchObject({
+      id: REG_ONE,
+      workshopId: WORKSHOP_ONE,
+      slug: "design-sprint",
+      title: "Design Sprint",
+      timezone: "Asia/Ho_Chi_Minh",
+      location: "Room A101",
+    });
+    // Unpublished/removed workshop falls back to documented defaults.
+    expect(first.items[1]).toMatchObject({
+      id: REG_TWO,
+      workshopId: WORKSHOP_TWO,
+      slug: null,
+      timezone: "Asia/Ho_Chi_Minh",
+      location: "",
+    });
+    expect(first.nextCursor).toBe("2");
+
+    expect(calls.listPages).toBe(2);
+    expect(calls.workshopRequests).toEqual([
+      `/api/v1/workshops/${WORKSHOP_ONE}`,
+      `/api/v1/workshops/${WORKSHOP_TWO}`,
+      `/api/v1/workshops/${WORKSHOP_THREE}`,
+    ]);
+    const listRequests = requests.filter((request) =>
+      request.path.startsWith("/api/v1/registrations/me"),
+    );
+    expect(listRequests).toHaveLength(2);
+    expect(listRequests[0].options).toMatchObject({ auth: true });
+    expect(listRequests[0].path).toBe(
+      "/api/v1/registrations/me?size=100",
+    );
+    expect(listRequests[1].path).toBe(
+      "/api/v1/registrations/me?size=100&cursor=cursor-2",
+    );
+    const workshopRequests = requests.filter((request) =>
+      request.path.startsWith("/api/v1/workshops/"),
+    );
+    expect(workshopRequests.every((request) => request.options?.auth === false)).toBe(true);
+
+    const second = await service.listRegistrations({
+      studentId: STUDENT_ID,
+      tab: "upcoming",
+      cursor: "2",
+      limit: 2,
+    });
+    expect(second.kind).toBe("ok");
+    if (second.kind !== "ok") return;
+    expect(second.items.map((item) => item.id)).toEqual([REG_FOUR]);
+    expect(second.nextCursor).toBeNull();
+
+    const past = await service.listRegistrations({
+      studentId: STUDENT_ID,
+      tab: "past",
+    });
+    expect(past.kind).toBe("ok");
+    if (past.kind !== "ok") return;
+    expect(past.items.map((item) => item.id)).toEqual([REG_THREE]);
+    expect(past.totals).toEqual({ all: 4, upcoming: 3, past: 1 });
+
+    // Metadata requests are cached by workshopId across reads.
+    expect(calls.workshopRequests).toEqual([
+      `/api/v1/workshops/${WORKSHOP_ONE}`,
+      `/api/v1/workshops/${WORKSHOP_TWO}`,
+      `/api/v1/workshops/${WORKSHOP_THREE}`,
+    ]);
+  });
+
+  it("uses the injected clock and falls back on failed metadata lookups", async () => {
+    const calls = { listPages: 0, workshopRequests: [] as string[] };
+    const { service } = makeService(
+      listHandler(calls, { workshopOneStatus: 503 }),
+    );
+
+    const result = await service.listRegistrations({
+      studentId: STUDENT_ID,
+      tab: "upcoming",
+    });
+    expect(result.kind).toBe("ok");
+    if (result.kind !== "ok") return;
+    const one = result.items.find((item) => item.id === REG_ONE);
+    expect(one).toMatchObject({
+      slug: null,
+      timezone: "Asia/Ho_Chi_Minh",
+      location: "",
+    });
+    expect(service.now()).toBe(NOW);
+
+    const before = Date.now();
+    const defaultClockService = createHttpWalletService({
+      api: {
+        store: makeSession(),
+        async request() {
+          return failure(500);
+        },
+      },
+    });
+    expect(defaultClockService.now()).toBeGreaterThanOrEqual(before);
+    expect(defaultClockService.now()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("maps list transport, status and malformed-body failures", async () => {
+    const network = makeService(() => ({ kind: "network" }));
+    await expect(
+      network.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "offline" });
+
+    const timeout = makeService(() => ({ kind: "timeout" }));
+    await expect(
+      timeout.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "error" });
+
+    const unauthorized = makeService(() => failure(401));
+    await expect(
+      unauthorized.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "session-expired" });
+
+    const serverError = makeService(() => failure(503));
+    await expect(
+      serverError.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "error" });
+
+    const malformed = makeService(() => ok({ items: "nope" }));
+    await expect(
+      malformed.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "error" });
+
+    const missingNextCursor = makeService(() =>
+      ok({
+        items: [],
+        cursor: { nextCursor: null, hasMore: true },
+      }),
+    );
+    await expect(
+      missingNextCursor.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "error" });
+
+    const malformedItem = makeService(() =>
+      ok({
+        items: [listItem(REG_ONE, WORKSHOP_ONE, { status: "UNKNOWN" })],
+        cursor: { nextCursor: null, hasMore: false },
+      }),
+    );
+    await expect(
+      malformedItem.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "error" });
+  });
+
+  it("does not call metadata for an empty successful page", async () => {
+    const { service, requests } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return ok({
+          items: [],
+          cursor: { nextCursor: null, hasMore: false },
+        });
+      }
+      throw new Error("unexpected workshop metadata call");
+    });
+
+    const result = await service.listRegistrations({
+      studentId: STUDENT_ID,
+      tab: "upcoming",
+    });
+    expect(result).toEqual({
+      kind: "ok",
+      items: [],
+      nextCursor: null,
+      totals: { all: 0, upcoming: 0, past: 0 },
+    });
+    expect(requests).toHaveLength(1);
+  });
+
+  it("forwards the abort signal to list and metadata requests", async () => {
+    const controller = new AbortController();
+    const calls = { listPages: 0, workshopRequests: [] as string[] };
+    const { service, requests } = makeService(listHandler(calls));
+
+    const result = await service.listRegistrations(
+      { studentId: STUDENT_ID, tab: "upcoming" },
+      controller.signal,
+    );
+    expect(result.kind).toBe("ok");
+    expect(requests.length).toBeGreaterThan(0);
+    expect(
+      requests.every((request) => request.options?.signal === controller.signal),
+    ).toBe(true);
+  });
+});
+
+describe("HTTP wallet service - registration detail", () => {
+  it("maps CONFIRMED detail with QR and metadata, without a fabricated price snapshot", async () => {
+    const { service, requests } = makeService((_method, path) => {
+      if (path === `/api/v1/registrations/${REG_ONE}`) {
+        return ok(detailWire());
+      }
+      if (path === `/api/v1/workshops/${WORKSHOP_ONE}`) {
+        return ok(workshopDetail({ location: "Current Public Location" }));
+      }
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const result = await service.getRegistration(STUDENT_ID, REG_ONE);
+    expect(result.kind).toBe("ok");
+    if (result.kind !== "ok") return;
+    expect(result.detail).toMatchObject({
+      id: REG_ONE,
+      workshopId: WORKSHOP_ONE,
+      slug: "design-sprint",
+      title: "Design Sprint",
+      timezone: "Asia/Ho_Chi_Minh",
+      location: "Room B4-101",
+      status: "CONFIRMED",
+      ticket: {
+        payload: '{"registrationId":"reg-1"}',
+        signature: "signature-1",
+        issuedAt: "2026-11-26T08:15:05Z",
+      },
+    });
+    expect(result.detail.priceAtRegistration).toBeUndefined();
+    expect(result.detail.currency).toBeUndefined();
+    expect(requests[0].options).toMatchObject({ auth: true });
+  });
+
+  it("only exposes a ticket for CONFIRMED with all QR fields; falls back location/timezone", async () => {
+    const responses = [
+      detailWire({ status: "PENDING", workshopLocation: null }),
+      detailWire({
+        status: "CONFIRMED",
+        workshopLocation: null,
+        qrSignature: undefined,
+      }),
+      detailWire({
+        status: "CANCELED",
+        workshopLocation: null,
+        qrPayload: undefined,
+        qrSignature: undefined,
+        qrIssuedAt: undefined,
+      }),
+    ];
+    const { service } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/")) {
+        return ok(responses.shift());
+      }
+      return failure(404);
+    });
+
+    for (const expectedStatus of ["PENDING", "CONFIRMED", "CANCELED"]) {
+      const result = await service.getRegistration(STUDENT_ID, REG_ONE);
+      expect(result.kind).toBe("ok");
+      if (result.kind !== "ok") return;
+      expect(result.detail.status).toBe(expectedStatus);
+      expect(result.detail.ticket).toBeNull();
+      expect(result.detail).toMatchObject({
+        slug: null,
+        timezone: "Asia/Ho_Chi_Minh",
+        location: "",
+      });
+    }
+  });
+
+  it("collapses malformed, unknown and foreign detail outcomes to unavailable", async () => {
+    for (const response of [
+      failure(400),
+      failure(403),
+      failure(404),
+      ok({ id: REG_ONE }),
+      ok(detailWire({ studentId: OTHER_STUDENT_ID })),
+    ]) {
+      const { service } = makeService(() => response);
+      await expect(
+        service.getRegistration(STUDENT_ID, REG_ONE),
+      ).resolves.toEqual({ kind: "unavailable" });
+    }
+
+    // Malformed ids never reach the wire.
+    const malformedIdService = makeService(() => failure(500));
+    await expect(
+      malformedIdService.service.getRegistration(STUDENT_ID, "bad"),
+    ).resolves.toEqual({ kind: "unavailable" });
+    expect(malformedIdService.requests).toHaveLength(0);
+  });
+
+  it("maps detail auth, offline, timeout and server failures", async () => {
+    const cases: [TransportResult, string][] = [
+      [{ kind: "network" }, "offline"],
+      [{ kind: "timeout" }, "error"],
+      [failure(401), "session-expired"],
+      [failure(500), "error"],
+      [failure(503), "error"],
+    ];
+
+    for (const [response, expected] of cases) {
+      const { service } = makeService(() => response);
+      await expect(
+        service.getRegistration(STUDENT_ID, REG_ONE),
+      ).resolves.toEqual({ kind: expected });
+    }
+  });
+
+  it("forwards the detail signal to the detail and metadata requests", async () => {
+    const controller = new AbortController();
+    const { service, requests } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/")) {
+        return ok(detailWire());
+      }
+      return ok(workshopDetail());
+    });
+
+    await service.getRegistration(STUDENT_ID, REG_ONE, controller.signal);
+    expect(requests).toHaveLength(2);
+    expect(
+      requests.every((request) => request.options?.signal === controller.signal),
+    ).toBe(true);
+  });
+});
+
+describe("HTTP wallet service - download session and active lookup", () => {
+  it("checks the active session state without a network call", async () => {
+    let requests = 0;
+    const make = (store: SessionReader) => {
+      const api: AuthorizedHttpClient = {
+        store,
+        async request() {
+          requests += 1;
+          return failure(500);
+        },
+      };
+      return createHttpWalletService({ api });
+    };
+
+    await expect(
+      make(makeSession()).checkDownloadSession(STUDENT_ID),
+    ).resolves.toEqual({ kind: "ok" });
+    await expect(
+      make(makeSession({ user: () => null })).checkDownloadSession(STUDENT_ID),
+    ).resolves.toEqual({ kind: "session-expired" });
+    await expect(
+      make(makeSession({ refreshToken: () => null })).checkDownloadSession(
+        STUDENT_ID,
+      ),
+    ).resolves.toEqual({ kind: "session-expired" });
+    await expect(
+      make(
+        makeSession({ user: () => ({ id: OTHER_STUDENT_ID }) }),
+      ).checkDownloadSession(STUDENT_ID),
+    ).resolves.toEqual({ kind: "session-expired" });
+    await expect(
+      make(makeSession({ locked: () => true })).checkDownloadSession(STUDENT_ID),
+    ).resolves.toEqual({ kind: "session-expired" });
+    expect(requests).toBe(0);
+  });
+
+  it("finds the active registration by workshopId and fetches its detail", async () => {
+    const { service, requests } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return ok({
+          items: [
+            listItem(REG_ONE, WORKSHOP_ONE, { status: "CANCELED" }),
+            listItem(REG_TWO, WORKSHOP_TWO, {
+              status: "PENDING",
+              workshopTitle: "Pending Workshop",
+            }),
+          ],
+          cursor: { nextCursor: null, hasMore: false },
+        });
+      }
+      if (path === `/api/v1/registrations/${REG_TWO}`) {
+        return ok(
+          detailWire({
+            id: REG_TWO,
+            workshopId: WORKSHOP_TWO,
+            workshopTitle: "Pending Workshop",
+            status: "PENDING",
+            qrPayload: undefined,
+            qrSignature: undefined,
+            qrIssuedAt: undefined,
+          }),
+        );
+      }
+      if (path.startsWith("/api/v1/workshops/")) return failure(404);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const found = await service.findActiveRegistrationForWorkshop(
+      STUDENT_ID,
+      WORKSHOP_TWO,
+    );
+    expect(found).not.toBeNull();
+    expect(found?.id).toBe(REG_TWO);
+    expect(found?.status).toBe("PENDING");
+    expect(found?.ticket).toBeNull();
+    expect(
+      requests.some(
+        (request) =>
+          request.path === `/api/v1/registrations/${REG_TWO}`,
+      ),
+    ).toBe(true);
+
+    await expect(
+      service.findActiveRegistrationForWorkshop(STUDENT_ID, WORKSHOP_ONE),
+    ).resolves.toBeNull();
+    await expect(
+      service.findActiveRegistrationForWorkshop(STUDENT_ID, "unknown-workshop"),
+    ).resolves.toBeNull();
+  });
+
+  it("returns null for active lookup when the list or detail is unavailable", async () => {
+    const offline = makeService(() => ({ kind: "network" }));
+    await expect(
+      offline.service.findActiveRegistrationForWorkshop(
+        STUDENT_ID,
+        WORKSHOP_ONE,
+      ),
+    ).resolves.toBeNull();
+
+    const detailUnavailable = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return ok({
+          items: [listItem(REG_ONE, WORKSHOP_ONE)],
+          cursor: { nextCursor: null, hasMore: false },
+        });
+      }
+      return failure(404);
+    });
+    await expect(
+      detailUnavailable.service.findActiveRegistrationForWorkshop(
+        STUDENT_ID,
+        WORKSHOP_ONE,
+      ),
+    ).resolves.toBeNull();
+  });
+});
+
