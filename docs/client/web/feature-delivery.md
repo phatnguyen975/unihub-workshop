@@ -31,11 +31,11 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 03    | `web-student-onboarding`        | Student Registration and Verification | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 04    | `web-account-recovery`          | Account Recovery                      | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 05    | `web-account-settings`          | Profile and Account Security          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
-| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `NOT_STARTED` |
+| 06    | `web-ticket-wallet`             | Registrations and QR Tickets          | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
+| 07    | `web-free-registration`         | Free Workshop Registration            | M    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
+| 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
+| 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
+| 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `VERIFICATION_PENDING` |
 | 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -123,6 +123,8 @@ Own registration list/detail, pending/confirmed/cancelled outcomes, QR ticket vi
 
 **MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-07 on branch `feat/web-ticket-wallet`. The user explicitly accepted the `web-ticket-wallet` MOCK implementation after reviewing the prototype-aligned UI, data fixtures, and automated verification (`npm run format:check`, `npm run verify`: 22 test files, 123 tests passed, production build succeeded). [Verification Record](../../../specs/client/web/web-ticket-wallet/verification.md) tracks the automated checks and remaining human-only checks. No live API integration is started.
 
+**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-ticket-wallet/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; implementation pending and no adapter or integration checks have run. See [Verification](../../../specs/client/web/web-ticket-wallet/verification.md#integration---ticket-wallet-http).
+
 ### Free Workshop Registration
 
 **Capability:** `web-free-registration`. **Source Owner:** `registrations`.
@@ -130,6 +132,8 @@ Own registration list/detail, pending/confirmed/cancelled outcomes, QR ticket vi
 **MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-free-registration/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-free-registration/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-free-registration/tasks.md) revision 1 as a coherent MOCK bundle on 2026-12-07 and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
 
 **MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-07 on branch `feat/web-free-registration` (`f0b9ce7`). Automated verification passed (`npm run format:check`, `npm run verify`: 24 test files, 129 tests passed, production build succeeded); [Verification Record](../../../specs/client/web/web-free-registration/verification.md) tracks the checks. No live API integration is started.
+
+**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-free-registration/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; implementation pending and no adapter or integration checks have run. See [Verification](../../../specs/client/web/web-free-registration/verification.md#integration---free-workshop-registration-http).
 
 From workshop detail, confirm eligible free registration, prevent duplicate submissions, show capacity/conflict/rate-limit outcomes and reach the confirmed ticket.
 
@@ -141,6 +145,10 @@ From workshop detail, confirm eligible free registration, prevent duplicate subm
 
 **MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-paid-registration/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-paid-registration/prototype/index.html) + [prototype review](../../../specs/client/web/web-paid-registration/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-paid-registration/tasks.md) revision 1 as a coherent MOCK bundle on 2026-12-07 and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
 
+**MOCK Acceptance:** `NOT RECORDED` — tasks `WPR-T01`–`WPR-T05` are complete and implementation/E2E commits exist (`1b1e18e`–`2fa46f7`), but no capability verification record or explicit human MOCK acceptance line was recorded at delivery. See [Verification Record](../../../specs/client/web/web-paid-registration/verification.md).
+
+**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-paid-registration/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; implementation pending MOCK acceptance confirmation and the payment-capture/resume product decisions, and no adapter or integration checks have run. See [Verification](../../../specs/client/web/web-paid-registration/verification.md#integration---paid-workshop-registration-http).
+
 Reservation/payment UI, user action/redirect recovery, pending/failure/timeout and canonical final status/ticket; retry safely without duplicate charges. No client-created payment confirmation.
 
 **Product References:** `paid-workshop-registration`, `payment-history-and-status`.
@@ -148,6 +156,10 @@ Reservation/payment UI, user action/redirect recovery, pending/failure/timeout a
 ### Registration Cancellation
 
 **Capability:** `web-registration-cancellation`. **Source Owner:** `registrations`.
+
+**MOCK Record:** `VERIFICATION_PENDING` — the delivery catalog historically recorded `DONE` / `VERIFIED` on 2026-12-08 and tasks `T-01`–`T-06` are complete (commits `d2c76a3`–`ac85b6e`, PR #59), but `SPEC.md` recorded bundle approval as pending and no capability verification record or explicit human MOCK acceptance line was recorded. See [Verification Record](../../../specs/client/web/web-registration-cancellation/verification.md).
+
+**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-registration-cancellation/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; implementation pending MOCK acceptance reconciliation, and no adapter or integration checks have run. See [Verification](../../../specs/client/web/web-registration-cancellation/verification.md#integration---registration-cancellation-http).
 
 Inspect cancellation eligibility and consequences, confirm once and reconcile the resulting ticket/registration state; existing paid fixtures cover restrictions without requiring the payment UI.
 
@@ -160,6 +172,8 @@ Inspect cancellation eligibility and consequences, confirm once and reconcile th
 **MOCK Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-payment-history/SPEC.md) revision 1, [Capability Prototype](../../../specs/client/web/web-payment-history/prototype-review.md) revision 1 and [Task Plan](../../../specs/client/web/web-payment-history/tasks.md) revision 1 as a coherent Web / `MOCK` bundle on 2026-12-08 and authorized `client-build`. Applicable platform dependencies are experience/inventory revision 1 and UI baseline/foundation revision 6 with the approved React access shell addendum.
 
 **MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-08 on branch `feat/web-payment-history`. The user explicitly accepted the `web-payment-history` MOCK implementation after automated verification (`npm run format:check`, `npm run verify`: 32 test files, 181 tests passed, production build succeeded). [Verification Record](../../../specs/client/web/web-payment-history/verification.md) tracks the checks. No live API integration is started.
+
+**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-payment-history/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; implementation pending and no adapter or integration checks have run. See [Verification](../../../specs/client/web/web-payment-history/verification.md#integration---payment-history-http).
 
 Own payment list/detail, related registration navigation, pending/failure/reconciled status and empty/error states; no finance administration or unsupported refund actions.
 
