@@ -27,19 +27,20 @@
 > **Platform / mode / scope:** Web / `INTEGRATION` / `web-ticket-wallet`<br>
 > **Contracts:** [`free-workshop-registration`](../../../../contracts/http/features/free-workshop-registration.md), [`paid-workshop-registration`](../../../../contracts/http/features/paid-workshop-registration.md) and [`registration-reconciliation-and-cancellation`](../../../../contracts/http/features/registration-reconciliation-and-cancellation.md), all `APPROVED`<br>
 > **Integration plan:** [integration-plan.md](integration-plan.md) (`APPROVED`, revision 1 on 2026-12-16)<br>
-> **Status:** `VERIFICATION_PENDING` - integration plan approved on branch `feat/web-registration-payments-integration`; implementation pending. No HTTP adapter or integration check has been run.
+> **Status:** `AUTOMATED_CHECKS_PASSED` - integration implemented on branch `feat/web-registration-payments-integration` on 2026-12-17; target-environment manual checks and human acceptance pending.
 
-The accepted MOCK baseline above remains unchanged. This section will record
-commands, targets, actual results and human decisions for the HTTP adapter
-(`GET /api/v1/registrations/me`, `GET /api/v1/registrations/{id}`).
+The accepted MOCK baseline above remains unchanged. This section records
+commands, targets and actual results for the HTTP adapter
+(`GET /api/v1/registrations/me`, `GET /api/v1/registrations/{id}`) on
+2026-12-17.
 
 | Check | Command or action | Actual result |
 | --- | --- | --- |
-| Wallet HTTP adapter (WTI-T02) | Planned adapter tests | `NOT_RUN` |
-| Ownership/malformed detail indistinguishability | Planned adapter tests | `NOT_RUN` |
-| Session refresh/expiry behavior | Planned authorized API + adapter tests | `NOT_RUN` |
-| Runtime composition and clock/active lookup (WTI-T03) | Planned composition/component tests | `NOT_RUN` |
-| Mock regressions | Existing wallet model/service/component suites | `NOT_RUN` |
-| Full web checks | `npm run verify` | `NOT_RUN` |
-| Target wallet journeys | Manual verification against `http://localhost` | `NOT_RUN` |
+| Wallet HTTP adapter (WTI-T02) | `npm test -- --run src/features/registrations/data/http/walletService.test.ts` (covers cursor following, metadata cache/fallback, local tabs/totals/paging, detail QR mapping, malformed bodies) | `PASS` - 15 tests passed |
+| Ownership/malformed detail indistinguishability | Same adapter suite: `400`/`403`/`404`, malformed payload/id and foreign student collapse to `{kind:"unavailable"}` | `PASS` |
+| Session refresh/expiry behavior | `npm test -- --run src/app/services/composition.test.ts` (shared session login -> wallet read, refresh-once replay, rejected refresh clears session and returns `session-expired`; download-session check uses session state only) | `PASS` |
+| Runtime composition, mock/mock scenarios and active lookup (WTI-T01/T03) | Same composition suite plus mock wallet/action component suites; shared transport/session across identity, workshops, registrations and payments; `workshopId`-keyed active lookup; injected/browser clock; DEV scenario listeners mock-only | `PASS` |
+| Mock regressions | Full Vitest suite (existing wallet model/service/component and all other suites) | `PASS` - 45 files, 324 tests |
+| Full web checks | `npm run verify` in `apps/web` (`eslint .`, `tsc -b`, `vitest run`, `vite build`) | `PASS` (`vitest` 45 files / 324 tests; `vite build` succeeded with existing large-chunk warning) |
+| Target wallet journeys | Manual verification against `http://localhost` | `NOT_RUN` - no target environment run performed |
 | Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `NOT_RUN` |
