@@ -291,6 +291,7 @@ function Content() {
                   <FreeRegistrationAction
                     studentId={identity.id}
                     workshop={{
+                      workshopId: workshop.workshopId,
                       slug: workshop.slug,
                       title:
                         workshop.title[

@@ -31,7 +31,7 @@ export function FreeRegistrationAction({
   useEffect(() => {
     let cancelled = false;
     void service
-      .findActiveRegistrationForWorkshop(studentId, workshop.slug)
+      .findActiveRegistrationForWorkshop(studentId, workshop.workshopId)
       .then((found) => {
         if (!cancelled) {
           setActiveRegistration(found);
@@ -40,7 +40,7 @@ export function FreeRegistrationAction({
     return () => {
       cancelled = true;
     };
-  }, [service, studentId, workshop.slug]);
+  }, [service, studentId, workshop.workshopId]);
 
   if (activeRegistration && !dialogOpen) {
     const isPending = activeRegistration.status === "PENDING";

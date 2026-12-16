@@ -42,7 +42,7 @@ export function PaidRegistrationAction({
   useEffect(() => {
     let cancelled = false;
     void service
-      .findActiveRegistrationForWorkshop(studentId, workshop.slug)
+      .findActiveRegistrationForWorkshop(studentId, workshop.workshopId)
       .then((found) => {
         if (!cancelled) {
           setActiveRegistration(found);
@@ -51,7 +51,7 @@ export function PaidRegistrationAction({
     return () => {
       cancelled = true;
     };
-  }, [service, studentId, workshop.slug]);
+  }, [service, studentId, workshop.workshopId]);
 
   if (workshop.price <= 0) {
     return null;

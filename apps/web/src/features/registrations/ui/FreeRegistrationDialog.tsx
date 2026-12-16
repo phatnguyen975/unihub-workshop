@@ -18,6 +18,7 @@ import {
 } from "@/shared/ui/styles";
 
 export interface FreeRegistrationWorkshopInfo {
+  workshopId: string;
   slug: string;
   title: string;
   startsAt: string;

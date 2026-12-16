@@ -148,7 +148,7 @@ describe("paid registration mock service", () => {
 
     const active = await service.findActiveRegistrationForWorkshop(
       STUDENT_ID,
-      "ai-lab",
+      "ws-ai-lab",
     );
     expect(active?.id).toBe(registrationId);
     expect(active?.status).toBe("CONFIRMED");
@@ -354,7 +354,7 @@ describe("paid registration mock service", () => {
     const pending = createWalletService("existing-pending");
     const pendingDetail = await pending.findActiveRegistrationForWorkshop(
       STUDENT_ID,
-      "ai-lab",
+      "ws-ai-lab",
     );
     expect(pendingDetail?.id).toBe(SEED_PENDING_ID);
     expect(pendingDetail?.status).toBe("PENDING");
@@ -363,7 +363,7 @@ describe("paid registration mock service", () => {
     const confirmed = createWalletService("existing-confirmed");
     const confirmedDetail = await confirmed.findActiveRegistrationForWorkshop(
       STUDENT_ID,
-      "ai-lab",
+      "ws-ai-lab",
     );
     expect(confirmedDetail?.id).toBe(SEED_CONFIRMED_ID);
     expect(confirmedDetail?.status).toBe("CONFIRMED");

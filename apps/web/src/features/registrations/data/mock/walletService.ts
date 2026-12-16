@@ -36,6 +36,7 @@ import {
   WALLET_FIXTURES,
   WALLET_MOCK_NOW,
   type OwnedRegistrationRecord,
+  type PaidWorkshopSeed,
 } from "./fixtures";
 
 const DEFAULT_PAGE_SIZE = 3;
@@ -69,6 +70,15 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
       { once: true },
     );
   });
+}
+
+function seedForWorkshopId(
+  workshopId: string,
+): { slug: string; seed: PaidWorkshopSeed } | null {
+  for (const [slug, seed] of Object.entries(PAID_WORKSHOP_SEEDS)) {
+    if (seed.workshopId === workshopId) return { slug, seed };
+  }
+  return null;
 }
 
 export function createWalletService(initialScenario = "happy"): WalletService {
@@ -311,31 +321,32 @@ export function createWalletService(initialScenario = "happy"): WalletService {
 
     async findActiveRegistrationForWorkshop(
       studentId: string,
-      workshopSlug: string,
+      workshopId: string,
     ): Promise<RegistrationDetail | null> {
       const records = ownedRecords(studentId);
       const active =
         records.find(
           (item) =>
-            item.slug === workshopSlug &&
+            item.workshopId === workshopId &&
             (item.status === "CONFIRMED" || item.status === "PENDING"),
         ) ?? null;
       if (active) return active;
       if (activeScenario === "existing-pending") {
-        return seedRegistration(
-          studentId,
-          workshopSlug,
-          "PENDING",
-          SEED_PENDING_ID,
-        );
+        const match = seedForWorkshopId(workshopId);
+        return match
+          ? seedRegistration(studentId, match.slug, "PENDING", SEED_PENDING_ID)
+          : null;
       }
       if (activeScenario === "existing-confirmed") {
-        return seedRegistration(
-          studentId,
-          workshopSlug,
-          "CONFIRMED",
-          SEED_CONFIRMED_ID,
-        );
+        const match = seedForWorkshopId(workshopId);
+        return match
+          ? seedRegistration(
+              studentId,
+              match.slug,
+              "CONFIRMED",
+              SEED_CONFIRMED_ID,
+            )
+          : null;
       }
       return null;
     },

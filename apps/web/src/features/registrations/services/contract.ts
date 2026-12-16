@@ -61,7 +61,7 @@ export interface WalletService {
   checkDownloadSession(studentId: string): Promise<WalletDownloadCheckResult>;
   findActiveRegistrationForWorkshop(
     studentId: string,
-    workshopSlug: string,
+    workshopId: string,
   ): Promise<RegistrationDetail | null>;
   registerFreeWorkshop(
     input: FreeRegistrationInput,

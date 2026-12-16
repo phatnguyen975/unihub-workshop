@@ -34,13 +34,13 @@ describe("free registration mock service", () => {
 
     const found = await service.findActiveRegistrationForWorkshop(
       STUDENT_ID,
-      "new-free-workshop",
+      "ws-new-free-workshop",
     );
     expect(found?.id).toBe(first.registration.id);
 
     const otherStudent = await service.findActiveRegistrationForWorkshop(
       OTHER_STUDENT_ID,
-      "new-free-workshop",
+      "ws-new-free-workshop",
     );
     expect(otherStudent).toBeNull();
   });

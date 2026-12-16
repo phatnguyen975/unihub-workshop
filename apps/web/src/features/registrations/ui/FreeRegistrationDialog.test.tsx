@@ -8,6 +8,7 @@ import { STUDENT_ID } from "../data/mock/fixtures";
 import { FreeRegistrationDialog } from "./FreeRegistrationDialog";
 
 const workshop = {
+  workshopId: "ws-new-free-workshop",
   slug: "new-free-workshop",
   title: "New Free Workshop",
   startsAt: "2026-12-20T02:00:00Z",
