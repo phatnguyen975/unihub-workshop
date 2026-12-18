@@ -82,11 +82,20 @@ public record RateLimitProperties(
         @Min(1) long capacity,
         @Min(1) long refillTokens,
         @NotNull Duration refillDuration,
-        List<String> pathPatterns
+        List<String> pathPatterns,
+        List<String> methods
     ) {
         public TierConfig {
             pathPatterns =
                 pathPatterns != null ? List.copyOf(pathPatterns) : List.of();
+            // Empty means every HTTP method; entries are matched case-insensitively.
+            methods =
+                methods != null
+                    ? methods
+                        .stream()
+                        .map(method -> method.trim().toUpperCase())
+                        .toList()
+                    : List.of();
         }
 
         public Tier toTier() {
@@ -121,13 +130,32 @@ public record RateLimitProperties(
             Duration refillDuration,
             List<String> pathPatterns
         ) {
+            return addTier(
+                name,
+                capacity,
+                refillTokens,
+                refillDuration,
+                pathPatterns,
+                List.of()
+            );
+        }
+
+        public Builder addTier(
+            String name,
+            long capacity,
+            long refillTokens,
+            Duration refillDuration,
+            List<String> pathPatterns,
+            List<String> methods
+        ) {
             this.tiers.put(
                 name,
                 new TierConfig(
                     capacity,
                     refillTokens,
                     refillDuration,
-                    pathPatterns
+                    pathPatterns,
+                    methods
                 )
             );
             return this;
@@ -144,7 +172,8 @@ public record RateLimitProperties(
                     tier.capacity(),
                     tier.refillTokens(),
                     tier.refillDuration(),
-                    pathPatterns
+                    pathPatterns,
+                    List.of()
                 )
             );
             return this;

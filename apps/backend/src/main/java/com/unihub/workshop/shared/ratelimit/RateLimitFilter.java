@@ -45,7 +45,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String name,
         RateLimitProperties.Tier tier,
         BucketConfiguration config,
-        List<String> pathPatterns
+        List<String> pathPatterns,
+        List<String> methods
     ) {}
 
     private record ResolvedTier(
@@ -77,7 +78,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
                         entry.getKey(),
                         entry.getValue().toTier(),
                         buildBucketConfig(entry.getValue().toTier()),
-                        entry.getValue().pathPatterns()
+                        entry.getValue().pathPatterns(),
+                        entry.getValue().methods()
                     )
                 )
                 .toList();
@@ -112,8 +114,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
         HttpServletResponse response,
         FilterChain filterChain
     ) throws ServletException, IOException {
-        String bucketKey = extractKey(request);
-        ResolvedTier resolved = resolveTier(request.getRequestURI());
+        ResolvedTier resolved = resolveTier(
+            request.getRequestURI(),
+            request.getMethod()
+        );
+        String bucketKey = extractKey(request, resolved.tag());
 
         ConsumptionProbe probe;
         try {
@@ -188,8 +193,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
     }
 
-    private ResolvedTier resolveTier(String uri) {
+    private ResolvedTier resolveTier(String uri, String method) {
+        String normalizedMethod = method != null
+            ? method.toUpperCase()
+            : "";
         for (ConfiguredTier configuredTier : configuredTiers) {
+            boolean methodMatches =
+                configuredTier.methods().isEmpty() ||
+                configuredTier.methods().contains(normalizedMethod);
+            if (!methodMatches) continue;
             for (String pattern : configuredTier.pathPatterns()) {
                 if (pathMatcher.match(pattern, uri)) {
                     return new ResolvedTier(
@@ -207,7 +219,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
         );
     }
 
-    private String extractKey(HttpServletRequest request) {
+    private String extractKey(HttpServletRequest request, String tierTag) {
+        // Tiers keep separate buckets: sharing one key lets calls under a
+        // generous tier drain or clamp the bucket a strict tier reads.
+        String subject = extractSubject(request);
+        return "rate_limit:" + tierTag + ":" + subject;
+    }
+
+    private String extractSubject(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
@@ -221,7 +240,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                     var node = objectMapper.readTree(payload);
                     var subNode = node.get("sub");
                     if (subNode != null && !subNode.asText().isBlank()) {
-                        return "rate_limit:" + subNode.asText();
+                        return subNode.asText();
                     }
                 } catch (Exception ignored) {
                     // Fallback to IP keying on malformed token
@@ -229,6 +248,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
             }
         }
         // Fallback for unauthenticated requests
-        return "rate_limit:" + ClientIpExtractor.extractIp(request);
+        return ClientIpExtractor.extractIp(request);
     }
 }

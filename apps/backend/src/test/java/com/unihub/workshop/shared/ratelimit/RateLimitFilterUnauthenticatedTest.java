@@ -85,7 +85,7 @@ class RateLimitFilterUnauthenticatedTest {
         filter.doFilter(request, response, filterChain);
 
         verify(builderMock).build(
-            eq("rate_limit:192.168.1.1".getBytes(StandardCharsets.UTF_8)),
+            eq("rate_limit:default:192.168.1.1".getBytes(StandardCharsets.UTF_8)),
             ArgumentMatchers.<Supplier<BucketConfiguration>>any()
         );
         verify(filterChain).doFilter(request, response);
@@ -99,7 +99,7 @@ class RateLimitFilterUnauthenticatedTest {
         filter.doFilter(request, response, filterChain);
 
         verify(builderMock).build(
-            eq("rate_limit:203.0.113.195".getBytes(StandardCharsets.UTF_8)),
+            eq("rate_limit:default:203.0.113.195".getBytes(StandardCharsets.UTF_8)),
             ArgumentMatchers.<Supplier<BucketConfiguration>>any()
         );
         verify(filterChain).doFilter(request, response);
@@ -113,7 +113,7 @@ class RateLimitFilterUnauthenticatedTest {
         filter.doFilter(request, response, filterChain);
 
         verify(builderMock).build(
-            eq("rate_limit:192.168.1.5".getBytes(StandardCharsets.UTF_8)),
+            eq("rate_limit:default:192.168.1.5".getBytes(StandardCharsets.UTF_8)),
             ArgumentMatchers.<Supplier<BucketConfiguration>>any()
         );
         verify(filterChain).doFilter(request, response);
