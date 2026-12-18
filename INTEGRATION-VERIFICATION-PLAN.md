@@ -11,7 +11,7 @@
 | # | Feature | Code tích hợp | Automated checks | Kiểm tra target | Refactor |
 | - | ------- | ------------- | ---------------- | --------------- | -------- |
 | 06 | `web-ticket-wallet` | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đã pass và được xác nhận 2026-12-18; refactor chung chưa bắt đầu |
-| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (45 files, 333 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
+| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (45 files, 339 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
 | 08 | `web-paid-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa; còn quyết định payment UI và pending-resume |
 | 09 | `web-registration-cancellation` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
 | 10 | `web-payment-history` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
