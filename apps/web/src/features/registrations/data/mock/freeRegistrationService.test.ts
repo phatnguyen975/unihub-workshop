@@ -5,6 +5,7 @@ import { createWalletService } from "./walletService";
 
 const baseInput = () => ({
   studentId: STUDENT_ID,
+  workshopId: "ws-new-free-workshop",
   workshopSlug: "new-free-workshop",
   workshopTitle: "New Free Workshop",
   startsAt: "2026-12-20T02:00:00Z",
@@ -62,6 +63,7 @@ describe("free registration mock service", () => {
 
     const duplicate = await service.registerFreeWorkshop({
       ...baseInput(),
+      workshopId: "ws-design-sprint",
       workshopSlug: "design-sprint",
     });
     expect(duplicate.kind).toBe("already-registered");

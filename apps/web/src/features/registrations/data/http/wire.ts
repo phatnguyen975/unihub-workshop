@@ -1,4 +1,5 @@
 import { isRecord, readString } from "../../../../shared/lib/typeGuards";
+import type { FreeRegistrationInput } from "../../model/freeRegistration";
 import {
   isRegistrationId,
   type RegistrationDetail,
@@ -30,6 +31,17 @@ export interface WireRegistrationPage {
   items: WireRegistrationSummary[];
   nextCursor: string | null;
   hasMore: boolean;
+}
+
+/** Wire shape of the `POST /api/v1/registrations` free-branch 201 response. */
+export interface WireFreeRegistration {
+  id: string;
+  workshopId: string;
+  studentId: string;
+  createdAt: string;
+  qrPayload: string;
+  qrSignature: string;
+  qrIssuedAt: string;
 }
 
 export function readRegistrationStatus(
@@ -121,6 +133,79 @@ export function toRegistrationDetail(
   return {
     ...summary,
     ticket: toTicket(wire),
+  };
+}
+
+/**
+ * Parses the free-branch creation response. It only carries registration
+ * identity and QR material, so the caller must verify it belongs to the
+ * requested student/workshop before composing the client detail.
+ */
+export function parseFreeRegistration(
+  data: unknown,
+  input: Pick<FreeRegistrationInput, "studentId" | "workshopId">,
+): WireFreeRegistration | null {
+  if (!isRecord(data)) return null;
+
+  const id = readString(data.id);
+  const workshopId = readString(data.workshopId);
+  const studentId = readString(data.studentId);
+  const createdAt = readIso(data.createdAt);
+  const qrPayload = readString(data.qrPayload);
+  const qrSignature = readString(data.qrSignature);
+  const qrIssuedAt = readIso(data.qrIssuedAt);
+
+  if (
+    !id ||
+    !isRegistrationId(id) ||
+    workshopId !== input.workshopId ||
+    studentId !== input.studentId ||
+    data.status !== "CONFIRMED" ||
+    !createdAt ||
+    !qrPayload ||
+    !qrSignature ||
+    !qrIssuedAt
+  ) {
+    return null;
+  }
+
+  return {
+    id,
+    workshopId,
+    studentId,
+    createdAt,
+    qrPayload,
+    qrSignature,
+    qrIssuedAt,
+  };
+}
+
+/**
+ * Composes the accepted client detail from the creation response plus the
+ * workshop snapshot loaded before registration (the wire response carries
+ * no title/schedule/timezone/location fields).
+ */
+export function toFreeRegistrationDetail(
+  wire: WireFreeRegistration,
+  input: FreeRegistrationInput,
+): RegistrationDetail {
+  return {
+    id: wire.id,
+    workshopId: wire.workshopId,
+    slug: input.workshopSlug,
+    title: input.workshopTitle,
+    startsAt: input.startsAt,
+    endsAt: input.endsAt,
+    timezone: input.timezone,
+    location: input.location,
+    status: "CONFIRMED",
+    createdAt: wire.createdAt,
+    priceAtRegistration: 0,
+    ticket: {
+      payload: wire.qrPayload,
+      signature: wire.qrSignature,
+      issuedAt: wire.qrIssuedAt,
+    },
   };
 }
 

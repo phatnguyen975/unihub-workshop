@@ -1,8 +1,13 @@
-import type {
-  AuthorizedHttpClient,
-  TransportResponse,
-  TransportResult,
+import {
+  readRetryHint,
+  type AuthorizedHttpClient,
+  type TransportResponse,
+  type TransportResult,
 } from "../../../../shared/transport/http";
+import type {
+  FreeRegistrationInput,
+  FreeRegistrationResult,
+} from "../../model/freeRegistration";
 import {
   isRegistrationId,
   registrationTotals,
@@ -22,8 +27,10 @@ import {
   type WorkshopMetadata,
 } from "./metadata";
 import {
+  parseFreeRegistration,
   parseRegistrationDetail,
   parseRegistrationListPage,
+  toFreeRegistrationDetail,
   toRegistrationDetail,
   toRegistrationSummary,
   type WireRegistrationSummary,
@@ -53,12 +60,12 @@ type TransportOutcome =
   | { kind: "session-expired" };
 
 /**
- * HTTP adapter for the student wallet read surface plus the shared
- * registration composition used by later registration/payment capabilities.
+ * HTTP adapter for the student wallet read surface, free registration, and
+ * the shared registration composition used by later payment capabilities.
  *
- * Mutations are completed by their own approved integration tasks; until then
- * they return the same retryable unavailable outcome rather than fabricating
- * server state.
+ * Paid/cancel mutations are completed by their own approved integration
+ * tasks; until then they return the same retryable unavailable outcome
+ * rather than fabricating server state.
  */
 export function createHttpWalletService(
   options: HttpWalletServiceOptions,
@@ -195,6 +202,74 @@ export function createHttpWalletService(
     };
   };
 
+  const findActiveRegistrationForWorkshop = async (
+    studentId: string,
+    workshopId: string,
+  ) => {
+    const raw = await fetchAllSummaries();
+    if (raw.kind !== "ok") return null;
+
+    const active = raw.items.find(
+      (item) =>
+        item.workshopId === workshopId &&
+        (item.status === "CONFIRMED" || item.status === "PENDING"),
+    );
+    if (!active) return null;
+
+    const detail = await getRegistration(studentId, active.id);
+    return detail.kind === "ok" ? detail.detail : null;
+  };
+
+  const registerFreeWorkshop = async (
+    input: FreeRegistrationInput,
+    signal?: AbortSignal,
+  ): Promise<FreeRegistrationResult> => {
+    if (!input.workshopId || !input.idempotencyKey) {
+      return { kind: "unavailable" };
+    }
+
+    let result: TransportResult;
+    try {
+      result = await api.request(
+        "POST",
+        REGISTRATIONS_PATH,
+        { workshopId: input.workshopId },
+        {
+          auth: true,
+          signal,
+          headers: { "Idempotency-Key": input.idempotencyKey },
+        },
+      );
+    } catch {
+      return { kind: "unavailable" };
+    }
+
+    if (result.kind === "network") return { kind: "offline" };
+    if (result.kind === "timeout") return { kind: "unavailable" };
+
+    const { response } = result;
+    if (response.status === 401) return { kind: "session-expired" };
+
+    if (response.status !== 201) {
+      return mapFreeRegistrationFailure(
+        response,
+        input,
+        findActiveRegistrationForWorkshop,
+      );
+    }
+
+    const wire = parseFreeRegistration(response.envelope?.data, input);
+    if (!wire) return { kind: "unavailable" };
+
+    return {
+      kind: "confirmed",
+      registration: toFreeRegistrationDetail(wire, input),
+      // Approved snapshot mapping: the create response carries no seat
+      // count, so decrement the loaded advisory snapshot by this seat.
+      advisorySeatsRemaining: Math.max(0, input.seats - 1),
+    };
+  };
+
   return {
     now: () => clock(),
 
@@ -217,25 +292,9 @@ export function createHttpWalletService(
       return { kind: "ok" };
     },
 
-    async findActiveRegistrationForWorkshop(studentId, workshopId) {
-      const raw = await fetchAllSummaries();
-      if (raw.kind !== "ok") return null;
+    findActiveRegistrationForWorkshop,
 
-      const active = raw.items.find(
-        (item) =>
-          item.workshopId === workshopId &&
-          (item.status === "CONFIRMED" || item.status === "PENDING"),
-      );
-      if (!active) return null;
-
-      const detail = await getRegistration(studentId, active.id);
-      return detail.kind === "ok" ? detail.detail : null;
-    },
-
-    async registerFreeWorkshop() {
-      // Replaced by WFRI-T02; never fabricate a ticket before that mapping.
-      return { kind: "unavailable" };
-    },
+    registerFreeWorkshop,
 
     async reservePaidWorkshop() {
       // Replaced by WPRI-T02; never fabricate a reservation.
@@ -272,4 +331,78 @@ function classifyTransport(result: TransportResult): TransportOutcome {
 
 function isUnavailableDetailStatus(status: number | null): boolean {
   return status === 400 || status === 403 || status === 404;
+}
+
+const RATE_LIMIT_FALLBACK_SECONDS = 60;
+
+/**
+ * Classifies free-registration failures from the RFC 7807 problem payload.
+ * Sub-conditions are distinguished by free-text `detail`/`validationErrors`,
+ * so matching is defensive (case-insensitive keywords) and anything
+ * ambiguous stays a non-success `unavailable` outcome.
+ */
+async function mapFreeRegistrationFailure(
+  response: TransportResponse,
+  input: FreeRegistrationInput,
+  findActive: (
+    studentId: string,
+    workshopId: string,
+  ) => Promise<{ id: string } | null>,
+): Promise<FreeRegistrationResult> {
+  const text = problemText(response).toLowerCase();
+
+  switch (response.status) {
+    case 403:
+      return { kind: "not-eligible", reason: "forbidden" };
+    case 404:
+      return { kind: "not-eligible", reason: "not-published" };
+    case 409: {
+      if (text.includes("already registered")) {
+        const existing = await findActive(input.studentId, input.workshopId);
+        return {
+          kind: "already-registered",
+          existingRegistrationId: existing?.id ?? null,
+        };
+      }
+      if (text.includes("no seats") || text.includes("capacity")) {
+        return { kind: "capacity-full" };
+      }
+      return { kind: "unavailable" };
+    }
+    case 422: {
+      if (text.includes("overlap") || text.includes("schedule conflict")) {
+        return { kind: "schedule-overlap" };
+      }
+      if (
+        text.includes("already started") ||
+        text.includes("invalid schedule")
+      ) {
+        return { kind: "not-eligible", reason: "already-started" };
+      }
+      if (text.includes("not published")) {
+        return { kind: "not-eligible", reason: "not-published" };
+      }
+      if (text.includes("paid") || text.includes("checkout")) {
+        return { kind: "not-eligible", reason: "paid-workshop" };
+      }
+      return { kind: "unavailable" };
+    }
+    case 429:
+      return {
+        kind: "rate-limited",
+        retryAfterSeconds: readRetryHint(response, RATE_LIMIT_FALLBACK_SECONDS),
+      };
+    default:
+      return { kind: "unavailable" };
+  }
+}
+
+function problemText(response: TransportResponse): string {
+  const problem = response.problem;
+  if (!problem) return "";
+  return [
+    problem.detail ?? "",
+    problem.title ?? "",
+    ...(problem.validationErrors ?? []),
+  ].join(" ");
 }

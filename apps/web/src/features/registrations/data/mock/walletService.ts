@@ -388,7 +388,7 @@ export function createWalletService(initialScenario = "happy"): WalletService {
       if (activeScenario === "already-registered") {
         const existing = ownedRecords(input.studentId).find(
           (item) =>
-            item.slug === input.workshopSlug &&
+            item.workshopId === input.workshopId &&
             (item.status === "CONFIRMED" || item.status === "PENDING"),
         );
         return {
@@ -406,7 +406,7 @@ export function createWalletService(initialScenario = "happy"): WalletService {
 
       const existing = ownedRecords(input.studentId).find(
         (item) =>
-          item.slug === input.workshopSlug &&
+          item.workshopId === input.workshopId &&
           (item.status === "CONFIRMED" || item.status === "PENDING"),
       );
       if (existing) {
@@ -422,7 +422,7 @@ export function createWalletService(initialScenario = "happy"): WalletService {
       const issuedAt = new Date(WALLET_MOCK_NOW).toISOString();
       const registration: RegistrationDetail = {
         id: newId,
-        workshopId: `ws-${input.workshopSlug}`,
+        workshopId: input.workshopId,
         slug: input.workshopSlug,
         title: input.workshopTitle,
         startsAt: input.startsAt,
@@ -434,7 +434,7 @@ export function createWalletService(initialScenario = "happy"): WalletService {
         ticket: {
           payload: JSON.stringify({
             registrationId: newId,
-            workshopId: `ws-${input.workshopSlug}`,
+            workshopId: input.workshopId,
             studentId: input.studentId,
             issuedAt,
           }),

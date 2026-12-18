@@ -117,6 +117,7 @@ export function FreeRegistrationDialog({
     try {
       const res = await service.registerFreeWorkshop({
         studentId,
+        workshopId: workshop.workshopId,
         workshopSlug: workshop.slug,
         workshopTitle: workshop.title,
         startsAt: workshop.startsAt,

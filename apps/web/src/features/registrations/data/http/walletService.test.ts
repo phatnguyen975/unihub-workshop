@@ -676,3 +676,232 @@ describe("HTTP wallet service - download session and active lookup", () => {
     ).resolves.toBeNull();
   });
 });
+
+describe("HTTP wallet service - free registration", () => {
+  const IDEMPOTENCY_KEY = "55555555-5555-4555-8555-555555555555";
+
+  const freeInput = (overrides: Record<string, unknown> = {}) => ({
+    studentId: STUDENT_ID,
+    workshopId: WORKSHOP_ONE,
+    workshopSlug: "design-sprint",
+    workshopTitle: "Design Sprint",
+    startsAt: "2026-12-20T02:00:00Z",
+    endsAt: "2026-12-20T05:00:00Z",
+    timezone: "Asia/Ho_Chi_Minh",
+    location: "Room A101",
+    price: 0,
+    seats: 12,
+    idempotencyKey: IDEMPOTENCY_KEY,
+    ...overrides,
+  });
+
+  const freeWire = (overrides: Record<string, unknown> = {}) => ({
+    id: REG_ONE,
+    workshopId: WORKSHOP_ONE,
+    studentId: STUDENT_ID,
+    status: "CONFIRMED",
+    createdAt: "2026-12-06T08:15:00Z",
+    qrPayload: '{"registrationId":"reg-1"}',
+    qrSignature: "signature-1",
+    qrIssuedAt: "2026-12-06T08:15:05Z",
+    ...overrides,
+  });
+
+  const problem = (
+    status: number,
+    detail: string,
+    options: {
+      validationErrors?: string[];
+      retryAfterSeconds?: number | null;
+    } = {},
+  ): TransportResult => ({
+    kind: "response",
+    response: {
+      status,
+      retryAfterSeconds: options.retryAfterSeconds ?? null,
+      bodyReadable: true,
+      body: { success: false },
+      envelope: null,
+      problem: {
+        status,
+        detail,
+        title: detail,
+        validationErrors: options.validationErrors,
+      },
+    },
+  });
+
+  it("posts workshopId with the verbatim idempotency key and maps 201 from the workshop snapshot", async () => {
+    const { service, requests } = makeService((_method, path) => {
+      if (path === "/api/v1/registrations") return ok(freeWire(), 201);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const result = await service.registerFreeWorkshop(freeInput() as never);
+
+    expect(result.kind).toBe("confirmed");
+    if (result.kind !== "confirmed") return;
+    expect(result.advisorySeatsRemaining).toBe(11);
+    expect(result.registration).toMatchObject({
+      id: REG_ONE,
+      workshopId: WORKSHOP_ONE,
+      slug: "design-sprint",
+      title: "Design Sprint",
+      startsAt: "2026-12-20T02:00:00Z",
+      endsAt: "2026-12-20T05:00:00Z",
+      timezone: "Asia/Ho_Chi_Minh",
+      location: "Room A101",
+      status: "CONFIRMED",
+      createdAt: "2026-12-06T08:15:00Z",
+      priceAtRegistration: 0,
+      ticket: {
+        payload: '{"registrationId":"reg-1"}',
+        signature: "signature-1",
+        issuedAt: "2026-12-06T08:15:05Z",
+      },
+    });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      method: "POST",
+      path: "/api/v1/registrations",
+      body: { workshopId: WORKSHOP_ONE },
+    });
+    expect(requests[0]?.options).toMatchObject({
+      auth: true,
+      headers: { "Idempotency-Key": IDEMPOTENCY_KEY },
+    });
+  });
+
+  it("maps malformed or mismatched 201 bodies to unavailable without fabricating a ticket", async () => {
+    for (const wire of [
+      freeWire({ qrSignature: undefined }),
+      freeWire({ studentId: OTHER_STUDENT_ID }),
+      freeWire({ workshopId: WORKSHOP_TWO }),
+      freeWire({ status: "PENDING" }),
+      { id: REG_ONE },
+    ]) {
+      const { service } = makeService(() => ok(wire, 201));
+      await expect(
+        service.registerFreeWorkshop(freeInput() as never),
+      ).resolves.toEqual({ kind: "unavailable" });
+    }
+  });
+
+  it("resolves an already-registered 409 through the active lookup", async () => {
+    const { service, requests } = makeService((method, path) => {
+      if (method === "POST") {
+        return problem(409, "Student is already registered for this workshop.");
+      }
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return ok({
+          items: [listItem(REG_TWO, WORKSHOP_ONE)],
+          cursor: { nextCursor: null, hasMore: false },
+        });
+      }
+      if (path === `/api/v1/registrations/${REG_TWO}`) {
+        return ok(detailWire({ id: REG_TWO }));
+      }
+      if (path.startsWith("/api/v1/workshops/")) return failure(404);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    await expect(
+      service.registerFreeWorkshop(freeInput() as never),
+    ).resolves.toEqual({
+      kind: "already-registered",
+      existingRegistrationId: REG_TWO,
+    });
+    expect(
+      requests.filter((request) => request.method === "POST"),
+    ).toHaveLength(1);
+  });
+
+  it("classifies 409/422/403/404/429 problem details defensively", async () => {
+    const cases: [TransportResult, Record<string, unknown>][] = [
+      [
+        problem(409, "No seats remaining for this workshop."),
+        { kind: "capacity-full" },
+      ],
+      [
+        problem(409, "Request is currently in progress", {
+          retryAfterSeconds: 2,
+        }),
+        { kind: "unavailable" },
+      ],
+      [problem(409, "Conflicting condition"), { kind: "unavailable" }],
+      [
+        problem(
+          422,
+          "Schedule conflict: you have an overlapping active registration",
+        ),
+        { kind: "schedule-overlap" },
+      ],
+      [
+        problem(422, "Validation failed", {
+          validationErrors: ["workshopId: Workshop is not published"],
+        }),
+        { kind: "not-eligible", reason: "not-published" },
+      ],
+      [
+        problem(422, "Workshop has already started or invalid schedule", {
+          validationErrors: ["startsAt: Workshop has already started"],
+        }),
+        { kind: "not-eligible", reason: "already-started" },
+      ],
+      [
+        problem(422, "Paid workshop registration requires checkout flow"),
+        { kind: "not-eligible", reason: "paid-workshop" },
+      ],
+      [problem(422, "Something else"), { kind: "unavailable" }],
+      [
+        problem(403, "Student university profile is not linked"),
+        { kind: "not-eligible", reason: "forbidden" },
+      ],
+      [
+        problem(404, `Workshop not found: ${WORKSHOP_ONE}`),
+        { kind: "not-eligible", reason: "not-published" },
+      ],
+      [
+        problem(429, "Rate limited", { retryAfterSeconds: 7 }),
+        { kind: "rate-limited", retryAfterSeconds: 7 },
+      ],
+      [problem(400, "Bad request"), { kind: "unavailable" }],
+      [problem(500, "Internal error"), { kind: "unavailable" }],
+      [problem(503, "Unavailable"), { kind: "unavailable" }],
+    ];
+
+    for (const [response, expected] of cases) {
+      const { service, requests } = makeService(() => response);
+      await expect(
+        service.registerFreeWorkshop(freeInput() as never),
+      ).resolves.toEqual(expected);
+      expect(requests).toHaveLength(1);
+    }
+  });
+
+  it("maps session, offline and timeout outcomes and never retries the mutation itself", async () => {
+    const cases: [TransportResult, Record<string, unknown>][] = [
+      [{ kind: "network" }, { kind: "offline" }],
+      [{ kind: "timeout" }, { kind: "unavailable" }],
+      [failure(401), { kind: "session-expired" }],
+    ];
+
+    for (const [response, expected] of cases) {
+      const { service, requests } = makeService(() => response);
+      await expect(
+        service.registerFreeWorkshop(freeInput() as never),
+      ).resolves.toEqual(expected);
+      expect(requests).toHaveLength(1);
+    }
+  });
+
+  it("forwards the abort signal to the registration request", async () => {
+    const controller = new AbortController();
+    const { service, requests } = makeService(() => ok(freeWire(), 201));
+
+    await service.registerFreeWorkshop(freeInput() as never, controller.signal);
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.options?.signal).toBe(controller.signal);
+  });
+});

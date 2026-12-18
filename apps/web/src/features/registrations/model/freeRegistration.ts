@@ -2,6 +2,7 @@ import type { RegistrationDetail } from "./wallet";
 
 export interface FreeRegistrationInput {
   studentId: string;
+  workshopId: string;
   workshopSlug: string;
   workshopTitle: string;
   startsAt: string;

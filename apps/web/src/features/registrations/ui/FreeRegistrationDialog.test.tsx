@@ -100,6 +100,7 @@ describe("FreeRegistrationDialog", () => {
     });
 
     expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy.mock.calls[0]?.[0].workshopId).toBe(workshop.workshopId);
     expect(spy.mock.calls[0]?.[0].idempotencyKey).toBe(
       spy.mock.calls[1]?.[0].idempotencyKey,
     );
