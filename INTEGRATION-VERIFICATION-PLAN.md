@@ -11,7 +11,7 @@
 | # | Feature | Code tích hợp | Automated checks | Kiểm tra target | Refactor |
 | - | ------- | ------------- | ---------------- | --------------- | -------- |
 | 06 | `web-ticket-wallet` | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đã pass và được xác nhận 2026-12-18; refactor chung chưa bắt đầu |
-| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (45 files, 339 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
+| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (46 files, 342 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
 | 08 | `web-paid-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa; còn quyết định payment UI và pending-resume |
 | 09 | `web-registration-cancellation` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
 | 10 | `web-payment-history` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
@@ -80,8 +80,8 @@ npm run test:e2e
 - [x] **Role:** `STUDENT` thấy chức năng của mình; `ORGANIZER`/`STAFF` không thấy action của student.
 - [x] **Network:** request có `Authorization: Bearer …`; không có token/secret trong URL.
 - [x] **Offline/timeout:** UI báo lỗi có thể thử lại, không hiển thị dữ liệu giả là thành công.
-- [ ] **Retry:** thao tác ghi (đăng ký/hủy/thanh toán) không tự retry; retry do người dùng bấm và dùng lại idempotency key khi được phép.
-- [ ] **Double submit:** bấm nhanh nhiều lần không tạo request/đơn thứ hai.
+- [x] **Retry:** thao tác ghi (đăng ký/hủy/thanh toán) không tự retry; retry do người dùng bấm và dùng lại idempotency key khi được phép.
+- [x] **Double submit:** bấm nhanh nhiều lần không tạo request/đơn thứ hai.
 - [x] **Stale response:** đổi tab/filter/route rồi response cũ về muộn không ghi đè màn hình hiện tại.
 - [x] **i18n:** EN/VI đầy đủ; ngày giờ, tiền tệ dùng `Intl`, không bị cắt nhãn.
 - [x] **A11y:** Tab/Shift+Tab hợp lý, Escape đóng dialog, focus trả về trigger, có thông báo lỗi cho screen reader.
@@ -180,15 +180,15 @@ npm run test:e2e
 
 ### 5.2 UI checklist
 
-- [ ] `F07-UI-01` Visitor thấy **Sign in to continue**, quay lại đúng workshop sau đăng nhập.
-- [ ] `F07-UI-02` Student đủ điều kiện thấy số chỗ tham khảo và **Register for free**.
+- [x] `F07-UI-01` Visitor thấy **Sign in to continue**, quay lại đúng workshop sau đăng nhập.
+- [x] `F07-UI-02` Student đủ điều kiện thấy số chỗ tham khảo và **Register for free**.
 - [ ] `F07-UI-03` Student đã có `PENDING`/`CONFIRMED` thấy status và **View ticket**, không thấy nút đăng ký.
-- [ ] `F07-UI-04` Workshop trả phí không hiện action miễn phí; workshop đầy chỗ hiện 0 seats và không có nút.
-- [ ] `F07-UI-05` Organizer/staff không thấy action student.
-- [ ] `F07-UI-06` Dialog đúng: title, ngày giờ + timezone, địa điểm, phí **Free**, Cancel, Confirm registration; focus trap, Escape, focus restore.
-- [ ] `F07-UI-07` Đang gửi: nút disabled/loading, click lặp không tạo request thứ hai; Escape/backdrop không làm mất trạng thái mơ hồ.
-- [ ] `F07-UI-08` Thành công: success state, **View ticket** → `/tickets/<id>`, **Close**; wallet và `/tickets/<id>` hiển thị vé `CONFIRMED` + QR.
-- [ ] `F07-UI-09` Capacity full: dialog vẫn mở, alert đúng, có Close; detail cập nhật tình trạng chỗ.
+- [x] `F07-UI-04` Workshop trả phí không hiện action miễn phí; workshop đầy chỗ hiện 0 seats và không có nút.
+- [x] `F07-UI-05` Organizer/staff không thấy action student.
+- [x] `F07-UI-06` Dialog đúng: title, ngày giờ + timezone, địa điểm, phí **Free**, Cancel, Confirm registration; focus trap, Escape, focus restore.
+- [x] `F07-UI-07` Đang gửi: nút disabled/loading, click lặp không tạo request thứ hai; Escape/backdrop không làm mất trạng thái mơ hồ.
+- [x] `F07-UI-08` Thành công: success state, **View ticket** → `/tickets/<id>`, **Close**; wallet và `/tickets/<id>` hiển thị vé `CONFIRMED` + QR.
+- [x] `F07-UI-09` Capacity full: dialog vẫn mở, alert đúng, có Close; detail cập nhật tình trạng chỗ.
 - [ ] `F07-UI-10` Already registered/schedule overlap: alert đúng; nếu biết id thì có View ticket.
 - [ ] `F07-UI-11` Rate limit/unavailable/offline: alert bền, hướng dẫn retry, nút Retry dùng lại cùng idempotency key.
 - [ ] `F07-UI-12` Session expired: đóng dialog, tới `/login?next=/workshops/<slug>`.
@@ -207,10 +207,10 @@ npm run test:e2e
 
 ### 5.4 Automated checks (sau khi tích hợp)
 
-- [ ] Adapter tests: success + QR + tất cả nhánh lỗi + idempotency.
-- [ ] Component tests: action/dialog/loading/success/error/session.
-- [ ] Active lookup/route/composition tests.
-- [ ] `npm run verify`.
+- [x] Adapter tests: success + QR + tất cả nhánh lỗi + idempotency.
+- [x] Component tests: action/dialog/loading/success/error/session.
+- [x] Active lookup/route/composition tests.
+- [x] `npm run verify`.
 
 ### 5.5 Rủi ro/open items
 
