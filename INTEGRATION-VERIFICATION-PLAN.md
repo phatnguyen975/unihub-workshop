@@ -11,7 +11,7 @@
 | # | Feature | Code tích hợp | Automated checks | Kiểm tra target | Refactor |
 | - | ------- | ------------- | ---------------- | --------------- | -------- |
 | 06 | `web-ticket-wallet` | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đã pass và được xác nhận 2026-12-18; refactor chung chưa bắt đầu |
-| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (45 files, 330 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
+| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (45 files, 333 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
 | 08 | `web-paid-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa; còn quyết định payment UI và pending-resume |
 | 09 | `web-registration-cancellation` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
 | 10 | `web-payment-history` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
@@ -75,19 +75,19 @@ npm run test:e2e
 
 ### 3.3 Kiểm tra chung cho mọi feature
 
-- [ ] **Auth:** chưa đăng nhập thì được đưa tới đăng nhập; sau khi đăng nhập quay lại đúng trang đang xem.
-- [ ] **Session hết hạn:** khi token hết hạn, app refresh một lần; nếu refresh thất bại thì chuyển sign-in và quay lại đúng `next` hợp lệ.
-- [ ] **Role:** `STUDENT` thấy chức năng của mình; `ORGANIZER`/`STAFF` không thấy action của student.
-- [ ] **Network:** request có `Authorization: Bearer …`; không có token/secret trong URL.
-- [ ] **Offline/timeout:** UI báo lỗi có thể thử lại, không hiển thị dữ liệu giả là thành công.
+- [x] **Auth:** chưa đăng nhập thì được đưa tới đăng nhập; sau khi đăng nhập quay lại đúng trang đang xem.
+- [x] **Session hết hạn:** khi token hết hạn, app refresh một lần; nếu refresh thất bại thì chuyển sign-in và quay lại đúng `next` hợp lệ.
+- [x] **Role:** `STUDENT` thấy chức năng của mình; `ORGANIZER`/`STAFF` không thấy action của student.
+- [x] **Network:** request có `Authorization: Bearer …`; không có token/secret trong URL.
+- [x] **Offline/timeout:** UI báo lỗi có thể thử lại, không hiển thị dữ liệu giả là thành công.
 - [ ] **Retry:** thao tác ghi (đăng ký/hủy/thanh toán) không tự retry; retry do người dùng bấm và dùng lại idempotency key khi được phép.
 - [ ] **Double submit:** bấm nhanh nhiều lần không tạo request/đơn thứ hai.
-- [ ] **Stale response:** đổi tab/filter/route rồi response cũ về muộn không ghi đè màn hình hiện tại.
-- [ ] **i18n:** EN/VI đầy đủ; ngày giờ, tiền tệ dùng `Intl`, không bị cắt nhãn.
-- [ ] **A11y:** Tab/Shift+Tab hợp lý, Escape đóng dialog, focus trả về trigger, có thông báo lỗi cho screen reader.
-- [ ] **Responsive:** không có horizontal scroll cấp trang ở 320/390/768/1440px.
-- [ ] **Storage:** QR payload/signature, `paymentClientSecret`, token, payment data không bị ghi vào URL/log/localStorage ngoài session store đã duyệt.
-- [ ] **Console:** không có lỗi runtime hoặc warning bất thường do feature gây ra.
+- [x] **Stale response:** đổi tab/filter/route rồi response cũ về muộn không ghi đè màn hình hiện tại.
+- [x] **i18n:** EN/VI đầy đủ; ngày giờ, tiền tệ dùng `Intl`, không bị cắt nhãn.
+- [x] **A11y:** Tab/Shift+Tab hợp lý, Escape đóng dialog, focus trả về trigger, có thông báo lỗi cho screen reader.
+- [x] **Responsive:** không có horizontal scroll cấp trang ở 320/390/768/1440px.
+- [x] **Storage:** QR payload/signature, `paymentClientSecret`, token, payment data không bị ghi vào URL/log/localStorage ngoài session store đã duyệt.
+- [x] **Console:** không có lỗi runtime hoặc warning bất thường do feature gây ra.
 
 ---
 
@@ -172,11 +172,11 @@ npm run test:e2e
 
 ### 5.1 Chuẩn bị dữ liệu
 
-- [ ] Workshop published, `price = 0`, `seats > 0`, chưa bắt đầu.
-- [ ] Student chưa có registration active cho workshop đó.
-- [ ] Workshop `price > 0` để kiểm tra action miễn phí không xuất hiện.
-- [ ] Workshop `seats = 0` để kiểm tra hết chỗ.
-- [ ] Tài khoản organizer/staff và trạng thái chưa đăng nhập.
+- [x] Workshop published, `price = 0`, `seats > 0`, chưa bắt đầu.
+- [x] Student chưa có registration active cho workshop đó.
+- [x] Workshop `price > 0` để kiểm tra action miễn phí không xuất hiện.
+- [x] Workshop `seats = 0` để kiểm tra hết chỗ.
+- [x] Tài khoản organizer/staff và trạng thái chưa đăng nhập.
 
 ### 5.2 UI checklist
 
