@@ -411,7 +411,7 @@ describe("HTTP wallet service - list registrations", () => {
     expect(requests).toHaveLength(1);
   });
 
-  it("forwards the abort signal to list and metadata requests", async () => {
+  it("forwards signals to list and metadata requests", async () => {
     const controller = new AbortController();
     const calls = { listPages: 0, workshopRequests: [] as string[] };
     const { service, requests } = makeService(listHandler(calls));
@@ -422,10 +422,19 @@ describe("HTTP wallet service - list registrations", () => {
     );
     expect(result.kind).toBe("ok");
     expect(requests.length).toBeGreaterThan(0);
+    // The coalesced page sequence runs on an internal combined signal;
+    // metadata lookups keep the caller's own signal.
     expect(
-      requests.every(
-        (request) => request.options?.signal === controller.signal,
-      ),
+      requests
+        .filter((request) => request.path.startsWith("/api/v1/workshops/"))
+        .every((request) => request.options?.signal === controller.signal),
+    ).toBe(true);
+    expect(
+      requests
+        .filter((request) =>
+          request.path.startsWith("/api/v1/registrations/me"),
+        )
+        .every((request) => request.options?.signal instanceof AbortSignal),
     ).toBe(true);
   });
 });
@@ -1050,33 +1059,90 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
     ).toHaveLength(1);
   });
 
-  it("forwards the abort signal through the active lookup", async () => {
+  it("aborts the shared sequence when the only caller aborts", async () => {
     const controller = new AbortController();
-    const { service, requests } = makeService((_method, path) => {
+    const release: { list?: () => void } = {};
+    let listSignal: AbortSignal | undefined;
+    const { service } = makeService((_method, path, _body, options) => {
       if (path.startsWith("/api/v1/registrations/me")) {
-        return ok({
-          items: [listItem(REG_ONE, WORKSHOP_ONE)],
-          cursor: { nextCursor: null, hasMore: false },
+        return new Promise<TransportResult>((resolve) => {
+          listSignal = options?.signal;
+          release.list = () =>
+            resolve(
+              listSignal?.aborted
+                ? { kind: "network" }
+                : ok({
+                    items: [listItem(REG_ONE, WORKSHOP_ONE)],
+                    cursor: { nextCursor: null, hasMore: false },
+                  }),
+            );
         });
       }
       if (path === `/api/v1/registrations/${REG_ONE}`) {
-        return ok(detailWire());
+        return options?.signal?.aborted
+          ? { kind: "network" }
+          : ok(detailWire());
       }
       if (path.startsWith("/api/v1/workshops/")) return failure(404);
       throw new Error(`Unexpected path ${path}`);
     });
 
-    const found = await service.findActiveRegistrationForWorkshop(
+    const pending = service.findActiveRegistrationForWorkshop(
       STUDENT_ID,
       WORKSHOP_ONE,
       controller.signal,
     );
+    controller.abort();
+    release.list?.();
 
-    expect(found?.id).toBe(REG_ONE);
-    expect(
-      requests.every(
-        (request) => request.options?.signal === controller.signal,
-      ),
-    ).toBe(true);
+    await expect(pending).resolves.toBeNull();
+    expect(listSignal?.aborted).toBe(true);
+  });
+
+  it("keeps the shared sequence alive for other callers when one aborts", async () => {
+    const first = new AbortController();
+    const second = new AbortController();
+    const release: { list?: () => void } = {};
+    let listSignal: AbortSignal | undefined;
+    const { service } = makeService((_method, path, _body, options) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return new Promise<TransportResult>((resolve) => {
+          listSignal = options?.signal;
+          release.list = () =>
+            resolve(
+              listSignal?.aborted
+                ? { kind: "network" }
+                : ok({
+                    items: [listItem(REG_ONE, WORKSHOP_ONE)],
+                    cursor: { nextCursor: null, hasMore: false },
+                  }),
+            );
+        });
+      }
+      if (path === `/api/v1/registrations/${REG_ONE}`) {
+        return options?.signal?.aborted
+          ? { kind: "network" }
+          : ok(detailWire());
+      }
+      if (path.startsWith("/api/v1/workshops/")) return failure(404);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const firstPending = service.findActiveRegistrationForWorkshop(
+      STUDENT_ID,
+      WORKSHOP_ONE,
+      first.signal,
+    );
+    const secondPending = service.findActiveRegistrationForWorkshop(
+      STUDENT_ID,
+      WORKSHOP_ONE,
+      second.signal,
+    );
+    first.abort();
+    release.list?.();
+
+    await expect(secondPending).resolves.toMatchObject({ id: REG_ONE });
+    await expect(firstPending).resolves.toBeNull();
+    expect(listSignal?.aborted).toBe(false);
   });
 });

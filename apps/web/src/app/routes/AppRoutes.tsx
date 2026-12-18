@@ -12,7 +12,7 @@ import {
   clearWalletViewCache,
 } from "@/features/registrations";
 import { CloseButton } from "@/shared/ui/CloseButton";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import {
   AccessForm,
@@ -42,6 +42,58 @@ import {
   dialogActions,
   notice as noticeClass,
 } from "@/shared/ui/styles";
+function StudentWorkshopDiscovery({
+  studentId,
+  ...props
+}: { studentId: string | null } & ComponentProps<typeof WorkshopDiscovery>) {
+  const [registered, setRegistered] = useState<{
+    studentId: string | null;
+    ids: ReadonlySet<string>;
+  }>({ studentId: null, ids: new Set() });
+
+  useEffect(() => {
+    if (!studentId) return;
+    const controller = new AbortController();
+    let cancelled = false;
+    void (async () => {
+      const [upcoming, past] = await Promise.all([
+        walletService.listRegistrations(
+          { studentId, tab: "upcoming", limit: 10000 },
+          controller.signal,
+        ),
+        walletService.listRegistrations(
+          { studentId, tab: "past", limit: 10000 },
+          controller.signal,
+        ),
+      ]);
+      if (cancelled) return;
+      const ids = new Set<string>();
+      for (const result of [upcoming, past]) {
+        if (result.kind !== "ok") continue;
+        for (const item of result.items) {
+          if (item.status === "PENDING" || item.status === "CONFIRMED") {
+            ids.add(item.workshopId);
+          }
+        }
+      }
+      setRegistered({ studentId, ids });
+    })();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [studentId]);
+
+  return (
+    <WorkshopDiscovery
+      {...props}
+      registeredWorkshopIds={
+        registered.studentId === studentId ? registered.ids : new Set()
+      }
+    />
+  );
+}
+
 function Content() {
   const navigate = useNavigate();
   const { state, controller } = useAccess();
@@ -254,7 +306,8 @@ function Content() {
     );
   if (path === "/workshops" || /^\/workshops\/[a-z0-9-]+$/.test(path))
     return (
-      <WorkshopDiscovery
+      <StudentWorkshopDiscovery
+        studentId={identity?.role === "STUDENT" ? identity.id : null}
         userRole={identity?.role ?? null}
         service={workshopService}
         renderStudentAction={

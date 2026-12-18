@@ -73,10 +73,13 @@ export function WorkshopDiscovery({
   userRole,
   service,
   renderStudentAction,
+  registeredWorkshopIds,
 }: {
   userRole: "STUDENT" | "ORGANIZER" | "STAFF" | null;
   service: WorkshopService;
   renderStudentAction?: (workshop: Workshop) => ReactNode;
+  /** Workshop ids with an active student registration, badged on cards. */
+  registeredWorkshopIds?: ReadonlySet<string>;
 }) {
   const { locale } = useLocale();
 
@@ -624,6 +627,11 @@ export function WorkshopDiscovery({
                       timeZone: item.timezone,
                     }).format(new Date(item.startsAt))}
                   </span>
+                  {registeredWorkshopIds?.has(item.workshopId) && (
+                    <span className="absolute top-3 right-3 rounded-full bg-(--brand) px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+                      {vi ? "Đã đăng ký" : "Registered"}
+                    </span>
+                  )}
                 </div>
                 <div className="grid gap-1.25 p-4 [&_h3]:text-lg [&_h3]:font-bold [&_h3_a]:text-inherit! [&_h3_a:hover]:underline [&_p]:flex [&_p]:items-center [&_p]:gap-1.25 [&_p]:text-sm [&_p]:text-(--muted)">
                   <h3>

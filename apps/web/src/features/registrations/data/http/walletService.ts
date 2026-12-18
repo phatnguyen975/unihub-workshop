@@ -61,6 +61,12 @@ type TransportOutcome =
   | { kind: "error"; status: number | null; retryAfterSeconds: number }
   | { kind: "session-expired" };
 
+interface SummariesFlight {
+  controller: AbortController;
+  handlers: Map<object, () => void>;
+  promise: Promise<WireListResult>;
+}
+
 /**
  * HTTP adapter for the student wallet read surface, free registration, and
  * the shared registration composition used by later payment capabilities.
@@ -76,7 +82,7 @@ export function createHttpWalletService(
   const clock = options.now ?? (() => Date.now());
   const metadataResolver = createWorkshopMetadataResolver(api);
 
-  let summariesInFlight: Promise<WireListResult> | null = null;
+  let summariesInFlight: SummariesFlight | null = null;
 
   const fetchAllSummariesOnce = async (
     signal?: AbortSignal,
@@ -124,16 +130,42 @@ export function createHttpWalletService(
   /**
    * Concurrent readers (wallet list, active-lookup actions) share one
    * in-flight page sequence instead of downloading the same pages in
-   * parallel; the slot frees as soon as that sequence settles.
+   * parallel; the slot frees as soon as that sequence settles. The
+   * shared sequence runs on an internal signal aborted only once every
+   * subscriber has aborted, so one caller unmounting (e.g. a StrictMode
+   * remount) cannot poison the result for the remaining callers.
    */
   const fetchAllSummaries = (signal?: AbortSignal): Promise<WireListResult> => {
     if (!summariesInFlight) {
-      const pending = fetchAllSummariesOnce(signal).finally(() => {
-        if (summariesInFlight === pending) summariesInFlight = null;
+      const controller = new AbortController();
+      const flight: SummariesFlight = {
+        controller,
+        handlers: new Map(),
+        promise: null as unknown as Promise<WireListResult>,
+      };
+      flight.promise = fetchAllSummariesOnce(controller.signal).finally(() => {
+        if (summariesInFlight === flight) summariesInFlight = null;
       });
-      summariesInFlight = pending;
+      summariesInFlight = flight;
     }
-    return summariesInFlight;
+
+    const flight = summariesInFlight;
+    if (signal) {
+      const subscriber = {};
+      const onAbort = () => {
+        flight.handlers.delete(subscriber);
+        if (flight.handlers.size === 0) flight.controller.abort();
+      };
+      if (signal.aborted) {
+        onAbort();
+      } else {
+        flight.handlers.set(subscriber, onAbort);
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+      const removeListener = () => signal.removeEventListener("abort", onAbort);
+      flight.promise.then(removeListener, removeListener);
+    }
+    return flight.promise;
   };
 
   const resolveMetadata = async (
