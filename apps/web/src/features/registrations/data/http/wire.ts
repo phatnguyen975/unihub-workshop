@@ -75,8 +75,9 @@ export function parseRegistrationListPage(
 export function parseRegistrationDetail(
   data: unknown,
 ): WireRegistrationDetail | null {
+  if (!isRecord(data)) return null;
   const summary = parseSummary(data);
-  if (!summary || !isRecord(data)) return null;
+  if (!summary) return null;
 
   const studentId = readString(data.studentId);
   if (!studentId) return null;
@@ -113,17 +114,12 @@ export function toRegistrationDetail(
   wire: WireRegistrationDetail,
   metadata: WorkshopMetadata,
 ): RegistrationDetail {
+  const summary = toRegistrationSummary(wire, {
+    ...metadata,
+    location: wire.location || metadata.location,
+  });
   return {
-    id: wire.id,
-    workshopId: wire.workshopId,
-    slug: metadata.slug,
-    title: wire.title,
-    startsAt: wire.startsAt,
-    endsAt: wire.endsAt,
-    timezone: metadata.timezone,
-    location: wire.location !== "" ? wire.location : metadata.location,
-    status: wire.status,
-    createdAt: wire.createdAt,
+    ...summary,
     ticket: toTicket(wire),
   };
 }

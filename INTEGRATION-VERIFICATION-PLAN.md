@@ -10,7 +10,7 @@
 
 | # | Feature | Code tích hợp | Automated checks | Kiểm tra target | Refactor |
 | - | ------- | ------------- | ---------------- | --------------- | -------- |
-| 06 | `web-ticket-wallet` | Đã xong (local commits `685b802`, `3d002fc`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đang được rà soát; refactor chung chưa bắt đầu |
+| 06 | `web-ticket-wallet` | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đã pass; chờ xác nhận trước feature 07; refactor chung chưa bắt đầu |
 | 07 | `web-free-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
 | 08 | `web-paid-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa; còn quyết định payment UI và pending-resume |
 | 09 | `web-registration-cancellation` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
@@ -93,7 +93,7 @@ npm run test:e2e
 
 ## 4. Feature 06 — `web-ticket-wallet`
 
-**Trạng thái:** `ACCEPTED` ngày 2026-12-18. Code đã tích hợp, automated checks đã pass và bạn đã hoàn tất checklist target cho feature 06. Refactor nội bộ đang được rà soát trước khi chuyển sang feature 07.
+**Trạng thái:** `ACCEPTED` ngày 2026-12-18. Code đã tích hợp, automated checks đã pass và bạn đã hoàn tất checklist target cho feature 06. Refactor nội bộ đã pass (`npm run format:check`, `npm run verify`, 45 files / 324 tests); chờ bạn xác nhận trước khi chuyển sang feature 07.
 
 **Phạm vi:** `/tickets`, `/tickets/:id`, active registration, QR/download, trạng thái wallet.
 

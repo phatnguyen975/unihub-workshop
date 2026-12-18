@@ -54,9 +54,7 @@ interface RecordedRequest {
   options?: AuthorizedRequestOptions;
 }
 
-function makeSession(
-  overrides: Partial<SessionReader> = {},
-): SessionReader {
+function makeSession(overrides: Partial<SessionReader> = {}): SessionReader {
   return {
     user: () => ({ id: STUDENT_ID }),
     accessToken: () => "access-1",
@@ -249,16 +247,16 @@ describe("HTTP wallet service - list registrations", () => {
     );
     expect(listRequests).toHaveLength(2);
     expect(listRequests[0].options).toMatchObject({ auth: true });
-    expect(listRequests[0].path).toBe(
-      "/api/v1/registrations/me?size=100",
-    );
+    expect(listRequests[0].path).toBe("/api/v1/registrations/me?size=100");
     expect(listRequests[1].path).toBe(
       "/api/v1/registrations/me?size=100&cursor=cursor-2",
     );
     const workshopRequests = requests.filter((request) =>
       request.path.startsWith("/api/v1/workshops/"),
     );
-    expect(workshopRequests.every((request) => request.options?.auth === false)).toBe(true);
+    expect(
+      workshopRequests.every((request) => request.options?.auth === false),
+    ).toBe(true);
 
     const second = await service.listRegistrations({
       studentId: STUDENT_ID,
@@ -425,7 +423,9 @@ describe("HTTP wallet service - list registrations", () => {
     expect(result.kind).toBe("ok");
     expect(requests.length).toBeGreaterThan(0);
     expect(
-      requests.every((request) => request.options?.signal === controller.signal),
+      requests.every(
+        (request) => request.options?.signal === controller.signal,
+      ),
     ).toBe(true);
   });
 });
@@ -552,7 +552,9 @@ describe("HTTP wallet service - registration detail", () => {
     await service.getRegistration(STUDENT_ID, REG_ONE, controller.signal);
     expect(requests).toHaveLength(2);
     expect(
-      requests.every((request) => request.options?.signal === controller.signal),
+      requests.every(
+        (request) => request.options?.signal === controller.signal,
+      ),
     ).toBe(true);
   });
 });
@@ -588,7 +590,9 @@ describe("HTTP wallet service - download session and active lookup", () => {
       ).checkDownloadSession(STUDENT_ID),
     ).resolves.toEqual({ kind: "session-expired" });
     await expect(
-      make(makeSession({ locked: () => true })).checkDownloadSession(STUDENT_ID),
+      make(makeSession({ locked: () => true })).checkDownloadSession(
+        STUDENT_ID,
+      ),
     ).resolves.toEqual({ kind: "session-expired" });
     expect(requests).toBe(0);
   });
@@ -634,8 +638,7 @@ describe("HTTP wallet service - download session and active lookup", () => {
     expect(found?.ticket).toBeNull();
     expect(
       requests.some(
-        (request) =>
-          request.path === `/api/v1/registrations/${REG_TWO}`,
+        (request) => request.path === `/api/v1/registrations/${REG_TWO}`,
       ),
     ).toBe(true);
 
@@ -673,4 +676,3 @@ describe("HTTP wallet service - download session and active lookup", () => {
     ).resolves.toBeNull();
   });
 });
-

@@ -1,4 +1,7 @@
-import type { AuthorizedHttpClient } from "../../../../shared/transport/http";
+import type {
+  AuthorizedHttpClient,
+  TransportResult,
+} from "../../../../shared/transport/http";
 import { isRecord, readString } from "../../../../shared/lib/typeGuards";
 
 export interface WorkshopMetadata {
@@ -34,7 +37,7 @@ export function createWorkshopMetadataResolver(
       const cached = cache.get(workshopId);
       if (cached) return cached;
 
-      let result;
+      let result: TransportResult;
       try {
         result = await api.request(
           "GET",
@@ -60,7 +63,8 @@ export function createWorkshopMetadataResolver(
         slug: readString(data.slug),
         timezone:
           readString(data.timezone) ?? FALLBACK_WORKSHOP_METADATA.timezone,
-        location: readString(data.location) ?? "",
+        location:
+          readString(data.location) ?? FALLBACK_WORKSHOP_METADATA.location,
       };
       cache.set(workshopId, metadata);
       return metadata;

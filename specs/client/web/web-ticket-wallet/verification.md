@@ -29,19 +29,21 @@
 > **Integration plan:** [integration-plan.md](integration-plan.md) (`APPROVED`, revision 1 on 2026-12-16)<br>
 > **Status:** `ACCEPTED` - integration implemented and accepted on branch `feat/web-registration-payments-integration`; human acceptance recorded below on 2026-12-18.
 
-The accepted MOCK baseline above remains unchanged. This section records
-commands, targets and actual results for the HTTP adapter
-(`GET /api/v1/registrations/me`, `GET /api/v1/registrations/{id}`) on
-2026-12-17 and the human integration decision on 2026-12-18.
+The accepted MOCK baseline above remains unchanged. Commands, targets
+and actual results for the HTTP adapter
+(`GET /api/v1/registrations/me`, `GET /api/v1/registrations/{id}`) were
+recorded on 2026-12-17, with the follow-up internal refactor checks and
+human integration decision recorded on 2026-12-18.
 
 | Check | Command or action | Actual result |
 | --- | --- | --- |
-| Wallet HTTP adapter (WTI-T02) | `npm test -- --run src/features/registrations/data/http/walletService.test.ts` (covers cursor following, metadata cache/fallback, local tabs/totals/paging, detail QR mapping, malformed bodies) | `PASS` - 15 tests passed |
+| Wallet HTTP adapter (WTI-T02) | `npm test -- --run src/features/registrations/data/http/walletService.test.ts` (covers cursor following, metadata cache/fallback, local tabs/totals/paging, detail QR mapping, malformed bodies) | `PASS` - 13 tests passed |
 | Ownership/malformed detail indistinguishability | Same adapter suite: `400`/`403`/`404`, malformed payload/id and foreign student collapse to `{kind:"unavailable"}` | `PASS` |
 | Session refresh/expiry behavior | `npm test -- --run src/app/services/composition.test.ts` (shared session login -> wallet read, refresh-once replay, rejected refresh clears session and returns `session-expired`; download-session check uses session state only) | `PASS` |
 | Runtime composition, mock/mock scenarios and active lookup (WTI-T01/T03) | Same composition suite plus mock wallet/action component suites; shared transport/session across identity, workshops, registrations and payments; `workshopId`-keyed active lookup; injected/browser clock; DEV scenario listeners mock-only | `PASS` |
 | Mock regressions | Full Vitest suite (existing wallet model/service/component and all other suites) | `PASS` - 45 files, 324 tests |
 | Full web checks | `npm run verify` in `apps/web` (`eslint .`, `tsc -b`, `vitest run`, `vite build`) | `PASS` (`vitest` 45 files / 324 tests; `vite build` succeeded with existing large-chunk warning) |
+| Refactor pass | `npm run format:check` and `npm run verify` in `apps/web` after simplifying the wallet HTTP transport classification and wire mapping | `PASS` - Prettier clean; ESLint, TypeScript, Vitest (45 files, 324 tests) and production build passed on 2026-12-18 |
 | Target wallet journeys | Manual verification against `http://localhost` using the [root verification checklist](../../../../INTEGRATION-VERIFICATION-PLAN.md#4-feature-06--web-ticket-wallet) | `PASS` - human-reported checklist completed 2026-12-18 |
 | Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `ACCEPTED` on 2026-12-18 (see below) |
 

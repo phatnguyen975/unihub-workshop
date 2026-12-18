@@ -1,5 +1,6 @@
 import type {
   AuthorizedHttpClient,
+  TransportResponse,
   TransportResult,
 } from "../../../../shared/transport/http";
 import {
@@ -45,6 +46,12 @@ type WireListResult =
   | { kind: "offline" }
   | { kind: "session-expired" };
 
+type TransportOutcome =
+  | { kind: "ok"; response: TransportResponse }
+  | { kind: "offline" }
+  | { kind: "error"; status: number | null }
+  | { kind: "session-expired" };
+
 /**
  * HTTP adapter for the student wallet read surface plus the shared
  * registration composition used by later registration/payment capabilities.
@@ -77,11 +84,10 @@ export function createHttpWalletService(
         { auth: true, signal },
       );
 
-      const failure = classifyListFailure(result);
-      if (failure) return { kind: failure };
-      if (result.kind !== "response") return { kind: "error" };
+      const outcome = classifyTransport(result);
+      if (outcome.kind !== "ok") return { kind: outcome.kind };
 
-      const parsed = parseRegistrationListPage(result.response.envelope?.data);
+      const parsed = parseRegistrationListPage(outcome.response.envelope?.data);
       if (!parsed) return { kind: "error" };
 
       items.push(...parsed.items);
@@ -139,9 +145,7 @@ export function createHttpWalletService(
     const list = query.tab === "past" ? grouped.past : grouped.upcoming;
 
     const limit = Math.max(1, query.limit ?? DEFAULT_CLIENT_PAGE_SIZE);
-    const parsedOffset = query.cursor
-      ? Number.parseInt(query.cursor, 10)
-      : 0;
+    const parsedOffset = query.cursor ? Number.parseInt(query.cursor, 10) : 0;
     const offset =
       Number.isFinite(parsedOffset) && parsedOffset >= 0 ? parsedOffset : 0;
 
@@ -173,21 +177,13 @@ export function createHttpWalletService(
       { auth: true, signal },
     );
 
-    if (result.kind === "network") return { kind: "offline" };
-    if (result.kind === "timeout") return { kind: "error" };
-
-    const { response } = result;
-    if (response.status === 401) return { kind: "session-expired" };
-    if (
-      response.status === 400 ||
-      response.status === 403 ||
-      response.status === 404
-    ) {
+    const outcome = classifyTransport(result);
+    if (outcome.kind === "error" && isUnavailableDetailStatus(outcome.status)) {
       return { kind: "unavailable" };
     }
-    if (response.status !== 200) return { kind: "error" };
+    if (outcome.kind !== "ok") return { kind: outcome.kind };
 
-    const wire = parseRegistrationDetail(response.envelope?.data);
+    const wire = parseRegistrationDetail(outcome.response.envelope?.data);
     if (!wire || wire.studentId !== studentId) {
       return { kind: "unavailable" };
     }
@@ -262,13 +258,18 @@ export function createHttpWalletService(
   };
 }
 
-function classifyListFailure(
-  result: TransportResult,
-): "offline" | "error" | "session-expired" | null {
-  if (result.kind === "network") return "offline";
-  if (result.kind === "timeout") return "error";
-  if (result.kind !== "response") return null;
-  if (result.response.status === 401) return "session-expired";
-  if (result.response.status !== 200) return "error";
-  return null;
+function classifyTransport(result: TransportResult): TransportOutcome {
+  if (result.kind === "network") return { kind: "offline" };
+  if (result.kind === "timeout") return { kind: "error", status: null };
+
+  const { response } = result;
+  if (response.status === 401) return { kind: "session-expired" };
+  if (response.status !== 200) {
+    return { kind: "error", status: response.status };
+  }
+  return { kind: "ok", response };
+}
+
+function isUnavailableDetailStatus(status: number | null): boolean {
+  return status === 400 || status === 403 || status === 404;
 }
