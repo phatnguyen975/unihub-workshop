@@ -904,4 +904,77 @@ describe("HTTP wallet service - free registration", () => {
     expect(requests).toHaveLength(1);
     expect(requests[0]?.options?.signal).toBe(controller.signal);
   });
+
+  it("retries once with a fresh key only when the supplied key previously failed", async () => {
+    let posts = 0;
+    const { service, requests } = makeService((method, path) => {
+      if (method === "POST" && path === "/api/v1/registrations") {
+        posts += 1;
+        if (posts === 1) {
+          return problem(
+            409,
+            "Idempotency key previously failed; please generate a new idempotency key",
+          );
+        }
+        return ok(freeWire(), 201);
+      }
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const result = await service.registerFreeWorkshop(freeInput() as never);
+
+    expect(result.kind).toBe("confirmed");
+    const postRequests = requests.filter(
+      (request) => request.method === "POST",
+    );
+    expect(postRequests).toHaveLength(2);
+    expect(postRequests[0]?.options?.headers?.["Idempotency-Key"]).toBe(
+      IDEMPOTENCY_KEY,
+    );
+    expect(postRequests[1]?.options?.headers?.["Idempotency-Key"]).not.toBe(
+      IDEMPOTENCY_KEY,
+    );
+    expect(postRequests[1]?.body).toEqual({ workshopId: WORKSHOP_ONE });
+  });
+
+  it("surfaces unavailable after one fresh-key retry instead of looping", async () => {
+    const { service, requests } = makeService((method, path) => {
+      if (method === "POST" && path === "/api/v1/registrations") {
+        return problem(
+          409,
+          "Idempotency key previously failed; please generate a new idempotency key",
+        );
+      }
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    await expect(
+      service.registerFreeWorkshop(freeInput() as never),
+    ).resolves.toEqual({ kind: "unavailable" });
+    expect(
+      requests.filter((request) => request.method === "POST"),
+    ).toHaveLength(2);
+  });
+
+  it("returns the real 422 outcome when the fresh-key retry reaches the use case", async () => {
+    let posts = 0;
+    const { service } = makeService((method, path) => {
+      if (method === "POST" && path === "/api/v1/registrations") {
+        posts += 1;
+        if (posts === 1) {
+          return problem(
+            409,
+            "Idempotency key previously failed; please generate a new idempotency key",
+          );
+        }
+        return problem(422, "Workshop has already started or invalid schedule");
+      }
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    await expect(
+      service.registerFreeWorkshop(freeInput() as never),
+    ).resolves.toEqual({ kind: "not-eligible", reason: "already-started" });
+    expect(posts).toBe(2);
+  });
 });

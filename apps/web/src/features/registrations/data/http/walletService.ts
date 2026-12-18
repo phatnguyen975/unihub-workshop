@@ -4,9 +4,10 @@ import {
   type TransportResponse,
   type TransportResult,
 } from "../../../../shared/transport/http";
-import type {
-  FreeRegistrationInput,
-  FreeRegistrationResult,
+import {
+  createIdempotencyKey,
+  type FreeRegistrationInput,
+  type FreeRegistrationResult,
 } from "../../model/freeRegistration";
 import {
   isRegistrationId,
@@ -228,20 +229,44 @@ export function createHttpWalletService(
       return { kind: "unavailable" };
     }
 
-    let result: TransportResult;
-    try {
-      result = await api.request(
+    const sendRegistration = (
+      idempotencyKey: string,
+    ): Promise<TransportResult> =>
+      api.request(
         "POST",
         REGISTRATIONS_PATH,
         { workshopId: input.workshopId },
         {
           auth: true,
           signal,
-          headers: { "Idempotency-Key": input.idempotencyKey },
+          headers: { "Idempotency-Key": idempotencyKey },
         },
       );
+
+    let result: TransportResult;
+    try {
+      result = await sendRegistration(input.idempotencyKey);
     } catch {
       return { kind: "unavailable" };
+    }
+
+    // The provider marks a failed attempt's key FAILED and then rejects
+    // its reuse with 409 ("previously failed; please generate a new
+    // idempotency key"), unlike cancel/attendance flows that reclaim
+    // failed keys. That outcome is definitive — no registration was
+    // completed under the old key — so retry exactly once with a fresh
+    // key, as the provider instructs, and classify that response.
+    // Ambiguous outcomes (timeout/network/in-flight) never rotate keys.
+    if (
+      result.kind === "response" &&
+      result.response.status === 409 &&
+      problemText(result.response).toLowerCase().includes("previously failed")
+    ) {
+      try {
+        result = await sendRegistration(createIdempotencyKey());
+      } catch {
+        return { kind: "unavailable" };
+      }
     }
 
     if (result.kind === "network") return { kind: "offline" };
