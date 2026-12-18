@@ -31,43 +31,62 @@ export function createWorkshopMetadataResolver(
   api: AuthorizedHttpClient,
 ): WorkshopMetadataResolver {
   const cache = new Map<string, WorkshopMetadata>();
+  const inFlight = new Map<string, Promise<WorkshopMetadata>>();
+
+  const fetchMetadata = async (
+    workshopId: string,
+    signal?: AbortSignal,
+  ): Promise<WorkshopMetadata> => {
+    let result: TransportResult;
+    try {
+      result = await api.request(
+        "GET",
+        `${WORKSHOPS_PATH}/${encodeURIComponent(workshopId)}`,
+        undefined,
+        { auth: false, signal },
+      );
+    } catch {
+      return FALLBACK_WORKSHOP_METADATA;
+    }
+
+    if (result.kind !== "response") return FALLBACK_WORKSHOP_METADATA;
+    if (result.response.status === 404) {
+      cache.set(workshopId, FALLBACK_WORKSHOP_METADATA);
+      return FALLBACK_WORKSHOP_METADATA;
+    }
+    if (result.response.status !== 200) return FALLBACK_WORKSHOP_METADATA;
+
+    const data = result.response.envelope?.data;
+    if (!isRecord(data)) return FALLBACK_WORKSHOP_METADATA;
+
+    const metadata: WorkshopMetadata = {
+      slug: readString(data.slug),
+      timezone:
+        readString(data.timezone) ?? FALLBACK_WORKSHOP_METADATA.timezone,
+      location:
+        readString(data.location) ?? FALLBACK_WORKSHOP_METADATA.location,
+    };
+    cache.set(workshopId, metadata);
+    return metadata;
+  };
 
   return {
-    async resolve(workshopId, signal) {
+    resolve(workshopId, signal) {
       const cached = cache.get(workshopId);
-      if (cached) return cached;
+      if (cached) return Promise.resolve(cached);
 
-      let result: TransportResult;
-      try {
-        result = await api.request(
-          "GET",
-          `${WORKSHOPS_PATH}/${encodeURIComponent(workshopId)}`,
-          undefined,
-          { auth: false, signal },
-        );
-      } catch {
-        return FALLBACK_WORKSHOP_METADATA;
-      }
+      // Concurrent readers of the same workshop share one lookup instead
+      // of bursting duplicate metadata requests on every view load.
+      const pending = inFlight.get(workshopId);
+      if (pending) return pending;
 
-      if (result.kind !== "response") return FALLBACK_WORKSHOP_METADATA;
-      if (result.response.status === 404) {
-        cache.set(workshopId, FALLBACK_WORKSHOP_METADATA);
-        return FALLBACK_WORKSHOP_METADATA;
-      }
-      if (result.response.status !== 200) return FALLBACK_WORKSHOP_METADATA;
-
-      const data = result.response.envelope?.data;
-      if (!isRecord(data)) return FALLBACK_WORKSHOP_METADATA;
-
-      const metadata: WorkshopMetadata = {
-        slug: readString(data.slug),
-        timezone:
-          readString(data.timezone) ?? FALLBACK_WORKSHOP_METADATA.timezone,
-        location:
-          readString(data.location) ?? FALLBACK_WORKSHOP_METADATA.location,
-      };
-      cache.set(workshopId, metadata);
-      return metadata;
+      const lookup = fetchMetadata(workshopId, signal).finally(() => {
+        if (inFlight.get(workshopId) === lookup) {
+          inFlight.delete(workshopId);
+        }
+      });
+      inFlight.set(workshopId, lookup);
+      return lookup;
     },
   };
 }

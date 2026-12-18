@@ -52,12 +52,13 @@ type WireListResult =
   | { kind: "ok"; items: WireRegistrationSummary[] }
   | { kind: "error" }
   | { kind: "offline" }
+  | { kind: "rate-limited"; retryAfterSeconds: number }
   | { kind: "session-expired" };
 
 type TransportOutcome =
   | { kind: "ok"; response: TransportResponse }
   | { kind: "offline" }
-  | { kind: "error"; status: number | null }
+  | { kind: "error"; status: number | null; retryAfterSeconds: number }
   | { kind: "session-expired" };
 
 /**
@@ -75,7 +76,9 @@ export function createHttpWalletService(
   const clock = options.now ?? (() => Date.now());
   const metadataResolver = createWorkshopMetadataResolver(api);
 
-  const fetchAllSummaries = async (
+  let summariesInFlight: Promise<WireListResult> | null = null;
+
+  const fetchAllSummariesOnce = async (
     signal?: AbortSignal,
   ): Promise<WireListResult> => {
     const items: WireRegistrationSummary[] = [];
@@ -93,6 +96,12 @@ export function createHttpWalletService(
       );
 
       const outcome = classifyTransport(result);
+      if (outcome.kind === "error" && outcome.status === 429) {
+        return {
+          kind: "rate-limited",
+          retryAfterSeconds: outcome.retryAfterSeconds,
+        };
+      }
       if (outcome.kind !== "ok") return { kind: outcome.kind };
 
       const parsed = parseRegistrationListPage(outcome.response.envelope?.data);
@@ -110,6 +119,21 @@ export function createHttpWalletService(
     }
 
     return { kind: "error" };
+  };
+
+  /**
+   * Concurrent readers (wallet list, active-lookup actions) share one
+   * in-flight page sequence instead of downloading the same pages in
+   * parallel; the slot frees as soon as that sequence settles.
+   */
+  const fetchAllSummaries = (signal?: AbortSignal): Promise<WireListResult> => {
+    if (!summariesInFlight) {
+      const pending = fetchAllSummariesOnce(signal).finally(() => {
+        if (summariesInFlight === pending) summariesInFlight = null;
+      });
+      summariesInFlight = pending;
+    }
+    return summariesInFlight;
   };
 
   const resolveMetadata = async (
@@ -186,6 +210,12 @@ export function createHttpWalletService(
     );
 
     const outcome = classifyTransport(result);
+    if (outcome.kind === "error" && outcome.status === 429) {
+      return {
+        kind: "rate-limited",
+        retryAfterSeconds: outcome.retryAfterSeconds,
+      };
+    }
     if (outcome.kind === "error" && isUnavailableDetailStatus(outcome.status)) {
       return { kind: "unavailable" };
     }
@@ -206,8 +236,9 @@ export function createHttpWalletService(
   const findActiveRegistrationForWorkshop = async (
     studentId: string,
     workshopId: string,
+    signal?: AbortSignal,
   ) => {
-    const raw = await fetchAllSummaries();
+    const raw = await fetchAllSummaries(signal);
     if (raw.kind !== "ok") return null;
 
     const active = raw.items.find(
@@ -217,7 +248,7 @@ export function createHttpWalletService(
     );
     if (!active) return null;
 
-    const detail = await getRegistration(studentId, active.id);
+    const detail = await getRegistration(studentId, active.id, signal);
     return detail.kind === "ok" ? detail.detail : null;
   };
 
@@ -344,12 +375,22 @@ export function createHttpWalletService(
 
 function classifyTransport(result: TransportResult): TransportOutcome {
   if (result.kind === "network") return { kind: "offline" };
-  if (result.kind === "timeout") return { kind: "error", status: null };
+  if (result.kind === "timeout") {
+    return {
+      kind: "error",
+      status: null,
+      retryAfterSeconds: RATE_LIMIT_FALLBACK_SECONDS,
+    };
+  }
 
   const { response } = result;
   if (response.status === 401) return { kind: "session-expired" };
   if (response.status !== 200) {
-    return { kind: "error", status: response.status };
+    return {
+      kind: "error",
+      status: response.status,
+      retryAfterSeconds: readRetryHint(response, RATE_LIMIT_FALLBACK_SECONDS),
+    };
   }
   return { kind: "ok", response };
 }

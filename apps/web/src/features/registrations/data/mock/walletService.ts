@@ -237,6 +237,9 @@ export function createWalletService(initialScenario = "happy"): WalletService {
       if (activeScenario === "error") {
         return { kind: "error" };
       }
+      if (activeScenario === "rate-limited") {
+        return { kind: "rate-limited", retryAfterSeconds: 10 };
+      }
       if (activeScenario === "session-expired") {
         return { kind: "session-expired" };
       }
@@ -284,6 +287,9 @@ export function createWalletService(initialScenario = "happy"): WalletService {
       }
       if (activeScenario === "error") {
         return { kind: "error" };
+      }
+      if (activeScenario === "rate-limited") {
+        return { kind: "rate-limited", retryAfterSeconds: 10 };
       }
       if (activeScenario === "session-expired") {
         return { kind: "session-expired" };

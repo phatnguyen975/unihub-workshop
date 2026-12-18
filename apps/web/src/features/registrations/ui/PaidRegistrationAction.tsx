@@ -40,9 +40,14 @@ export function PaidRegistrationAction({
       : workshop.seats;
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
     void service
-      .findActiveRegistrationForWorkshop(studentId, workshop.workshopId)
+      .findActiveRegistrationForWorkshop(
+        studentId,
+        workshop.workshopId,
+        controller.signal,
+      )
       .then((found) => {
         if (!cancelled) {
           setActiveRegistration(found);
@@ -50,6 +55,7 @@ export function PaidRegistrationAction({
       });
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [service, studentId, workshop.workshopId]);
 

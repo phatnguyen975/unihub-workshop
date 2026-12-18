@@ -56,6 +56,14 @@ describe("TicketDetail", () => {
     ).toHaveAttribute("href", "/tickets");
   });
 
+  it("shows a rate-limited state with the retry hint", async () => {
+    renderDetail("0f1e2d3c-1111-4a1b-8c2d-000000000001", "rate-limited");
+    expect(
+      await screen.findByRole("heading", { name: "Too many requests" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/10 seconds/)).toBeInTheDocument();
+  });
+
   it("hides QR and download for pending, canceled, failed, and ended registrations", async () => {
     renderDetail("0f1e2d3c-1111-4a1b-8c2d-000000000002");
     expect(

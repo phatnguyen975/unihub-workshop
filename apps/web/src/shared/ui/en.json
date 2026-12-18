@@ -197,6 +197,8 @@
   "walletOfflineText": "Ticket wallet requires a connection. No offline copy is stored on this device.",
   "walletErrorTitle": "Unable to load registrations",
   "walletErrorText": "Something went wrong while loading your registrations. Please try again.",
+  "walletRateLimitedTitle": "Too many requests",
+  "walletRateLimitedText": "The service is receiving too many requests right now. Please wait {seconds} seconds and try again.",
   "walletEmptyAllTitle": "No registrations yet",
   "walletEmptyAllText": "When you register for a workshop, your registration and ticket will appear here.",
   "walletEmptyUpcomingTitle": "No upcoming registrations",

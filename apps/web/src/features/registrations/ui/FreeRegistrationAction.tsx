@@ -29,9 +29,14 @@ export function FreeRegistrationAction({
   const [capacityExhausted, setCapacityExhausted] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
     void service
-      .findActiveRegistrationForWorkshop(studentId, workshop.workshopId)
+      .findActiveRegistrationForWorkshop(
+        studentId,
+        workshop.workshopId,
+        controller.signal,
+      )
       .then((found) => {
         if (!cancelled) {
           setActiveRegistration(found);
@@ -39,6 +44,7 @@ export function FreeRegistrationAction({
       });
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [service, studentId, workshop.workshopId]);
 

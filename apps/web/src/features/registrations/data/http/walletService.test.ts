@@ -978,3 +978,105 @@ describe("HTTP wallet service - free registration", () => {
     expect(posts).toBe(2);
   });
 });
+
+describe("HTTP wallet service - rate limiting and coalescing", () => {
+  const rateLimited = (retryAfterSeconds: number): TransportResult => {
+    const result = failure(429);
+    if (result.kind === "response") {
+      result.response.retryAfterSeconds = retryAfterSeconds;
+    }
+    return result;
+  };
+
+  it("maps list and detail 429 responses to rate-limited with the retry hint", async () => {
+    const list = makeService(() => rateLimited(7));
+    await expect(
+      list.service.listRegistrations({
+        studentId: STUDENT_ID,
+        tab: "upcoming",
+      }),
+    ).resolves.toEqual({ kind: "rate-limited", retryAfterSeconds: 7 });
+
+    const detail = makeService(() => rateLimited(3));
+    await expect(
+      detail.service.getRegistration(STUDENT_ID, REG_ONE),
+    ).resolves.toEqual({ kind: "rate-limited", retryAfterSeconds: 3 });
+  });
+
+  it("coalesces concurrent registration list reads into one wire sequence", async () => {
+    const { service, requests } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return ok({
+          items: [listItem(REG_ONE, WORKSHOP_ONE)],
+          cursor: { nextCursor: null, hasMore: false },
+        });
+      }
+      if (path.startsWith("/api/v1/workshops/")) return failure(404);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const [first, second] = await Promise.all([
+      service.listRegistrations({ studentId: STUDENT_ID, tab: "upcoming" }),
+      service.listRegistrations({ studentId: STUDENT_ID, tab: "past" }),
+    ]);
+
+    expect(first.kind).toBe("ok");
+    expect(second.kind).toBe("ok");
+    expect(
+      requests.filter((request) =>
+        request.path.startsWith("/api/v1/registrations/me"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("coalesces concurrent workshop metadata lookups for the same workshop", async () => {
+    const { service, requests } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/")) return ok(detailWire());
+      if (path.startsWith("/api/v1/workshops/")) return ok(workshopDetail());
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const [first, second] = await Promise.all([
+      service.getRegistration(STUDENT_ID, REG_ONE),
+      service.getRegistration(STUDENT_ID, REG_ONE),
+    ]);
+
+    expect(first.kind).toBe("ok");
+    expect(second.kind).toBe("ok");
+    expect(
+      requests.filter((request) =>
+        request.path.startsWith("/api/v1/workshops/"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("forwards the abort signal through the active lookup", async () => {
+    const controller = new AbortController();
+    const { service, requests } = makeService((_method, path) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return ok({
+          items: [listItem(REG_ONE, WORKSHOP_ONE)],
+          cursor: { nextCursor: null, hasMore: false },
+        });
+      }
+      if (path === `/api/v1/registrations/${REG_ONE}`) {
+        return ok(detailWire());
+      }
+      if (path.startsWith("/api/v1/workshops/")) return failure(404);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const found = await service.findActiveRegistrationForWorkshop(
+      STUDENT_ID,
+      WORKSHOP_ONE,
+      controller.signal,
+    );
+
+    expect(found?.id).toBe(REG_ONE);
+    expect(
+      requests.every(
+        (request) => request.options?.signal === controller.signal,
+      ),
+    ).toBe(true);
+  });
+});
