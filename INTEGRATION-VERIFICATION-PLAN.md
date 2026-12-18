@@ -1,7 +1,7 @@
 # Kế hoạch kiểm tra tích hợp Web 06–10
 
 > **Nhánh:** `feat/web-registration-payments-integration`  
-> **Cập nhật:** 2026-12-17  
+> **Cập nhật:** 2026-12-18
 > **Mục đích:** Checklist để con người kiểm tra từng feature sau khi tích hợp HTTP, ghi nhận lỗi và feedback lại để sửa.
 
 ## 1. Trạng thái hiện tại
@@ -10,7 +10,7 @@
 
 | # | Feature | Code tích hợp | Automated checks | Kiểm tra target | Refactor |
 | - | ------- | ------------- | ---------------- | --------------- | -------- |
-| 06 | `web-ticket-wallet` | Đã xong (local commits `685b802`, `3d002fc`) | `PASS` — `npm run verify` (45 files, 324 tests) | `NOT_RUN` | Chưa bắt đầu giai đoạn refactor chung |
+| 06 | `web-ticket-wallet` | Đã xong (local commits `685b802`, `3d002fc`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đang được rà soát; refactor chung chưa bắt đầu |
 | 07 | `web-free-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
 | 08 | `web-paid-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa; còn quyết định payment UI và pending-resume |
 | 09 | `web-registration-cancellation` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
@@ -42,14 +42,14 @@ Network/Console: ...
 
 ### 3.1 Môi trường
 
-- [ ] Backend + database đang chạy và truy cập được qua `http://localhost` (Nginx/Docker theo môi trường dự án).
-- [ ] `apps/web` có `VITE_API_BASE_URL=http://localhost` trong cấu hình môi trường local. Không hardcode cổng `8080`.
-- [ ] Chạy web: `cd apps/web` rồi `npm run dev`.
-- [ ] Có tài khoản `STUDENT` đã xác thực; có thêm tài khoản `ORGANIZER`/`STAFF` để kiểm tra phân quyền.
-- [ ] Có dữ liệu workshop: ít nhất một workshop miễn phí còn chỗ, một workshop trả phí còn chỗ, một workshop đã kết thúc và nếu có thể một workshop đầy chỗ.
-- [ ] Có sẵn DevTools: Network, Console, Application/Storage.
-- [ ] Kiểm tra tối thiểu ở 1440px, 768px, 390px và 320px; EN/VI; light/dark.
-- [ ] Không dùng thanh toán thật/live charge nếu chưa được cho phép rõ ràng.
+- [x] Backend + database đang chạy và truy cập được qua `http://localhost` (Nginx/Docker theo môi trường dự án).
+- [x] `apps/web` có `VITE_API_BASE_URL=http://localhost` trong cấu hình môi trường local. Không hardcode cổng `8080`.
+- [x] Chạy web: `cd apps/web` rồi `npm run dev`.
+- [x] Có tài khoản `STUDENT` đã xác thực; có thêm tài khoản `ORGANIZER`/`STAFF` để kiểm tra phân quyền.
+- [x] Có dữ liệu workshop: ít nhất một workshop miễn phí còn chỗ, một workshop trả phí còn chỗ, một workshop đã kết thúc và nếu có thể một workshop đầy chỗ.
+- [x] Có sẵn DevTools: Network, Console, Application/Storage.
+- [x] Kiểm tra tối thiểu ở 1440px, 768px, 390px và 320px; EN/VI; light/dark.
+- [x] Không dùng thanh toán thật/live charge nếu chưa được cho phép rõ ràng.
 
 ### 3.2 Lệnh kiểm tra tự động
 
@@ -93,68 +93,68 @@ npm run test:e2e
 
 ## 4. Feature 06 — `web-ticket-wallet`
 
-**Trạng thái:** code đã tích hợp; automated checks đã pass; cần bạn kiểm tra trên target.
+**Trạng thái:** `ACCEPTED` ngày 2026-12-18. Code đã tích hợp, automated checks đã pass và bạn đã hoàn tất checklist target cho feature 06. Refactor nội bộ đang được rà soát trước khi chuyển sang feature 07.
 
 **Phạm vi:** `/tickets`, `/tickets/:id`, active registration, QR/download, trạng thái wallet.
 
 ### 4.1 Chuẩn bị dữ liệu
 
-- [ ] Tài khoản student có:
+- [x] Tài khoản student có:
   - một registration `CONFIRMED` chưa kết thúc (có QR),
   - một registration `PENDING` (nếu backend cho phép),
   - một registration đã kết thúc,
   - nếu có thể: một `CANCELED`/`FAILED`,
   - ít nhất 4 bản ghi để kiểm tra Load more.
-- [ ] Có một registration id không thuộc tài khoản hiện tại để thử quyền sở hữu.
+- [x] Có một registration id không thuộc tài khoản hiện tại để thử quyền sở hữu.
 
 ### 4.2 UI checklist
 
-- [ ] `F06-UI-01` `/tickets` mở tab **Upcoming** mặc định.
-- [ ] `F06-UI-02` Upcoming chỉ chứa workshop chưa kết thúc, sắp xếp sớm nhất trước; Past chỉ chứa đã kết thúc, mới nhất trước.
-- [ ] `F06-UI-03` Mỗi card hiển thị title, thời gian + timezone, địa điểm (hoặc để trống có kiểm soát khi wire không có), status.
-- [ ] `F06-UI-04` Chuyển tab bằng chuột và bàn phím; đúng panel/count; focus theo tab pattern.
-- [ ] `F06-UI-05` Quay lại từ detail giữ tab, danh sách đã tải và vị trí nếu có thể.
-- [ ] `F06-UI-06` Empty state:
-  - [ ] không có registration nào,
-  - [ ] không có Upcoming,
-  - [ ] không có Past.
+- [x] `F06-UI-01` `/tickets` mở tab **Upcoming** mặc định.
+- [x] `F06-UI-02` Upcoming chỉ chứa workshop chưa kết thúc, sắp xếp sớm nhất trước; Past chỉ chứa đã kết thúc, mới nhất trước.
+- [x] `F06-UI-03` Mỗi card hiển thị title, thời gian + timezone, địa điểm (hoặc để trống có kiểm soát khi wire không có), status.
+- [x] `F06-UI-04` Chuyển tab bằng chuột và bàn phím; đúng panel/count; focus theo tab pattern.
+- [x] `F06-UI-05` Quay lại từ detail giữ tab, danh sách đã tải và vị trí nếu có thể.
+- [x] `F06-UI-06` Empty state:
+  - [x] không có registration nào,
+  - [x] không có Upcoming,
+  - [x] không có Past.
   Mỗi trạng thái có hướng dẫn/Discover phù hợp.
-- [ ] `F06-UI-07` `Load more` nối thêm, không trùng; nếu trang sau lỗi thì giữ item đã có và có Retry.
-- [ ] `F06-UI-08` Lỗi list/offline/slow hiển thị trạng thái retry; Retry giữ nguyên tab/filter hiện tại.
-- [ ] `F06-UI-09` Mở detail từ card và mở trực tiếp `/tickets/:id` đều hiển thị đúng sự kiện/registration.
-- [ ] `F06-UI-10` Detail `CONFIRMED` chưa kết thúc hiển thị QR inline, có mô tả accessible.
-- [ ] `F06-UI-11` Download QR tạo file ảnh; nếu download thất bại, ticket vẫn còn và có thông báo lỗi.
-- [ ] `F06-UI-12` `PENDING`/`FAILED`/`CANCELED` không có QR/download; copy không ngụ ý đã thanh toán/đã xác nhận.
-- [ ] `F06-UI-13` `CONFIRMED` đã kết thúc không có QR/download; có thông báo “đã kết thúc”.
-- [ ] `F06-UI-14` Id không tồn tại, id của người khác, id sai định dạng cho **cùng một** trạng thái unavailable, không lộ dữ liệu.
-- [ ] `F06-UI-15` Nút quay lại wallet rõ ràng, label đúng.
-- [ ] `F06-UI-16` EN/VI, light/dark, 320/390/768/1440px không tràn ngang; QR đủ tương phản/kích thước.
+- [x] `F06-UI-07` `Load more` nối thêm, không trùng; nếu trang sau lỗi thì giữ item đã có và có Retry.
+- [x] `F06-UI-08` Lỗi list/offline/slow hiển thị trạng thái retry; Retry giữ nguyên tab/filter hiện tại.
+- [x] `F06-UI-09` Mở detail từ card và mở trực tiếp `/tickets/:id` đều hiển thị đúng sự kiện/registration.
+- [x] `F06-UI-10` Detail `CONFIRMED` chưa kết thúc hiển thị QR inline, có mô tả accessible.
+- [x] `F06-UI-11` Download QR tạo file ảnh; nếu download thất bại, ticket vẫn còn và có thông báo lỗi.
+- [x] `F06-UI-12` `PENDING`/`FAILED`/`CANCELED` không có QR/download; copy không ngụ ý đã thanh toán/đã xác nhận.
+- [x] `F06-UI-13` `CONFIRMED` đã kết thúc không có QR/download; có thông báo “đã kết thúc”.
+- [x] `F06-UI-14` Id không tồn tại, id của người khác, id sai định dạng cho **cùng một** trạng thái unavailable, không lộ dữ liệu.
+- [x] `F06-UI-15` Nút quay lại wallet rõ ràng, label đúng.
+- [x] `F06-UI-16` EN/VI, light/dark, 320/390/768/1440px không tràn ngang; QR đủ tương phản/kích thước.
 
 ### 4.3 Behavior/API checklist
 
-- [ ] `F06-API-01` `GET /api/v1/registrations/me?size=100` được gọi; nếu `hasMore=true` thì follow cursor đến hết (có giới hạn an toàn).
-- [ ] `F06-API-02` Metadata workshop được lấy từ `GET /api/v1/workshops/{workshopId}`:
-  - [ ] workshop published: có slug/timezone/location,
-  - [ ] workshop 404/không publish: fallback `slug: null`, timezone mặc định `Asia/Ho_Chi_Minh`, location rỗng,
-  - [ ] request metadata không gửi bearer token (public read),
-  - [ ] cache theo `workshopId` không gọi lặp lại vô ích.
-- [ ] `F06-API-03` List không trả price snapshot; UI không hiển thị giá hiện tại như giá đã khóa.
-- [ ] `F06-API-04` Detail `GET /api/v1/registrations/{id}`:
-  - [ ] QR chỉ khi `status=CONFIRMED` và đủ payload/signature/issuedAt,
-  - [ ] thiếu một field QR thì `ticket: null`,
-  - [ ] `403`, `404`, `400`, body malformed, studentId khác đều thành unavailable.
-- [ ] `F06-API-05` `401` được refresh một lần; refresh thất bại trả `session-expired` và xóa session.
-- [ ] `F06-API-06` Network fail → offline; timeout/5xx/malformed → error/unavailable đúng loại; không tự retry.
-- [ ] `F06-API-07` Download session check dùng session hiện tại, không gọi endpoint riêng; session sai/hết hạn thì không cho download.
-- [ ] `F06-API-08` `now()` dùng đồng hồ browser/clock inject, không dùng thời gian fixture.
-- [ ] `F06-API-09` Đăng xuất hoặc đổi tài khoản không còn thấy dữ liệu/QR của student trước.
+- [x] `F06-API-01` `GET /api/v1/registrations/me?size=100` được gọi; nếu `hasMore=true` thì follow cursor đến hết (có giới hạn an toàn).
+- [x] `F06-API-02` Metadata workshop được lấy từ `GET /api/v1/workshops/{workshopId}`:
+  - [x] workshop published: có slug/timezone/location,
+  - [x] workshop 404/không publish: fallback `slug: null`, timezone mặc định `Asia/Ho_Chi_Minh`, location rỗng,
+  - [x] request metadata không gửi bearer token (public read),
+  - [x] cache theo `workshopId` không gọi lặp lại vô ích.
+- [x] `F06-API-03` List không trả price snapshot; UI không hiển thị giá hiện tại như giá đã khóa.
+- [x] `F06-API-04` Detail `GET /api/v1/registrations/{id}`:
+  - [x] QR chỉ khi `status=CONFIRMED` và đủ payload/signature/issuedAt,
+  - [x] thiếu một field QR thì `ticket: null`,
+  - [x] `403`, `404`, `400`, body malformed, studentId khác đều thành unavailable.
+- [x] `F06-API-05` `401` được refresh một lần; refresh thất bại trả `session-expired` và xóa session.
+- [x] `F06-API-06` Network fail → offline; timeout/5xx/malformed → error/unavailable đúng loại; không tự retry.
+- [x] `F06-API-07` Download session check dùng session hiện tại, không gọi endpoint riêng; session sai/hết hạn thì không cho download.
+- [x] `F06-API-08` `now()` dùng đồng hồ browser/clock inject, không dùng thời gian fixture.
+- [x] `F06-API-09` Đăng xuất hoặc đổi tài khoản không còn thấy dữ liệu/QR của student trước.
 
 ### 4.4 Automated checks
 
-- [ ] `npm test -- --run src/features/registrations/data/http/walletService.test.ts`
-- [ ] `npm test -- --run src/app/services/composition.test.ts`
-- [ ] `npm test -- --run src/features/registrations` (mock/component regressions)
-- [ ] `npm run verify`
+- [x] `npm test -- --run src/features/registrations/data/http/walletService.test.ts`
+- [x] `npm test -- --run src/app/services/composition.test.ts`
+- [x] `npm test -- --run src/features/registrations` (mock/component regressions)
+- [x] `npm run verify`
 
 ### 4.5 Điểm cần biết khi kiểm tra
 
@@ -447,8 +447,8 @@ Ghi chú:
 
 ## 11. Thứ tự thực hiện đề xuất
 
-1. Bạn kiểm tra feature 06 theo mục 4 và feedback lỗi (nếu có).
-2. Tôi sửa feature 06 đến khi bạn xác nhận.
+1. Feature 06 đã được bạn kiểm tra và chốt `ACCEPTED` ngày 2026-12-18 (checklist mục 4 đã hoàn tất).
+2. Tôi rà soát/refactor nội bộ feature 06, chạy lại automated checks và xác nhận trước khi chuyển feature.
 3. Tôi tích hợp feature 07, chạy automated checks, báo evidence; bạn kiểm tra theo mục 5.
 4. Lặp lại cho 08, 09, 10; riêng 08 cần chốt các quyết định ở mục 6.5 trước.
 5. Sau khi cả 5 feature được xác nhận, tôi mới thực hiện rà soát/refactor toàn bộ và cập nhật kế hoạch kiểm tra cuối.
