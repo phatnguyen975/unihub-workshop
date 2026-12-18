@@ -29,20 +29,21 @@
 > **Platform / mode / scope:** Web / `INTEGRATION` / `web-free-registration`<br>
 > **Contract:** [`free-workshop-registration`](../../../../contracts/http/features/free-workshop-registration.md) (`APPROVED` 2026-10-13) with the additive paid branch in [`paid-workshop-registration`](../../../../contracts/http/features/paid-workshop-registration.md)<br>
 > **Integration plan:** [integration-plan.md](integration-plan.md) (`APPROVED`, revision 1 on 2026-12-16)<br>
-> **Status:** `VERIFICATION_PENDING` - integration plan approved on branch `feat/web-registration-payments-integration`; implementation pending. No HTTP adapter or integration check has been run.
+> **Status:** `AUTOMATED_CHECKS_PASSED` - integration implemented on branch `feat/web-registration-payments-integration` on 2026-12-18; target-environment manual checks and human acceptance pending.
 
-The accepted MOCK baseline above remains unchanged. This section will record
-commands, targets, actual results and human decisions for the HTTP adapter
-(`POST /api/v1/registrations` free branch with `Idempotency-Key`).
+The accepted MOCK baseline above remains unchanged. This section records
+commands, targets and actual results for the HTTP adapter
+(`POST /api/v1/registrations` free branch with `Idempotency-Key`) on
+2026-12-18.
 
 | Check | Command or action | Actual result |
 | --- | --- | --- |
-| Free registration HTTP adapter (WFRI-T02) | Planned adapter tests (success, QR, idempotency) | `NOT_RUN` |
-| 409/422/403/404/429 error classification | Planned adapter tests | `NOT_RUN` |
-| Session/offline/retry and stable key | Planned authorized API + adapter tests | `NOT_RUN` |
-| Workshop id and active lookup (WFRI-T03) | Planned component/composition tests | `NOT_RUN` |
-| Mock regressions | Existing registrations model/service/component suites | `NOT_RUN` |
-| Full web checks | `npm run verify` | `NOT_RUN` |
+| Free registration HTTP adapter (WFRI-T02) | `npm test -- --run src/features/registrations/data/http/walletService.test.ts` (success mapping from workshop snapshot + QR, verbatim `Idempotency-Key`, mismatched/malformed `201` never fabricates a ticket) | `PASS` |
+| 409/422/403/404/429 error classification | Same adapter suite (already-registered resolved via active lookup, capacity-full, schedule-overlap, not-published/already-started/paid-workshop, forbidden, rate-limited retry hint, ambiguous outcomes stay `unavailable`) | `PASS` |
+| Session/offline/retry and stable key | Same adapter suite (`401` -> `session-expired`, network -> `offline`, timeout -> `unavailable`, exactly one mutation request, abort signal forwarded) plus dialog retry test reusing the same key | `PASS` |
+| Workshop id and active lookup (WFRI-T03) | Dialog component test (passes discovery `workshopId`) plus mock free-registration suite (`ws-new-free-workshop` identity, `ws-design-sprint` duplicate resolution) | `PASS` |
+| Mock regressions | Full Vitest suite (existing registrations model/service/component and all other suites) | `PASS` - 45 files, 330 tests |
+| Full web checks | `npm run verify` in `apps/web` (`eslint .`, `tsc -b`, `vitest run`, `vite build`) plus `npm run format:check` | `PASS` (`vitest` 45 files / 330 tests; `vite build` succeeded with existing large-chunk warning) |
 | Browser regressions | Existing free-registration Playwright suite | `NOT_RUN` (MOCK E2E previously pending port `4173`) |
-| Target free journey | Manual verification against `http://localhost` | `NOT_RUN` |
+| Target free journey | Manual verification against `http://localhost` using the [root verification checklist](../../../../INTEGRATION-VERIFICATION-PLAN.md#5-feature-07--web-free-registration) | `NOT_RUN` |
 | Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `NOT_RUN` |
