@@ -18,9 +18,13 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+@ExtendWith(OutputCaptureExtension.class)
 class ResendOtpUseCaseImplTest {
 
     private UserRepository userRepository;
@@ -46,7 +50,7 @@ class ResendOtpUseCaseImplTest {
     }
 
     @Test
-    void shouldResendOtpSuccessfullyWhenAccountInactive() {
+    void shouldResendOtpSuccessfullyWhenAccountInactive(CapturedOutput output) {
         String email = "student@university.edu";
         UUID userId = UUID.randomUUID();
         User inactiveUser = User.builder()
@@ -104,6 +108,7 @@ class ResendOtpUseCaseImplTest {
         assertThat(publishedEvent.purpose()).isEqualTo(
             OtpRequestedEvent.PURPOSE_ACTIVATION
         );
+        assertThat(output.getAll()).doesNotContain("987654");
     }
 
     @Test

@@ -67,7 +67,8 @@ public class RegisterWorkshopUseCaseImpl implements RegisterWorkshopUseCase {
             (ClaimResult.Acquired<Registration>) claimResult;
         UUID idempotencyKeyRecordId = acquired.idempotencyKeyId();
 
-        boolean capacityAcquired = false;
+        boolean capacityReserved = false;
+        boolean registrationPersisted = false;
         try {
             // 1. Student university record linkage check
             StudentProfileDto student = iamApi
@@ -144,7 +145,7 @@ public class RegisterWorkshopUseCaseImpl implements RegisterWorkshopUseCase {
             // 7. Acquire capacity
             int totalCapacity =
                 workshop.capacity() != null ? workshop.capacity() : 0;
-            capacityAcquired = capacityPort.tryAcquireCapacity(
+            capacityReserved = capacityPort.tryAcquireCapacity(
                 workshopId,
                 totalCapacity,
                 () ->
@@ -154,7 +155,7 @@ public class RegisterWorkshopUseCaseImpl implements RegisterWorkshopUseCase {
                         ))
             );
 
-            if (!capacityAcquired) {
+            if (!capacityReserved) {
                 throw new ConflictException(
                     "No seats remaining for this workshop."
                 );
@@ -166,6 +167,10 @@ public class RegisterWorkshopUseCaseImpl implements RegisterWorkshopUseCase {
                 workshop,
                 idempotencyKeyRecordId
             );
+            // Both strategies return only after their persistence boundary
+            // committed. If idempotency completion then fails, keep the seat
+            // reserved for the now-active registration.
+            registrationPersisted = true;
             idempotencyPort.complete(
                 studentUserId,
                 idempotencyKeyRecordId,
@@ -177,7 +182,7 @@ public class RegisterWorkshopUseCaseImpl implements RegisterWorkshopUseCase {
 
             return saved;
         } catch (RuntimeException ex) {
-            if (capacityAcquired) {
+            if (capacityReserved && !registrationPersisted) {
                 capacityPort.releaseCapacity(workshopId);
             }
             idempotencyPort.fail(studentUserId, idempotencyKey);

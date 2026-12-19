@@ -21,11 +21,15 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+@ExtendWith(OutputCaptureExtension.class)
 class RegisterUserUseCaseImplTest {
 
     private UserRepository userRepository;
@@ -58,7 +62,9 @@ class RegisterUserUseCaseImplTest {
     }
 
     @Test
-    void shouldRegisterStudentWithStudentDirectoryMatch() {
+    void shouldRegisterStudentWithStudentDirectoryMatch(
+        CapturedOutput output
+    ) {
         String email = "alice@university.edu";
         String password = "Str0ng!Pass";
         String fullName = "Alice Smith";
@@ -143,6 +149,7 @@ class RegisterUserUseCaseImplTest {
         assertThat(event.purpose()).isEqualTo(
             OtpRequestedEvent.PURPOSE_ACTIVATION
         );
+        assertThat(output.getAll()).doesNotContain("123456");
     }
 
     @Test

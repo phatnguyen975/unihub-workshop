@@ -18,9 +18,13 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+@ExtendWith(OutputCaptureExtension.class)
 class ProvisionUserUseCaseImplTest {
 
     private UserRepository userRepository;
@@ -210,7 +214,7 @@ class ProvisionUserUseCaseImplTest {
     }
 
     @Test
-    void shouldProvisionStaffMember_whenValidCommand() {
+    void shouldProvisionStaffMember_whenValidCommand(CapturedOutput output) {
         ProvisionUserCommand command = new ProvisionUserCommand(
             ORG_ID,
             CALLER_ID,
@@ -279,6 +283,7 @@ class ProvisionUserUseCaseImplTest {
         assertThat(event.fullName()).isEqualTo("Alice Nguyen");
         assertThat(event.role()).isEqualTo("STAFF");
         assertThat(event.temporaryPassword()).isEqualTo("plainTempPass123");
+        assertThat(output.getAll()).doesNotContain("plainTempPass123");
     }
 
     @Test

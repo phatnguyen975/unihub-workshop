@@ -17,11 +17,13 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({ OutputCaptureExtension.class, MockitoExtension.class })
 class SeedRunnerTest {
 
     @Mock
@@ -37,7 +39,9 @@ class SeedRunnerTest {
     private ApplicationArguments args;
 
     @Test
-    void run_insertsOrganizationAndOrganizer_onFirstStartup() {
+    void run_insertsOrganizationAndOrganizer_onFirstStartup(
+        CapturedOutput output
+    ) {
         SeedProperties props = new SeedProperties(
             "[{\"name\":\"Engineering\",\"slug\":\"engineering\"}]",
             "[{\"email\":\"admin@engineering.com\",\"orgSlug\":\"engineering\",\"displayName\":\"Admin\"}]"
@@ -129,6 +133,7 @@ class SeedRunnerTest {
         assertThat(publishedEvent.temporaryPassword()).isEqualTo(
             "plaintext123"
         );
+        assertThat(output.getAll()).doesNotContain("plaintext123");
     }
 
     @Test
