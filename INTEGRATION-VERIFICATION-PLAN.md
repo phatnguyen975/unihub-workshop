@@ -8,13 +8,13 @@
 
 **Chưa tích hợp toàn bộ và chưa refactor xong.**
 
-| # | Feature | Code tích hợp | Automated checks | Kiểm tra target | Refactor |
-| - | ------- | ------------- | ---------------- | --------------- | -------- |
-| 06 | `web-ticket-wallet` | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Refactor nội bộ 06 đã pass và được xác nhận 2026-12-18; refactor chung chưa bắt đầu |
-| 07 | `web-free-registration` | Đã xong (adapter + `workshopId`) | `PASS` — `npm run verify` (46 files, 342 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa |
-| 08 | `web-paid-registration` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa; còn quyết định payment UI và pending-resume |
-| 09 | `web-registration-cancellation` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
-| 10 | `web-payment-history` | Chưa bắt đầu | `NOT_RUN` | `NOT_RUN` | Chưa |
+| #   | Feature                         | Code tích hợp                                                | Automated checks                                | Kiểm tra target         | Refactor                                          |
+| --- | ------------------------------- | ------------------------------------------------------------ | ----------------------------------------------- | ----------------------- | ------------------------------------------------- |
+| 06  | `web-ticket-wallet`             | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Đã xong                                           |
+| 07  | `web-free-registration`         | Đã xong (adapter + `workshopId`)                             | `PASS` — `npm run verify` (47 files, 346 tests) | `ACCEPTED` — 2026-12-20 | Đã xong                                           |
+| 08  | `web-paid-registration`         | Chưa bắt đầu                                                 | `NOT_RUN`                                       | `NOT_RUN`               | Chưa; còn quyết định payment UI và pending-resume |
+| 09  | `web-registration-cancellation` | Chưa bắt đầu                                                 | `NOT_RUN`                                       | `NOT_RUN`               | Chưa                                              |
+| 10  | `web-payment-history`           | Chưa bắt đầu                                                 | `NOT_RUN`                                       | `NOT_RUN`               | Chưa                                              |
 
 **Refactor hiện tại chỉ là refactor nội bộ cần thiết cho feature 06** (tách HTTP adapter, dùng chung session/transport, đổi active lookup sang `workshopId`). **Chưa chạy giai đoạn rà soát/refactor toàn bộ 06–10**, vì giai đoạn đó chỉ có ý nghĩa sau khi cả 5 feature được tích hợp và bạn xác nhận từng feature.
 
@@ -118,7 +118,7 @@ npm run test:e2e
   - [x] không có registration nào,
   - [x] không có Upcoming,
   - [x] không có Past.
-  Mỗi trạng thái có hướng dẫn/Discover phù hợp.
+        Mỗi trạng thái có hướng dẫn/Discover phù hợp.
 - [x] `F06-UI-07` `Load more` nối thêm, không trùng; nếu trang sau lỗi thì giữ item đã có và có Retry.
 - [x] `F06-UI-08` Lỗi list/offline/slow hiển thị trạng thái retry; Retry giữ nguyên tab/filter hiện tại.
 - [x] `F06-UI-09` Mở detail từ card và mở trực tiếp `/tickets/:id` đều hiển thị đúng sự kiện/registration.
