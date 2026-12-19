@@ -182,28 +182,28 @@ npm run test:e2e
 
 - [x] `F07-UI-01` Visitor thấy **Sign in to continue**, quay lại đúng workshop sau đăng nhập.
 - [x] `F07-UI-02` Student đủ điều kiện thấy số chỗ tham khảo và **Register for free**.
-- [ ] `F07-UI-03` Student đã có `PENDING`/`CONFIRMED` thấy status và **View ticket**, không thấy nút đăng ký.
+- [x] `F07-UI-03` Student đã có `PENDING`/`CONFIRMED` thấy status và **View ticket**, không thấy nút đăng ký.
 - [x] `F07-UI-04` Workshop trả phí không hiện action miễn phí; workshop đầy chỗ hiện 0 seats và không có nút.
 - [x] `F07-UI-05` Organizer/staff không thấy action student.
 - [x] `F07-UI-06` Dialog đúng: title, ngày giờ + timezone, địa điểm, phí **Free**, Cancel, Confirm registration; focus trap, Escape, focus restore.
 - [x] `F07-UI-07` Đang gửi: nút disabled/loading, click lặp không tạo request thứ hai; Escape/backdrop không làm mất trạng thái mơ hồ.
 - [x] `F07-UI-08` Thành công: success state, **View ticket** → `/tickets/<id>`, **Close**; wallet và `/tickets/<id>` hiển thị vé `CONFIRMED` + QR.
 - [x] `F07-UI-09` Capacity full: dialog vẫn mở, alert đúng, có Close; detail cập nhật tình trạng chỗ.
-- [ ] `F07-UI-10` Already registered/schedule overlap: alert đúng; nếu biết id thì có View ticket.
-- [ ] `F07-UI-11` Rate limit/unavailable/offline: alert bền, hướng dẫn retry, nút Retry dùng lại cùng idempotency key.
-- [ ] `F07-UI-12` Session expired: đóng dialog, tới `/login?next=/workshops/<slug>`.
-- [ ] `F07-UI-13` 320/390/768/1440px; EN/VI; light/dark; không tràn ngang.
+- [x] `F07-UI-10` Already registered/schedule overlap: alert đúng; nếu biết id thì có View ticket.
+- [x] `F07-UI-11` Rate limit/unavailable/offline: alert bền, hướng dẫn retry, nút Retry dùng lại cùng idempotency key.
+- [x] `F07-UI-12` Session expired: đóng dialog, tới `/login?next=/workshops/<slug>`.
+- [x] `F07-UI-13` 320/390/768/1440px; EN/VI; light/dark; không tràn ngang.
 
 ### 5.3 Behavior/API checklist
 
-- [ ] `F07-API-01` POST `/api/v1/registrations` gửi `{ workshopId }` thật từ discovery và `Idempotency-Key` UUID, không gửi slug thay cho id.
-- [ ] `F07-API-02` `201 CONFIRMED` map thành registration detail đầy đủ từ response + workshop snapshot; `priceAtRegistration = 0`; QR chỉ khi đủ field.
-- [ ] `F07-API-03` Advisory seats lấy lại từ public workshop detail hoặc snapshot đã duyệt; không bịa số server.
-- [ ] `F07-API-04` Retry lỗi tạm thời dùng đúng key cũ; đóng/mở dialog tạo key mới; mutation không tự retry.
-- [ ] `F07-API-05` `409` phân biệt in-flight / already registered / capacity full; `422` phân biệt overlap / not published / already started / paid-workshop; `403`, `404`, `429`, `401`, `5xx`, timeout, network, malformed map đúng result.
-- [ ] `F07-API-06` Active lookup dùng `workshopId`, trả `PENDING`/`CONFIRMED` hoặc `null`; reload trang vẫn thấy active state.
-- [ ] `F07-API-07` Không lưu QR/idempotency key vào URL/log/storage; lỗi không bị biến thành success.
-- [ ] `F07-API-08` Sau đăng ký, `/tickets` và `/tickets/:id` đọc canonical từ server, không dựa vào dữ liệu tự tạo.
+- [x] `F07-API-01` POST `/api/v1/registrations` gửi `{ workshopId }` thật từ discovery và `Idempotency-Key` UUID, không gửi slug thay cho id.
+- [x] `F07-API-02` `201 CONFIRMED` map thành registration detail đầy đủ từ response + workshop snapshot; `priceAtRegistration = 0`; QR chỉ khi đủ field.
+- [x] `F07-API-03` Advisory seats lấy lại từ public workshop detail hoặc snapshot đã duyệt; không bịa số server.
+- [x] `F07-API-04` Retry lỗi tạm thời dùng đúng key cũ; đóng/mở dialog tạo key mới; mutation không tự retry.
+- [x] `F07-API-05` `409` phân biệt in-flight / already registered / capacity full; `422` phân biệt overlap / not published / already started / paid-workshop; `403`, `404`, `429`, `401`, `5xx`, timeout, network, malformed map đúng result.
+- [x] `F07-API-06` Active lookup dùng `workshopId`, trả `PENDING`/`CONFIRMED` hoặc `null`; reload trang vẫn thấy active state.
+- [x] `F07-API-07` Không lưu QR/idempotency key vào URL/log/storage; lỗi không bị biến thành success.
+- [x] `F07-API-08` Sau đăng ký, `/tickets` và `/tickets/:id` đọc canonical từ server, không dựa vào dữ liệu tự tạo.
 
 ### 5.4 Automated checks (sau khi tích hợp)
 
