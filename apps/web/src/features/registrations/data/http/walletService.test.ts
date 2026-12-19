@@ -1310,4 +1310,127 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
       expect(await service.cancelRegistration(input)).toEqual({ kind: "offline" });
     });
   });
+
+  describe("reservePaidWorkshop & payReservation", () => {
+    const paidInput = {
+      studentId: STUDENT_ID,
+      workshopId: WORKSHOP_ONE,
+      workshopSlug: "design-sprint",
+      workshopTitle: "Design Sprint",
+      startsAt: "2026-12-10T09:00:00Z",
+      endsAt: "2026-12-10T11:00:00Z",
+      timezone: "Asia/Ho_Chi_Minh",
+      location: "Room A1",
+      price: 150000,
+      currency: "VND",
+      seats: 10,
+      idempotencyKey: "idem-paid-1",
+    };
+
+    it("maps 201 PENDING with paymentClientSecret into PaidReservation", async () => {
+      const { service, requests } = makeService((method, path) => {
+        if (method === "POST" && path === "/api/v1/registrations") {
+          return ok(
+            {
+              id: REG_ONE,
+              workshopId: WORKSHOP_ONE,
+              studentId: STUDENT_ID,
+              status: "PENDING",
+              priceAtRegistration: 150000,
+              currency: "VND",
+              paymentClientSecret: "pi_123_secret_456",
+              createdAt: "2026-12-06T08:00:00Z",
+            },
+            201,
+          );
+        }
+        throw new Error(`Unexpected ${method} ${path}`);
+      });
+
+      const result = await service.reservePaidWorkshop(paidInput);
+
+      expect(requests[0]).toMatchObject({
+        method: "POST",
+        path: "/api/v1/registrations",
+        body: { workshopId: WORKSHOP_ONE },
+        options: { headers: { "Idempotency-Key": "idem-paid-1" } },
+      });
+      expect(result).toEqual({
+        kind: "reserved",
+        reservation: {
+          registrationId: REG_ONE,
+          workshopId: WORKSHOP_ONE,
+          workshopSlug: "design-sprint",
+          status: "PENDING",
+          priceAtRegistration: 150000,
+          currency: "VND",
+          createdAt: "2026-12-06T08:00:00Z",
+          paymentHandle: "pi_123_secret_456",
+        },
+      });
+    });
+
+    it("maps 409 capacity-full, 422 overlap, 403 forbidden, and 429 rate-limited", async () => {
+      let step = 0;
+      const problem = (status: number, detail: string): TransportResult => ({
+        kind: "response",
+        response: {
+          status,
+          retryAfterSeconds: 30,
+          bodyReadable: true,
+          body: { detail },
+          envelope: null,
+          problem: { detail },
+        },
+      });
+      const responses: TransportResult[] = [
+        problem(409, "No seats remaining"),
+        problem(422, "Schedule overlap detected"),
+        problem(403, "Forbidden"),
+        problem(429, "Too many requests"),
+      ];
+      const { service } = makeService(() => responses[step++]);
+
+      expect(await service.reservePaidWorkshop(paidInput)).toEqual({
+        kind: "capacity-full",
+      });
+      expect(await service.reservePaidWorkshop(paidInput)).toEqual({
+        kind: "schedule-overlap",
+      });
+      expect(await service.reservePaidWorkshop(paidInput)).toEqual({
+        kind: "not-eligible",
+        reason: "forbidden",
+      });
+      expect(await service.reservePaidWorkshop(paidInput)).toEqual({
+        kind: "rate-limited",
+        retryAfterSeconds: 30,
+      });
+    });
+
+    it("reconciles canonical registration status in payReservation", async () => {
+      const { service } = makeService((method, path) => {
+        if (method === "GET" && path === `/api/v1/registrations/${REG_ONE}`) {
+          return ok(detailWire({ status: "CONFIRMED" }));
+        }
+        if (path.startsWith("/api/v1/workshops/")) return failure(404);
+        throw new Error(`Unexpected ${method} ${path}`);
+      });
+
+      const result = await service.payReservation({
+        studentId: STUDENT_ID,
+        registrationId: REG_ONE,
+        amount: 150000,
+        currency: "VND",
+      });
+
+      expect(result).toEqual({
+        kind: "confirmed",
+        registration: expect.objectContaining({
+          id: REG_ONE,
+          status: "CONFIRMED",
+        }),
+        advisorySeatsRemaining: 0,
+      });
+    });
+  });
 });

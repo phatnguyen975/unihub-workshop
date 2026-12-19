@@ -14,6 +14,12 @@ import {
   type FreeRegistrationInput,
   type FreeRegistrationResult,
 } from "../../model/freeRegistration";
+import type {
+  PaidPaymentInput,
+  PaidReservationInput,
+  PaidReservationResult,
+  PaymentAttemptResult,
+} from "../../model/paidRegistration";
 import {
   isRegistrationId,
   registrationTotals,
@@ -36,6 +42,7 @@ import {
 import {
   parseCancelRegistration,
   parseFreeRegistration,
+  parsePaidRegistration,
   parseRegistrationDetail,
   parseRegistrationListPage,
   toFreeRegistrationDetail,
@@ -372,14 +379,167 @@ export function createHttpWalletService(
 
     registerFreeWorkshop,
 
-    async reservePaidWorkshop() {
-      // Replaced by WPRI-T02; never fabricate a reservation.
+    async reservePaidWorkshop(
+      input: PaidReservationInput,
+      signal?: AbortSignal,
+    ): Promise<PaidReservationResult> {
+      if (!input.workshopId || !input.idempotencyKey) {
+        return { kind: "unavailable" };
+      }
+
+      const sendReservation = (
+        idempotencyKey: string,
+      ): Promise<TransportResult> =>
+        api.request(
+          "POST",
+          REGISTRATIONS_PATH,
+          { workshopId: input.workshopId },
+          {
+            auth: true,
+            signal,
+            headers: { "Idempotency-Key": idempotencyKey },
+          },
+        );
+
+      let result: TransportResult;
+      try {
+        result = await sendReservation(input.idempotencyKey);
+      } catch {
+        return { kind: "unavailable" };
+      }
+
+      if (
+        result.kind === "response" &&
+        result.response.status === 409 &&
+        problemText(result.response).toLowerCase().includes("previously failed")
+      ) {
+        try {
+          result = await sendReservation(createIdempotencyKey());
+        } catch {
+          return { kind: "unavailable" };
+        }
+      }
+
+      if (result.kind === "network") return { kind: "offline" };
+      if (result.kind === "timeout") return { kind: "unavailable" };
+
+      const { response } = result;
+      if (response.status === 401) return { kind: "session-expired" };
+
+      if (response.status === 201 || response.status === 200) {
+        const wire = parsePaidRegistration(response.envelope?.data);
+        if (!wire || wire.studentId !== input.studentId) {
+          return { kind: "unavailable" };
+        }
+        return {
+          kind: "reserved",
+          reservation: {
+            registrationId: wire.id,
+            workshopId: wire.workshopId,
+            workshopSlug: input.workshopSlug,
+            status: "PENDING",
+            priceAtRegistration: wire.priceAtRegistration,
+            currency: wire.currency,
+            createdAt: wire.createdAt,
+            paymentHandle: wire.paymentClientSecret,
+          },
+        };
+      }
+
+      const text = problemText(response).toLowerCase();
+      if (response.status === 409) {
+        if (text.includes("in progress") || text.includes("in-flight")) {
+          return {
+            kind: "in-flight",
+            retryAfterSeconds: readRetryHint(
+              response,
+              RATE_LIMIT_FALLBACK_SECONDS,
+            ),
+          };
+        }
+        if (text.includes("already registered")) {
+          const existing = await findActiveRegistrationForWorkshop(
+            input.studentId,
+            input.workshopId,
+            signal,
+          );
+          if (existing) {
+            return {
+              kind: "already-registered",
+              registrationStatus:
+                existing.status === "PENDING" ? "PENDING" : "CONFIRMED",
+              existingRegistrationId: existing.id,
+            };
+          }
+          return {
+            kind: "already-registered",
+            registrationStatus: "CONFIRMED",
+            existingRegistrationId: "",
+          };
+        }
+        if (text.includes("no seats") || text.includes("capacity")) {
+          return { kind: "capacity-full" };
+        }
+        return { kind: "unavailable" };
+      }
+
+      if (response.status === 422) {
+        if (text.includes("overlap")) {
+          return { kind: "schedule-overlap" };
+        }
+        if (text.includes("not published")) {
+          return { kind: "not-eligible", reason: "not-published" };
+        }
+        if (text.includes("started")) {
+          return { kind: "not-eligible", reason: "already-started" };
+        }
+        if (text.includes("free")) {
+          return { kind: "not-eligible", reason: "free-workshop" };
+        }
+        return { kind: "unavailable" };
+      }
+
+      if (response.status === 403) {
+        return { kind: "not-eligible", reason: "forbidden" };
+      }
+
+      if (response.status === 429) {
+        return {
+          kind: "rate-limited",
+          retryAfterSeconds: readRetryHint(
+            response,
+            RATE_LIMIT_FALLBACK_SECONDS,
+          ),
+        };
+      }
+
       return { kind: "unavailable" };
     },
 
-    async payReservation() {
-      // Replaced by WPRI-T03; never confirm payment locally.
-      return { kind: "unavailable" };
+    async payReservation(
+      input: PaidPaymentInput,
+      signal?: AbortSignal,
+    ): Promise<PaymentAttemptResult> {
+      const detail = await getRegistration(
+        input.studentId,
+        input.registrationId,
+        signal,
+      );
+      if (detail.kind === "offline") return { kind: "offline" };
+      if (detail.kind === "session-expired") return { kind: "session-expired" };
+      if (detail.kind !== "ok") return { kind: "unavailable" };
+
+      if (detail.detail.status === "CONFIRMED") {
+        return {
+          kind: "confirmed",
+          registration: detail.detail,
+          advisorySeatsRemaining: 0,
+        };
+      }
+      if (detail.detail.status === "PENDING") {
+        return { kind: "pending" };
+      }
+      return { kind: "failed" };
     },
 
     async cancelRegistration(

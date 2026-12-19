@@ -245,6 +245,57 @@ function parseSummary(raw: unknown): WireRegistrationSummary | null {
   };
 }
 
+export interface WirePaidRegistration {
+  id: string;
+  workshopId: string;
+  studentId: string;
+  status: "PENDING";
+  priceAtRegistration: number;
+  currency: string;
+  paymentClientSecret: string;
+  createdAt: string;
+}
+
+export function parsePaidRegistration(
+  raw: unknown,
+): WirePaidRegistration | null {
+  if (!isRecord(raw)) return null;
+
+  const id = readString(raw.id);
+  const workshopId = readString(raw.workshopId);
+  const studentId = readString(raw.studentId);
+  const status = readString(raw.status);
+  const priceAtRegistration = readNumber(raw.priceAtRegistration);
+  const currency = readString(raw.currency);
+  const paymentClientSecret = readString(raw.paymentClientSecret);
+  const createdAt = readIso(raw.createdAt);
+
+  if (
+    !id ||
+    !isRegistrationId(id) ||
+    !workshopId ||
+    !studentId ||
+    status !== "PENDING" ||
+    priceAtRegistration === null ||
+    !currency ||
+    !paymentClientSecret ||
+    !createdAt
+  ) {
+    return null;
+  }
+
+  return {
+    id,
+    workshopId,
+    studentId,
+    status: "PENDING",
+    priceAtRegistration,
+    currency,
+    paymentClientSecret,
+    createdAt,
+  };
+}
+
 export interface WireCancelRegistration {
   id: string;
   workshopId: string;

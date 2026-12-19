@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import {
+  Elements,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
 import { CloseButton } from "@/shared/ui/CloseButton";
+import {
+  getStripePromise,
+  getStripePublishableKey,
+} from "./stripeClient";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import {
@@ -108,12 +118,14 @@ export function PaidRegistrationDialog({
   const primaryRef = useRef<HTMLButtonElement>(null);
   const inFlightRef = useRef(false);
 
+  const stripePublishableKey = getStripePublishableKey();
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     createIdempotencyKey(),
   );
-  const [stage, setStage] = useState<Stage>(
-    resumeRegistration ? "pay" : "reserve",
-  );
+  const [stage, setStage] = useState<Stage>(() => {
+    if (!resumeRegistration) return "reserve";
+    return stripePublishableKey ? "processing" : "pay";
+  });
   const [reservation, setReservation] = useState<PaidReservation | null>(() =>
     resumeRegistration
       ? reservationFrom(resumeRegistration, workshop.currency, workshop.price)
@@ -167,6 +179,72 @@ export function PaidRegistrationDialog({
   const end = formatDateTime(workshop.endsAt, locale, workshop.timezone);
 
   const seatsCopy = t("paidSeatsValue").replace("{count}", String(seats));
+
+  const useStripeElements = Boolean(
+    stripePublishableKey && stage === "pay" && reservation?.paymentHandle,
+  );
+
+  const reconcileAfterStripe = async (stripeError?: { type?: string }) => {
+    if (!reservation || inFlightRef.current) return;
+    if (stripeError) {
+      if (
+        stripeError.type === "card_error" ||
+        stripeError.type === "validation_error"
+      ) {
+        setPayError({ kind: "unavailable" });
+      } else {
+        setPayError({ kind: "unavailable" });
+      }
+      return;
+    }
+
+    inFlightRef.current = true;
+    setBusy("pay");
+    setPayError(null);
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const result = await service.getRegistration(
+          studentId,
+          reservation.registrationId,
+        );
+        if (result.kind === "session-expired") {
+          handleSessionExpired();
+          return;
+        }
+        if (result.kind === "offline") {
+          setPayError({ kind: "offline" });
+          return;
+        }
+        if (result.kind !== "ok") {
+          setPayError({ kind: "unavailable" });
+          return;
+        }
+        if (result.detail.status === "CONFIRMED") {
+          setConfirmation({ registration: result.detail, seats });
+          setStage("confirmed");
+          onConfirmed(result.detail, seats);
+          return;
+        }
+        if (
+          result.detail.status === "FAILED" ||
+          result.detail.status === "CANCELED"
+        ) {
+          setStage("failed");
+          applySeats(workshop.seats);
+          return;
+        }
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+        }
+      }
+      setStage("processing");
+    } catch {
+      setPayError({ kind: "unavailable" });
+    } finally {
+      inFlightRef.current = false;
+      setBusy(null);
+    }
+  };
 
   const handleClose = () => {
     if (inFlightRef.current) return;
@@ -461,6 +539,31 @@ export function PaidRegistrationDialog({
         <p className={`${noticeFlat} mt-4`}>{t("paidExpiryNotice")}</p>
       )}
 
+      {useStripeElements && stripePublishableKey && reservation && (
+        <div className="mt-4">
+          <Elements
+            stripe={getStripePromise(stripePublishableKey)}
+            options={{ clientSecret: reservation.paymentHandle }}
+          >
+            <StripeElementsSection
+              amountLabel={amount}
+              isBusy={isBusy}
+              payCta={
+                busy === "pay"
+                  ? t("paidPaying")
+                  : payError
+                    ? t("retry")
+                    : t("paidPayCta").replace("{amount}", amount)
+              }
+              closeLabel={t("close")}
+              onClose={handleClose}
+              onConfirm={reconcileAfterStripe}
+              onBusyChange={(next) => setBusy(next ? "pay" : null)}
+            />
+          </Elements>
+        </div>
+      )}
+
       {stage === "processing" && statusError && (
         <p className={`${noticeErrorFlat} mt-4`} role="alert">
           {t(statusError)}
@@ -550,7 +653,7 @@ export function PaidRegistrationDialog({
           </>
         )}
 
-        {stage === "pay" && (
+        {stage === "pay" && !useStripeElements && (
           <>
             <button
               type="button"
@@ -640,5 +743,77 @@ export function PaidRegistrationDialog({
         )}
       </div>
     </dialog>
+  );
+}
+
+function StripeElementsSection({
+  amountLabel,
+  isBusy,
+  payCta,
+  closeLabel,
+  onClose,
+  onConfirm,
+  onBusyChange,
+}: {
+  amountLabel: string;
+  isBusy: boolean;
+  payCta: string;
+  closeLabel: string;
+  onClose: () => void;
+  onConfirm: (stripeError?: { type?: string }) => Promise<void>;
+  onBusyChange: (busy: boolean) => void;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [elementError, setElementError] = useState<string | null>(null);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!stripe || !elements || isBusy) return;
+
+    setElementError(null);
+    onBusyChange(true);
+    try {
+      const result = await stripe.confirmPayment({
+        elements,
+        redirect: "if_required",
+      });
+      if (result.error) {
+        setElementError(result.error.message ?? null);
+        await onConfirm({ type: result.error.type });
+        return;
+      }
+      await onConfirm();
+    } finally {
+      onBusyChange(false);
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} aria-label={amountLabel}>
+      <PaymentElement />
+      {elementError && (
+        <p className={`${noticeErrorFlat} mt-3`} role="alert">
+          {elementError}
+        </p>
+      )}
+      <div className={dialogActions}>
+        <button
+          type="button"
+          className={btnSecondary}
+          disabled={isBusy}
+          onClick={onClose}
+        >
+          {closeLabel}
+        </button>
+        <button
+          type="submit"
+          className={btn}
+          disabled={isBusy || !stripe || !elements}
+        >
+          {payCta}
+        </button>
+      </div>
+    </form>
   );
 }
