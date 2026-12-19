@@ -131,10 +131,7 @@ export function createHttpWalletService(
    * per-caller reads after the list (detail, metadata) still honor
    * their own signal.
    */
-  const fetchAllSummaries = (
-    _signal?: AbortSignal,
-  ): Promise<WireListResult> => {
-    void _signal;
+  const fetchAllSummaries = (): Promise<WireListResult> => {
     if (!summariesInFlight) {
       const pending = fetchAllSummariesOnce().finally(() => {
         if (summariesInFlight === pending) summariesInFlight = null;
@@ -165,7 +162,7 @@ export function createHttpWalletService(
     query: WalletListQuery,
     signal?: AbortSignal,
   ): Promise<WalletListResult> => {
-    const raw = await fetchAllSummaries(signal);
+    const raw = await fetchAllSummaries();
     if (raw.kind !== "ok") return raw;
 
     const metadata = await resolveMetadata(
@@ -246,7 +243,7 @@ export function createHttpWalletService(
     workshopId: string,
     signal?: AbortSignal,
   ) => {
-    const raw = await fetchAllSummaries(signal);
+    const raw = await fetchAllSummaries();
     if (raw.kind !== "ok") return null;
 
     const active = raw.items.find(

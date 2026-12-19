@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
 import type { RegistrationDetail } from "../model/wallet";
 import type { WalletService } from "../services/contract";
+import { useActiveRegistration } from "./useActiveRegistration";
 import {
   PaidRegistrationDialog,
   type PaidRegistrationWorkshopInfo,
@@ -25,8 +26,11 @@ export function PaidRegistrationAction({
   onSeatsChanged,
 }: PaidRegistrationActionProps) {
   const { t } = useLocale();
-  const [activeRegistration, setActiveRegistration] =
-    useState<RegistrationDetail | null>(null);
+  const {
+    activeRegistration,
+    isLoading: isRegistrationLookupPending,
+    setActiveRegistration,
+  } = useActiveRegistration(service, studentId, workshop.workshopId);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resumeRegistration, setResumeRegistration] =
     useState<RegistrationDetail | null>(null);
@@ -38,33 +42,6 @@ export function PaidRegistrationAction({
     seatOverride !== null && seatOverride.slug === workshop.slug
       ? seatOverride.seats
       : workshop.seats;
-  const lookupKey = `${studentId}:${workshop.workshopId}`;
-  const [settledLookupKey, setSettledLookupKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let cancelled = false;
-    void service
-      .findActiveRegistrationForWorkshop(
-        studentId,
-        workshop.workshopId,
-        controller.signal,
-      )
-      .then((found) => {
-        if (!cancelled) {
-          setActiveRegistration(found);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setSettledLookupKey(lookupKey);
-        }
-      });
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [service, studentId, workshop.workshopId, lookupKey]);
 
   if (workshop.price <= 0) {
     return null;
@@ -72,7 +49,7 @@ export function PaidRegistrationAction({
 
   // Keep the action area reserved until the active lookup settles so
   // the reserve CTA never flashes before View ticket can appear.
-  if (settledLookupKey !== lookupKey) {
+  if (isRegistrationLookupPending) {
     return (
       <div className={btnWide} aria-hidden="true">
         &nbsp;

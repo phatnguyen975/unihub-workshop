@@ -73,7 +73,7 @@ export const walletPage =
   "wallet-page mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-5 md:px-8 md:py-6";
 
 export const walletStatePanel =
-  "wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-[34rem] [&_p]:m-0 [&_p]:max-w-[34rem]";
+  "wallet-state-panel flex flex-col items-center gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface px-5 py-6 text-center [&_h3]:m-0 [&_h3]:max-w-[34rem] [&_p]:m-0";
 
 export const walletQrPanel =
   "wallet-qr-panel flex flex-col items-center gap-[0.85rem] rounded-[0.9rem] border border-line bg-surface p-5 text-center";

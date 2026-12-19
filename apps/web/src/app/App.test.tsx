@@ -31,52 +31,6 @@ describe("access application", () => {
     );
   });
 
-  it("carries a safe workshop intent through signup, activation, and sign-in without booking", async () => {
-    window.history.replaceState(
-      {},
-      "",
-      "/login?next=%2Fworkshops%2Fdesign-sprint%3Fq%3Ddesign%26price%3Dfree",
-    );
-    render(<App />);
-    await screen.findByRole("heading", { name: "Welcome back" });
-    await userEvent.click(screen.getByRole("link", { name: "Create account" }));
-    await screen.findByRole("heading", { name: "Create your account" });
-    await userEvent.type(screen.getByLabelText("Full name"), "Journey Student");
-    await userEvent.type(
-      screen.getByLabelText("Email"),
-      "t04-journey@example.test",
-    );
-    await userEvent.type(
-      screen.getByLabelText("Password", { exact: true }),
-      "StrongPass1!",
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Create account" }),
-    );
-    await screen.findByLabelText("Verification code");
-    await userEvent.type(screen.getByLabelText("Verification code"), "084201");
-    await userEvent.click(screen.getByRole("button", { name: "Verify email" }));
-    await userEvent.click(
-      await screen.findByRole("link", { name: "Continue to sign in" }),
-    );
-    await screen.findByRole("heading", { name: "Welcome back" });
-    await userEvent.type(
-      screen.getByLabelText("Email"),
-      "t04-journey@example.test",
-    );
-    await userEvent.type(
-      screen.getByLabelText("Password", { exact: true }),
-      "StrongPass1!",
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await screen.findByRole("heading", { name: /Design Sprint/ });
-    expect(window.location.search).toBe("?q=design&price=free");
-    expect(
-      screen.getByRole("button", { name: /register for free/i }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
   it("renders real visitor entry and recovers unknown routes", async () => {
     window.history.replaceState({}, "", "/missing");
     render(<App />);

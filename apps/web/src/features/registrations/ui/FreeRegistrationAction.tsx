@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
-import type { RegistrationDetail } from "../model/wallet";
 import type { WalletService } from "../services/contract";
+import { useActiveRegistration } from "./useActiveRegistration";
 import {
   FreeRegistrationDialog,
   type FreeRegistrationWorkshopInfo,
@@ -23,41 +23,17 @@ export function FreeRegistrationAction({
   onSessionExpired,
 }: FreeRegistrationActionProps) {
   const { t } = useLocale();
-  const [activeRegistration, setActiveRegistration] =
-    useState<RegistrationDetail | null>(null);
+  const {
+    activeRegistration,
+    isLoading: isRegistrationLookupPending,
+    setActiveRegistration,
+  } = useActiveRegistration(service, studentId, workshop.workshopId);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [capacityExhausted, setCapacityExhausted] = useState(false);
-  const lookupKey = `${studentId}:${workshop.workshopId}`;
-  const [settledLookupKey, setSettledLookupKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let cancelled = false;
-    void service
-      .findActiveRegistrationForWorkshop(
-        studentId,
-        workshop.workshopId,
-        controller.signal,
-      )
-      .then((found) => {
-        if (!cancelled) {
-          setActiveRegistration(found);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setSettledLookupKey(lookupKey);
-        }
-      });
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [service, studentId, workshop.workshopId, lookupKey]);
 
   // Keep the action area reserved until the active lookup settles so
   // the register CTA never flashes before View ticket can appear.
-  if (settledLookupKey !== lookupKey) {
+  if (isRegistrationLookupPending) {
     return (
       <div className={btnWide} aria-hidden="true">
         &nbsp;
