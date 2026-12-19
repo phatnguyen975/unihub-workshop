@@ -173,7 +173,7 @@ Inspect cancellation eligibility and consequences, confirm once and reconcile th
 
 **MOCK Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-08 on branch `feat/web-payment-history`. The user explicitly accepted the `web-payment-history` MOCK implementation after automated verification (`npm run format:check`, `npm run verify`: 32 test files, 181 tests passed, production build succeeded). [Verification Record](../../../specs/client/web/web-payment-history/verification.md) tracks the checks. No live API integration is started.
 
-**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-payment-history/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; implementation pending and no adapter or integration checks have run. See [Verification](../../../specs/client/web/web-payment-history/verification.md#integration---payment-history-http).
+**INTEGRATION:** `VERIFICATION_PENDING` — [Integration Plan](../../../specs/client/web/web-payment-history/integration-plan.md) revision 1 approved on 2026-12-16 on branch `feat/web-registration-payments-integration`; HTTP payment history & detail adapter implemented (`PHI-T01`–`PHI-T03`) and automated checks passed on 2026-12-20 (`npm run verify`: 48 test files, 351 tests, ESLint, TypeScript and production build). Target-environment manual checks and human acceptance remain pending. See [Verification](../../../specs/client/web/web-payment-history/verification.md#integration---payment-history-http).
 
 Own payment list/detail, related registration navigation, pending/failure/reconciled status and empty/error states; no finance administration or unsupported refund actions.
 
