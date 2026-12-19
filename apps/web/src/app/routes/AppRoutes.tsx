@@ -197,6 +197,9 @@ function Content() {
           ref={dialog}
           aria-labelledby="remove-title"
           aria-describedby="remove-description"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) dialog.current?.close();
+          }}
         >
           <CloseButton onClick={() => dialog.current?.close()} />
           <h2 id="remove-title">{t("removeTitle")}</h2>

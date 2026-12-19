@@ -74,6 +74,21 @@ describe("FreeRegistrationDialog", () => {
     );
   });
 
+  it("closes when clicking the backdrop outside the dialog", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderDialog(createWalletService("happy"), {
+      onClose,
+      onConfirmed: vi.fn(),
+      onCapacityFull: vi.fn(),
+      onSessionExpired: vi.fn(),
+    });
+
+    await user.click(screen.getByRole("dialog"));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("reuses the same idempotencyKey when retrying after a transient failure", async () => {
     const user = userEvent.setup();
     const service = createWalletService("unavailable");

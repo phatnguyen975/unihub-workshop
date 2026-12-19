@@ -455,6 +455,10 @@ export function AccountSettingsPanel() {
         className={dialogClass}
         ref={confirmDialog}
         aria-labelledby="settings-confirm-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget)
+            confirmDialog.current?.close();
+        }}
       >
         <h2 id="settings-confirm-title">{t("settingsConfirmTitle")}</h2>
         <p>

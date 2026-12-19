@@ -376,6 +376,9 @@ export function Shell({ children }: PropsWithChildren) {
         className={dialogClass}
         ref={helpDialog}
         aria-labelledby="help-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) helpDialog.current?.close();
+        }}
       >
         <CloseButton onClick={() => helpDialog.current?.close()} />
         <h2 id="help-title">{t(help)}</h2>

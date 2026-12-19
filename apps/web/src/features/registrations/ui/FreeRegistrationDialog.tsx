@@ -176,6 +176,9 @@ export function FreeRegistrationDialog({
         }
         onClose();
       }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) handleClose();
+      }}
     >
       <CloseButton onClick={handleClose} />
 

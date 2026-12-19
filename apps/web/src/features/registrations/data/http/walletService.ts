@@ -61,12 +61,6 @@ type TransportOutcome =
   | { kind: "error"; status: number | null; retryAfterSeconds: number }
   | { kind: "session-expired" };
 
-interface SummariesFlight {
-  controller: AbortController;
-  handlers: Map<object, () => void>;
-  promise: Promise<WireListResult>;
-}
-
 /**
  * HTTP adapter for the student wallet read surface, free registration, and
  * the shared registration composition used by later payment capabilities.
@@ -82,11 +76,9 @@ export function createHttpWalletService(
   const clock = options.now ?? (() => Date.now());
   const metadataResolver = createWorkshopMetadataResolver(api);
 
-  let summariesInFlight: SummariesFlight | null = null;
+  let summariesInFlight: Promise<WireListResult> | null = null;
 
-  const fetchAllSummariesOnce = async (
-    signal?: AbortSignal,
-  ): Promise<WireListResult> => {
+  const fetchAllSummariesOnce = async (): Promise<WireListResult> => {
     const items: WireRegistrationSummary[] = [];
     let cursor: string | null = null;
 
@@ -98,7 +90,7 @@ export function createHttpWalletService(
         "GET",
         `${LIST_PATH}?${params.toString()}`,
         undefined,
-        { auth: true, signal },
+        { auth: true },
       );
 
       const outcome = classifyTransport(result);
@@ -131,41 +123,25 @@ export function createHttpWalletService(
    * Concurrent readers (wallet list, active-lookup actions) share one
    * in-flight page sequence instead of downloading the same pages in
    * parallel; the slot frees as soon as that sequence settles. The
-   * shared sequence runs on an internal signal aborted only once every
-   * subscriber has aborted, so one caller unmounting (e.g. a StrictMode
-   * remount) cannot poison the result for the remaining callers.
+   * shared sequence deliberately runs without any caller's signal:
+   * tying it to one subscriber lets that subscriber's abort (e.g. a
+   * StrictMode remount cleanup, which runs before the next effect
+   * subscribes) poison the result for every later caller. Callers
+   * that no longer care already guard stale results by sequence, and
+   * per-caller reads after the list (detail, metadata) still honor
+   * their own signal.
    */
-  const fetchAllSummaries = (signal?: AbortSignal): Promise<WireListResult> => {
+  const fetchAllSummaries = (
+    _signal?: AbortSignal,
+  ): Promise<WireListResult> => {
+    void _signal;
     if (!summariesInFlight) {
-      const controller = new AbortController();
-      const flight: SummariesFlight = {
-        controller,
-        handlers: new Map(),
-        promise: null as unknown as Promise<WireListResult>,
-      };
-      flight.promise = fetchAllSummariesOnce(controller.signal).finally(() => {
-        if (summariesInFlight === flight) summariesInFlight = null;
+      const pending = fetchAllSummariesOnce().finally(() => {
+        if (summariesInFlight === pending) summariesInFlight = null;
       });
-      summariesInFlight = flight;
+      summariesInFlight = pending;
     }
-
-    const flight = summariesInFlight;
-    if (signal) {
-      const subscriber = {};
-      const onAbort = () => {
-        flight.handlers.delete(subscriber);
-        if (flight.handlers.size === 0) flight.controller.abort();
-      };
-      if (signal.aborted) {
-        onAbort();
-      } else {
-        flight.handlers.set(subscriber, onAbort);
-        signal.addEventListener("abort", onAbort, { once: true });
-      }
-      const removeListener = () => signal.removeEventListener("abort", onAbort);
-      flight.promise.then(removeListener, removeListener);
-    }
-    return flight.promise;
+    return summariesInFlight;
   };
 
   const resolveMetadata = async (

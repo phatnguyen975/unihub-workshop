@@ -38,6 +38,8 @@ export function PaidRegistrationAction({
     seatOverride !== null && seatOverride.slug === workshop.slug
       ? seatOverride.seats
       : workshop.seats;
+  const lookupKey = `${studentId}:${workshop.workshopId}`;
+  const [settledLookupKey, setSettledLookupKey] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,15 +54,30 @@ export function PaidRegistrationAction({
         if (!cancelled) {
           setActiveRegistration(found);
         }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setSettledLookupKey(lookupKey);
+        }
       });
     return () => {
       cancelled = true;
       controller.abort();
     };
-  }, [service, studentId, workshop.workshopId]);
+  }, [service, studentId, workshop.workshopId, lookupKey]);
 
   if (workshop.price <= 0) {
     return null;
+  }
+
+  // Keep the action area reserved until the active lookup settles so
+  // the reserve CTA never flashes before View ticket can appear.
+  if (settledLookupKey !== lookupKey) {
+    return (
+      <div className={btnWide} aria-hidden="true">
+        &nbsp;
+      </div>
+    );
   }
 
   const openFreshDialog = () => {

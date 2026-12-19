@@ -403,6 +403,9 @@ export function PaidRegistrationDialog({
         event.preventDefault();
         handleClose();
       }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) handleClose();
+      }}
     >
       <CloseButton onClick={handleClose} />
       <h2 id="paid-reg-title" ref={headingRef} tabIndex={-1}>

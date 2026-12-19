@@ -422,7 +422,8 @@ describe("HTTP wallet service - list registrations", () => {
     );
     expect(result.kind).toBe("ok");
     expect(requests.length).toBeGreaterThan(0);
-    // The coalesced page sequence runs on an internal combined signal;
+    // The coalesced page sequence runs without any single caller's
+    // signal so one caller aborting cannot poison it for the others;
     // metadata lookups keep the caller's own signal.
     expect(
       requests
@@ -434,7 +435,7 @@ describe("HTTP wallet service - list registrations", () => {
         .filter((request) =>
           request.path.startsWith("/api/v1/registrations/me"),
         )
-        .every((request) => request.options?.signal instanceof AbortSignal),
+        .every((request) => request.options?.signal === undefined),
     ).toBe(true);
   });
 });
@@ -1059,7 +1060,7 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
     ).toHaveLength(1);
   });
 
-  it("aborts the shared sequence when the only caller aborts", async () => {
+  it("does not abort the shared sequence when its only caller aborts", async () => {
     const controller = new AbortController();
     const release: { list?: () => void } = {};
     let listSignal: AbortSignal | undefined;
@@ -1096,7 +1097,54 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
     release.list?.();
 
     await expect(pending).resolves.toBeNull();
-    expect(listSignal?.aborted).toBe(true);
+    expect(listSignal?.aborted ?? false).toBe(false);
+  });
+
+  it("survives a StrictMode-style abort followed by a remount subscription", async () => {
+    const first = new AbortController();
+    const second = new AbortController();
+    const release: { list?: () => void } = {};
+    let listSignal: AbortSignal | undefined;
+    const { service } = makeService((_method, path, _body, options) => {
+      if (path.startsWith("/api/v1/registrations/me")) {
+        return new Promise<TransportResult>((resolve) => {
+          listSignal = options?.signal;
+          release.list = () =>
+            resolve(
+              listSignal?.aborted
+                ? { kind: "network" }
+                : ok({
+                    items: [listItem(REG_ONE, WORKSHOP_ONE)],
+                    cursor: { nextCursor: null, hasMore: false },
+                  }),
+            );
+        });
+      }
+      if (path === `/api/v1/registrations/${REG_ONE}`) {
+        return options?.signal?.aborted
+          ? { kind: "network" }
+          : ok(detailWire());
+      }
+      if (path.startsWith("/api/v1/workshops/")) return failure(404);
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const firstPending = service.findActiveRegistrationForWorkshop(
+      STUDENT_ID,
+      WORKSHOP_ONE,
+      first.signal,
+    );
+    first.abort();
+    const secondPending = service.findActiveRegistrationForWorkshop(
+      STUDENT_ID,
+      WORKSHOP_ONE,
+      second.signal,
+    );
+    release.list?.();
+
+    await expect(secondPending).resolves.toMatchObject({ id: REG_ONE });
+    await expect(firstPending).resolves.toBeNull();
+    expect(listSignal?.aborted ?? false).toBe(false);
   });
 
   it("keeps the shared sequence alive for other callers when one aborts", async () => {
@@ -1143,6 +1191,6 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
 
     await expect(secondPending).resolves.toMatchObject({ id: REG_ONE });
     await expect(firstPending).resolves.toBeNull();
-    expect(listSignal?.aborted).toBe(false);
+    expect(listSignal?.aborted ?? false).toBe(false);
   });
 });

@@ -27,6 +27,8 @@ export function FreeRegistrationAction({
     useState<RegistrationDetail | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [capacityExhausted, setCapacityExhausted] = useState(false);
+  const lookupKey = `${studentId}:${workshop.workshopId}`;
+  const [settledLookupKey, setSettledLookupKey] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,12 +43,27 @@ export function FreeRegistrationAction({
         if (!cancelled) {
           setActiveRegistration(found);
         }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setSettledLookupKey(lookupKey);
+        }
       });
     return () => {
       cancelled = true;
       controller.abort();
     };
-  }, [service, studentId, workshop.workshopId]);
+  }, [service, studentId, workshop.workshopId, lookupKey]);
+
+  // Keep the action area reserved until the active lookup settles so
+  // the register CTA never flashes before View ticket can appear.
+  if (settledLookupKey !== lookupKey) {
+    return (
+      <div className={btnWide} aria-hidden="true">
+        &nbsp;
+      </div>
+    );
+  }
 
   if (activeRegistration && !dialogOpen) {
     const isPending = activeRegistration.status === "PENDING";

@@ -49,6 +49,16 @@ function renderDialog(
 }
 
 describe("PaidRegistrationDialog", () => {
+  it("closes when clicking the backdrop outside the dialog", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderDialog(createWalletService("paid-happy"), { onClose });
+
+    await user.click(screen.getByRole("dialog"));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("opens on the reserve step with the order summary and no payment fields", () => {
     renderDialog();
 
