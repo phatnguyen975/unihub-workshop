@@ -94,7 +94,7 @@ class SearchWorkshopsUseCaseImplTest {
 
     @Test
     @DisplayName(
-        "search: cache miss triggers ES search, enriches availableSeats, and stores in SWR cache"
+        "search: cache miss triggers ES search, enriches availableSeats, and stores the raw result in SWR cache"
     )
     void shouldPerformSearchAndEnrichAvailabilityOnCacheMiss() {
         SearchWorkshopsQuery query = new SearchWorkshopsQuery(
@@ -128,16 +128,22 @@ class SearchWorkshopsUseCaseImplTest {
         assertThat(result.hasMore()).isTrue();
         assertThat(result.nextCursor()).isEqualTo("next-cursor");
 
+        org.mockito.ArgumentCaptor<SwrCacheEntry> entryCaptor =
+            org.mockito.ArgumentCaptor.forClass(SwrCacheEntry.class);
         verify(cachePort).put(
             anyString(),
-            any(SwrCacheEntry.class),
+            entryCaptor.capture(),
             any(Duration.class)
         );
+        // Only the raw ES result is cached; seats are re-resolved per
+        // request so registrations are reflected immediately.
+        assertThat(entryCaptor.getValue().result().items().get(0).availableSeats())
+            .isNull();
     }
 
     @Test
     @DisplayName(
-        "search: fresh cache hit returns cached result immediately without querying ES"
+        "search: fresh cache hit re-enriches availableSeats without querying ES"
     )
     void shouldReturnFromCacheImmediatelyOnFreshHit() {
         SearchWorkshopsQuery query = new SearchWorkshopsQuery(
@@ -161,10 +167,14 @@ class SearchWorkshopsUseCaseImplTest {
         );
 
         when(cachePort.get(anyString())).thenReturn(Optional.of(freshEntry));
+        when(availabilityBatchPort.resolveAvailableSeats(any())).thenReturn(
+            Map.of(workshopId1, 42)
+        );
 
         CursorPage<WorkshopCard> result = useCase.search(query);
 
         assertThat(result.items()).hasSize(1);
+        assertThat(result.items().get(0).availableSeats()).isEqualTo(42);
         verify(searchRepository, never()).search(any(), any());
     }
 
@@ -198,10 +208,14 @@ class SearchWorkshopsUseCaseImplTest {
         when(cachePort.tryLock(anyString(), any(Duration.class))).thenReturn(
             true
         );
+        when(availabilityBatchPort.resolveAvailableSeats(any())).thenReturn(
+            Map.of(workshopId1, 37)
+        );
 
         CursorPage<WorkshopCard> result = useCase.search(query);
 
         assertThat(result.items()).hasSize(1);
+        assertThat(result.items().get(0).availableSeats()).isEqualTo(37);
         verify(cachePort).tryLock(anyString(), any(Duration.class));
     }
 
@@ -335,6 +349,9 @@ class SearchWorkshopsUseCaseImplTest {
         when(cachePort.get(anyString())).thenReturn(Optional.of(entry));
         when(cachePort.tryLock(anyString(), any(Duration.class))).thenReturn(
             true
+        );
+        when(availabilityBatchPort.resolveAvailableSeats(any())).thenReturn(
+            Map.of(workshopId1, 100)
         );
 
         CursorPage<WorkshopCard> result = customTtlUseCase.search(query);
