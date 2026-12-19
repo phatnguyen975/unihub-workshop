@@ -13,7 +13,7 @@
 | 06  | `web-ticket-wallet`             | Đã xong (commits `685b802`, `3d002fc`, `1f396c1`, `fd1ca57`) | `PASS` — `npm run verify` (45 files, 324 tests) | `ACCEPTED` — 2026-12-18 | Đã xong                                           |
 | 07  | `web-free-registration`         | Đã xong (adapter + `workshopId`)                             | `PASS` — `npm run verify` (47 files, 346 tests) | `ACCEPTED` — 2026-12-20 | Đã xong                                           |
 | 08  | `web-paid-registration`         | Chưa bắt đầu                                                 | `NOT_RUN`                                       | `NOT_RUN`               | Chưa; còn quyết định payment UI và pending-resume |
-| 09  | `web-registration-cancellation` | Chưa bắt đầu                                                 | `NOT_RUN`                                       | `NOT_RUN`               | Chưa                                              |
+| 09  | `web-registration-cancellation` | Đã xong (cancel + reconcile)                                 | `PASS` — `npm run verify` (48 files, 354 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa                                              |
 | 10  | `web-payment-history`           | Đã xong (adapter + metadata)                                 | `PASS` — `npm run verify` (48 files, 351 tests) | `NOT_RUN` — chờ kiểm tra target | Chưa                                              |
 
 **Refactor hiện tại chỉ là refactor nội bộ cần thiết cho feature 06** (tách HTTP adapter, dùng chung session/transport, đổi active lookup sang `workshopId`). **Chưa chạy giai đoạn rà soát/refactor toàn bộ 06–10**, vì giai đoạn đó chỉ có ý nghĩa sau khi cả 5 feature được tích hợp và bạn xác nhận từng feature.

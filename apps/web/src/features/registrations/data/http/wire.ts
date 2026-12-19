@@ -1,4 +1,5 @@
 import { isRecord, readString } from "../../../../shared/lib/typeGuards";
+import type { CancelRegistrationRefund } from "../../model/cancellation";
 import type { FreeRegistrationInput } from "../../model/freeRegistration";
 import {
   isRegistrationId,
@@ -242,6 +243,64 @@ function parseSummary(raw: unknown): WireRegistrationSummary | null {
     status,
     createdAt,
   };
+}
+
+export interface WireCancelRegistration {
+  id: string;
+  workshopId: string;
+  status: "CANCELED";
+  priceAtRegistration: number | null;
+  currency: string | null;
+  createdAt: string;
+  updatedAt: string;
+  refund: CancelRegistrationRefund | null;
+}
+
+export function parseCancelRegistration(
+  raw: unknown,
+): WireCancelRegistration | null {
+  if (!isRecord(raw)) return null;
+
+  const id = readString(raw.id);
+  const workshopId = readString(raw.workshopId);
+  const status = readString(raw.status);
+  const createdAt = readIso(raw.createdAt);
+  const updatedAt = readIso(raw.updatedAt);
+
+  if (
+    !id ||
+    !isRegistrationId(id) ||
+    !workshopId ||
+    status !== "CANCELED" ||
+    !createdAt ||
+    !updatedAt
+  ) {
+    return null;
+  }
+
+  let refund: CancelRegistrationRefund | null = null;
+  if (raw.refund !== undefined && raw.refund !== null) {
+    if (!isRecord(raw.refund)) return null;
+    const amount = readNumber(raw.refund.amount);
+    const currency = readString(raw.refund.currency);
+    if (amount === null || !currency) return null;
+    refund = { amount, currency };
+  }
+
+  return {
+    id,
+    workshopId,
+    status: "CANCELED",
+    priceAtRegistration: readNumber(raw.priceAtRegistration),
+    currency: readString(raw.currency),
+    createdAt,
+    updatedAt,
+    refund,
+  };
+}
+
+function readNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function readIso(value: unknown): string | null {

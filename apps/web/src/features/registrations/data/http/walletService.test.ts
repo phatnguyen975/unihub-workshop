@@ -1193,4 +1193,121 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
     await expect(firstPending).resolves.toBeNull();
     expect(listSignal?.aborted ?? false).toBe(false);
   });
+
+  describe("cancelRegistration", () => {
+    it("sends trimmed reason and Idempotency-Key, strips QR, and maps refund", async () => {
+      const { service, requests } = makeService((method, path) => {
+        if (method === "POST" && path === `/api/v1/registrations/${REG_ONE}/cancel`) {
+          return ok({
+            id: REG_ONE,
+            workshopId: WORKSHOP_ONE,
+            studentId: STUDENT_ID,
+            status: "CANCELED",
+            priceAtRegistration: 150000,
+            currency: "VND",
+            createdAt: "2026-12-01T10:00:00Z",
+            updatedAt: "2026-12-02T10:00:00Z",
+            refund: { amount: 150000, currency: "VND" },
+          });
+        }
+        if (method === "GET" && path === `/api/v1/registrations/${REG_ONE}`) {
+          return ok({
+            ...detailWire({ status: "CANCELED", qrPayload: null, qrSignature: null, qrIssuedAt: null }),
+          });
+        }
+        if (path.startsWith("/api/v1/workshops/")) return failure(404);
+        throw new Error(`Unexpected ${method} ${path}`);
+      });
+
+      const result = await service.cancelRegistration({
+        studentId: STUDENT_ID,
+        registrationId: REG_ONE,
+        reason: "  Schedule conflict  ",
+        idempotencyKey: "idem-cancel-1",
+      });
+
+      expect(requests[0]).toMatchObject({
+        method: "POST",
+        path: `/api/v1/registrations/${REG_ONE}/cancel`,
+        body: { reason: "Schedule conflict" },
+        options: {
+          auth: true,
+          headers: { "Idempotency-Key": "idem-cancel-1" },
+        },
+      });
+      expect(result).toEqual({
+        kind: "ok",
+        detail: expect.objectContaining({
+          id: REG_ONE,
+          status: "CANCELED",
+          ticket: null,
+        }),
+        refund: { amount: 150000, currency: "VND" },
+      });
+    });
+
+    it("reconciles canonical detail on 422 transition rejection", async () => {
+      const { service } = makeService((method, path) => {
+        if (method === "POST" && path === `/api/v1/registrations/${REG_ONE}/cancel`) {
+          return {
+            kind: "response",
+            response: {
+              status: 422,
+              retryAfterSeconds: null,
+              bodyReadable: true,
+              body: { detail: "Registration already canceled" },
+              envelope: null,
+              problem: { detail: "Registration already canceled" },
+            },
+          };
+        }
+        if (method === "GET" && path === `/api/v1/registrations/${REG_ONE}`) {
+          return ok(detailWire({ status: "CANCELED", qrPayload: null, qrSignature: null, qrIssuedAt: null }));
+        }
+        if (path.startsWith("/api/v1/workshops/")) return failure(404);
+        throw new Error(`Unexpected ${method} ${path}`);
+      });
+
+      const result = await service.cancelRegistration({
+        studentId: STUDENT_ID,
+        registrationId: REG_ONE,
+        idempotencyKey: "idem-cancel-2",
+      });
+
+      expect(result).toEqual({
+        kind: "rejected-transition",
+        detail: expect.objectContaining({
+          id: REG_ONE,
+          status: "CANCELED",
+          ticket: null,
+        }),
+      });
+    });
+
+    it("maps 403/404, 409/429, 401, and network errors accurately", async () => {
+      let step = 0;
+      const responses: TransportResult[] = [
+        failure(403),
+        failure(404),
+        failure(409),
+        failure(429),
+        failure(401),
+        { kind: "network" },
+      ];
+      const { service } = makeService(() => responses[step++]);
+
+      const input = {
+        studentId: STUDENT_ID,
+        registrationId: REG_ONE,
+        idempotencyKey: "idem-cancel-3",
+      };
+
+      expect(await service.cancelRegistration(input)).toEqual({ kind: "unavailable" });
+      expect(await service.cancelRegistration(input)).toEqual({ kind: "unavailable" });
+      expect(await service.cancelRegistration(input)).toEqual({ kind: "error" });
+      expect(await service.cancelRegistration(input)).toEqual({ kind: "error" });
+      expect(await service.cancelRegistration(input)).toEqual({ kind: "session-expired" });
+      expect(await service.cancelRegistration(input)).toEqual({ kind: "offline" });
+    });
+  });
 });

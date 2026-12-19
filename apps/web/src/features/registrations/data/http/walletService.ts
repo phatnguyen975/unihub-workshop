@@ -5,6 +5,11 @@ import {
   type TransportResult,
 } from "../../../../shared/transport/http";
 import {
+  validateCancellationReason,
+  type CancelRegistrationInput,
+  type CancelRegistrationResult,
+} from "../../model/cancellation";
+import {
   createIdempotencyKey,
   type FreeRegistrationInput,
   type FreeRegistrationResult,
@@ -13,6 +18,7 @@ import {
   isRegistrationId,
   registrationTotals,
   splitRegistrations,
+  type RegistrationDetail,
   type RegistrationSummary,
 } from "../../model/wallet";
 import type {
@@ -28,6 +34,7 @@ import {
   type WorkshopMetadata,
 } from "./metadata";
 import {
+  parseCancelRegistration,
   parseFreeRegistration,
   parseRegistrationDetail,
   parseRegistrationListPage,
@@ -75,6 +82,8 @@ export function createHttpWalletService(
   const { api } = options;
   const clock = options.now ?? (() => Date.now());
   const metadataResolver = createWorkshopMetadataResolver(api);
+  const lastKnownDetails = new Map<string, RegistrationDetail>();
+  let lastKnownStudentId: string | null = null;
 
   let summariesInFlight: Promise<WireListResult> | null = null;
 
@@ -232,9 +241,15 @@ export function createHttpWalletService(
     }
 
     const metadata = await metadataResolver.resolve(wire.workshopId, signal);
+    const detail = toRegistrationDetail(wire, metadata);
+    if (lastKnownStudentId !== studentId) {
+      lastKnownDetails.clear();
+      lastKnownStudentId = studentId;
+    }
+    lastKnownDetails.set(detail.id, detail);
     return {
       kind: "ok",
-      detail: toRegistrationDetail(wire, metadata),
+      detail,
     };
   };
 
@@ -367,9 +382,113 @@ export function createHttpWalletService(
       return { kind: "unavailable" };
     },
 
-    async cancelRegistration() {
-      // Replaced by WCRI-T02; never fabricate cancellation/refund state.
-      return { kind: "unavailable" };
+    async cancelRegistration(
+      input: CancelRegistrationInput,
+      signal?: AbortSignal,
+    ): Promise<CancelRegistrationResult> {
+      if (
+        !isRegistrationId(input.registrationId) ||
+        !input.idempotencyKey
+      ) {
+        return { kind: "unavailable" };
+      }
+
+      const reasonCheck = validateCancellationReason(input.reason ?? "");
+      if (!reasonCheck.valid) {
+        return { kind: "validation-error" };
+      }
+
+      const body =
+        reasonCheck.normalized !== undefined
+          ? { reason: reasonCheck.normalized }
+          : undefined;
+
+      let result: TransportResult;
+      try {
+        result = await api.request(
+          "POST",
+          `${REGISTRATIONS_PATH}/${encodeURIComponent(input.registrationId)}/cancel`,
+          body,
+          {
+            auth: true,
+            signal,
+            headers: { "Idempotency-Key": input.idempotencyKey },
+          },
+        );
+      } catch {
+        return { kind: "unavailable" };
+      }
+
+      if (result.kind === "network") return { kind: "offline" };
+      if (result.kind === "timeout") return { kind: "unavailable" };
+
+      const { response } = result;
+      if (response.status === 401) return { kind: "session-expired" };
+      if (isUnavailableDetailStatus(response.status)) {
+        return { kind: "unavailable" };
+      }
+
+      if (response.status === 422) {
+        const text = problemText(response).toLowerCase();
+        if (text.includes("reason")) {
+          return { kind: "validation-error" };
+        }
+        const reconciled = await getRegistration(
+          input.studentId,
+          input.registrationId,
+          signal,
+        );
+        return {
+          kind: "rejected-transition",
+          detail: reconciled.kind === "ok" ? reconciled.detail : null,
+        };
+      }
+
+      if (response.status === 409 || response.status === 429) {
+        return { kind: "error" };
+      }
+
+      if (response.status !== 200) {
+        return { kind: "unavailable" };
+      }
+
+      const parsed = parseCancelRegistration(response.envelope?.data);
+      if (!parsed) {
+        return { kind: "unavailable" };
+      }
+
+      const cached =
+        lastKnownStudentId === input.studentId
+          ? lastKnownDetails.get(parsed.id)
+          : undefined;
+      const canonical = await getRegistration(
+        input.studentId,
+        parsed.id,
+        signal,
+      );
+      const baseDetail =
+        canonical.kind === "ok" ? canonical.detail : cached;
+
+      if (!baseDetail) {
+        return { kind: "unavailable" };
+      }
+
+      const canceledDetail: RegistrationDetail = {
+        ...baseDetail,
+        status: "CANCELED",
+        ticket: null,
+      };
+      if (lastKnownStudentId !== input.studentId) {
+        lastKnownDetails.clear();
+        lastKnownStudentId = input.studentId;
+      }
+      lastKnownDetails.set(canceledDetail.id, canceledDetail);
+
+      return {
+        kind: "ok",
+        detail: canceledDetail,
+        refund: parsed.refund,
+      };
     },
 
     scenario() {
