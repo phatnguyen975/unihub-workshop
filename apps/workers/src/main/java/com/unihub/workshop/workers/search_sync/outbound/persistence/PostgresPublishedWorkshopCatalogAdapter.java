@@ -37,6 +37,14 @@ public class PostgresPublishedWorkshopCatalogAdapter
         ORDER BY w.id, s.sort_order, s.id
         """;
 
+    private static final String FIND_ACTIVE_REGISTRATION_COUNTS_SQL = """
+        SELECT r.workshop_id, COUNT(r.id) AS active_count
+        FROM registrations r
+        JOIN workshops w ON w.id = r.workshop_id
+        WHERE w.status = 'PUBLISHED' AND r.status IN ('PENDING', 'CONFIRMED')
+        GROUP BY r.workshop_id
+        """;
+
     private final JdbcTemplate jdbcTemplate;
 
     @Override
@@ -56,6 +64,22 @@ public class PostgresPublishedWorkshopCatalogAdapter
             }
         }
         return workshops.values().stream().map(WorkshopBuilder::build).toList();
+    }
+
+    @Override
+    public Map<UUID, Integer> findActiveRegistrationCounts() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+            FIND_ACTIVE_REGISTRATION_COUNTS_SQL
+        );
+        Map<UUID, Integer> counts = new LinkedHashMap<>();
+        for (Map<String, Object> row : rows) {
+            UUID workshopId = (UUID) row.get("workshop_id");
+            Integer count = asInteger(row.get("active_count"));
+            if (workshopId != null && count != null) {
+                counts.put(workshopId, count);
+            }
+        }
+        return counts;
     }
 
     private static WorkshopDocument.SpeakerDocument speaker(

@@ -41,6 +41,9 @@ public class ReconcileWorkshopIndexImpl implements ReconcileWorkshopIndex {
         }
         try {
             var desired = catalog.findPublishedWorkshops();
+            var activeCounts = desired.isEmpty()
+                ? java.util.Map.<UUID, Integer>of()
+                : catalog.findActiveRegistrationCounts();
             Set<UUID> desiredIds = new LinkedHashSet<>();
             int indexed = 0;
             for (WorkshopDocument document : desired) {
@@ -48,9 +51,12 @@ public class ReconcileWorkshopIndexImpl implements ReconcileWorkshopIndex {
                 var existing = workshopIndexStore.findById(document.id());
                 if (existing.isEmpty() || !matches(existing.get(), document)) {
                     workshopIndexStore.upsert(document);
+                    int capacity =
+                        document.capacity() != null ? document.capacity() : 0;
+                    int active = activeCounts.getOrDefault(document.id(), 0);
                     workshopCapacityStore.set(
                         document.id(),
-                        document.capacity() != null ? document.capacity() : 0
+                        Math.max(0, capacity - active)
                     );
                     indexed++;
                 }
