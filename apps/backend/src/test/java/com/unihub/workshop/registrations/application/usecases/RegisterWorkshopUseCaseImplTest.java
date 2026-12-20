@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -392,6 +393,65 @@ class RegisterWorkshopUseCaseImplTest {
             eq(201),
             eq(expected)
         );
+    }
+
+    @Test
+    @DisplayName(
+        "A persisted registration keeps its seat when idempotency completion fails"
+    )
+    void register_IdempotencyCompletionFails_DoesNotReleasePersistedSeat() {
+        StudentProfileDto student = validStudent();
+        WorkshopRegistrationDetailsDto workshop = validFreeWorkshop();
+        when(iamApi.getStudentProfile(studentUserId)).thenReturn(
+            Optional.of(student)
+        );
+        when(workshopApi.getWorkshopForRegistration(workshopId)).thenReturn(
+            Optional.of(workshop)
+        );
+        when(strategy.supports(workshop)).thenReturn(true);
+        when(
+            registrationRepository.existsActiveRegistration(
+                studentUserId,
+                workshopId
+            )
+        ).thenReturn(false);
+        when(
+            registrationRepository.hasOverlappingActiveRegistration(
+                studentUserId,
+                workshop.startsAt(),
+                workshop.endsAt()
+            )
+        ).thenReturn(false);
+        when(
+            strategy.register(student, workshop, idempotencyKeyRecordId)
+        ).thenReturn(
+            Registration.builder()
+                .id(UUID.randomUUID())
+                .workshopId(workshopId)
+                .studentUserId(studentUserId)
+                .status(RegistrationStatus.CONFIRMED)
+                .priceAtRegistration(BigDecimal.ZERO)
+                .idempotencyKeyId(idempotencyKeyRecordId)
+                .build()
+        );
+        doThrow(new IllegalStateException("idempotency completion failed"))
+            .when(idempotencyPort)
+            .complete(
+                eq(studentUserId),
+                eq(idempotencyKeyRecordId),
+                eq(idempotencyKey),
+                any(),
+                eq(201),
+                any(Registration.class)
+            );
+
+        assertThatThrownBy(() ->
+            useCase.register(studentUserId, workshopId, idempotencyKey)
+        ).isInstanceOf(IllegalStateException.class);
+
+        verify(capacityPort).tryAcquireCapacity(eq(workshopId), anyInt(), any());
+        verify(capacityPort, never()).releaseCapacity(any());
+        verify(idempotencyPort).fail(studentUserId, idempotencyKey);
     }
 
     @Test

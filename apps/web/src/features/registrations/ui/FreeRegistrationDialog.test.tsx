@@ -8,6 +8,7 @@ import { STUDENT_ID } from "../data/mock/fixtures";
 import { FreeRegistrationDialog } from "./FreeRegistrationDialog";
 
 const workshop = {
+  workshopId: "ws-new-free-workshop",
   slug: "new-free-workshop",
   title: "New Free Workshop",
   startsAt: "2026-12-20T02:00:00Z",
@@ -73,6 +74,21 @@ describe("FreeRegistrationDialog", () => {
     );
   });
 
+  it("closes when clicking the backdrop outside the dialog", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderDialog(createWalletService("happy"), {
+      onClose,
+      onConfirmed: vi.fn(),
+      onCapacityFull: vi.fn(),
+      onSessionExpired: vi.fn(),
+    });
+
+    await user.click(screen.getByRole("dialog"));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("reuses the same idempotencyKey when retrying after a transient failure", async () => {
     const user = userEvent.setup();
     const service = createWalletService("unavailable");
@@ -99,6 +115,7 @@ describe("FreeRegistrationDialog", () => {
     });
 
     expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy.mock.calls[0]?.[0].workshopId).toBe(workshop.workshopId);
     expect(spy.mock.calls[0]?.[0].idempotencyKey).toBe(
       spy.mock.calls[1]?.[0].idempotencyKey,
     );

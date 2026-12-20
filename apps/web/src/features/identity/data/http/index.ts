@@ -1,4 +1,7 @@
-import { createHttpTransport } from "../../../../shared/transport/http";
+import {
+  createHttpTransport,
+  type HttpTransport,
+} from "../../../../shared/transport/http";
 import type {
   AccountRecoveryService,
   IdentityService,
@@ -6,7 +9,7 @@ import type {
   StudentRegistrationService,
 } from "../../services/contract";
 import type { AccountSettingsService } from "../../services/settingsService";
-import { createAuthorizedApi } from "./api";
+import { createAuthorizedApi, type AuthorizedApi } from "./api";
 import { createHttpIdentityService } from "./identityService";
 import { createHttpOnboardingService } from "./onboardingService";
 import { createHttpRecoveryService } from "./recoveryService";
@@ -20,6 +23,8 @@ export interface HttpAccessComposition {
     AccountRecoveryService;
   settings: AccountSettingsService;
   store: SessionStore;
+  api: AuthorizedApi;
+  transport: HttpTransport;
 }
 
 /**
@@ -43,7 +48,10 @@ export function createHttpAccess(baseUrl: string): HttpAccessComposition {
     service,
     settings: createHttpSettingsService(api),
     store,
+    api,
+    transport,
   };
 }
 
+export type { AuthorizedApi } from "./api";
 export type { SessionStore } from "./sessionStore";

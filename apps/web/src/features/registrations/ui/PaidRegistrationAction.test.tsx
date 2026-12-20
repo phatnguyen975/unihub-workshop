@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/shared/ui/locale";
 import { createWalletService, STUDENT_ID } from "../data/mock";
+import type { RegistrationDetail } from "../model/wallet";
 import { PaidRegistrationAction } from "./PaidRegistrationAction";
 import type { PaidRegistrationWorkshopInfo } from "./PaidRegistrationDialog";
 
@@ -46,6 +47,54 @@ function renderAction(
 describe("PaidRegistrationAction", () => {
   beforeEach(() => {
     window.localStorage.clear();
+  });
+
+  it("does not flash the reserve CTA while the active lookup is pending", async () => {
+    const detail = await createWalletService(
+      "existing-confirmed",
+    ).findActiveRegistrationForWorkshop(STUDENT_ID, "ws-ai-lab");
+    expect(detail).not.toBeNull();
+
+    const service = createWalletService("paid-happy");
+    const lookup: {
+      promise?: Promise<RegistrationDetail | null>;
+      resolve?: (value: RegistrationDetail | null) => void;
+    } = {};
+    lookup.promise = new Promise((resolve) => {
+      lookup.resolve = resolve;
+    });
+    vi.spyOn(service, "findActiveRegistrationForWorkshop").mockImplementation(
+      () => lookup.promise!,
+    );
+
+    render(
+      <MemoryRouter>
+        <LocaleProvider>
+          <PaidRegistrationAction
+            studentId={STUDENT_ID}
+            workshop={paidWorkshop}
+            service={service}
+            onSessionExpired={vi.fn()}
+          />
+        </LocaleProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Reserve a seat" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "View ticket" }),
+    ).not.toBeInTheDocument();
+
+    lookup.resolve?.(detail);
+
+    expect(
+      await screen.findByRole("link", { name: "View ticket" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Reserve a seat" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders Reserve a seat for an eligible paid workshop and updates to View ticket after confirmation", async () => {

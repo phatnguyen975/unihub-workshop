@@ -68,7 +68,10 @@ export function TicketWallet({
     !cached?.tabs[cached.activeTab]?.loaded,
   );
   const [loadingMore, setLoadingMore] = useState(false);
-  const [errorKind, setErrorKind] = useState<"error" | "offline" | null>(null);
+  const [errorKind, setErrorKind] = useState<
+    "error" | "offline" | "rate-limited" | null
+  >(null);
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState(10);
   const [continuationError, setContinuationError] = useState(false);
 
   const requestSeqRef = useRef(0);
@@ -110,7 +113,14 @@ export function TicketWallet({
         return;
       }
 
-      if (result.kind === "error" || result.kind === "offline") {
+      if (
+        result.kind === "error" ||
+        result.kind === "offline" ||
+        result.kind === "rate-limited"
+      ) {
+        if (result.kind === "rate-limited") {
+          setRetryAfterSeconds(result.retryAfterSeconds);
+        }
         if (isAppend) {
           setLoadingMore(false);
           setContinuationError(true);
@@ -307,15 +317,22 @@ export function TicketWallet({
               {t(
                 errorKind === "offline"
                   ? "walletOfflineTitle"
-                  : "walletErrorTitle",
+                  : errorKind === "rate-limited"
+                    ? "walletRateLimitedTitle"
+                    : "walletErrorTitle",
               )}
             </h3>
             <p>
-              {t(
-                errorKind === "offline"
-                  ? "walletOfflineText"
-                  : "walletErrorText",
-              )}
+              {errorKind === "rate-limited"
+                ? t("walletRateLimitedText").replace(
+                    "{seconds}",
+                    String(retryAfterSeconds),
+                  )
+                : t(
+                    errorKind === "offline"
+                      ? "walletOfflineText"
+                      : "walletErrorText",
+                  )}
             </p>
             <button
               type="button"

@@ -66,4 +66,12 @@ describe("TicketWallet", () => {
       screen.getByRole("link", { name: /Explore workshops/i }),
     ).toHaveAttribute("href", "/workshops");
   });
+
+  it("shows a rate-limited state with the retry hint", async () => {
+    renderWallet("rate-limited");
+    expect(
+      await screen.findByRole("heading", { name: "Too many requests" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/10 seconds/)).toBeInTheDocument();
+  });
 });

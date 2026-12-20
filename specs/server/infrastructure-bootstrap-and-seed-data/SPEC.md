@@ -3,7 +3,7 @@
 > **Status:** APPROVED  
 > **Domain:** 10 — System Reliability & Infrastructure  
 > **Owner/area:** `docs/server/feature-delivery.md §10.4`  
-> **Last revised:** 2026-08-17 — first version
+> **Last revised:** 2026-12-19 — Gate 2 approved; initial version 2026-08-17
 
 ## 1. Overview
 
@@ -82,7 +82,7 @@ The system **SHALL** guarantee that simultaneous execution of the `ApplicationRu
 
 ### FR-06 — Seeded organizer password generation
 
-The system **SHALL** generate a cryptographically secure random temporary password for every seeded `ORGANIZER` account. The password **SHALL** be hashed with Argon2 (the project's mandated algorithm per `docs/server/database-schema.md §users`) before being stored. The plaintext password **SHALL** be logged at `INFO` level exactly once during the seed run so that the operations team can retrieve it for the initial handover. The plaintext **SHALL NOT** be stored anywhere in the database.
+The system **SHALL** generate a cryptographically secure random temporary password for every seeded `ORGANIZER` account. The password **SHALL** be hashed with Argon2 (the project's mandated algorithm per `docs/server/database-schema.md §users`) before being stored. The plaintext password **SHALL NOT** be written to application logs. It may be included only in the `UserProvisionedEvent` notification payload for direct email delivery to that organizer. The plaintext **SHALL NOT** be stored anywhere in the database.
 
 ### FR-07 — `is_temporary_password = TRUE` for all seeded accounts
 
@@ -250,19 +250,19 @@ This feature does not define a user-visible domain entity with a state machine. 
 
 ## 6. Non-Functional Requirements
 
-| ID     | Category      | Requirement                                                                                                                                                                                                       |
-| :----- | :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NFR-01 | Correctness   | The seed operation must be idempotent: running it 100 times against a populated database must produce zero additional rows and zero errors.                                                                       |
-| NFR-02 | Safety        | The seed operation must never overwrite existing production data. Only `ON CONFLICT DO NOTHING` is permitted for seed paths. `ON CONFLICT DO UPDATE` is forbidden.                                                |
-| NFR-03 | Performance   | The `ApplicationRunner` must complete in under 5 seconds on a cold Neon primary with up to 20 organizations and 50 accounts seeded.                                                                               |
-| NFR-04 | Performance   | Each TTL cleanup batch must not hold a lock for longer than 1 second per DELETE. The 500-row `LIMIT` in the subquery per batch achieves this when `expires_at` is indexed (all three TTL tables have this index). |
-| NFR-05 | Security      | Plaintext temporary passwords must never appear in stored logs, database fields, or HTTP responses. They may only appear in the startup `INFO` log for the initial operator handover.                             |
-| NFR-06 | Security      | RSA private key material must never be logged or included in Actuator responses. Actuator `env` and `configprops` endpoints must be secured or excluded from public exposure.                                     |
-| NFR-07 | Startup Order | On the Core Backend, Flyway must complete before `RoutingDataSource` is used for seeding. On the Workers app, `RoutingDataSource` is available immediately on startup without a Flyway phase.                     |
-| NFR-08 | Observability | The TTL cleanup job must emit a log line at `INFO` per table per run with the count of deleted rows.                                                                                                              |
-| NFR-09 | Resilience    | If Neon PostgreSQL is transiently unavailable at startup, the application must fail cleanly (not hang) so the orchestrator (Docker/K8s) can restart the pod.                                                      |
-| NFR-10 | Correctness   | The `RoutingDataSource` must transparently handle connection acquisition for all Spring Data JPA repositories, `JdbcTemplate` usages, and `@Scheduled` jobs without per-class configuration.                      |
-| NFR-11 | Safety        | A CI check or unit test must verify that `spring.flyway.enabled: false` is present in the workers' `application.yml` as a documented safeguard, so the setting is not silently removed in future refactors.       |
+| ID     | Category      | Requirement                                                                                                                                                                                                                                                                                 |
+| :----- | :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| NFR-01 | Correctness   | The seed operation must be idempotent: running it 100 times against a populated database must produce zero additional rows and zero errors.                                                                                                                                                 |
+| NFR-02 | Safety        | The seed operation must never overwrite existing production data. Only `ON CONFLICT DO NOTHING` is permitted for seed paths. `ON CONFLICT DO UPDATE` is forbidden.                                                                                                                          |
+| NFR-03 | Performance   | The `ApplicationRunner` must complete in under 5 seconds on a cold Neon primary with up to 20 organizations and 50 accounts seeded.                                                                                                                                                         |
+| NFR-04 | Performance   | Each TTL cleanup batch must not hold a lock for longer than 1 second per DELETE. The 500-row `LIMIT` in the subquery per batch achieves this when `expires_at` is indexed (all three TTL tables have this index).                                                                           |
+| NFR-05 | Security      | Plaintext temporary passwords must never appear in application/stored logs, database fields, HTTP responses, or in-app notifications. They may only be carried transiently by the targeted `UserProvisionedEvent` notification path for direct email delivery to the provisioned organizer. |
+| NFR-06 | Security      | RSA private key material must never be logged or included in Actuator responses. Actuator `env` and `configprops` endpoints must be secured or excluded from public exposure.                                                                                                               |
+| NFR-07 | Startup Order | On the Core Backend, Flyway must complete before `RoutingDataSource` is used for seeding. On the Workers app, `RoutingDataSource` is available immediately on startup without a Flyway phase.                                                                                               |
+| NFR-08 | Observability | The TTL cleanup job must emit a log line at `INFO` per table per run with the count of deleted rows.                                                                                                                                                                                        |
+| NFR-09 | Resilience    | If Neon PostgreSQL is transiently unavailable at startup, the application must fail cleanly (not hang) so the orchestrator (Docker/K8s) can restart the pod.                                                                                                                                |
+| NFR-10 | Correctness   | The `RoutingDataSource` must transparently handle connection acquisition for all Spring Data JPA repositories, `JdbcTemplate` usages, and `@Scheduled` jobs without per-class configuration.                                                                                                |
+| NFR-11 | Safety        | A CI check or unit test must verify that `spring.flyway.enabled: false` is present in the workers' `application.yml` as a documented safeguard, so the setting is not silently removed in future refactors.                                                                                 |
 
 ## 7. Acceptance Criteria
 
@@ -318,7 +318,8 @@ When the Core Backend starts
 Then a user row is inserted with role = 'ORGANIZER' and is_temporary_password = TRUE
 And the role column value is exactly 'ORGANIZER' (no ROLE_ prefix)
 And a hashed temporary password is stored (plaintext is never stored in the database)
-And the plaintext temporary password is logged at INFO exactly once
+And the plaintext temporary password is never written to application logs
+And a UserProvisionedEvent is published for direct email delivery to that organizer
 ```
 
 ### AC-06: Root organizer seeding is a no-op on restart

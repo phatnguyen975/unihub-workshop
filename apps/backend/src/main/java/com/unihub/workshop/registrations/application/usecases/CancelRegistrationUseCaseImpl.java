@@ -29,6 +29,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -246,70 +247,15 @@ public class CancelRegistrationUseCaseImpl
         String requestHash,
         Instant now
     ) {
-        CancelledRegistrationResult result = transactionOperations.execute(
-            txStatus -> {
-                boolean updated = registrationRepository.cancelRegistration(
-                    registration.id(),
-                    command.callerUserId(),
-                    now
-                );
-
-                if (!updated) {
-                    Registration fresh = registrationRepository
-                        .findById(registration.id())
-                        .orElse(registration);
-                    if (fresh.status() == RegistrationStatus.CANCELED) {
-                        throw new ValidationException(
-                            "status",
-                            "Registration is already canceled"
-                        );
-                    }
-                    throw new ValidationException(
-                        "status",
-                        "Only CONFIRMED registrations can be canceled"
-                    );
-                }
-
-                Registration canceled = registration.cancel(
-                    command.callerUserId(),
-                    now
-                );
-
-                StudentProfileDto student = iamApi
-                    .getStudentProfile(registration.studentUserId())
-                    .orElse(null);
-
-                RegistrationCanceledEvent event = new RegistrationCanceledEvent(
-                    canceled.id(),
-                    canceled.workshopId(),
-                    canceled.studentUserId(),
-                    student != null ? student.email() : null,
-                    student != null ? student.fullName() : null,
-                    workshop.title(),
-                    workshop.slug(),
-                    workshop.startsAt(),
-                    workshop.endsAt(),
-                    workshop.location(),
-                    normalizedReason,
-                    command.callerRole(),
-                    null,
-                    null,
-                    now
-                );
-                eventPublisher.publishEvent(event);
-
-                CancelledRegistrationResult completedResult =
-                    new CancelledRegistrationResult(canceled, null, null);
-                idempotencyPort.complete(
-                    command.callerUserId(),
-                    idempotencyKeyRecordId,
-                    command.idempotencyKey(),
-                    requestHash,
-                    200,
-                    completedResult
-                );
-                return completedResult;
-            }
+        CancelledRegistrationResult result = persistCancellation(
+            command,
+            registration,
+            workshop,
+            normalizedReason,
+            idempotencyKeyRecordId,
+            requestHash,
+            now,
+            Optional.empty()
         );
 
         // Post-commit Redis capacity restoration
@@ -362,82 +308,17 @@ public class CancelRegistrationUseCaseImpl
         RefundPaymentResult refundResult =
             registrationPaymentPort.refundPayment(refundCommand);
 
-        // 3. Atomically in one DB transaction: transition registration to CANCELED, payment to REFUNDED, outbox event
-        CancelledRegistrationResult result = transactionOperations.execute(
-            txStatus -> {
-                boolean updated = registrationRepository.cancelRegistration(
-                    registration.id(),
-                    command.callerUserId(),
-                    now
-                );
-
-                if (!updated) {
-                    Registration fresh = registrationRepository
-                        .findById(registration.id())
-                        .orElse(registration);
-                    if (fresh.status() == RegistrationStatus.CANCELED) {
-                        throw new ValidationException(
-                            "status",
-                            "Registration is already canceled"
-                        );
-                    }
-                    throw new ValidationException(
-                        "status",
-                        "Only CONFIRMED registrations can be canceled"
-                    );
-                }
-
-                registrationPaymentPort.markPaymentRefunded(
-                    registration.id(),
-                    refundResult.providerRefundId(),
-                    refundResult.amount(),
-                    refundResult.currency()
-                );
-
-                Registration canceled = registration.cancel(
-                    command.callerUserId(),
-                    now
-                );
-
-                StudentProfileDto student = iamApi
-                    .getStudentProfile(registration.studentUserId())
-                    .orElse(null);
-
-                RegistrationCanceledEvent event = new RegistrationCanceledEvent(
-                    canceled.id(),
-                    canceled.workshopId(),
-                    canceled.studentUserId(),
-                    student != null ? student.email() : null,
-                    student != null ? student.fullName() : null,
-                    workshop.title(),
-                    workshop.slug(),
-                    workshop.startsAt(),
-                    workshop.endsAt(),
-                    workshop.location(),
-                    normalizedReason,
-                    command.callerRole(),
-                    refundResult.amount(),
-                    refundResult.currency(),
-                    now
-                );
-                eventPublisher.publishEvent(event);
-
-                CancelledRegistrationResult completedResult =
-                    new CancelledRegistrationResult(
-                        canceled,
-                        refundResult.amount(),
-                        refundResult.currency()
-                    );
-                idempotencyPort.complete(
-                    command.callerUserId(),
-                    idempotencyKeyRecordId,
-                    command.idempotencyKey(),
-                    requestHash,
-                    200,
-                    completedResult
-                );
-                return completedResult;
-            }
+        // Atomically persist the registration/payment transition, outbox event,
+        // and completed idempotency response after the external refund succeeds.
+        CancelledRegistrationResult result = persistCancellation(
+            command,
+            registration,
+            workshop,
+            normalizedReason,
+            idempotencyKeyRecordId,
+            requestHash,
+            now,
+            Optional.of(refundResult)
         );
 
         // 4. Post-commit Redis capacity restoration
@@ -457,6 +338,98 @@ public class CancelRegistrationUseCaseImpl
         );
 
         return result;
+    }
+
+    private CancelledRegistrationResult persistCancellation(
+        CancelRegistrationCommand command,
+        Registration registration,
+        WorkshopRegistrationDetailsDto workshop,
+        String normalizedReason,
+        UUID idempotencyKeyRecordId,
+        String requestHash,
+        Instant now,
+        Optional<RefundPaymentResult> refundResult
+    ) {
+        BigDecimal refundAmount = refundResult
+            .map(RefundPaymentResult::amount)
+            .orElse(null);
+        String refundCurrency = refundResult
+            .map(RefundPaymentResult::currency)
+            .orElse(null);
+
+        return transactionOperations.execute(txStatus -> {
+            boolean updated = registrationRepository.cancelRegistration(
+                registration.id(),
+                command.callerUserId(),
+                now
+            );
+
+            if (!updated) {
+                Registration fresh = registrationRepository
+                    .findById(registration.id())
+                    .orElse(registration);
+                if (fresh.status() == RegistrationStatus.CANCELED) {
+                    throw new ValidationException(
+                        "status",
+                        "Registration is already canceled"
+                    );
+                }
+                throw new ValidationException(
+                    "status",
+                    "Only CONFIRMED registrations can be canceled"
+                );
+            }
+
+            refundResult.ifPresent(refund ->
+                registrationPaymentPort.markPaymentRefunded(
+                    registration.id(),
+                    refund.providerRefundId(),
+                    refund.amount(),
+                    refund.currency()
+                )
+            );
+
+            Registration canceled = registration.cancel(
+                command.callerUserId(),
+                now
+            );
+            StudentProfileDto student = iamApi
+                .getStudentProfile(registration.studentUserId())
+                .orElse(null);
+            RegistrationCanceledEvent event = new RegistrationCanceledEvent(
+                canceled.id(),
+                canceled.workshopId(),
+                canceled.studentUserId(),
+                student != null ? student.email() : null,
+                student != null ? student.fullName() : null,
+                workshop.title(),
+                workshop.slug(),
+                workshop.startsAt(),
+                workshop.endsAt(),
+                workshop.location(),
+                normalizedReason,
+                command.callerRole(),
+                refundAmount,
+                refundCurrency,
+                now
+            );
+            eventPublisher.publishEvent(event);
+
+            CancelledRegistrationResult result = new CancelledRegistrationResult(
+                canceled,
+                refundAmount,
+                refundCurrency
+            );
+            idempotencyPort.complete(
+                command.callerUserId(),
+                idempotencyKeyRecordId,
+                command.idempotencyKey(),
+                requestHash,
+                200,
+                result
+            );
+            return result;
+        });
     }
 
     private void restoreCapacity(UUID workshopId) {

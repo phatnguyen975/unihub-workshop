@@ -18,6 +18,7 @@ import {
 } from "@/shared/ui/styles";
 
 export interface FreeRegistrationWorkshopInfo {
+  workshopId: string;
   slug: string;
   title: string;
   startsAt: string;
@@ -116,6 +117,7 @@ export function FreeRegistrationDialog({
     try {
       const res = await service.registerFreeWorkshop({
         studentId,
+        workshopId: workshop.workshopId,
         workshopSlug: workshop.slug,
         workshopTitle: workshop.title,
         startsAt: workshop.startsAt,
@@ -173,6 +175,9 @@ export function FreeRegistrationDialog({
           return;
         }
         onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) handleClose();
       }}
     >
       <CloseButton onClick={handleClose} />

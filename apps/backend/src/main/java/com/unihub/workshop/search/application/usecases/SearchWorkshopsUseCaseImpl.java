@@ -81,7 +81,7 @@ public class SearchWorkshopsUseCaseImpl implements SearchWorkshopsUseCase {
             Duration age = Duration.between(entry.cachedAt(), Instant.now());
             if (age.compareTo(softTtl) <= 0) {
                 log.debug("SWR cache fresh hit for key: {}", cacheKey);
-                return entry.result();
+                return enrichAvailability(entry.result());
             }
 
             log.debug("SWR cache stale hit for key: {}", cacheKey);
@@ -102,10 +102,61 @@ public class SearchWorkshopsUseCaseImpl implements SearchWorkshopsUseCase {
                     }
                 }, taskExecutor);
             }
-            return entry.result();
+            return enrichAvailability(entry.result());
         }
 
         return fetchAndCache(query, decodedCursor, cacheKey);
+    }
+
+    /**
+     * Resolves seats fresh from Redis on every response. The SWR cache
+     * stores only the raw ES result, so a registration decrementing the
+     * Redis capacity counter is reflected immediately instead of after
+     * the soft TTL expires.
+     */
+    private CursorPage<WorkshopCard> enrichAvailability(
+        CursorPage<WorkshopCard> page
+    ) {
+        if (page == null || page.items() == null || page.items().isEmpty()) {
+            return page;
+        }
+        Map<UUID, Integer> seatsMap =
+            availabilityBatchPort.resolveAvailableSeats(page.items());
+        List<WorkshopCard> enrichedItems = page
+            .items()
+            .stream()
+            .map(card ->
+                new WorkshopCard(
+                    card.id(),
+                    card.slug(),
+                    card.title(),
+                    card.coverImageUrl(),
+                    card.location(),
+                    card.startsAt(),
+                    card.endsAt(),
+                    card.timezone(),
+                    card.price(),
+                    card.currency(),
+                    card.capacity(),
+                    Math.max(
+                        0,
+                        seatsMap != null
+                            ? seatsMap.getOrDefault(
+                                card.id(),
+                                card.capacity() != null ? card.capacity() : 0
+                            )
+                            : card.capacity() != null ? card.capacity() : 0
+                    ),
+                    card.priceType(),
+                    card.organizationId()
+                )
+            )
+            .toList();
+        return new CursorPage<>(
+            enrichedItems,
+            page.nextCursor(),
+            page.hasMore()
+        );
     }
 
     private CursorPage<WorkshopCard> fetchAndCache(
@@ -118,49 +169,14 @@ public class SearchWorkshopsUseCaseImpl implements SearchWorkshopsUseCase {
                 () -> searchRepository.search(query, decodedCursor)
             );
 
-            Map<UUID, Integer> seatsMap =
-                availabilityBatchPort.resolveAvailableSeats(esResult.items());
-            List<WorkshopCard> enrichedItems = esResult
-                .items()
-                .stream()
-                .map(card ->
-                    new WorkshopCard(
-                        card.id(),
-                        card.slug(),
-                        card.title(),
-                        card.coverImageUrl(),
-                        card.location(),
-                        card.startsAt(),
-                        card.endsAt(),
-                        card.timezone(),
-                        card.price(),
-                        card.currency(),
-                        card.capacity(),
-                        Math.max(
-                            0,
-                            seatsMap.getOrDefault(
-                                card.id(),
-                                card.capacity() != null ? card.capacity() : 0
-                            )
-                        ),
-                        card.priceType(),
-                        card.organizationId()
-                    )
-                )
-                .toList();
-
-            CursorPage<WorkshopCard> enrichedResult = new CursorPage<>(
-                enrichedItems,
-                esResult.nextCursor(),
-                esResult.hasMore()
-            );
-
+            // Cache the raw ES result only; availableSeats is volatile
+            // (Redis-backed) and must not be frozen into the SWR entry.
             cachePort.put(
                 cacheKey,
-                new SwrCacheEntry(Instant.now(), enrichedResult),
+                new SwrCacheEntry(Instant.now(), esResult),
                 hardTtl
             );
-            return enrichedResult;
+            return enrichAvailability(esResult);
         } catch (CallNotPermittedException e) {
             log.warn(
                 "Elasticsearch circuit breaker is OPEN: {}",

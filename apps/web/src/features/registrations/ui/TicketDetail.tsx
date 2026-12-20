@@ -36,7 +36,8 @@ type DetailState =
   | { kind: "ok"; detail: RegistrationDetail }
   | { kind: "unavailable" }
   | { kind: "error" }
-  | { kind: "offline" };
+  | { kind: "offline" }
+  | { kind: "rate-limited"; retryAfterSeconds: number };
 
 export function TicketDetail({
   studentId,
@@ -88,6 +89,11 @@ export function TicketDetail({
         setState({ kind: "unavailable" });
       } else if (result.kind === "offline") {
         setState({ kind: "offline" });
+      } else if (result.kind === "rate-limited") {
+        setState({
+          kind: "rate-limited",
+          retryAfterSeconds: result.retryAfterSeconds,
+        });
       } else {
         setState({ kind: "error" });
       }
@@ -158,7 +164,11 @@ export function TicketDetail({
     );
   }
 
-  if (state.kind === "error" || state.kind === "offline") {
+  if (
+    state.kind === "error" ||
+    state.kind === "offline" ||
+    state.kind === "rate-limited"
+  ) {
     return (
       <section className={walletPage} aria-labelledby="page-title">
         <div className={walletStatePanel} role="alert">
@@ -166,15 +176,22 @@ export function TicketDetail({
             {t(
               state.kind === "offline"
                 ? "walletOfflineTitle"
-                : "walletErrorTitle",
+                : state.kind === "rate-limited"
+                  ? "walletRateLimitedTitle"
+                  : "walletErrorTitle",
             )}
           </h1>
           <p>
-            {t(
-              state.kind === "offline"
-                ? "walletOfflineText"
-                : "walletErrorText",
-            )}
+            {state.kind === "rate-limited"
+              ? t("walletRateLimitedText").replace(
+                  "{seconds}",
+                  String(state.retryAfterSeconds),
+                )
+              : t(
+                  state.kind === "offline"
+                    ? "walletOfflineText"
+                    : "walletErrorText",
+                )}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <button

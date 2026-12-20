@@ -175,4 +175,20 @@ class ReconcileWorkshopIndexImplTest {
         assertThat(result.indexed()).isZero();
         assertThat(result.deleted()).isZero();
     }
+
+    @Test
+    @DisplayName("reconcile: subtracts active registrations when seeding remaining capacity")
+    void shouldSubtractActiveRegistrationsWhenSeedingCapacity() {
+        WorkshopDocument desired = document(WORKSHOP_ID, "Design Sprint");
+        when(catalog.findPublishedWorkshops()).thenReturn(List.of(desired));
+        when(catalog.findActiveRegistrationCounts()).thenReturn(
+            java.util.Map.of(WORKSHOP_ID, 2)
+        );
+        when(indexStore.findById(WORKSHOP_ID)).thenReturn(Optional.empty());
+        when(indexStore.findAllIds()).thenReturn(Set.of());
+
+        useCase.reconcile();
+
+        verify(capacityStore).set(WORKSHOP_ID, 38);
+    }
 }

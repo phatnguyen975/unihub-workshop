@@ -2,6 +2,7 @@
 
 > **Spec:** `specs/server/infrastructure-bootstrap-and-seed-data/SPEC.md`  
 > **Status:** APPROVED
+> **Approved Amendment:** Gate 2 approved by the user on 2026-12-19; T4's seed credential logging behavior is updated below.
 
 ## Overview
 
@@ -95,7 +96,7 @@ No REST endpoints are introduced. Every task is verified through unit tests that
 
 ### Phase 3: Idempotent Seeding and Startup Health Validation
 
-- [x] **T4 — `ApplicationRunner` seeds organizations and root organizers idempotently using `INSERT … ON CONFLICT DO NOTHING`; logs at INFO/DEBUG; fails fast on unknown org slug; validates at least one org exists post-seed (FR-03, FR-04, FR-05, FR-06, FR-07, FR-09, BR-01–BR-08, AC-03–AC-07, AC-09, AC-12)**
+- [x] **T4 — `ApplicationRunner` seeds organizations and root organizers idempotently using `INSERT … ON CONFLICT DO NOTHING`; logs non-secret seed status at INFO/DEBUG; never logs plaintext credentials; fails fast on unknown org slug; validates at least one org exists post-seed (FR-03, FR-04, FR-05, FR-06, FR-07, FR-09, BR-01–BR-08, AC-03–AC-07, AC-09, AC-12)**
   - **Size:** M
   - **Depends on:** T3
   - **Layers touched:** Application (`ApplicationRunner` orchestration), Infrastructure (raw JDBC `INSERT … ON CONFLICT DO NOTHING` via `JdbcTemplate`), Shared Config (config-properties binding), test
@@ -106,14 +107,14 @@ No REST endpoints are introduced. Every task is verified through unit tests that
     - `apps/backend/src/main/java/com/unihub/workshop/shared/seed/OrganizerSeedEntry.java` — record: `email`, `displayName`, `orgSlug`
     - `apps/backend/src/main/java/com/unihub/workshop/shared/seed/PasswordGenerator.java` — generates 24-char cryptographically secure random password (18 bytes → exactly 24 base64-URL chars without padding); hashes with `Argon2PasswordEncoder`; returns both plaintext and hash
     - `apps/backend/src/main/java/com/unihub/workshop/shared/events/UserProvisionedEvent.java` — domain event record annotated with `@Externalized("unihub.events::notifications")` for downstream email delivery of temporary credentials
-    - `apps/backend/src/main/java/com/unihub/workshop/shared/seed/SeedRunner.java` — `ApplicationRunner`; (1) parses `SEED_ORGANIZATIONS` JSON; for each: `INSERT INTO organizations … ON CONFLICT (slug) DO NOTHING` via `JdbcTemplate`; logs INFO on insert / DEBUG on skip; (2) parses `SEED_ROOT_ORGANIZERS` JSON; for each: checks `SELECT EXISTS(SELECT 1 FROM users WHERE email = ?)` first — if user already exists, logs DEBUG and skips without hashing (satisfies NFR-03: no Argon2 cost on restart for existing users); if user does not exist: resolves `organization_id` by slug (fail-fast `IllegalStateException` if absent); generates Argon2 hash; inserts `users` row with `role='ORGANIZER'`, `is_temporary_password=true`, via `ON CONFLICT (email) DO NOTHING`; queries user id; publishes `UserProvisionedEvent`; logs plaintext at INFO; (3) queries `COUNT(*) FROM organizations`; logs WARN if zero; throws `IllegalStateException("Failed to parse seed JSON")` on malformed JSON input
+    - `apps/backend/src/main/java/com/unihub/workshop/shared/seed/SeedRunner.java` — `ApplicationRunner`; (1) parses `SEED_ORGANIZATIONS` JSON; for each: `INSERT INTO organizations … ON CONFLICT (slug) DO NOTHING` via `JdbcTemplate`; logs INFO on insert / DEBUG on skip; (2) parses `SEED_ROOT_ORGANIZERS` JSON; for each: checks `SELECT EXISTS(SELECT 1 FROM users WHERE email = ?)` first — if user already exists, logs DEBUG and skips without hashing (satisfies NFR-03: no Argon2 cost on restart for existing users); if user does not exist: resolves `organization_id` by slug (fail-fast `IllegalStateException` if absent); generates Argon2 hash; inserts `users` row with `role='ORGANIZER'`, `is_temporary_password=true`, via `ON CONFLICT (email) DO NOTHING`; queries user id; publishes `UserProvisionedEvent` for direct email credential delivery without logging plaintext; (3) queries `COUNT(*) FROM organizations`; logs WARN if zero; throws `IllegalStateException("Failed to parse seed JSON")` on malformed JSON input
     - `apps/backend/src/test/java/com/unihub/workshop/shared/events/UserProvisionedEventTest.java` — unit test verifying `UserProvisionedEvent` fields and `@Externalized` annotation
     - `apps/backend/src/test/java/com/unihub/workshop/shared/seed/PasswordGeneratorTest.java` — unit test verifying 24-character password generation and Argon2 hashing delegation
-    - `apps/backend/src/test/java/com/unihub/workshop/shared/seed/SeedRunnerTest.java` — unit tests (mocked `JdbcTemplate`): org seeded on first run; organizer seeded on first run (existence check returns false, event published); organizer skipped on restart without hashing (existence check returns true, `passwordGenerator.generate()` never called, no event); unknown `orgSlug` → `IllegalStateException`; malformed JSON → `IllegalStateException("Failed to parse seed JSON")`; empty arrays → zero inserts, WARN logged; single org with no organizers inserts org and validates zero inserts, WARN logged; concurrent run simulation — second identical insert does not raise exception
+    - `apps/backend/src/test/java/com/unihub/workshop/shared/seed/SeedRunnerTest.java` — unit tests (mocked `JdbcTemplate`): org seeded on first run; organizer seeded on first run (existence check returns false, event published, plaintext absent from captured logs); organizer skipped on restart without hashing (existence check returns true, `passwordGenerator.generate()` never called, no event); unknown `orgSlug` → `IllegalStateException`; malformed JSON → `IllegalStateException("Failed to parse seed JSON")`; empty arrays → zero inserts, WARN logged; single org with no organizers inserts org and validates zero inserts, WARN logged; concurrent run simulation — second identical insert does not raise exception
   - **Acceptance Criteria:**
     - First startup with `SEED_ORGANIZATIONS=[{"name":"Engineering","slug":"engineering"}]` inserts one row and logs `"Seeded organization: engineering"` at INFO (AC-03, FR-03).
     - Restart with same env produces no new row and logs a DEBUG skip message; no exception (AC-04, FR-03).
-    - First startup with a matching organizer entry inserts a `users` row with `role = 'ORGANIZER'` (no `ROLE_` prefix), `is_temporary_password = TRUE`, and a non-empty Argon2 hash; plaintext is logged at INFO exactly once and is not stored in the database (AC-05, FR-04, FR-06, FR-07, BR-05).
+    - First startup with a matching organizer entry inserts a `users` row with `role = 'ORGANIZER'` (no `ROLE_` prefix), `is_temporary_password = TRUE`, and a non-empty Argon2 hash; plaintext is never logged and is not stored in the database; the `UserProvisionedEvent` carries it only for direct email delivery (AC-05, FR-04, FR-06, FR-07, BR-05).
     - Restart with the same organizer entry produces no new row, leaves existing row unchanged, raises no exception (AC-06, FR-04).
     - Two concurrent `SeedRunner.run()` calls with the same org slug produce exactly one row in `organizations` with no unique-constraint exception propagated (AC-07, FR-05).
     - An organizer entry referencing an unknown `org_slug` causes `IllegalStateException` with a descriptive message (AC-09, FR-04).
@@ -122,7 +123,7 @@ No REST endpoints are introduced. Every task is verified through unit tests that
 
 #### Checkpoint: Phase 3
 
-- [x] `SeedRunnerTest` passes all cases: first run, re-run, unknown slug, concurrent run, empty arrays.
+- [x] `SeedRunnerTest` passes all cases: first run, re-run, unknown slug, concurrent run, empty arrays, and plaintext credential absence from captured logs.
 - [x] Full unit test suite passes.
 - [x] Build is clean.
 

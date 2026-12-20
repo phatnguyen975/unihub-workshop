@@ -35,6 +35,7 @@ export type WalletListResult =
     }
   | { kind: "error" }
   | { kind: "offline" }
+  | { kind: "rate-limited"; retryAfterSeconds: number }
   | { kind: "session-expired" };
 
 export type WalletDetailResult =
@@ -42,6 +43,7 @@ export type WalletDetailResult =
   | { kind: "unavailable" }
   | { kind: "error" }
   | { kind: "offline" }
+  | { kind: "rate-limited"; retryAfterSeconds: number }
   | { kind: "session-expired" };
 
 export type WalletDownloadCheckResult =
@@ -61,7 +63,8 @@ export interface WalletService {
   checkDownloadSession(studentId: string): Promise<WalletDownloadCheckResult>;
   findActiveRegistrationForWorkshop(
     studentId: string,
-    workshopSlug: string,
+    workshopId: string,
+    signal?: AbortSignal,
   ): Promise<RegistrationDetail | null>;
   registerFreeWorkshop(
     input: FreeRegistrationInput,

@@ -180,6 +180,9 @@ rate-limit:
       capacity: 5
       refill-tokens: 5
       refill-duration: 10s
+      # Only registration mutations are limited; reads fall through to the default tier.
+      methods:
+        - POST
       path-patterns:
         - "/api/v1/registrations/**"
 

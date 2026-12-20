@@ -118,12 +118,6 @@ public class SeedRunner implements ApplicationRunner {
                     )
                 );
 
-                // TODO: Remove temporary password logging before production deployment once notifications worker is fully active.
-                log.info(
-                    "Seeded root organizer: {} with temporary password: {}",
-                    organizer.email(),
-                    generatedPassword.plaintext()
-                );
             } else {
                 log.debug(
                     "Skipped existing root organizer: {}",

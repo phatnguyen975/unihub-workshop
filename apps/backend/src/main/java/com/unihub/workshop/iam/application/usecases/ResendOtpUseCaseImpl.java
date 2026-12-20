@@ -10,14 +10,12 @@ import com.unihub.workshop.shared.events.OtpRequestedEvent;
 import com.unihub.workshop.shared.exception.ConflictException;
 import com.unihub.workshop.shared.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class ResendOtpUseCaseImpl implements ResendOtpUseCase {
 
     private final UserRepository userRepository;
@@ -80,15 +78,6 @@ public class ResendOtpUseCaseImpl implements ResendOtpUseCase {
 
         String otp = otpService.generateOtp();
         String tokenHash = otpService.hashOtp(otp);
-
-        // TODO: Remove OTP logging before production deployment once notifications worker is fully active.
-        log.info(
-            "Resent {} OTP for user {} (email: {}): {}",
-            purpose.toLowerCase(),
-            user.id(),
-            user.email(),
-            otp
-        );
 
         UserVerificationToken token =
             UserVerificationToken.TYPE_PASSWORD_RESET_OTP.equals(tokenType)

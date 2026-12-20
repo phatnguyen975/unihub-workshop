@@ -36,6 +36,28 @@ export interface RequestOptions {
   headers?: Record<string, string>;
 }
 
+export interface AuthorizedRequestOptions extends RequestOptions {
+  auth?: boolean;
+  retryOn401?: boolean;
+}
+
+export interface SessionReader {
+  user(): { id: string } | null;
+  accessToken(): string | null;
+  refreshToken(): string | null;
+  locked?(): boolean;
+}
+
+export interface AuthorizedHttpClient {
+  request(
+    method: HttpMethod,
+    path: string,
+    body?: unknown,
+    options?: AuthorizedRequestOptions,
+  ): Promise<TransportResult>;
+  readonly store: SessionReader;
+}
+
 export interface HttpTransport {
   request(
     method: HttpMethod,

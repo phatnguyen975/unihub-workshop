@@ -53,7 +53,8 @@ class RateLimitFilterTierRoutingTest {
                 5,
                 5,
                 Duration.ofSeconds(10),
-                List.of("/api/v1/registrations/**")
+                List.of("/api/v1/registrations/**"),
+                List.of("POST")
             )
             .addTier(
                 "auth",
@@ -139,11 +140,63 @@ class RateLimitFilterTierRoutingTest {
         assertThat(response.getHeader("X-RateLimit-Limit")).isEqualTo(
             expectedLimit
         );
+        String expectedTier = switch (expectedLimit) {
+            case "5" -> "registration";
+            case "20" -> "auth";
+            case "10" -> "stream";
+            default -> "default";
+        };
         verify(builderMock).build(
-            eq("rate_limit:10.0.0.1".getBytes(StandardCharsets.UTF_8)),
+            eq(
+                ("rate_limit:" + expectedTier + ":10.0.0.1").getBytes(
+                    StandardCharsets.UTF_8
+                )
+            ),
             ArgumentMatchers.<Supplier<BucketConfiguration>>any()
         );
         verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void registrationReadsUseDefaultTierWhileMutationsUseRegistrationTier()
+        throws Exception {
+        for (String path : List.of(
+            "/api/v1/registrations/me",
+            "/api/v1/registrations/123"
+        )) {
+            MockHttpServletRequest read = new MockHttpServletRequest(
+                "GET",
+                path
+            );
+            read.setRemoteAddr("10.0.0.1");
+            MockHttpServletResponse readResponse =
+                new MockHttpServletResponse();
+
+            filter.doFilterInternal(read, readResponse, filterChain);
+
+            assertThat(readResponse.getHeader("X-RateLimit-Limit")).isEqualTo(
+                "100"
+            );
+        }
+
+        for (String path : List.of(
+            "/api/v1/registrations",
+            "/api/v1/registrations/123/cancel"
+        )) {
+            MockHttpServletRequest mutation = new MockHttpServletRequest(
+                "POST",
+                path
+            );
+            mutation.setRemoteAddr("10.0.0.1");
+            MockHttpServletResponse mutationResponse =
+                new MockHttpServletResponse();
+
+            filter.doFilterInternal(mutation, mutationResponse, filterChain);
+
+            assertThat(
+                mutationResponse.getHeader("X-RateLimit-Limit")
+            ).isEqualTo("5");
+        }
     }
 
     @Test

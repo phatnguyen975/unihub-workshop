@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useLocale } from "@/shared/ui/useLocale";
 import type { RegistrationDetail } from "../model/wallet";
 import type { WalletService } from "../services/contract";
+import { useActiveRegistration } from "./useActiveRegistration";
 import {
   PaidRegistrationDialog,
   type PaidRegistrationWorkshopInfo,
@@ -25,8 +26,11 @@ export function PaidRegistrationAction({
   onSeatsChanged,
 }: PaidRegistrationActionProps) {
   const { t } = useLocale();
-  const [activeRegistration, setActiveRegistration] =
-    useState<RegistrationDetail | null>(null);
+  const {
+    activeRegistration,
+    isLoading: isRegistrationLookupPending,
+    setActiveRegistration,
+  } = useActiveRegistration(service, studentId, workshop.workshopId);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resumeRegistration, setResumeRegistration] =
     useState<RegistrationDetail | null>(null);
@@ -39,22 +43,18 @@ export function PaidRegistrationAction({
       ? seatOverride.seats
       : workshop.seats;
 
-  useEffect(() => {
-    let cancelled = false;
-    void service
-      .findActiveRegistrationForWorkshop(studentId, workshop.slug)
-      .then((found) => {
-        if (!cancelled) {
-          setActiveRegistration(found);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [service, studentId, workshop.slug]);
-
   if (workshop.price <= 0) {
     return null;
+  }
+
+  // Keep the action area reserved until the active lookup settles so
+  // the reserve CTA never flashes before View ticket can appear.
+  if (isRegistrationLookupPending) {
+    return (
+      <div className={btnWide} aria-hidden="true">
+        &nbsp;
+      </div>
+    );
   }
 
   const openFreshDialog = () => {

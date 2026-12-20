@@ -5,7 +5,7 @@
 > **Status:** `APPROVED`<br>
 > **Revision:** 1<br>
 > **Experience/UI baseline:** Experience map and delivery inventory revision 1; web UI baseline and foundation prototype revision 6 with the approved React access shell addendum<br>
-> **Approval:** Pending human review of spec revision 1, prototype revision 1 and task-plan revision 1 as one Web / `MOCK` bundle before `client-build`.
+> **Approval:** Superseded pending-review note: the delivery catalog records this capability as `DONE` / `VERIFIED` on 2026-12-08 and tasks `T-01`–`T-06` are complete. Capability MOCK acceptance is not separately recorded in the catalog; confirmation remains a human decision (see [verification](verification.md)).
 
 ## Actors and Preconditions
 
