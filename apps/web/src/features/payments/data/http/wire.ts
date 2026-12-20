@@ -132,7 +132,11 @@ export function parsePaymentListPage(raw: unknown): WirePaymentListPage | null {
   if (hasMore === null) return null;
 
   const rawCursor = raw.cursor.nextCursor;
-  if (rawCursor !== null && rawCursor !== undefined && typeof rawCursor !== "string") {
+  if (
+    rawCursor !== null &&
+    rawCursor !== undefined &&
+    typeof rawCursor !== "string"
+  ) {
     return null;
   }
   const nextCursor =

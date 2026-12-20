@@ -51,7 +51,8 @@ export function createPaymentWorkshopMetadataResolver(
       cache.set(workshopId, FALLBACK_PAYMENT_WORKSHOP_METADATA);
       return FALLBACK_PAYMENT_WORKSHOP_METADATA;
     }
-    if (result.response.status !== 200) return FALLBACK_PAYMENT_WORKSHOP_METADATA;
+    if (result.response.status !== 200)
+      return FALLBACK_PAYMENT_WORKSHOP_METADATA;
 
     const data = result.response.envelope?.data;
     if (!isRecord(data)) return FALLBACK_PAYMENT_WORKSHOP_METADATA;

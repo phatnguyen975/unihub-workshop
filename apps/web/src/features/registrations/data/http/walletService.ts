@@ -279,31 +279,27 @@ export function createHttpWalletService(
     return detail.kind === "ok" ? detail.detail : null;
   };
 
-  const registerFreeWorkshop = async (
-    input: FreeRegistrationInput,
+  const postRegistrationWithKeyRotation = async (
+    workshopId: string,
+    idempotencyKey: string,
     signal?: AbortSignal,
-  ): Promise<FreeRegistrationResult> => {
-    if (!input.workshopId || !input.idempotencyKey) {
-      return { kind: "unavailable" };
-    }
-
-    const sendRegistration = (
-      idempotencyKey: string,
-    ): Promise<TransportResult> =>
+  ): Promise<
+    | { kind: "ok"; response: TransportResponse }
+    | { kind: "offline" }
+    | { kind: "unavailable" }
+    | { kind: "session-expired" }
+  > => {
+    const send = (key: string): Promise<TransportResult> =>
       api.request(
         "POST",
         REGISTRATIONS_PATH,
-        { workshopId: input.workshopId },
-        {
-          auth: true,
-          signal,
-          headers: { "Idempotency-Key": idempotencyKey },
-        },
+        { workshopId },
+        { auth: true, signal, headers: { "Idempotency-Key": key } },
       );
 
     let result: TransportResult;
     try {
-      result = await sendRegistration(input.idempotencyKey);
+      result = await send(idempotencyKey);
     } catch {
       return { kind: "unavailable" };
     }
@@ -321,7 +317,7 @@ export function createHttpWalletService(
       problemText(result.response).toLowerCase().includes("previously failed")
     ) {
       try {
-        result = await sendRegistration(createIdempotencyKey());
+        result = await send(createIdempotencyKey());
       } catch {
         return { kind: "unavailable" };
       }
@@ -329,10 +325,26 @@ export function createHttpWalletService(
 
     if (result.kind === "network") return { kind: "offline" };
     if (result.kind === "timeout") return { kind: "unavailable" };
+    if (result.response.status === 401) return { kind: "session-expired" };
+    return { kind: "ok", response: result.response };
+  };
 
-    const { response } = result;
-    if (response.status === 401) return { kind: "session-expired" };
+  const registerFreeWorkshop = async (
+    input: FreeRegistrationInput,
+    signal?: AbortSignal,
+  ): Promise<FreeRegistrationResult> => {
+    if (!input.workshopId || !input.idempotencyKey) {
+      return { kind: "unavailable" };
+    }
 
+    const posted = await postRegistrationWithKeyRotation(
+      input.workshopId,
+      input.idempotencyKey,
+      signal,
+    );
+    if (posted.kind !== "ok") return posted;
+
+    const { response } = posted;
     if (response.status !== 201) {
       return mapFreeRegistrationFailure(
         response,
@@ -387,44 +399,14 @@ export function createHttpWalletService(
         return { kind: "unavailable" };
       }
 
-      const sendReservation = (
-        idempotencyKey: string,
-      ): Promise<TransportResult> =>
-        api.request(
-          "POST",
-          REGISTRATIONS_PATH,
-          { workshopId: input.workshopId },
-          {
-            auth: true,
-            signal,
-            headers: { "Idempotency-Key": idempotencyKey },
-          },
-        );
+      const posted = await postRegistrationWithKeyRotation(
+        input.workshopId,
+        input.idempotencyKey,
+        signal,
+      );
+      if (posted.kind !== "ok") return posted;
 
-      let result: TransportResult;
-      try {
-        result = await sendReservation(input.idempotencyKey);
-      } catch {
-        return { kind: "unavailable" };
-      }
-
-      if (
-        result.kind === "response" &&
-        result.response.status === 409 &&
-        problemText(result.response).toLowerCase().includes("previously failed")
-      ) {
-        try {
-          result = await sendReservation(createIdempotencyKey());
-        } catch {
-          return { kind: "unavailable" };
-        }
-      }
-
-      if (result.kind === "network") return { kind: "offline" };
-      if (result.kind === "timeout") return { kind: "unavailable" };
-
-      const { response } = result;
-      if (response.status === 401) return { kind: "session-expired" };
+      const { response } = posted;
 
       if (response.status === 201 || response.status === 200) {
         const wire = parsePaidRegistration(response.envelope?.data);
@@ -546,10 +528,7 @@ export function createHttpWalletService(
       input: CancelRegistrationInput,
       signal?: AbortSignal,
     ): Promise<CancelRegistrationResult> {
-      if (
-        !isRegistrationId(input.registrationId) ||
-        !input.idempotencyKey
-      ) {
+      if (!isRegistrationId(input.registrationId) || !input.idempotencyKey) {
         return { kind: "unavailable" };
       }
 
@@ -626,8 +605,7 @@ export function createHttpWalletService(
         parsed.id,
         signal,
       );
-      const baseDetail =
-        canonical.kind === "ok" ? canonical.detail : cached;
+      const baseDetail = canonical.kind === "ok" ? canonical.detail : cached;
 
       if (!baseDetail) {
         return { kind: "unavailable" };

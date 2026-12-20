@@ -1197,7 +1197,10 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
   describe("cancelRegistration", () => {
     it("sends trimmed reason and Idempotency-Key, strips QR, and maps refund", async () => {
       const { service, requests } = makeService((method, path) => {
-        if (method === "POST" && path === `/api/v1/registrations/${REG_ONE}/cancel`) {
+        if (
+          method === "POST" &&
+          path === `/api/v1/registrations/${REG_ONE}/cancel`
+        ) {
           return ok({
             id: REG_ONE,
             workshopId: WORKSHOP_ONE,
@@ -1212,7 +1215,12 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
         }
         if (method === "GET" && path === `/api/v1/registrations/${REG_ONE}`) {
           return ok({
-            ...detailWire({ status: "CANCELED", qrPayload: null, qrSignature: null, qrIssuedAt: null }),
+            ...detailWire({
+              status: "CANCELED",
+              qrPayload: null,
+              qrSignature: null,
+              qrIssuedAt: null,
+            }),
           });
         }
         if (path.startsWith("/api/v1/workshops/")) return failure(404);
@@ -1248,7 +1256,10 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
 
     it("reconciles canonical detail on 422 transition rejection", async () => {
       const { service } = makeService((method, path) => {
-        if (method === "POST" && path === `/api/v1/registrations/${REG_ONE}/cancel`) {
+        if (
+          method === "POST" &&
+          path === `/api/v1/registrations/${REG_ONE}/cancel`
+        ) {
           return {
             kind: "response",
             response: {
@@ -1262,7 +1273,14 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
           };
         }
         if (method === "GET" && path === `/api/v1/registrations/${REG_ONE}`) {
-          return ok(detailWire({ status: "CANCELED", qrPayload: null, qrSignature: null, qrIssuedAt: null }));
+          return ok(
+            detailWire({
+              status: "CANCELED",
+              qrPayload: null,
+              qrSignature: null,
+              qrIssuedAt: null,
+            }),
+          );
         }
         if (path.startsWith("/api/v1/workshops/")) return failure(404);
         throw new Error(`Unexpected ${method} ${path}`);
@@ -1302,12 +1320,24 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
         idempotencyKey: "idem-cancel-3",
       };
 
-      expect(await service.cancelRegistration(input)).toEqual({ kind: "unavailable" });
-      expect(await service.cancelRegistration(input)).toEqual({ kind: "unavailable" });
-      expect(await service.cancelRegistration(input)).toEqual({ kind: "error" });
-      expect(await service.cancelRegistration(input)).toEqual({ kind: "error" });
-      expect(await service.cancelRegistration(input)).toEqual({ kind: "session-expired" });
-      expect(await service.cancelRegistration(input)).toEqual({ kind: "offline" });
+      expect(await service.cancelRegistration(input)).toEqual({
+        kind: "unavailable",
+      });
+      expect(await service.cancelRegistration(input)).toEqual({
+        kind: "unavailable",
+      });
+      expect(await service.cancelRegistration(input)).toEqual({
+        kind: "error",
+      });
+      expect(await service.cancelRegistration(input)).toEqual({
+        kind: "error",
+      });
+      expect(await service.cancelRegistration(input)).toEqual({
+        kind: "session-expired",
+      });
+      expect(await service.cancelRegistration(input)).toEqual({
+        kind: "offline",
+      });
     });
   });
 

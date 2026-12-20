@@ -7,10 +7,7 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import { CloseButton } from "@/shared/ui/CloseButton";
-import {
-  getStripePromise,
-  getStripePublishableKey,
-} from "./stripeClient";
+import { getStripePromise, getStripePublishableKey } from "./stripeClient";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import {
@@ -187,14 +184,7 @@ export function PaidRegistrationDialog({
   const reconcileAfterStripe = async (stripeError?: { type?: string }) => {
     if (!reservation || inFlightRef.current) return;
     if (stripeError) {
-      if (
-        stripeError.type === "card_error" ||
-        stripeError.type === "validation_error"
-      ) {
-        setPayError({ kind: "unavailable" });
-      } else {
-        setPayError({ kind: "unavailable" });
-      }
+      setPayError({ kind: "unavailable" });
       return;
     }
 
