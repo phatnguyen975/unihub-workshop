@@ -8,6 +8,7 @@ description = "Ignore dummy secrets in test fixtures, test classes, documentatio
 paths = [
     '''apps/backend/src/test/.*''',
     '''apps/workers/src/test/.*''',
+    '''apps/web/src/.*\.test\.tsx?$''',
     '''specs/.*''',
     '''docs/.*''',
     '''^contracts/http/features/[^/]+\.md$''',

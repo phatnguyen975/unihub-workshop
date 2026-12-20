@@ -1368,7 +1368,7 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
               status: "PENDING",
               priceAtRegistration: 150000,
               currency: "VND",
-              paymentClientSecret: "pi_123_secret_456",
+              paymentClientSecret: "test-client-secret-handle",
               createdAt: "2026-12-06T08:00:00Z",
             },
             201,
@@ -1395,7 +1395,7 @@ describe("HTTP wallet service - rate limiting and coalescing", () => {
           priceAtRegistration: 150000,
           currency: "VND",
           createdAt: "2026-12-06T08:00:00Z",
-          paymentHandle: "pi_123_secret_456",
+          paymentHandle: "test-client-secret-handle",
         },
       });
     });
