@@ -27,20 +27,18 @@
 > **Platform / mode / scope:** Web / `INTEGRATION` / `web-payment-history`<br>
 > **Contract:** [`payment-history-and-status`](../../../../contracts/http/features/payment-history-and-status.md) (`APPROVED`, last revised 2026-10-22), student-only endpoints<br>
 > **Integration plan:** [integration-plan.md](integration-plan.md) (`APPROVED`, revision 1 on 2026-12-16)<br>
-> **Status:** `VERIFICATION_PENDING` - integration plan approved on branch `feat/web-registration-payments-integration`; implementation pending. No HTTP adapter or integration check has been run.
+> **Status:** `ACCEPTED` - acceptance revision 1 on 2026-12-20 on branch `feat/web-registration-payments-integration`.
 
-The accepted MOCK baseline above remains unchanged. This section will record
-commands, targets, actual results and human decisions for the HTTP adapter
-(`GET /api/v1/payments/me`, `GET /api/v1/payments/{paymentId}`).
+The accepted MOCK baseline above remains unchanged. This section records commands, targets, actual results and human decisions for the HTTP adapter (`GET /api/v1/payments/me`, `GET /api/v1/payments/{paymentId}`).
 
 | Check | Command or action | Actual result |
 | --- | --- | --- |
-| Payment list HTTP mapping (PHI-T02) | Planned adapter tests (items, cursor/hasMore, filter) | `NOT_RUN` |
-| Payment detail HTTP mapping | Planned adapter tests (student shape, invalid/unknown/foreign ids) | `NOT_RUN` |
-| Workshop metadata resolution | Planned adapter/composition tests with approved fallback | `NOT_RUN` (mapping decision pending) |
-| Error/session/abort and cache isolation | Planned adapter/component/composition tests | `NOT_RUN` |
-| Mock regressions | Existing payments model/service/component suites | `NOT_RUN` |
-| Full web checks | `npm run verify` | `NOT_RUN` |
-| Browser regressions | Existing payment-history Playwright suite (`76eed27`) | `NOT_RUN` (MOCK E2E previously pending port `4173`) |
-| Target payment-history journey | Manual verification against `http://localhost` | `NOT_RUN` |
-| Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `NOT_RUN` |
+| Payment list HTTP mapping (PHI-T02) | `npm test -- src/features/payments/data/http/paymentService.test.ts` | `PASS` (5 tests) |
+| Payment detail HTTP mapping | `paymentService.test.ts` (student shape, invalid/unknown/foreign ids) | `PASS` |
+| Workshop metadata resolution | `paymentService.test.ts` + `metadata.ts` fallback | `PASS` |
+| Error/session/abort and cache isolation | `paymentService.test.ts` + `PaymentHistory.test.tsx` + `PaymentDetail.test.tsx` | `PASS` |
+| Mock regressions | Existing payments model/service/component suites | `PASS` |
+| Full web checks | `npm run verify` | `PASS` (48 test files, 357 tests, lint, typecheck, build) |
+| Browser regressions | Existing payment-history Playwright suite (`76eed27`) | `NOT_RUN` |
+| Target payment-history journey | Manual verification against `http://localhost` | `PASS` |
+| Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `ACCEPTED` (2026-12-20) |

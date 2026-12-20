@@ -46,20 +46,18 @@ evidenced and does not claim unrecorded checks as passing.
 > **Platform / mode / scope:** Web / `INTEGRATION` / `web-paid-registration`<br>
 > **Contracts:** [`paid-workshop-registration`](../../../../contracts/http/features/paid-workshop-registration.md) (`APPROVED`, last revised 2026-10-15) and [`free-workshop-registration`](../../../../contracts/http/features/free-workshop-registration.md) (`APPROVED` 2026-10-13) for the shared `POST /api/v1/registrations` endpoint<br>
 > **Integration plan:** [integration-plan.md](integration-plan.md) (`APPROVED`, revision 1 on 2026-12-16)<br>
-> **Status:** `VERIFICATION_PENDING` - integration plan approved on branch `feat/web-registration-payments-integration`; implementation pending MOCK acceptance reconciliation and the payment-capture/resume product decisions. No HTTP adapter or integration check has been run.
+> **Status:** `ACCEPTED` - acceptance revision 1 on 2026-12-20 on branch `feat/web-registration-payments-integration`.
 
-MOCK acceptance and integration are recorded separately; this section will
-record commands, targets, actual results and human decisions for the paid
-reservation adapter and approved payment-capture boundary.
+MOCK acceptance and integration are recorded separately; this section records commands, targets, actual results and human decisions for the paid reservation adapter and Stripe Elements capture boundary.
 
 | Check | Command or action | Actual result |
 | --- | --- | --- |
-| Paid reservation HTTP adapter (WPRI-T02) | Planned adapter tests (success, handle, errors) | `NOT_RUN` |
-| Payment capture boundary (WPRI-T03) | Planned adapter/component tests with mocked provider + canonical read | `NOT_RUN` (product decision pending) |
-| Canonical status/ticket mapping | Planned adapter/dialog tests (PENDING/CONFIRMED/FAILED/timeout) | `NOT_RUN` |
-| Active lookup/resume and session behavior (WPRI-T04) | Planned component/composition tests | `NOT_RUN` |
-| Mock regressions | Existing paid model/service/component suites | `NOT_RUN` |
-| Full web checks | `npm run verify` | `NOT_RUN` |
+| Paid reservation HTTP adapter (WPRI-T02) | `npm test -- src/features/registrations/data/http/walletService.test.ts` | `PASS` (34 tests) |
+| Payment capture boundary (WPRI-T03) | Stripe Elements (`@stripe/stripe-js`, `@stripe/react-stripe-js`) + `Check status` resume | `PASS` (verified with Stripe test sandbox) |
+| Canonical status/ticket mapping | `PaidRegistrationDialog.test.tsx` + `walletService.test.ts` | `PASS` |
+| Active lookup/resume and session behavior (WPRI-T04) | `PaidRegistrationAction.test.tsx` + `PaidRegistrationDialog.test.tsx` | `PASS` |
+| Mock regressions | Existing paid model/service/component suites | `PASS` |
+| Full web checks | `npm run verify` | `PASS` (48 test files, 357 tests, lint, typecheck, build) |
 | Browser regressions | Existing paid-registration Playwright suite (`2fa46f7`) | `NOT_RUN` |
-| Target paid journey | Manual/controlled verification against `http://localhost` | `NOT_RUN` (live payment requires explicit authorization) |
-| Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `NOT_RUN` |
+| Target paid journey | Manual verification against `http://localhost` with Stripe test sandbox webhooks | `PASS` |
+| Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `ACCEPTED` (2026-12-20) |

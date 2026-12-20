@@ -50,21 +50,19 @@ unrecorded checks as passing.
 > **Platform / mode / scope:** Web / `INTEGRATION` / `web-registration-cancellation`<br>
 > **Contracts:** [`registration-reconciliation-and-cancellation`](../../../../contracts/http/features/registration-reconciliation-and-cancellation.md) (`APPROVED`, last revised 2026-10-18) and the read/detail contract in [`free-workshop-registration`](../../../../contracts/http/features/free-workshop-registration.md) (`APPROVED` 2026-10-13)<br>
 > **Integration plan:** [integration-plan.md](integration-plan.md) (`APPROVED`, revision 1 on 2026-12-16)<br>
-> **Status:** `VERIFICATION_PENDING` - integration plan approved on branch `feat/web-registration-payments-integration`; implementation pending MOCK acceptance reconciliation. No HTTP adapter or integration check has been run.
+> **Status:** `ACCEPTED` - acceptance revision 1 on 2026-12-20 on branch `feat/web-registration-payments-integration`.
 
-MOCK acceptance and integration are recorded separately; this section will
-record commands, targets, actual results and human decisions for the
-cancellation adapter and canonical reconciliation reads.
+MOCK acceptance and integration are recorded separately; this section records commands, targets, actual results and human decisions for the cancellation adapter and canonical reconciliation reads.
 
 | Check | Command or action | Actual result |
 | --- | --- | --- |
-| Cancellation HTTP adapter (WCI-T02) | Planned adapter tests (paid/free success, refund, QR removal, merged detail) | `NOT_RUN` |
-| Transition reconciliation (`422` + canonical read) | Planned adapter/component tests | `NOT_RUN` |
-| Ownership/missing indistinguishability | Planned adapter tests (`403`/`404` mapping decision pending) | `NOT_RUN` |
-| Retry/idempotency and session expiry | Planned adapter/dialog tests (`409`/`429`/`503`) | `NOT_RUN` |
-| Wallet reconciliation on cancel/identity switch (WCI-T03) | Planned component/composition tests | `NOT_RUN` |
-| Mock regressions | Existing cancellation model/service/component suites | `NOT_RUN` |
-| Full web checks | `npm run verify` | `NOT_RUN` |
+| Cancellation HTTP adapter (WCI-T02) | `npm test -- src/features/registrations/data/http/walletService.test.ts` | `PASS` (34 tests) |
+| Transition reconciliation (`422` + canonical read) | `walletService.test.ts` | `PASS` |
+| Ownership/missing indistinguishability | `walletService.test.ts` (`403`/`404` -> `unavailable`) | `PASS` |
+| Retry/idempotency and session expiry | `walletService.test.ts` (`409`/`429`/`401`/`network`) | `PASS` |
+| Wallet reconciliation on cancel/identity switch (WCI-T03) | `CancelRegistrationDialog.test.tsx` + `TicketDetail.test.tsx` | `PASS` |
+| Mock regressions | Existing cancellation model/service/component suites | `PASS` |
+| Full web checks | `npm run verify` | `PASS` (48 test files, 357 tests, lint, typecheck, build) |
 | Browser regressions | Existing cancellation/ticket Playwright coverage | `NOT_RUN` |
-| Target cancellation journey | Manual/controlled verification against `http://localhost` | `NOT_RUN` (paid refund requires explicit authorization) |
-| Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `NOT_RUN` |
+| Target cancellation journey | Manual verification against `http://localhost` (including paid refund) | `PASS` |
+| Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `ACCEPTED` (2026-12-20) |
