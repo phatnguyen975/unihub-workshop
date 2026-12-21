@@ -39,5 +39,6 @@ export { StudentActivationForm } from "./ui/StudentActivationForm";
 export { MemberListPage } from "./ui/members/MemberListPage";
 export { MemberDetailPage } from "./ui/members/MemberDetailPage";
 export { ProvisionMemberDialog } from "./ui/members/ProvisionMemberDialog";
+export { MemberStatusDialog } from "./ui/members/MemberStatusDialog";
 export { safeDestination, landing, requiredRole } from "./model/access";
 export type { Identity, Role } from "./model/access";

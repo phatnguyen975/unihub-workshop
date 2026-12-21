@@ -18,17 +18,24 @@ import {
   AccessForm,
   AccountRecoveryForm,
   AccountSettingsPanel,
+  MemberDetailPage,
+  MemberListPage,
+  MemberStatusDialog,
+  ProvisionMemberDialog,
   StudentRegistrationForm,
   StudentActivationForm,
   useAccess,
   landing,
   requiredRole,
   safeDestination,
+  type MemberSummary,
 } from "@/features/identity";
+import { toast } from "react-hot-toast";
 import { useLocale } from "@/shared/ui/useLocale";
 import { Shell } from "../layouts/Shell";
 import { StatusPage } from "./StatusPage";
 import {
+  memberAdminService,
   paymentService,
   walletService,
   workshopService,
@@ -106,6 +113,14 @@ function Content() {
   );
   const suffix = intent ? "?next=" + encodeURIComponent(intent) : "";
   const identity = state.kind === "authenticated" ? state.identity : null;
+  const [provisionOpen, setProvisionOpen] = useState(false);
+  const [statusTarget, setStatusTarget] = useState<MemberSummary | null>(null);
+  const [membersReloadToken, setMembersReloadToken] = useState(0);
+  const [memberStatusUpdate, setMemberStatusUpdate] = useState<{
+    userId: string;
+    isActive: boolean;
+    updatedAt: string;
+  } | null>(null);
   useEffect(() => {
     if (!identity) {
       clearWalletViewCache();
@@ -429,6 +444,83 @@ function Content() {
         }}
       />
     );
+  if (path === "/organizer/members" && identity && memberAdminService) {
+    const onSessionExpired = () => {
+      navigate("/login?next=" + encodeURIComponent(path + location.search));
+    };
+    return (
+      <>
+        <MemberListPage
+          service={memberAdminService}
+          onSessionExpired={onSessionExpired}
+          onAddMember={() => setProvisionOpen(true)}
+          onToggleStatus={(member) => setStatusTarget(member)}
+          reloadToken={membersReloadToken}
+          statusUpdate={memberStatusUpdate}
+        />
+        <ProvisionMemberDialog
+          open={provisionOpen}
+          service={memberAdminService}
+          onClose={() => setProvisionOpen(false)}
+          onSessionExpired={onSessionExpired}
+          onSuccess={() => {
+            toast.success(t("membersProvisionSuccess"));
+            setMembersReloadToken((n) => n + 1);
+          }}
+        />
+        <MemberStatusDialog
+          member={statusTarget}
+          service={memberAdminService}
+          onClose={() => setStatusTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onSuccess={(update) => {
+            setMemberStatusUpdate(update);
+            toast.success(
+              t(
+                update.isActive
+                  ? "membersRestoreSuccess"
+                  : "membersSuspendSuccess",
+              ),
+            );
+          }}
+        />
+      </>
+    );
+  }
+  const memberDetailMatch = /^\/organizer\/members\/([^/]+)$/.exec(path);
+  if (memberDetailMatch && identity && memberAdminService) {
+    const onSessionExpired = () => {
+      navigate("/login?next=" + encodeURIComponent(path + location.search));
+    };
+    return (
+      <>
+        <MemberDetailPage
+          service={memberAdminService}
+          userId={memberDetailMatch[1]}
+          currentUserId={identity.id}
+          onSessionExpired={onSessionExpired}
+          onToggleStatus={(member) => setStatusTarget(member)}
+          statusUpdate={memberStatusUpdate}
+        />
+        <MemberStatusDialog
+          member={statusTarget}
+          service={memberAdminService}
+          onClose={() => setStatusTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onSuccess={(update) => {
+            setMemberStatusUpdate(update);
+            toast.success(
+              t(
+                update.isActive
+                  ? "membersRestoreSuccess"
+                  : "membersSuspendSuccess",
+              ),
+            );
+          }}
+        />
+      </>
+    );
+  }
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (
