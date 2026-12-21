@@ -4,7 +4,10 @@ import {
 } from "@/features/identity/data/mock/index";
 import type { MockIdentityService } from "@/features/identity/data/mock/index";
 import { createHttpAccess } from "@/features/identity/data/http/index";
-import { createHttpWorkshopService } from "@/features/workshops/data/http/index";
+import {
+  createHttpAdminWorkshopService,
+  createHttpWorkshopService,
+} from "@/features/workshops/data/http/index";
 import { createHttpRegistrations } from "@/features/registrations/data/http/index";
 import { createHttpPayments } from "@/features/payments/data/http/index";
 import type {
@@ -15,7 +18,10 @@ import type {
   StudentActivationService,
   StudentRegistrationService,
 } from "@/features/identity";
-import type { WorkshopService } from "@/features/workshops";
+import type {
+  AdminWorkshopService,
+  WorkshopService,
+} from "@/features/workshops";
 import type { WalletService } from "@/features/registrations";
 import type { PaymentService } from "@/features/payments";
 import type { RuntimeConfig } from "../config/runtime";
@@ -33,6 +39,7 @@ export interface AccessComposition {
 export interface RuntimeAppComposition {
   access: AccessComposition;
   memberAdminService: MemberAdminService;
+  adminWorkshopService: AdminWorkshopService;
   workshopService: WorkshopService;
   walletService: WalletService;
   paymentService: PaymentService;
@@ -58,6 +65,7 @@ export function createRuntimeAppComposition(
   return {
     access: { service: http.service, settings: http.settings, mock: null },
     memberAdminService: http.memberAdmin,
+    adminWorkshopService: createHttpAdminWorkshopService(http.api),
     workshopService: createHttpWorkshopService(http.transport),
     walletService: createHttpRegistrations({ api: http.api }),
     paymentService: createHttpPayments({ api: http.api }),

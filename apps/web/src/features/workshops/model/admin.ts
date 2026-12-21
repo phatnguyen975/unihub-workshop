@@ -1,0 +1,414 @@
+import { z } from "zod";
+
+export const ADMIN_WORKSHOP_STATUSES = [
+  "DRAFT",
+  "PUBLISHED",
+  "COMPLETED",
+  "CANCELED",
+] as const;
+
+export type AdminWorkshopStatus = (typeof ADMIN_WORKSHOP_STATUSES)[number];
+
+export const WORKSHOP_PRICE_TYPES = ["FREE", "PAID"] as const;
+
+export type WorkshopPriceType = (typeof WORKSHOP_PRICE_TYPES)[number];
+
+export const ADMIN_WORKSHOP_SORTS = [
+  "createdAt,desc",
+  "createdAt,asc",
+  "startsAt,asc",
+  "startsAt,desc",
+  "capacity,asc",
+  "capacity,desc",
+  "price,asc",
+  "price,desc",
+] as const;
+
+export type AdminWorkshopSort = (typeof ADMIN_WORKSHOP_SORTS)[number];
+
+export const DEFAULT_ADMIN_SORT: AdminWorkshopSort = "createdAt,desc";
+export const DEFAULT_TIMEZONE = "Asia/Ho_Chi_Minh";
+export const SUPPORTED_CURRENCIES = ["USD", "VND"] as const;
+export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
+
+export const MAX_SPEAKERS = 10;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_IMAGE_MIME_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+] as const;
+
+export type MediaAssetType = "COVER_IMAGE" | "SPEAKER_AVATAR";
+
+export interface AdminSpeaker {
+  id?: string;
+  name: string;
+  email: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  linkedinUrl: string | null;
+  sortOrder: number;
+}
+
+export interface AdminWorkshopSummary {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  coverImageUrl: string | null;
+  location: string | null;
+  timezone: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  capacity: number | null;
+  price: number;
+  currency: string;
+  status: AdminWorkshopStatus;
+  version: number;
+  speakerCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminWorkshopDetail {
+  id: string;
+  organizationId: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  coverImageUrl: string | null;
+  location: string | null;
+  timezone: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  capacity: number | null;
+  price: number;
+  currency: string;
+  status: AdminWorkshopStatus;
+  version: number;
+  publishedAt: string | null;
+  canceledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  speakers: AdminSpeaker[];
+}
+
+export interface AdminWorkshopListQuery {
+  status?: AdminWorkshopStatus;
+  priceType?: WorkshopPriceType;
+  q?: string;
+  from?: string;
+  to?: string;
+  sort?: AdminWorkshopSort;
+  cursor?: string | null;
+  size?: number;
+}
+
+export interface SaveDraftSpeakerInput {
+  name: string;
+  email: string;
+  bio?: string | null;
+  avatarUrl?: string | null;
+  linkedinUrl?: string | null;
+  sortOrder: number;
+}
+
+export interface SaveDraftInput {
+  id?: string;
+  version?: number;
+  title: string;
+  description?: string | null;
+  coverImageUrl?: string | null;
+  location?: string | null;
+  timezone?: string;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  capacity?: number | null;
+  price?: number;
+  currency?: string;
+  speakers: SaveDraftSpeakerInput[];
+}
+
+export interface UploadedMedia {
+  url: string;
+  fileKey: string;
+  type: MediaAssetType;
+  size: number;
+  contentType: string;
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value.trim());
+}
+
+export function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function parseAdminStatusParam(
+  value: string | null,
+): AdminWorkshopStatus | undefined {
+  if (!value) return undefined;
+  const upper = value.trim().toUpperCase();
+  return (ADMIN_WORKSHOP_STATUSES as readonly string[]).includes(upper)
+    ? (upper as AdminWorkshopStatus)
+    : undefined;
+}
+
+export function parsePriceTypeParam(
+  value: string | null,
+): WorkshopPriceType | undefined {
+  if (!value) return undefined;
+  const upper = value.trim().toUpperCase();
+  return (WORKSHOP_PRICE_TYPES as readonly string[]).includes(upper)
+    ? (upper as WorkshopPriceType)
+    : undefined;
+}
+
+export function parseAdminSortParam(value: string | null): AdminWorkshopSort {
+  if (!value) return DEFAULT_ADMIN_SORT;
+  const trimmed = value.trim();
+  return (ADMIN_WORKSHOP_SORTS as readonly string[]).includes(trimmed)
+    ? (trimmed as AdminWorkshopSort)
+    : DEFAULT_ADMIN_SORT;
+}
+
+export function normalizeAdminSearchQuery(
+  value: string | null,
+): string | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim().slice(0, 100);
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+export function mergeWorkshopsById(
+  existing: AdminWorkshopSummary[],
+  incoming: AdminWorkshopSummary[],
+): AdminWorkshopSummary[] {
+  const seen = new Set(existing.map((item) => item.id));
+  const merged = [...existing];
+  for (const item of incoming) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+export type ImageValidationError = "invalid-type" | "too-large" | "empty";
+
+export function validateImageFile(file: File): ImageValidationError | null {
+  if (file.size <= 0) return "empty";
+  if (file.size > MAX_IMAGE_BYTES) return "too-large";
+  const mime = file.type.toLowerCase();
+  if (!(ALLOWED_IMAGE_MIME_TYPES as readonly string[]).includes(mime)) {
+    return "invalid-type";
+  }
+  return null;
+}
+
+const optionalUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine((v) => v === "" || isSafeHttpUrl(v), {
+    message: "invalid-url",
+  });
+
+export const speakerDraftSchema = z.object({
+  name: z.string().trim().min(1, "required").max(200, "max-length"),
+  email: z.string().trim().min(1, "required").email("invalid-email").max(255),
+  bio: z.string().trim().max(2000, "max-length").optional().default(""),
+  avatarUrl: optionalUrlSchema.optional().default(""),
+  linkedinUrl: optionalUrlSchema.optional().default(""),
+});
+
+export interface DraftValidationErrors {
+  title?: string;
+  description?: string;
+  coverImageUrl?: string;
+  location?: string;
+  timezone?: string;
+  startsAt?: string;
+  endsAt?: string;
+  capacity?: string;
+  price?: string;
+  currency?: string;
+  speakers?: string;
+  speakerFields?: Record<number, Record<string, string>>;
+}
+
+export interface DraftFormValues {
+  title: string;
+  description: string;
+  coverImageUrl: string;
+  location: string;
+  timezone: string;
+  startsAt: string;
+  endsAt: string;
+  capacity: string;
+  price: string;
+  currency: string;
+  speakers: {
+    name: string;
+    email: string;
+    bio: string;
+    avatarUrl: string;
+    linkedinUrl: string;
+  }[];
+}
+
+export function validateDraftForm(
+  values: DraftFormValues,
+): DraftValidationErrors {
+  const errors: DraftValidationErrors = {};
+
+  const title = values.title.trim();
+  if (!title) errors.title = "required";
+  else if (title.length > 255) errors.title = "max-length";
+
+  if (values.description.trim().length > 5000) {
+    errors.description = "max-length";
+  }
+
+  const cover = values.coverImageUrl.trim();
+  if (cover && (cover.length > 2048 || !isSafeHttpUrl(cover))) {
+    errors.coverImageUrl = "invalid-url";
+  }
+
+  if (values.location.trim().length > 255) {
+    errors.location = "max-length";
+  }
+
+  const tz = values.timezone.trim();
+  if (tz.length > 64) {
+    errors.timezone = "max-length";
+  }
+
+  const startsAtRaw = values.startsAt.trim();
+  const endsAtRaw = values.endsAt.trim();
+  const startsDate = startsAtRaw ? new Date(startsAtRaw) : null;
+  const endsDate = endsAtRaw ? new Date(endsAtRaw) : null;
+
+  if (startsDate && Number.isNaN(startsDate.getTime())) {
+    errors.startsAt = "invalid-date";
+  }
+  if (endsDate && Number.isNaN(endsDate.getTime())) {
+    errors.endsAt = "invalid-date";
+  }
+  if (
+    startsDate &&
+    endsDate &&
+    !Number.isNaN(startsDate.getTime()) &&
+    !Number.isNaN(endsDate.getTime()) &&
+    endsDate.getTime() <= startsDate.getTime()
+  ) {
+    errors.endsAt = "ends-before-starts";
+  }
+
+  const capacityRaw = values.capacity.trim();
+  if (capacityRaw) {
+    const cap = Number(capacityRaw);
+    if (!Number.isInteger(cap) || cap < 1 || cap > 1_000_000) {
+      errors.capacity = "invalid-capacity";
+    }
+  }
+
+  const priceRaw = values.price.trim();
+  if (priceRaw) {
+    const num = Number(priceRaw);
+    if (!Number.isFinite(num) || num < 0 || num > 99_999_999.99) {
+      errors.price = "invalid-price";
+    } else if (!/^\d+(\.\d{1,2})?$/.test(priceRaw)) {
+      errors.price = "invalid-price-decimals";
+    }
+  }
+
+  const currency = values.currency.trim().toUpperCase();
+  if (currency && !/^[A-Z]{3}$/.test(currency)) {
+    errors.currency = "invalid-currency";
+  }
+
+  if (values.speakers.length > MAX_SPEAKERS) {
+    errors.speakers = "max-speakers";
+  } else if (values.speakers.length > 0) {
+    if (!startsAtRaw || !endsAtRaw) {
+      errors.speakers = "schedule-required";
+    }
+    const seenEmails = new Set<string>();
+    const speakerFields: Record<number, Record<string, string>> = {};
+    values.speakers.forEach((speaker, index) => {
+      const parsed = speakerDraftSchema.safeParse(speaker);
+      const fieldErrors: Record<string, string> = {};
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const key = String(issue.path[0] ?? "");
+          if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
+        }
+      }
+      const emailNorm = speaker.email.trim().toLowerCase();
+      if (emailNorm && !fieldErrors.email) {
+        if (seenEmails.has(emailNorm)) {
+          fieldErrors.email = "duplicate-email";
+        } else {
+          seenEmails.add(emailNorm);
+        }
+      }
+      if (Object.keys(fieldErrors).length > 0) {
+        speakerFields[index] = fieldErrors;
+      }
+    });
+    if (Object.keys(speakerFields).length > 0) {
+      errors.speakerFields = speakerFields;
+    }
+  }
+
+  return errors;
+}
+
+export function hasDraftErrors(errors: DraftValidationErrors): boolean {
+  return (
+    Boolean(errors.title) ||
+    Boolean(errors.description) ||
+    Boolean(errors.coverImageUrl) ||
+    Boolean(errors.location) ||
+    Boolean(errors.timezone) ||
+    Boolean(errors.startsAt) ||
+    Boolean(errors.endsAt) ||
+    Boolean(errors.capacity) ||
+    Boolean(errors.price) ||
+    Boolean(errors.currency) ||
+    Boolean(errors.speakers) ||
+    (errors.speakerFields !== undefined &&
+      Object.keys(errors.speakerFields).length > 0)
+  );
+}
+
+/** Converts an ISO timestamp to the local `YYYY-MM-DDTHH:mm` value for `<input type="datetime-local">`. */
+export function toDateTimeLocalValue(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Converts a `<input type="datetime-local">` value to an ISO-8601 UTC string. */
+export function fromDateTimeLocalValue(localValue: string): string | null {
+  const trimmed = localValue.trim();
+  if (!trimmed) return null;
+  const date = new Date(trimmed);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}

@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+import {
+  hasDraftErrors,
+  isSafeHttpUrl,
+  isValidUuid,
+  mergeWorkshopsById,
+  normalizeAdminSearchQuery,
+  parseAdminSortParam,
+  parseAdminStatusParam,
+  parsePriceTypeParam,
+  validateDraftForm,
+  validateImageFile,
+  type AdminWorkshopSummary,
+  type DraftFormValues,
+} from "./admin";
+
+const baseForm = (
+  overrides: Partial<DraftFormValues> = {},
+): DraftFormValues => ({
+  title: "Intro to AI",
+  description: "",
+  coverImageUrl: "",
+  location: "Room A",
+  timezone: "Asia/Ho_Chi_Minh",
+  startsAt: "2026-12-25T09:00",
+  endsAt: "2026-12-25T11:00",
+  capacity: "50",
+  price: "0",
+  currency: "USD",
+  speakers: [],
+  ...overrides,
+});
+
+const summary = (id: string, title = id): AdminWorkshopSummary => ({
+  id,
+  slug: id,
+  title,
+  description: null,
+  coverImageUrl: null,
+  location: null,
+  timezone: "Asia/Ho_Chi_Minh",
+  startsAt: null,
+  endsAt: null,
+  capacity: null,
+  price: 0,
+  currency: "USD",
+  status: "DRAFT",
+  version: 0,
+  speakerCount: 0,
+  createdAt: "2026-12-01T00:00:00Z",
+  updatedAt: "2026-12-01T00:00:00Z",
+});
+
+describe("admin workshop model helpers", () => {
+  it("validates UUIDs and HTTP(S) URLs safely", () => {
+    expect(isValidUuid("550e8400-e29b-41d4-a716-446655440000")).toBe(true);
+    expect(isValidUuid("not-a-uuid")).toBe(false);
+    expect(isSafeHttpUrl("https://example.com/a.png")).toBe(true);
+    expect(isSafeHttpUrl("javascript:alert(1)")).toBe(false);
+  });
+
+  it("parses filter params and normalizes search queries", () => {
+    expect(parseAdminStatusParam("draft")).toBe("DRAFT");
+    expect(parseAdminStatusParam("invalid")).toBeUndefined();
+    expect(parsePriceTypeParam("paid")).toBe("PAID");
+    expect(parsePriceTypeParam("other")).toBeUndefined();
+    expect(parseAdminSortParam("price,asc")).toBe("price,asc");
+    expect(parseAdminSortParam("bad,sort")).toBe("createdAt,desc");
+    expect(normalizeAdminSearchQuery("   ")).toBeUndefined();
+    expect(normalizeAdminSearchQuery("a".repeat(120))?.length).toBe(100);
+  });
+
+  it("deduplicates merged workshops by id", () => {
+    const merged = mergeWorkshopsById(
+      [summary("1", "First"), summary("2", "Second")],
+      [summary("2", "Duplicate"), summary("3", "Third")],
+    );
+    expect(merged.map((m) => m.id)).toEqual(["1", "2", "3"]);
+    expect(merged[1].title).toBe("Second");
+  });
+
+  it("validates uploaded image files", () => {
+    const valid = new File(["bytes"], "cover.png", { type: "image/png" });
+    expect(validateImageFile(valid)).toBeNull();
+
+    const empty = new File([], "empty.png", { type: "image/png" });
+    expect(validateImageFile(empty)).toBe("empty");
+
+    const badType = new File(["pdf"], "file.pdf", { type: "application/pdf" });
+    expect(validateImageFile(badType)).toBe("invalid-type");
+
+    const huge = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.jpg", {
+      type: "image/jpeg",
+    });
+    expect(validateImageFile(huge)).toBe("too-large");
+  });
+
+  it("accepts a valid draft form", () => {
+    expect(hasDraftErrors(validateDraftForm(baseForm()))).toBe(false);
+  });
+
+  it("flags blank title, endsAt <= startsAt, and speakers without schedule", () => {
+    expect(validateDraftForm(baseForm({ title: "   " })).title).toBe(
+      "required",
+    );
+    expect(
+      validateDraftForm(
+        baseForm({ startsAt: "2026-12-25T11:00", endsAt: "2026-12-25T09:00" }),
+      ).endsAt,
+    ).toBe("ends-before-starts");
+    expect(
+      validateDraftForm(
+        baseForm({
+          startsAt: "",
+          endsAt: "",
+          speakers: [
+            {
+              name: "Alice",
+              email: "alice@example.edu",
+              bio: "",
+              avatarUrl: "",
+              linkedinUrl: "",
+            },
+          ],
+        }),
+      ).speakers,
+    ).toBe("schedule-required");
+  });
+
+  it("flags duplicate speaker emails case-insensitively", () => {
+    const errors = validateDraftForm(
+      baseForm({
+        speakers: [
+          {
+            name: "Alice",
+            email: "Alice@uni.edu",
+            bio: "",
+            avatarUrl: "",
+            linkedinUrl: "",
+          },
+          {
+            name: "Bob",
+            email: "alice@uni.edu",
+            bio: "",
+            avatarUrl: "",
+            linkedinUrl: "",
+          },
+        ],
+      }),
+    );
+    expect(errors.speakerFields?.[1]?.email).toBe("duplicate-email");
+  });
+});

@@ -14,5 +14,21 @@ public record UserProfileResponse(
     String avatarUrl,
     Instant lastLoginAt,
     UUID organizationId,
+    String organizationName,
     UUID studentRecordId
-) {}
+) {
+    public UserProfileResponse withOrganizationName(String organizationName) {
+        return new UserProfileResponse(
+            id,
+            email,
+            fullName,
+            role,
+            phoneNumber,
+            avatarUrl,
+            lastLoginAt,
+            organizationId,
+            organizationName,
+            studentRecordId
+        );
+    }
+}

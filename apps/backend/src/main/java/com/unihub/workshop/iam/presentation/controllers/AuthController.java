@@ -11,6 +11,7 @@ import com.unihub.workshop.iam.application.ports.in.ResendOtpUseCase;
 import com.unihub.workshop.iam.application.ports.in.ResetPasswordUseCase;
 import com.unihub.workshop.iam.application.ports.in.RevokeAllOtherSessionsUseCase;
 import com.unihub.workshop.iam.application.ports.in.RevokeSessionUseCase;
+import com.unihub.workshop.iam.application.ports.out.UserRepository;
 import com.unihub.workshop.iam.domain.model.ActiveSession;
 import com.unihub.workshop.iam.presentation.dto.ActivateAccountRequest;
 import com.unihub.workshop.iam.presentation.dto.ChangeTemporaryPasswordRequest;
@@ -69,6 +70,7 @@ public class AuthController {
     private final RevokeSessionUseCase revokeSessionUseCase;
     private final RevokeAllOtherSessionsUseCase revokeAllOtherSessionsUseCase;
     private final AuthPresentationMapper authMapper;
+    private final UserRepository userRepository;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -138,7 +140,7 @@ public class AuthController {
             );
 
         return ApiResponse.success(
-            authMapper.toLoginResponse(result),
+            enrichOrganizationName(authMapper.toLoginResponse(result)),
             "Password updated successfully. Welcome to UniHub!"
         );
     }
@@ -156,7 +158,7 @@ public class AuthController {
         );
 
         return ApiResponse.success(
-            authMapper.toLoginResponse(result),
+            enrichOrganizationName(authMapper.toLoginResponse(result)),
             "Login successful"
         );
     }
@@ -275,5 +277,28 @@ public class AuthController {
         );
 
         return ResponseEntity.noContent().build();
+    }
+
+    private LoginResponse enrichOrganizationName(LoginResponse response) {
+        if (
+            response == null ||
+            response.user() == null ||
+            response.user().organizationId() == null
+        ) {
+            return response;
+        }
+        String orgName = userRepository
+            .findOrganizationNameById(response.user().organizationId())
+            .orElse(null);
+        if (orgName == null || orgName.isBlank()) {
+            return response;
+        }
+        return new LoginResponse(
+            response.accessToken(),
+            response.refreshToken(),
+            response.tokenType(),
+            response.expiresIn(),
+            response.user().withOrganizationName(orgName)
+        );
     }
 }
