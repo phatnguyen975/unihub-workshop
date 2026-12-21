@@ -3,6 +3,7 @@ package com.unihub.workshop.iam.presentation.controllers;
 import static org.mockito.Mockito.mock;
 
 import com.unihub.workshop.iam.application.ports.in.*;
+import com.unihub.workshop.iam.application.ports.out.UserRepository;
 import com.unihub.workshop.iam.presentation.mapper.AuthPresentationMapper;
 import com.unihub.workshop.iam.presentation.mapper.AuthPresentationMapperImpl;
 import com.unihub.workshop.shared.security.PublicKeyService;
@@ -148,7 +149,8 @@ public class AuthControllerTestBuilder {
             getActiveSessionsUseCase,
             revokeSessionUseCase,
             revokeAllOtherSessionsUseCase,
-            authMapper
+            authMapper,
+            mock(UserRepository.class)
         );
     }
 }
