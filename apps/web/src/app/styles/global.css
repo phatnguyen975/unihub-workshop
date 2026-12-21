@@ -56,7 +56,11 @@
   * {
     box-sizing: border-box;
   }
-  body {
+  html {
+  scrollbar-gutter: stable;
+}
+
+body {
     margin: 0;
     min-height: 100svh;
     display: flex;
