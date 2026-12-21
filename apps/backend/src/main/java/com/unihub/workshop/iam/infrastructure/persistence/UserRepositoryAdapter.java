@@ -52,6 +52,20 @@ public class UserRepositoryAdapter implements UserRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Optional<String> findOrganizationNameById(UUID organizationId) {
+        if (organizationId == null) {
+            return Optional.empty();
+        }
+        @SuppressWarnings("unchecked")
+        List<String> results = entityManager
+            .createNativeQuery("SELECT name FROM organizations WHERE id = :id")
+            .setParameter("id", organizationId)
+            .getResultList();
+        return results.stream().findFirst();
+    }
+
+    @Override
     @Transactional
     public Optional<User> findByEmail(String email) {
         return repository.findByEmail(email).map(userMapper::toDomain);

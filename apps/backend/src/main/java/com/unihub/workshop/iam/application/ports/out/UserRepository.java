@@ -14,6 +14,8 @@ public interface UserRepository {
 
     Optional<User> findByIdAndOrganizationId(UUID id, UUID organizationId);
 
+    Optional<String> findOrganizationNameById(UUID organizationId);
+
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);

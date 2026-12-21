@@ -8,6 +8,7 @@ import java.util.UUID;
 public record MemberDetailResponse(
     UUID id,
     UUID organizationId,
+    String organizationName,
     String email,
     String fullName,
     String role,
@@ -16,6 +17,8 @@ public record MemberDetailResponse(
     boolean isActive,
     boolean isTemporaryPassword,
     UUID studentRecordId,
+    String studentNumber,
+    String studentFaculty,
     Instant lastLoginAt,
     Instant createdAt,
     Instant updatedAt
