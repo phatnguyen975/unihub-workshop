@@ -17,6 +17,7 @@ const mockPaymentService = testMode ? createPaymentService() : null;
 const runtime = testMode ? null : getRuntimeAppComposition();
 
 export const memberAdminService = runtime?.memberAdminService ?? null;
+export const adminWorkshopService = runtime?.adminWorkshopService ?? null;
 export const workshopService =
   runtime?.workshopService ?? requireMock(mockWorkshopService);
 export const walletService =

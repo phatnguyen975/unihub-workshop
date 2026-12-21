@@ -1,0 +1,69 @@
+import type {
+  AdminWorkshopDetail,
+  AdminWorkshopListQuery,
+  AdminWorkshopSummary,
+  MediaAssetType,
+  SaveDraftInput,
+  UploadedMedia,
+} from "../model/admin";
+
+export type AdminWorkshopErrorCode =
+  | "unauthorized"
+  | "forbidden"
+  | "not-found"
+  | "invalid-id"
+  | "bad-request"
+  | "conflict"
+  | "validation"
+  | "rate-limited"
+  | "unavailable"
+  | "offline";
+
+export type AdminWorkshopListResult =
+  | {
+      ok: true;
+      items: AdminWorkshopSummary[];
+      nextCursor: string | null;
+      hasMore: boolean;
+    }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+    };
+
+export type AdminWorkshopDetailResult =
+  | { ok: true; workshop: AdminWorkshopDetail }
+  | { ok: false; code: AdminWorkshopErrorCode; detail?: string };
+
+export type SaveDraftResult =
+  | { ok: true; workshop: AdminWorkshopDetail; created: boolean }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+      conflictReason?: "version" | "status" | "unknown";
+    };
+
+export type DeleteDraftResult =
+  { ok: true } | { ok: false; code: AdminWorkshopErrorCode; detail?: string };
+
+export type UploadMediaResult =
+  | { ok: true; media: UploadedMedia }
+  | { ok: false; code: AdminWorkshopErrorCode; detail?: string };
+
+export interface AdminWorkshopService {
+  list(
+    query: AdminWorkshopListQuery,
+    signal?: AbortSignal,
+  ): Promise<AdminWorkshopListResult>;
+  get(id: string, signal?: AbortSignal): Promise<AdminWorkshopDetailResult>;
+  saveDraft(input: SaveDraftInput): Promise<SaveDraftResult>;
+  deleteDraft(id: string): Promise<DeleteDraftResult>;
+  uploadMedia(
+    file: File,
+    type: MediaAssetType,
+    signal?: AbortSignal,
+  ): Promise<UploadMediaResult>;
+}
