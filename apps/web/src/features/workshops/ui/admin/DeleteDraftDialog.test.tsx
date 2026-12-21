@@ -16,7 +16,11 @@ beforeAll(() => {
 
 const ID = "550e8400-e29b-41d4-a716-446655440001";
 
-function renderDialog(service: AdminWorkshopService, onDeleted = vi.fn(), onClose = vi.fn()) {
+function renderDialog(
+  service: AdminWorkshopService,
+  onDeleted = vi.fn(),
+  onClose = vi.fn(),
+) {
   return render(
     <LocaleProvider>
       <DeleteDraftDialog
@@ -49,9 +53,7 @@ describe("DeleteDraftDialog", () => {
     );
 
     expect(screen.getByText("Draft To Remove")).toBeInTheDocument();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Delete draft" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Delete draft" }));
     await waitFor(() => expect(onDeleted).toHaveBeenCalledWith(ID));
     expect(onClose).toHaveBeenCalled();
   });
@@ -82,13 +84,13 @@ describe("DeleteDraftDialog", () => {
       list: vi.fn(),
       get: vi.fn(),
       saveDraft: vi.fn(),
-      deleteDraft: vi.fn().mockResolvedValueOnce({ ok: false, code: "conflict" }),
+      deleteDraft: vi
+        .fn()
+        .mockResolvedValueOnce({ ok: false, code: "conflict" }),
       uploadMedia: vi.fn(),
     });
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Delete draft" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Delete draft" }));
     expect(
       await screen.findByText(
         "This workshop can no longer be deleted because it is not in DRAFT status.",

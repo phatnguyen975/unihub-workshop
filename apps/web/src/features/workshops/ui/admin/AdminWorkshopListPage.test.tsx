@@ -106,9 +106,7 @@ describe("AdminWorkshopListPage", () => {
 
     expect(await screen.findByText("First")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Load more" }));
-    await waitFor(() =>
-      expect(screen.getByText("Second")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Second")).toBeInTheDocument());
     expect(screen.queryByText("First Duplicate")).not.toBeInTheDocument();
   });
 

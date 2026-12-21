@@ -7,8 +7,7 @@ const toneMap: Record<AdminWorkshopStatus, string> = {
     "bg-[#dcfce7] text-[#166534] dark:bg-[#14532d] dark:text-[#bbf7d0]",
   COMPLETED:
     "bg-[#e0e7ff] text-[#3730a3] dark:bg-[#312e81] dark:text-[#c7d2fe]",
-  CANCELED:
-    "bg-[#fee2e2] text-[#991b1b] dark:bg-[#7f1d1d] dark:text-[#fecaca]",
+  CANCELED: "bg-[#fee2e2] text-[#991b1b] dark:bg-[#7f1d1d] dark:text-[#fecaca]",
 };
 
 export function WorkshopStatusBadge({
