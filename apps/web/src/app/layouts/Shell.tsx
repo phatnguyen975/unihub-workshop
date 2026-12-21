@@ -37,6 +37,7 @@ export function Shell({ children }: PropsWithChildren) {
     identity?.role === "ORGANIZER" &&
     !!identity.organization &&
     (pathname === "/organizer/workshops" ||
+      pathname.startsWith("/organizer/workshops/") ||
       pathname === "/organizer/members" ||
       pathname.startsWith("/organizer/members/"));
   const locked = !["anonymous", "authenticated", "temporary"].includes(
