@@ -4,7 +4,7 @@
 > **Platform/Mode:** Web / `INTEGRATION` (direct React + Tailwind CSS v4 with live backend API)  
 > **Spec / Tasks:** [SPEC.md](SPEC.md) rev 1 (`APPROVED`), [tasks.md](tasks.md) rev 1 (`APPROVED`)  
 > **Technical Status:** `VERIFIED` (automated web checks passed)  
-> **Human Acceptance:** `VERIFICATION_PENDING` (manual live-backend, responsive/theme visual, 200% zoom, and screen-reader checks pending)
+> **Human Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-22 on branch `feat/web-workshop-authoring` (`1248c40`). User manually verified live backend integration (list, filters/sort, cursor load-more, create/edit/delete draft, cover & speaker media uploads, `organizationName` display, and polished React/Tailwind UI).
 
 ## Automated Checks Executed
 
