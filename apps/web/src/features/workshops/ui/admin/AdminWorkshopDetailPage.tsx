@@ -88,9 +88,25 @@ export function AdminWorkshopDetailPage({
   }, [service, workshopId, onSessionExpired]);
 
   useEffect(() => {
-    void load();
-    return () => abortRef.current?.abort();
-  }, [load]);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    void service.get(workshopId, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+      setLoading(false);
+      if (!result.ok) {
+        if (result.code === "unauthorized") {
+          onSessionExpired();
+          return;
+        }
+        setErrorCode(result.code);
+        setWorkshop(null);
+        return;
+      }
+      setErrorCode(null);
+      setWorkshop(result.workshop);
+    });
+    return () => controller.abort();
+  }, [service, workshopId, onSessionExpired]);
 
   if (loading) {
     return (

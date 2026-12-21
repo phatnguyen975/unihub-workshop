@@ -114,10 +114,6 @@ export function AdminWorkshopListPage({
     ? rawItems.filter((item) => item.id !== deletedId)
     : rawItems;
 
-  useEffect(() => {
-    setSearchDraft(qFilter ?? "");
-  }, [qFilter]);
-
   const fetchPage = useCallback(
     async (cursor: string | null, append: boolean) => {
       abortRef.current?.abort();
@@ -184,9 +180,51 @@ export function AdminWorkshopListPage({
   );
 
   useEffect(() => {
-    void fetchPage(null, false);
-    return () => abortRef.current?.abort();
-  }, [fetchPage, reloadToken]);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const seq = ++requestSeq.current;
+    void service
+      .list(
+        {
+          status: statusFilter,
+          priceType: priceTypeFilter,
+          q: qFilter,
+          sort: sortFilter,
+          cursor: null,
+          size: 20,
+        },
+        controller.signal,
+      )
+      .then((result) => {
+        if (seq !== requestSeq.current || controller.signal.aborted) return;
+        setLoading(false);
+        setContinuationError(false);
+        if (!result.ok) {
+          if (result.code === "unauthorized") {
+            onSessionExpired();
+            return;
+          }
+          setErrorCode(result.code);
+          setItems([]);
+          setHasMore(false);
+          setNextCursor(null);
+          return;
+        }
+        setErrorCode(null);
+        setItems(result.items);
+        setNextCursor(result.nextCursor);
+        setHasMore(result.hasMore);
+      });
+    return () => controller.abort();
+  }, [
+    service,
+    statusFilter,
+    priceTypeFilter,
+    qFilter,
+    sortFilter,
+    onSessionExpired,
+    reloadToken,
+  ]);
 
   const updateParam = (key: string, value: string | undefined) => {
     const next = new URLSearchParams(searchParams);

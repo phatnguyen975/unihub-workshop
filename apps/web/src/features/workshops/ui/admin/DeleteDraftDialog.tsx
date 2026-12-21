@@ -35,11 +35,15 @@ export function DeleteDraftDialog({
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const closeDialog = () => {
+    setError(null);
+    onClose();
+  };
+
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;
     if (target) {
-      setError(null);
       if (!el.open) el.showModal();
     } else if (el.open) {
       el.close();
@@ -72,7 +76,7 @@ export function DeleteDraftDialog({
     }
 
     onDeleted(target.id);
-    onClose();
+    closeDialog();
   };
 
   return (
@@ -83,19 +87,17 @@ export function DeleteDraftDialog({
       aria-describedby="delete-draft-description"
       onCancel={(event) => {
         event.preventDefault();
-        if (!deleting) onClose();
+        if (!deleting) closeDialog();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !deleting) onClose();
+        if (event.target === event.currentTarget && !deleting) closeDialog();
       }}
     >
-      <CloseButton onClick={() => !deleting && onClose()} />
+      <CloseButton onClick={() => !deleting && closeDialog()} />
       <h2 id="delete-draft-title" className="text-lg font-bold">
         {t("adminWorkshopDeleteTitle")}
       </h2>
-      {target && (
-        <p className="mt-2 font-semibold text-ink">{target.title}</p>
-      )}
+      {target && <p className="mt-2 font-semibold text-ink">{target.title}</p>}
       <p id="delete-draft-description">{t("adminWorkshopDeleteText")}</p>
       {error && (
         <div className={`${noticeErrorFlat} mt-4`} role="alert">
@@ -107,7 +109,7 @@ export function DeleteDraftDialog({
           type="button"
           className={btnSecondary}
           disabled={deleting}
-          onClick={onClose}
+          onClick={closeDialog}
         >
           {t("cancel")}
         </button>

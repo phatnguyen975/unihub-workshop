@@ -172,18 +172,28 @@ export function WorkshopDraftEditorPage({
   }, [service, workshopId, onSessionExpired]);
 
   useEffect(() => {
-    if (workshopId) {
-      void loadWorkshop();
-    } else {
-      setLoadedWorkshop(null);
-      setValues(emptyForm());
+    if (!workshopId) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    void service.get(workshopId, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
       setLoading(false);
+      if (!result.ok) {
+        if (result.code === "unauthorized") {
+          onSessionExpired();
+          return;
+        }
+        setLoadError(result.code);
+        setLoadedWorkshop(null);
+        return;
+      }
       setLoadError(null);
       setServerError(null);
-      setErrors({});
-    }
-    return () => abortRef.current?.abort();
-  }, [workshopId, loadWorkshop]);
+      setLoadedWorkshop(result.workshop);
+      setValues(toFormValues(result.workshop));
+    });
+    return () => controller.abort();
+  }, [service, workshopId, onSessionExpired]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -636,9 +646,7 @@ export function WorkshopDraftEditorPage({
           speakerErrors={errors.speakerFields}
           errorText={errorText}
           onSessionExpired={onSessionExpired}
-          onChange={(speakers) =>
-            setValues((prev) => ({ ...prev, speakers }))
-          }
+          onChange={(speakers) => setValues((prev) => ({ ...prev, speakers }))}
         />
 
         <div className="flex flex-wrap justify-end gap-3">
