@@ -11,6 +11,7 @@ import type {
   AccountRecoveryService,
   AccountSettingsService,
   IdentityService,
+  MemberAdminService,
   StudentActivationService,
   StudentRegistrationService,
 } from "@/features/identity";
@@ -31,6 +32,7 @@ export interface AccessComposition {
 
 export interface RuntimeAppComposition {
   access: AccessComposition;
+  memberAdminService: MemberAdminService;
   workshopService: WorkshopService;
   walletService: WalletService;
   paymentService: PaymentService;
@@ -55,6 +57,7 @@ export function createRuntimeAppComposition(
   const http = createHttpAccess(config.apiBaseUrl);
   return {
     access: { service: http.service, settings: http.settings, mock: null },
+    memberAdminService: http.memberAdmin,
     workshopService: createHttpWorkshopService(http.transport),
     walletService: createHttpRegistrations({ api: http.api }),
     paymentService: createHttpPayments({ api: http.api }),

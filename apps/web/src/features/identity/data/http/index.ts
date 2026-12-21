@@ -9,8 +9,10 @@ import type {
   StudentRegistrationService,
 } from "../../services/contract";
 import type { AccountSettingsService } from "../../services/settingsService";
+import type { MemberAdminService } from "../../services/memberAdminService";
 import { createAuthorizedApi, type AuthorizedApi } from "./api";
 import { createHttpIdentityService } from "./identityService";
+import { createHttpMemberAdminService } from "./memberAdminService";
 import { createHttpOnboardingService } from "./onboardingService";
 import { createHttpRecoveryService } from "./recoveryService";
 import { createSessionStore, type SessionStore } from "./sessionStore";
@@ -22,6 +24,7 @@ export interface HttpAccessComposition {
     StudentActivationService &
     AccountRecoveryService;
   settings: AccountSettingsService;
+  memberAdmin: MemberAdminService;
   store: SessionStore;
   api: AuthorizedApi;
   transport: HttpTransport;
@@ -47,6 +50,7 @@ export function createHttpAccess(baseUrl: string): HttpAccessComposition {
   return {
     service,
     settings: createHttpSettingsService(api),
+    memberAdmin: createHttpMemberAdminService(api),
     store,
     api,
     transport,

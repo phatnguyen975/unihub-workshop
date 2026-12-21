@@ -8,6 +8,29 @@ export type {
   StudentRegistrationService,
 } from "./services/contract";
 export type { AccountSettingsService } from "./services/settingsService";
+export type {
+  MemberAdminService,
+  MemberDetailResult,
+  MemberListResult,
+  ProvisionMemberResult,
+  UpdateMemberStatusResult,
+} from "./services/memberAdminService";
+export {
+  isValidUuid,
+  mergeMembersById,
+  normalizeSearchQuery,
+  parseMemberActiveParam,
+  parseMemberRoleParam,
+  provisionMemberSchema,
+} from "./model/members";
+export type {
+  MemberDetail,
+  MemberListQuery,
+  MemberRole,
+  MemberSummary,
+  ProvisionMemberInput,
+  ProvisionableRole,
+} from "./model/members";
 export { AccessForm } from "./ui/AccessForm";
 export { AccountRecoveryForm } from "./ui/AccountRecoveryForm";
 export { AccountSettingsPanel } from "./ui/AccountSettingsPanel";
