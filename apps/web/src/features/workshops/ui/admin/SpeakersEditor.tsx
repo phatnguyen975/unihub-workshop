@@ -3,7 +3,6 @@ import { useLocale } from "@/shared/ui/useLocale";
 import {
   btnDanger,
   btnOutline,
-  btnSecondary,
   fieldError,
   fieldInput,
   fieldLabel,
@@ -69,11 +68,11 @@ export function SpeakersEditor({
         </legend>
         <button
           type="button"
-          className={`${btnSecondary} min-h-9 gap-1.5 px-3 py-1.5 text-xs transition-colors hover:bg-tint`}
+          className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-field-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-tint disabled:opacity-60"
           disabled={speakers.length >= MAX_SPEAKERS}
           onClick={addSpeaker}
         >
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={14} aria-hidden="true" />
           {t("adminWorkshopEditorAddSpeaker")}
         </button>
       </div>
@@ -128,7 +127,7 @@ export function SpeakersEditor({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-5 min-[651px]:flex-row min-[651px]:items-start">
+                <div className="flex flex-col gap-5 min-[651px]:flex-row min-[651px]:items-center">
                   <div className="shrink-0">
                     <MediaUploadField
                       label={t("adminWorkshopEditorSpeakerAvatar")}

@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { CalendarDays, Plus, Search, X } from "lucide-react";
+import {
+  CalendarDays,
+  Eye,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import { CustomSelect } from "@/shared/ui/CustomSelect";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatDateTime } from "@/shared/lib/format";
 import {
   btn,
-  btnDanger,
   btnOutline,
   btnSecondary,
   fieldInput,
@@ -263,9 +270,9 @@ export function AdminWorkshopListPage({
         </Link>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 min-[768px]:flex-row min-[768px]:items-end">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 min-[640px]:grid-cols-2 min-[1100px]:flex min-[1100px]:flex-row min-[1100px]:items-end">
         <form
-          className="flex flex-1 flex-col gap-1.5"
+          className="flex min-w-0 flex-1 flex-col gap-1.5 min-[640px]:col-span-2 min-[1100px]:col-span-1"
           onSubmit={(event) => {
             event.preventDefault();
             updateParam("q", normalizeAdminSearchQuery(searchDraft));
@@ -292,7 +299,7 @@ export function AdminWorkshopListPage({
           </div>
         </form>
 
-        <div className="flex flex-col gap-1.5 min-[768px]:w-40">
+        <div className="flex min-w-0 flex-col gap-1.5 min-[1100px]:w-40">
           <label htmlFor="admin-ws-status" className="text-sm font-semibold">
             {t("adminWorkshopsColStatus")}
           </label>
@@ -311,7 +318,7 @@ export function AdminWorkshopListPage({
           />
         </div>
 
-        <div className="flex flex-col gap-1.5 min-[768px]:w-36">
+        <div className="flex min-w-0 flex-col gap-1.5 min-[1100px]:w-36">
           <label htmlFor="admin-ws-price" className="text-sm font-semibold">
             {t("adminWorkshopsColPrice")}
           </label>
@@ -328,7 +335,7 @@ export function AdminWorkshopListPage({
           />
         </div>
 
-        <div className="flex flex-col gap-1.5 min-[768px]:w-48">
+        <div className="flex min-w-0 flex-col gap-1.5 min-[1100px]:w-48">
           <label htmlFor="admin-ws-sort" className="text-sm font-semibold">
             {t("adminWorkshopsSortLabel")}
           </label>
@@ -514,30 +521,33 @@ export function AdminWorkshopListPage({
                         {workshop.speakerCount}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center justify-end gap-2">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <Link
                             to={`/organizer/workshops/${workshop.id}`}
-                            className={`${btnOutline} min-h-9 px-3 py-1.5 text-xs no-underline transition-colors hover:bg-tint hover:no-underline`}
+                            title={t("adminWorkshopsView")}
                             aria-label={`${t("adminWorkshopsView")} ${workshop.title}`}
+                            className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
                           >
-                            {t("adminWorkshopsView")}
+                            <Eye size={16} aria-hidden="true" />
                           </Link>
                           {workshop.status === "DRAFT" && (
                             <>
                               <Link
                                 to={`/organizer/workshops/${workshop.id}/edit`}
-                                className={`${btnOutline} min-h-9 px-3 py-1.5 text-xs no-underline transition-colors hover:bg-tint hover:no-underline`}
+                                title={t("adminWorkshopsEdit")}
                                 aria-label={`${t("adminWorkshopsEdit")} ${workshop.title}`}
+                                className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
                               >
-                                {t("adminWorkshopsEdit")}
+                                <Pencil size={16} aria-hidden="true" />
                               </Link>
                               <button
                                 type="button"
-                                className={`${btnDanger} min-h-9 px-3 py-1.5 text-xs transition-colors hover:bg-danger/10`}
+                                title={t("adminWorkshopsDelete")}
                                 aria-label={`${t("adminWorkshopsDelete")} ${workshop.title}`}
                                 onClick={() => onDeleteDraft(workshop)}
+                                className="inline-grid size-9 cursor-pointer place-items-center rounded-lg border border-danger/50 bg-transparent text-danger transition-colors hover:border-danger hover:bg-danger/10"
                               >
-                                {t("adminWorkshopsDelete")}
+                                <Trash2 size={16} aria-hidden="true" />
                               </button>
                             </>
                           )}

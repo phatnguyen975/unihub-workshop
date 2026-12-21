@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
-import { btnDanger, btnSecondary, fieldError } from "@/shared/ui/styles";
+import { fieldError } from "@/shared/ui/styles";
 import {
   isSafeHttpUrl,
   validateImageFile,
@@ -148,12 +148,18 @@ export function MediaUploadField({
       </label>
       {hiddenInput}
       {hasPreview ? (
-        <div className="overflow-hidden rounded-2xl border-2 border-dashed border-line bg-canvas">
-          <img src={value} alt="" className="max-h-64 w-full object-cover" />
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface px-4 py-2.5">
+        <div className="space-y-3">
+          <div className="overflow-hidden rounded-2xl border-2 border-dashed border-line bg-canvas p-2">
+            <img
+              src={value}
+              alt=""
+              className="mx-auto max-h-72 w-full rounded-xl object-contain"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className={`${btnSecondary} min-h-9 gap-1.5 px-3 py-1.5 text-xs transition-colors hover:bg-tint`}
+              className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-field-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-tint disabled:opacity-60"
               disabled={uploading}
               onClick={() => fileRef.current?.click()}
             >
@@ -164,7 +170,7 @@ export function MediaUploadField({
             </button>
             <button
               type="button"
-              className={`${btnDanger} min-h-9 gap-1.5 px-3 py-1.5 text-xs transition-colors hover:bg-danger/10`}
+              className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-danger bg-transparent px-3.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
               disabled={uploading}
               onClick={() => {
                 setLocalError(null);
