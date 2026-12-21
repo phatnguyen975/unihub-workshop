@@ -37,5 +37,6 @@ export { AccountSettingsPanel } from "./ui/AccountSettingsPanel";
 export { StudentRegistrationForm } from "./ui/StudentRegistrationForm";
 export { StudentActivationForm } from "./ui/StudentActivationForm";
 export { MemberListPage } from "./ui/members/MemberListPage";
+export { MemberDetailPage } from "./ui/members/MemberDetailPage";
 export { safeDestination, landing, requiredRole } from "./model/access";
 export type { Identity, Role } from "./model/access";
