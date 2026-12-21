@@ -232,7 +232,7 @@ export function SpeakersEditor({
                   </label>
                   <textarea
                     id={`speaker-bio-${index}`}
-                    className={`${fieldInput} min-h-20 text-sm`}
+                    className={`${fieldInput} min-h-20 text-sm focus:border-brand focus:outline-2 focus:outline-offset-1 focus:outline-brand`}
                     maxLength={2000}
                     value={speaker.bio}
                     onChange={(e) => updateAt(index, { bio: e.target.value })}

@@ -474,7 +474,7 @@ export function WorkshopDraftEditorPage({
             <textarea
               id="draft-description"
               maxLength={5000}
-              className={`${fieldInput} min-h-28`}
+              className={`${fieldInput} min-h-28 text-sm focus:border-brand focus:outline-2 focus:outline-offset-1 focus:outline-brand`}
               value={values.description}
               aria-invalid={errors.description ? "true" : undefined}
               onChange={(e) =>

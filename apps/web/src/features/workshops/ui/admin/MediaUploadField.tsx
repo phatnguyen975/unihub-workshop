@@ -90,48 +90,48 @@ export function MediaUploadField({
 
   if (compact) {
     return (
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-center gap-1.5">
         {hiddenInput}
-        <button
-          type="button"
-          aria-label={label}
-          disabled={uploading}
-          onClick={() => fileRef.current?.click()}
-          className="group relative grid size-20 place-items-center overflow-hidden rounded-full border-2 border-dashed border-field-line bg-canvas text-muted transition-colors hover:border-brand hover:bg-tint/40"
-        >
-          {hasPreview ? (
-            <img src={value} alt="" className="size-full object-cover" />
-          ) : (
-            <ImagePlus size={22} aria-hidden="true" />
-          )}
-        </button>
-        <div className="flex items-center gap-2">
+        <div className="relative">
           <button
             type="button"
-            className="text-xs font-semibold text-brand transition-colors hover:text-brand-hover"
+            aria-label={label}
+            title={
+              hasPreview
+                ? t("adminWorkshopEditorReplaceImage")
+                : t("adminWorkshopEditorUploadImage")
+            }
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
+            className="grid size-20 place-items-center overflow-hidden rounded-full border-2 border-dashed border-field-line bg-canvas text-muted transition-colors hover:border-brand hover:bg-tint/40"
           >
-            {uploading
-              ? t("adminWorkshopEditorUploading")
-              : hasPreview
-                ? t("adminWorkshopEditorReplaceImage")
-                : t("adminWorkshopEditorUploadImage")}
+            {hasPreview ? (
+              <img src={value} alt="" className="size-full object-cover" />
+            ) : (
+              <ImagePlus size={22} aria-hidden="true" />
+            )}
           </button>
           {hasPreview && (
             <button
               type="button"
-              className="text-xs font-semibold text-danger transition-colors hover:opacity-80"
+              aria-label={t("adminWorkshopEditorRemoveImage")}
+              title={t("adminWorkshopEditorRemoveImage")}
               disabled={uploading}
               onClick={() => {
                 setLocalError(null);
                 onChange("");
               }}
+              className="absolute -right-1 -top-1 grid size-6 cursor-pointer place-items-center rounded-full border border-danger/40 bg-surface text-danger shadow-sm transition-colors hover:border-danger hover:bg-danger/10"
             >
-              {t("adminWorkshopEditorRemoveImage")}
+              <Trash2 size={12} aria-hidden="true" />
             </button>
           )}
         </div>
+        {uploading && (
+          <span className="text-xs text-muted">
+            {t("adminWorkshopEditorUploading")}
+          </span>
+        )}
         {errorMessage && (
           <span id={errorId} className={fieldError} role="alert">
             {errorMessage}
@@ -149,12 +149,8 @@ export function MediaUploadField({
       {hiddenInput}
       {hasPreview ? (
         <div className="space-y-3">
-          <div className="overflow-hidden rounded-2xl border-2 border-dashed border-line bg-canvas p-2">
-            <img
-              src={value}
-              alt=""
-              className="mx-auto max-h-72 w-full rounded-xl object-contain"
-            />
+          <div className="aspect-[16/9] max-h-72 w-full overflow-hidden rounded-2xl border-2 border-dashed border-line bg-canvas">
+            <img src={value} alt="" className="size-full object-cover" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
