@@ -3,7 +3,14 @@ import {
   PaymentHistory,
   clearPaymentViewCache,
 } from "@/features/payments";
-import { WorkshopDiscovery } from "@/features/workshops";
+import {
+  AdminWorkshopDetailPage,
+  AdminWorkshopListPage,
+  DeleteDraftDialog,
+  WorkshopDraftEditorPage,
+  WorkshopDiscovery,
+  type DeleteDraftTarget,
+} from "@/features/workshops";
 import {
   FreeRegistrationAction,
   PaidRegistrationAction,
@@ -35,11 +42,13 @@ import { useLocale } from "@/shared/ui/useLocale";
 import { Shell } from "../layouts/Shell";
 import { StatusPage } from "./StatusPage";
 import {
+  adminWorkshopService,
   memberAdminService,
   paymentService,
   walletService,
   workshopService,
 } from "../review/scenarioWiring";
+import { organizationDisplayName } from "../layouts/organizationDisplayName";
 import artwork from "@/assets/poster-design.svg";
 import {
   backLink,
@@ -121,6 +130,11 @@ function Content() {
     isActive: boolean;
     updatedAt: string;
   } | null>(null);
+  const [deleteDraftTarget, setDeleteDraftTarget] =
+    useState<DeleteDraftTarget | null>(null);
+  const [deletedWorkshopId, setDeletedWorkshopId] = useState<string | null>(
+    null,
+  );
   useEffect(() => {
     if (!identity) {
       clearWalletViewCache();
@@ -516,6 +530,105 @@ function Content() {
                   : "membersSuspendSuccess",
               ),
             );
+          }}
+        />
+      </>
+    );
+  }
+  if (path === "/organizer/workshops" && identity && adminWorkshopService) {
+    const onSessionExpired = () => {
+      navigate("/login?next=" + encodeURIComponent(path + location.search));
+    };
+    return (
+      <>
+        <AdminWorkshopListPage
+          service={adminWorkshopService}
+          onSessionExpired={onSessionExpired}
+          onDeleteDraft={(w) =>
+            setDeleteDraftTarget({ id: w.id, title: w.title })
+          }
+          deletedId={deletedWorkshopId}
+        />
+        <DeleteDraftDialog
+          target={deleteDraftTarget}
+          service={adminWorkshopService}
+          onClose={() => setDeleteDraftTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onDeleted={(id) => {
+            setDeletedWorkshopId(id);
+            toast.success(t("adminWorkshopDeleteSuccess"));
+          }}
+        />
+      </>
+    );
+  }
+  if (path === "/organizer/workshops/new" && identity && adminWorkshopService) {
+    return (
+      <WorkshopDraftEditorPage
+        service={adminWorkshopService}
+        organizationLabel={organizationDisplayName(identity.organization)}
+        onSessionExpired={() => {
+          navigate("/login?next=" + encodeURIComponent(path + location.search));
+        }}
+      />
+    );
+  }
+  const workshopEditMatch = /^\/organizer\/workshops\/([^/]+)\/edit$/.exec(
+    path,
+  );
+  if (workshopEditMatch && identity && adminWorkshopService) {
+    const onSessionExpired = () => {
+      navigate("/login?next=" + encodeURIComponent(path + location.search));
+    };
+    return (
+      <>
+        <WorkshopDraftEditorPage
+          service={adminWorkshopService}
+          organizationLabel={organizationDisplayName(identity.organization)}
+          workshopId={workshopEditMatch[1]}
+          onSessionExpired={onSessionExpired}
+          onDeleteDraft={(w) =>
+            setDeleteDraftTarget({ id: w.id, title: w.title })
+          }
+        />
+        <DeleteDraftDialog
+          target={deleteDraftTarget}
+          service={adminWorkshopService}
+          onClose={() => setDeleteDraftTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onDeleted={(id) => {
+            setDeletedWorkshopId(id);
+            toast.success(t("adminWorkshopDeleteSuccess"));
+            navigate("/organizer/workshops", { replace: true });
+          }}
+        />
+      </>
+    );
+  }
+  const workshopDetailMatch = /^\/organizer\/workshops\/([^/]+)$/.exec(path);
+  if (workshopDetailMatch && identity && adminWorkshopService) {
+    const onSessionExpired = () => {
+      navigate("/login?next=" + encodeURIComponent(path + location.search));
+    };
+    return (
+      <>
+        <AdminWorkshopDetailPage
+          service={adminWorkshopService}
+          workshopId={workshopDetailMatch[1]}
+          onSessionExpired={onSessionExpired}
+          onDeleteDraft={(w) =>
+            setDeleteDraftTarget({ id: w.id, title: w.title })
+          }
+        />
+        <DeleteDraftDialog
+          target={deleteDraftTarget}
+          service={adminWorkshopService}
+          onClose={() => setDeleteDraftTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onDeleted={(id) => {
+            setDeletedWorkshopId(id);
+            toast.success(t("adminWorkshopDeleteSuccess"));
+            navigate("/organizer/workshops", { replace: true });
           }}
         />
       </>

@@ -1,4 +1,11 @@
 export { WorkshopDiscovery } from "./ui/WorkshopDiscovery";
+export { AdminWorkshopListPage } from "./ui/admin/AdminWorkshopListPage";
+export { AdminWorkshopDetailPage } from "./ui/admin/AdminWorkshopDetailPage";
+export { WorkshopDraftEditorPage } from "./ui/admin/WorkshopDraftEditorPage";
+export {
+  DeleteDraftDialog,
+  type DeleteDraftTarget,
+} from "./ui/admin/DeleteDraftDialog";
 export { createWorkshopService } from "./data/mock/service";
 export type { WorkshopListResult, WorkshopService } from "./services/contract";
 export type {
