@@ -13,6 +13,7 @@ import {
   notice,
   noticeErrorFlat,
 } from "@/shared/ui/styles";
+import { CustomSelect } from "./CustomSelect";
 import {
   mergeMembersById,
   normalizeSearchQuery,
@@ -240,7 +241,7 @@ export function MemberListPage({
         )}
       </div>
 
-      <p className={`${notice} m-0 text-muted`}>
+      <p className={`${notice} m-0 py-3 text-muted [&_a]:mt-0! [&_a]:inline!`}>
         {t("membersSelfNote")}{" "}
         <Link to="/account/settings" className="font-semibold text-brand">
           {t("settingsNavLabel")}
@@ -255,66 +256,61 @@ export function MemberListPage({
           <label htmlFor="members-search" className="text-sm font-semibold">
             {t("membersSearchLabel")}
           </label>
-          <div className="flex gap-2">
+          <div className="relative">
+            <Search
+              size={16}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+            />
             <input
               id="members-search"
               type="search"
               maxLength={200}
-              className={fieldInput}
+              className={`${fieldInput} pl-10`}
               placeholder={t("membersSearchPlaceholder")}
               value={searchDraft}
               onChange={(event) => setSearchDraft(event.target.value)}
             />
-            <button
-              type="submit"
-              className={btnSecondary}
-              aria-label={t("membersSearchLabel")}
-            >
-              <Search size={18} aria-hidden="true" />
-            </button>
           </div>
         </form>
 
-        <div className="flex flex-col gap-1.5 min-[768px]:w-40">
+        <div className="flex flex-col gap-1.5 min-[768px]:w-44">
           <label htmlFor="members-role" className="text-sm font-semibold">
             {t("membersRoleFilter")}
           </label>
-          <select
+          <CustomSelect
             id="members-role"
-            className={fieldInput}
+            label={t("membersRoleFilter")}
             value={roleFilter ?? ""}
-            onChange={(event) =>
-              updateParam(
-                "role",
-                (event.target.value as MemberRole) || undefined,
-              )
+            options={[
+              { value: "", label: t("membersFilterAll") },
+              { value: "ORGANIZER", label: t("roleOrganizer") },
+              { value: "STAFF", label: t("roleStaff") },
+              { value: "STUDENT", label: t("roleStudent") },
+            ]}
+            onChange={(value) =>
+              updateParam("role", (value as MemberRole) || undefined)
             }
-          >
-            <option value="">{t("membersFilterAll")}</option>
-            <option value="ORGANIZER">{t("roleOrganizer")}</option>
-            <option value="STAFF">{t("roleStaff")}</option>
-            <option value="STUDENT">{t("roleStudent")}</option>
-          </select>
+          />
         </div>
 
-        <div className="flex flex-col gap-1.5 min-[768px]:w-40">
+        <div className="flex flex-col gap-1.5 min-[768px]:w-44">
           <label htmlFor="members-status" className="text-sm font-semibold">
             {t("membersStatusFilter")}
           </label>
-          <select
+          <CustomSelect
             id="members-status"
-            className={fieldInput}
+            label={t("membersStatusFilter")}
             value={
               activeFilter === undefined ? "" : activeFilter ? "true" : "false"
             }
-            onChange={(event) =>
-              updateParam("isActive", event.target.value || undefined)
-            }
-          >
-            <option value="">{t("membersFilterAll")}</option>
-            <option value="true">{t("membersStatusActive")}</option>
-            <option value="false">{t("membersStatusSuspended")}</option>
-          </select>
+            options={[
+              { value: "", label: t("membersFilterAll") },
+              { value: "true", label: t("membersStatusActive") },
+              { value: "false", label: t("membersStatusSuspended") },
+            ]}
+            onChange={(value) => updateParam("isActive", value || undefined)}
+          />
         </div>
 
         {hasFilters && (
@@ -412,7 +408,7 @@ export function MemberListPage({
                         <Avatar
                           name={member.fullName}
                           avatarUrl={member.avatarUrl}
-                          className="size-10 shrink-0 rounded-full text-xs font-bold"
+                          className="size-10 shrink-0 rounded-full border border-line text-xs font-bold"
                         />
                         <div className="min-w-0">
                           <Link
@@ -450,14 +446,18 @@ export function MemberListPage({
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           to={`/organizer/members/${encodeURIComponent(member.id)}`}
-                          className={`${btnOutline} min-h-9 px-3 py-1.5 text-xs`}
+                          className={`${btnOutline} min-h-9 px-3 py-1.5 text-xs no-underline transition-colors hover:bg-tint hover:no-underline`}
                         >
                           {t("membersViewDetail")}
                         </Link>
                         {onToggleStatus && (
                           <button
                             type="button"
-                            className={`${member.isActive ? btnDanger : btnOutline} min-h-9 px-3 py-1.5 text-xs`}
+                            className={`${
+                              member.isActive
+                                ? `${btnDanger} transition-colors hover:bg-danger/10`
+                                : `${btnOutline} transition-colors hover:bg-tint`
+                            } min-h-9 px-3 py-1.5 text-xs`}
                             onClick={() => onToggleStatus(member)}
                           >
                             {t(

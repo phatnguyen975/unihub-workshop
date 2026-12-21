@@ -158,7 +158,7 @@ export function MemberDetailPage({
               <Avatar
                 name={member.fullName}
                 avatarUrl={member.avatarUrl}
-                className="size-16 shrink-0 rounded-full text-lg font-bold"
+                className="size-16 shrink-0 rounded-full border border-line text-lg font-bold"
               />
               <div className="min-w-0">
                 <h1
@@ -186,7 +186,11 @@ export function MemberDetailPage({
             {onToggleStatus && !isSelf && (
               <button
                 type="button"
-                className={`${member.isActive ? btnDanger : btnOutline} self-start min-[651px]:self-center`}
+                className={`${
+                  member.isActive
+                    ? `${btnDanger} transition-colors hover:bg-danger/10`
+                    : `${btnOutline} transition-colors hover:bg-tint`
+                } self-start min-[651px]:self-center`}
                 onClick={() => onToggleStatus(member)}
               >
                 {t(member.isActive ? "membersSuspend" : "membersRestore")}

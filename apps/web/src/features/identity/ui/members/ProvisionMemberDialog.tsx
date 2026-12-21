@@ -17,8 +17,10 @@ import {
 import {
   provisionMemberSchema,
   type ProvisionMemberInput,
+  type ProvisionableRole,
 } from "../../model/members";
 import type { MemberAdminService } from "../../services/memberAdminService";
+import { CustomSelect } from "./CustomSelect";
 
 export interface ProvisionMemberDialogProps {
   open: boolean;
@@ -45,6 +47,8 @@ export function ProvisionMemberDialog({
     handleSubmit,
     reset,
     setError,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<ProvisionMemberInput>({
     resolver: zodResolver(provisionMemberSchema),
@@ -55,6 +59,8 @@ export function ProvisionMemberDialog({
       role: "STAFF",
     },
   });
+
+  const selectedRole = watch("role");
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -238,16 +244,22 @@ export function ProvisionMemberDialog({
           <label htmlFor="provision-role" className={fieldLabel}>
             {t("membersProvisionRoleLabel")}
           </label>
-          <select
+          <CustomSelect
             id="provision-role"
-            className={fieldInput}
-            aria-invalid={errors.role ? "true" : undefined}
-            aria-describedby={errors.role ? "provision-role-error" : undefined}
-            {...register("role")}
-          >
-            <option value="STAFF">{t("roleStaff")}</option>
-            <option value="ORGANIZER">{t("roleOrganizer")}</option>
-          </select>
+            label={t("membersProvisionRoleLabel")}
+            value={selectedRole}
+            ariaInvalid={Boolean(errors.role)}
+            ariaDescribedBy={errors.role ? "provision-role-error" : undefined}
+            options={[
+              { value: "STAFF", label: t("roleStaff") },
+              { value: "ORGANIZER", label: t("roleOrganizer") },
+            ]}
+            onChange={(role) =>
+              setValue("role", role as ProvisionableRole, {
+                shouldValidate: true,
+              })
+            }
+          />
           {errors.role?.message && (
             <span id="provision-role-error" className={fieldError} role="alert">
               {t(errors.role.message)}
