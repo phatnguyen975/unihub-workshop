@@ -37,7 +37,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `APPROVED` | `READY_FOR_BUILD` | `IN_PROGRESS` |
 | 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -192,6 +192,8 @@ Organization-scoped member list/detail, staff/organizer provisioning and active-
 ### Workshop Draft Authoring
 
 **Capability:** `web-workshop-authoring`. **Source Owner:** `workshops`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-workshop-authoring/SPEC.md) revision 1 (with decisions `D-01`–`D-08`) and [Task Plan](../../../specs/client/web/web-workshop-authoring/tasks.md) revision 1 on 2026-12-22 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
 
 Organizer workshop list, create/save/edit draft, validation, speakers/schedule/location/capacity/pricing and supported media/brochure attachment. Split tasks by vertical slice, not separate unrelated screen features.
 
