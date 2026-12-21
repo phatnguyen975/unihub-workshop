@@ -2,7 +2,7 @@ import { useLocale } from "@/shared/ui/useLocale";
 import type { AdminWorkshopStatus } from "../../model/admin";
 
 const toneMap: Record<AdminWorkshopStatus, string> = {
-  DRAFT: "bg-tint text-brand",
+  DRAFT: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
   PUBLISHED:
     "bg-[#dcfce7] text-[#166534] dark:bg-[#14532d] dark:text-[#bbf7d0]",
   COMPLETED:

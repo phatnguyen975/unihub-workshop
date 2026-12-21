@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import {
-  CalendarDays,
-  Eye,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { CalendarDays, Plus, Search, X } from "lucide-react";
+import { CustomSelect } from "@/shared/ui/CustomSelect";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatDateTime } from "@/shared/lib/format";
 import {
@@ -231,12 +224,12 @@ export function AdminWorkshopListPage({
     if (value && value.trim()) next.set(key, value.trim());
     else next.delete(key);
     next.delete("cursor");
-    setSearchParams(next);
+    setSearchParams(next, { replace: true });
   };
 
   const clearFilters = () => {
     setSearchDraft("");
-    setSearchParams({});
+    setSearchParams(new URLSearchParams(), { replace: true });
   };
 
   const errorMessage =
@@ -247,107 +240,126 @@ export function AdminWorkshopListPage({
         : t("adminWorkshopsLoadError");
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-col gap-4 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between">
+    <section className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-3 min-[651px]:flex-row min-[651px]:items-start min-[651px]:justify-between">
         <div>
-          <h1 id="page-title" tabIndex={-1} className="text-2xl font-bold">
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="text-[1.75rem] font-bold"
+          >
             {t("adminWorkshopsTitle")}
           </h1>
           <p className="mt-1 text-sm text-muted">
             {t("adminWorkshopsSubtitle")}
           </p>
         </div>
-        <Link className={`${btn} gap-3.5`} to="/organizer/workshops/new">
-          <Plus size={20} aria-hidden="true" />
+        <Link
+          className={`${btn} self-start gap-2`}
+          to="/organizer/workshops/new"
+        >
+          <Plus size={18} aria-hidden="true" />
           {t("adminWorkshopsCreate")}
         </Link>
       </div>
 
-      <form
-        className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 min-[651px]:grid-cols-2 min-[1024px]:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,0.8fr))_auto]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          updateParam("q", searchDraft.slice(0, 100));
-        }}
-      >
-        <div className="relative flex items-center">
-          <Search
-            size={18}
-            className="pointer-events-none absolute left-3 text-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            className={`${fieldInput} pl-10`}
-            aria-label={t("adminWorkshopsSearchLabel")}
-            placeholder={t("adminWorkshopsSearchPlaceholder")}
-            value={searchDraft}
-            maxLength={100}
-            onChange={(event) => setSearchDraft(event.target.value)}
-          />
-        </div>
-        <select
-          className={fieldInput}
-          aria-label={t("adminWorkshopsColStatus")}
-          value={statusFilter ?? ""}
-          onChange={(event) =>
-            updateParam("status", event.target.value || undefined)
-          }
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 min-[768px]:flex-row min-[768px]:items-end">
+        <form
+          className="flex flex-1 flex-col gap-1.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            updateParam("q", normalizeAdminSearchQuery(searchDraft));
+          }}
         >
-          <option value="">{t("adminWorkshopsStatusAll")}</option>
-          {ADMIN_WORKSHOP_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {t(`adminWorkshopsStatus${status}`)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={fieldInput}
-          aria-label={t("adminWorkshopsColPrice")}
-          value={priceTypeFilter ?? ""}
-          onChange={(event) =>
-            updateParam("priceType", event.target.value || undefined)
-          }
-        >
-          <option value="">{t("adminWorkshopsPriceAll")}</option>
-          <option value="FREE">{t("adminWorkshopsPriceFree")}</option>
-          <option value="PAID">{t("adminWorkshopsPricePaid")}</option>
-        </select>
-        <select
-          className={fieldInput}
-          aria-label={t("adminWorkshopsSortLabel")}
-          value={sortFilter}
-          onChange={(event) =>
-            updateParam(
-              "sort",
-              event.target.value === DEFAULT_ADMIN_SORT
-                ? undefined
-                : event.target.value,
-            )
-          }
-        >
-          {ADMIN_WORKSHOP_SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t(sortLabelKey[sort])}
-            </option>
-          ))}
-        </select>
-        <div className="flex gap-2">
-          <button type="submit" className={btnSecondary}>
+          <label htmlFor="admin-ws-search" className="text-sm font-semibold">
             {t("adminWorkshopsSearchLabel")}
-          </button>
-          {hasFilters && (
-            <button
-              type="button"
-              className={btnOutline}
-              onClick={clearFilters}
-              aria-label={t("adminWorkshopsClearFilters")}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          )}
+          </label>
+          <div className="relative">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              id="admin-ws-search"
+              type="search"
+              className={`${fieldInput} pl-10 text-sm`}
+              placeholder={t("adminWorkshopsSearchPlaceholder")}
+              value={searchDraft}
+              maxLength={100}
+              onChange={(event) => setSearchDraft(event.target.value)}
+            />
+          </div>
+        </form>
+
+        <div className="flex flex-col gap-1.5 min-[768px]:w-40">
+          <label htmlFor="admin-ws-status" className="text-sm font-semibold">
+            {t("adminWorkshopsColStatus")}
+          </label>
+          <CustomSelect
+            id="admin-ws-status"
+            label={t("adminWorkshopsColStatus")}
+            value={statusFilter ?? ""}
+            options={[
+              { value: "", label: t("adminWorkshopsStatusAll") },
+              ...ADMIN_WORKSHOP_STATUSES.map((status) => ({
+                value: status,
+                label: t(`adminWorkshopsStatus${status}`),
+              })),
+            ]}
+            onChange={(value) => updateParam("status", value || undefined)}
+          />
         </div>
-      </form>
+
+        <div className="flex flex-col gap-1.5 min-[768px]:w-36">
+          <label htmlFor="admin-ws-price" className="text-sm font-semibold">
+            {t("adminWorkshopsColPrice")}
+          </label>
+          <CustomSelect
+            id="admin-ws-price"
+            label={t("adminWorkshopsColPrice")}
+            value={priceTypeFilter ?? ""}
+            options={[
+              { value: "", label: t("adminWorkshopsPriceAll") },
+              { value: "FREE", label: t("adminWorkshopsPriceFree") },
+              { value: "PAID", label: t("adminWorkshopsPricePaid") },
+            ]}
+            onChange={(value) => updateParam("priceType", value || undefined)}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5 min-[768px]:w-48">
+          <label htmlFor="admin-ws-sort" className="text-sm font-semibold">
+            {t("adminWorkshopsSortLabel")}
+          </label>
+          <CustomSelect
+            id="admin-ws-sort"
+            label={t("adminWorkshopsSortLabel")}
+            value={sortFilter}
+            options={ADMIN_WORKSHOP_SORTS.map((sort) => ({
+              value: sort,
+              label: t(sortLabelKey[sort]),
+            }))}
+            onChange={(value) =>
+              updateParam(
+                "sort",
+                value === DEFAULT_ADMIN_SORT ? undefined : value,
+              )
+            }
+          />
+        </div>
+
+        {hasFilters && (
+          <button
+            type="button"
+            className={`${btnOutline} min-h-12 gap-1.5 whitespace-nowrap text-sm transition-colors hover:bg-tint`}
+            onClick={clearFilters}
+          >
+            <X size={16} aria-hidden="true" />
+            {t("adminWorkshopsClearFilters")}
+          </button>
+        )}
+      </div>
 
       {loading && (
         <div
@@ -398,8 +410,8 @@ export function AdminWorkshopListPage({
                 {t("adminWorkshopsClearFilters")}
               </button>
             ) : (
-              <Link className={`${btn} gap-3.5`} to="/organizer/workshops/new">
-                <Plus size={20} aria-hidden="true" />
+              <Link className={`${btn} gap-2`} to="/organizer/workshops/new">
+                <Plus size={18} aria-hidden="true" />
                 {t("adminWorkshopsCreate")}
               </Link>
             )}
@@ -418,7 +430,7 @@ export function AdminWorkshopListPage({
             <table className="w-full min-w-[780px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line bg-canvas/60 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th className="px-4 py-3 text-center">
+                  <th className="px-4 py-3 text-left">
                     {t("adminWorkshopsColWorkshop")}
                   </th>
                   <th className="px-3 py-3 text-center">
@@ -436,7 +448,7 @@ export function AdminWorkshopListPage({
                   <th className="px-3 py-3 text-center">
                     {t("adminWorkshopsColSpeakers")}
                   </th>
-                  <th className="px-4 py-3 text-center">
+                  <th className="px-4 py-3 text-right">
                     {t("adminWorkshopsColActions")}
                   </th>
                 </tr>
@@ -467,7 +479,7 @@ export function AdminWorkshopListPage({
                           <div className="min-w-0">
                             <Link
                               to={`/organizer/workshops/${workshop.id}`}
-                              className="block font-semibold text-ink hover:text-brand"
+                              className="block font-semibold text-ink no-underline hover:text-brand hover:no-underline"
                             >
                               {workshop.title}
                             </Link>
@@ -501,33 +513,30 @@ export function AdminWorkshopListPage({
                       <td className="px-3 py-3 text-center text-muted">
                         {workshop.speakerCount}
                       </td>
-                      <td className="px-4 py-3 text-center">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
                           <Link
                             to={`/organizer/workshops/${workshop.id}`}
-                            className={`${btnOutline} gap-1.5 px-3 py-1.5 text-xs`}
+                            className={`${btnOutline} min-h-9 px-3 py-1.5 text-xs no-underline transition-colors hover:bg-tint hover:no-underline`}
                             aria-label={`${t("adminWorkshopsView")} ${workshop.title}`}
                           >
-                            <Eye size={14} aria-hidden="true" />
                             {t("adminWorkshopsView")}
                           </Link>
                           {workshop.status === "DRAFT" && (
                             <>
                               <Link
                                 to={`/organizer/workshops/${workshop.id}/edit`}
-                                className={`${btnOutline} gap-1.5 px-3 py-1.5 text-xs`}
+                                className={`${btnOutline} min-h-9 px-3 py-1.5 text-xs no-underline transition-colors hover:bg-tint hover:no-underline`}
                                 aria-label={`${t("adminWorkshopsEdit")} ${workshop.title}`}
                               >
-                                <Pencil size={14} aria-hidden="true" />
                                 {t("adminWorkshopsEdit")}
                               </Link>
                               <button
                                 type="button"
-                                className={`${btnDanger} gap-1.5 px-3 py-1.5 text-xs`}
+                                className={`${btnDanger} min-h-9 px-3 py-1.5 text-xs transition-colors hover:bg-danger/10`}
                                 aria-label={`${t("adminWorkshopsDelete")} ${workshop.title}`}
                                 onClick={() => onDeleteDraft(workshop)}
                               >
-                                <Trash2 size={14} aria-hidden="true" />
                                 {t("adminWorkshopsDelete")}
                               </button>
                             </>

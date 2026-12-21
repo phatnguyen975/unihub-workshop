@@ -69,7 +69,7 @@ export function SpeakersEditor({
         </legend>
         <button
           type="button"
-          className={`${btnSecondary} min-h-10 gap-2 px-3 py-1.5 text-xs`}
+          className={`${btnSecondary} min-h-9 gap-1.5 px-3 py-1.5 text-xs transition-colors hover:bg-tint`}
           disabled={speakers.length >= MAX_SPEAKERS}
           onClick={addSpeaker}
         >
@@ -100,7 +100,7 @@ export function SpeakersEditor({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      className={`${btnOutline} px-2 py-1 text-xs`}
+                      className={`${btnOutline} min-h-8 px-2 py-1 text-xs transition-colors hover:bg-tint`}
                       aria-label={`${t("adminWorkshopEditorMoveUp")} #${index + 1}`}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
@@ -109,7 +109,7 @@ export function SpeakersEditor({
                     </button>
                     <button
                       type="button"
-                      className={`${btnOutline} px-2 py-1 text-xs`}
+                      className={`${btnOutline} min-h-8 px-2 py-1 text-xs transition-colors hover:bg-tint`}
                       aria-label={`${t("adminWorkshopEditorMoveDown")} #${index + 1}`}
                       disabled={index === speakers.length - 1}
                       onClick={() => move(index, 1)}
@@ -118,7 +118,7 @@ export function SpeakersEditor({
                     </button>
                     <button
                       type="button"
-                      className={`${btnDanger} gap-1 px-2.5 py-1 text-xs`}
+                      className={`${btnDanger} min-h-8 gap-1 px-2.5 py-1 text-xs transition-colors hover:bg-danger/10`}
                       aria-label={`${t("adminWorkshopEditorRemoveSpeaker")} #${index + 1}`}
                       onClick={() => removeAt(index)}
                     >
@@ -128,80 +128,75 @@ export function SpeakersEditor({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 min-[651px]:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor={`speaker-name-${index}`}
-                      className={fieldLabel}
-                    >
-                      {t("adminWorkshopEditorSpeakerName")} *
-                    </label>
-                    <input
-                      id={`speaker-name-${index}`}
-                      type="text"
-                      className={fieldInput}
-                      maxLength={200}
-                      value={speaker.name}
-                      aria-invalid={errs.name ? "true" : undefined}
-                      onChange={(e) =>
-                        updateAt(index, { name: e.target.value })
-                      }
+                <div className="flex flex-col gap-5 min-[651px]:flex-row min-[651px]:items-start">
+                  <div className="shrink-0">
+                    <MediaUploadField
+                      label={t("adminWorkshopEditorSpeakerAvatar")}
+                      value={speaker.avatarUrl}
+                      assetType="SPEAKER_AVATAR"
+                      service={service}
+                      compact
+                      externalError={errorText(errs.avatarUrl)}
+                      onSessionExpired={onSessionExpired}
+                      onChange={(url) => updateAt(index, { avatarUrl: url })}
                     />
-                    {errs.name && (
-                      <span className={fieldError} role="alert">
-                        {errorText(errs.name)}
-                      </span>
-                    )}
                   </div>
-                  <div>
-                    <label
-                      htmlFor={`speaker-email-${index}`}
-                      className={fieldLabel}
-                    >
-                      {t("adminWorkshopEditorSpeakerEmail")} *
-                    </label>
-                    <input
-                      id={`speaker-email-${index}`}
-                      type="email"
-                      className={fieldInput}
-                      maxLength={255}
-                      value={speaker.email}
-                      aria-invalid={errs.email ? "true" : undefined}
-                      onChange={(e) =>
-                        updateAt(index, { email: e.target.value })
-                      }
-                    />
-                    {errs.email && (
-                      <span className={fieldError} role="alert">
-                        {errorText(errs.email)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 min-[651px]:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor={`speaker-bio-${index}`}
-                      className={fieldLabel}
-                    >
-                      {t("adminWorkshopEditorSpeakerBio")}
-                    </label>
-                    <textarea
-                      id={`speaker-bio-${index}`}
-                      className={`${fieldInput} min-h-20`}
-                      maxLength={2000}
-                      value={speaker.bio}
-                      onChange={(e) => updateAt(index, { bio: e.target.value })}
-                    />
-                    {errs.bio && (
-                      <span className={fieldError} role="alert">
-                        {errorText(errs.bio)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="space-y-4">
+                  <div className="grid flex-1 grid-cols-1 gap-4 min-[651px]:grid-cols-2">
                     <div>
+                      <label
+                        htmlFor={`speaker-name-${index}`}
+                        className={fieldLabel}
+                      >
+                        {t("adminWorkshopEditorSpeakerName")}{" "}
+                        <span className="text-danger" aria-hidden="true">
+                          *
+                        </span>
+                      </label>
+                      <input
+                        id={`speaker-name-${index}`}
+                        type="text"
+                        className={`${fieldInput} text-sm`}
+                        maxLength={200}
+                        value={speaker.name}
+                        aria-invalid={errs.name ? "true" : undefined}
+                        onChange={(e) =>
+                          updateAt(index, { name: e.target.value })
+                        }
+                      />
+                      {errs.name && (
+                        <span className={fieldError} role="alert">
+                          {errorText(errs.name)}
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`speaker-email-${index}`}
+                        className={fieldLabel}
+                      >
+                        {t("adminWorkshopEditorSpeakerEmail")}{" "}
+                        <span className="text-danger" aria-hidden="true">
+                          *
+                        </span>
+                      </label>
+                      <input
+                        id={`speaker-email-${index}`}
+                        type="email"
+                        className={`${fieldInput} text-sm`}
+                        maxLength={255}
+                        value={speaker.email}
+                        aria-invalid={errs.email ? "true" : undefined}
+                        onChange={(e) =>
+                          updateAt(index, { email: e.target.value })
+                        }
+                      />
+                      {errs.email && (
+                        <span className={fieldError} role="alert">
+                          {errorText(errs.email)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-[651px]:col-span-2">
                       <label
                         htmlFor={`speaker-linkedin-${index}`}
                         className={fieldLabel}
@@ -211,7 +206,7 @@ export function SpeakersEditor({
                       <input
                         id={`speaker-linkedin-${index}`}
                         type="url"
-                        className={fieldInput}
+                        className={`${fieldInput} text-sm`}
                         maxLength={2048}
                         placeholder="https://linkedin.com/in/..."
                         value={speaker.linkedinUrl}
@@ -226,17 +221,28 @@ export function SpeakersEditor({
                         </span>
                       )}
                     </div>
-                    <MediaUploadField
-                      label={t("adminWorkshopEditorSpeakerAvatar")}
-                      value={speaker.avatarUrl}
-                      assetType="SPEAKER_AVATAR"
-                      service={service}
-                      compact
-                      externalError={errorText(errs.avatarUrl)}
-                      onSessionExpired={onSessionExpired}
-                      onChange={(url) => updateAt(index, { avatarUrl: url })}
-                    />
                   </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor={`speaker-bio-${index}`}
+                    className={fieldLabel}
+                  >
+                    {t("adminWorkshopEditorSpeakerBio")}
+                  </label>
+                  <textarea
+                    id={`speaker-bio-${index}`}
+                    className={`${fieldInput} min-h-20 text-sm`}
+                    maxLength={2000}
+                    value={speaker.bio}
+                    onChange={(e) => updateAt(index, { bio: e.target.value })}
+                  />
+                  {errs.bio && (
+                    <span className={fieldError} role="alert">
+                      {errorText(errs.bio)}
+                    </span>
+                  )}
                 </div>
               </div>
             );

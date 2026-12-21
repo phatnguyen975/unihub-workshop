@@ -72,53 +72,46 @@ export function MediaUploadField({
     onChange(result.media.url);
   };
 
-  return (
-    <div className="space-y-2">
-      <label htmlFor={inputId} className="block text-sm font-semibold">
-        {label}
-      </label>
-      <div className="flex flex-wrap items-center gap-3">
-        {hasPreview ? (
-          <img
-            src={value}
-            alt=""
-            className={
-              compact
-                ? "size-16 rounded-full border border-line object-cover"
-                : "h-24 w-40 rounded-xl border border-line object-cover"
-            }
-          />
-        ) : (
-          <div
-            className={`grid place-items-center border border-dashed border-field-line bg-canvas text-muted ${
-              compact ? "size-16 rounded-full" : "h-24 w-40 rounded-xl"
-            }`}
-            aria-hidden="true"
-          >
-            <ImagePlus size={20} />
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={fileRef}
-            id={inputId}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            aria-invalid={errorMessage ? "true" : undefined}
-            aria-describedby={errorMessage ? errorId : undefined}
-            disabled={uploading}
-            onChange={(event) => {
-              void handleFileChange(event.target.files?.[0]);
-            }}
-          />
+  const hiddenInput = (
+    <input
+      ref={fileRef}
+      id={inputId}
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      className="sr-only"
+      aria-invalid={errorMessage ? "true" : undefined}
+      aria-describedby={errorMessage ? errorId : undefined}
+      disabled={uploading}
+      onChange={(event) => {
+        void handleFileChange(event.target.files?.[0]);
+      }}
+    />
+  );
+
+  if (compact) {
+    return (
+      <div className="flex flex-col items-center gap-2">
+        {hiddenInput}
+        <button
+          type="button"
+          aria-label={label}
+          disabled={uploading}
+          onClick={() => fileRef.current?.click()}
+          className="group relative grid size-20 place-items-center overflow-hidden rounded-full border-2 border-dashed border-field-line bg-canvas text-muted transition-colors hover:border-brand hover:bg-tint/40"
+        >
+          {hasPreview ? (
+            <img src={value} alt="" className="size-full object-cover" />
+          ) : (
+            <ImagePlus size={22} aria-hidden="true" />
+          )}
+        </button>
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            className={`${btnSecondary} min-h-10 gap-2 px-3 py-1.5 text-xs`}
+            className="text-xs font-semibold text-brand transition-colors hover:text-brand-hover"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
           >
-            <Upload size={14} aria-hidden="true" />
             {uploading
               ? t("adminWorkshopEditorUploading")
               : hasPreview
@@ -128,7 +121,50 @@ export function MediaUploadField({
           {hasPreview && (
             <button
               type="button"
-              className={`${btnDanger} min-h-10 gap-1.5 px-3 py-1.5 text-xs`}
+              className="text-xs font-semibold text-danger transition-colors hover:opacity-80"
+              disabled={uploading}
+              onClick={() => {
+                setLocalError(null);
+                onChange("");
+              }}
+            >
+              {t("adminWorkshopEditorRemoveImage")}
+            </button>
+          )}
+        </div>
+        {errorMessage && (
+          <span id={errorId} className={fieldError} role="alert">
+            {errorMessage}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <label htmlFor={inputId} className="block text-sm font-semibold">
+        {label}
+      </label>
+      {hiddenInput}
+      {hasPreview ? (
+        <div className="overflow-hidden rounded-2xl border-2 border-dashed border-line bg-canvas">
+          <img src={value} alt="" className="max-h-64 w-full object-cover" />
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface px-4 py-2.5">
+            <button
+              type="button"
+              className={`${btnSecondary} min-h-9 gap-1.5 px-3 py-1.5 text-xs transition-colors hover:bg-tint`}
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+            >
+              <Upload size={14} aria-hidden="true" />
+              {uploading
+                ? t("adminWorkshopEditorUploading")
+                : t("adminWorkshopEditorReplaceImage")}
+            </button>
+            <button
+              type="button"
+              className={`${btnDanger} min-h-9 gap-1.5 px-3 py-1.5 text-xs transition-colors hover:bg-danger/10`}
               disabled={uploading}
               onClick={() => {
                 setLocalError(null);
@@ -138,9 +174,26 @@ export function MediaUploadField({
               <Trash2 size={14} aria-hidden="true" />
               {t("adminWorkshopEditorRemoveImage")}
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => fileRef.current?.click()}
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-field-line bg-canvas/60 px-6 py-10 text-center transition-colors hover:border-brand hover:bg-tint/40"
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-tint text-brand">
+            <Upload size={22} aria-hidden="true" />
+          </span>
+          <span className="text-sm font-semibold text-ink">
+            {uploading
+              ? t("adminWorkshopEditorUploading")
+              : t("adminWorkshopEditorUploadImage")}
+          </span>
+          <span className="text-xs text-muted">PNG, JPEG, WebP · Max 5 MB</span>
+        </button>
+      )}
       {errorMessage && (
         <span id={errorId} className={fieldError} role="alert">
           {errorMessage}

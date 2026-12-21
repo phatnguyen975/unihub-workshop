@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, RefreshCw, Save, Trash2 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { CustomSelect } from "@/shared/ui/CustomSelect";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
   backLink,
@@ -368,7 +369,11 @@ export function WorkshopDraftEditorPage({
             <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
             {t("adminWorkshopsBackToList")}
           </Link>
-          <h1 id="page-title" tabIndex={-1} className="mt-2 text-2xl font-bold">
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="mt-2 text-[1.75rem] font-bold"
+          >
             {t(
               loadedWorkshop
                 ? "adminWorkshopEditorEditTitle"
@@ -439,7 +444,10 @@ export function WorkshopDraftEditorPage({
 
           <div>
             <label htmlFor="draft-title" className={fieldLabel}>
-              {t("adminWorkshopEditorTitle")} *
+              {t("adminWorkshopEditorTitle")}{" "}
+              <span className="text-danger" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id="draft-title"
@@ -512,20 +520,15 @@ export function WorkshopDraftEditorPage({
               <label htmlFor="draft-timezone" className={fieldLabel}>
                 {t("adminWorkshopEditorTimezone")}
               </label>
-              <select
+              <CustomSelect
                 id="draft-timezone"
-                className={fieldInput}
+                label={t("adminWorkshopEditorTimezone")}
                 value={values.timezone}
-                onChange={(e) =>
-                  setValues((prev) => ({ ...prev, timezone: e.target.value }))
+                options={TIMEZONES.map((tz) => ({ value: tz, label: tz }))}
+                onChange={(tz) =>
+                  setValues((prev) => ({ ...prev, timezone: tz }))
                 }
-              >
-                {TIMEZONES.map((tz) => (
-                  <option key={tz} value={tz}>
-                    {tz}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           </div>
 
@@ -621,20 +624,18 @@ export function WorkshopDraftEditorPage({
               <label htmlFor="draft-currency" className={fieldLabel}>
                 {t("adminWorkshopEditorCurrency")}
               </label>
-              <select
+              <CustomSelect
                 id="draft-currency"
-                className={fieldInput}
+                label={t("adminWorkshopEditorCurrency")}
                 value={values.currency}
-                onChange={(e) =>
-                  setValues((prev) => ({ ...prev, currency: e.target.value }))
+                options={SUPPORTED_CURRENCIES.map((cur) => ({
+                  value: cur,
+                  label: cur,
+                }))}
+                onChange={(cur) =>
+                  setValues((prev) => ({ ...prev, currency: cur }))
                 }
-              >
-                {SUPPORTED_CURRENCIES.map((cur) => (
-                  <option key={cur} value={cur}>
-                    {cur}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           </div>
         </div>
