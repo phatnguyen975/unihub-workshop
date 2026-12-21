@@ -27,7 +27,9 @@ const activeMember = {
   createdAt: "2026-08-01T07:00:00Z",
 };
 
-function makeService(overrides?: Partial<MemberAdminService>): MemberAdminService {
+function makeService(
+  overrides?: Partial<MemberAdminService>,
+): MemberAdminService {
   return {
     listMembers: vi.fn(),
     getMember: vi.fn(),

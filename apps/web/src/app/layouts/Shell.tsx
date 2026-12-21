@@ -75,7 +75,9 @@ export function Shell({ children }: PropsWithChildren) {
       <NavLink
         className={({ isActive }) =>
           `flex min-h-11 items-center gap-2.5 rounded-lg p-3 text-sm font-semibold no-underline hover:no-underline ${
-            isActive ? "bg-tint text-ink" : "text-muted hover:bg-tint/60 hover:text-ink"
+            isActive
+              ? "bg-tint text-ink"
+              : "text-muted hover:bg-tint/60 hover:text-ink"
           }`
         }
         to="/organizer/workshops"
@@ -87,7 +89,9 @@ export function Shell({ children }: PropsWithChildren) {
       <NavLink
         className={({ isActive }) =>
           `flex min-h-11 items-center gap-2.5 rounded-lg p-3 text-sm font-semibold no-underline hover:no-underline ${
-            isActive ? "bg-tint text-ink" : "text-muted hover:bg-tint/60 hover:text-ink"
+            isActive
+              ? "bg-tint text-ink"
+              : "text-muted hover:bg-tint/60 hover:text-ink"
           }`
         }
         to="/organizer/members"

@@ -297,11 +297,7 @@ export function createHttpMemberAdminService(
       const data = envelope.data;
       const updatedUserId = readString(data.userId);
       const updatedAt = readString(data.updatedAt);
-      if (
-        !updatedUserId ||
-        typeof data.isActive !== "boolean" ||
-        !updatedAt
-      ) {
+      if (!updatedUserId || typeof data.isActive !== "boolean" || !updatedAt) {
         return { ok: false, code: "unavailable" };
       }
       return {

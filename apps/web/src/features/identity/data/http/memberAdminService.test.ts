@@ -30,7 +30,8 @@ function jsonResponse(
       body,
       envelope: isSuccess
         ? {
-            message: typeof body.message === "string" ? body.message : undefined,
+            message:
+              typeof body.message === "string" ? body.message : undefined,
             data: body.data as Record<string, unknown> | undefined,
           }
         : null,
@@ -205,7 +206,10 @@ describe("createHttpMemberAdminService", () => {
       makeApi(
         jsonResponse(
           503,
-          { success: false, error: { type: "urn:unihub:error:service-unavailable" } },
+          {
+            success: false,
+            error: { type: "urn:unihub:error:service-unavailable" },
+          },
           30,
         ),
       ),

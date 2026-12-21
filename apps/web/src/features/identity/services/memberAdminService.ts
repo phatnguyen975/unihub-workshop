@@ -103,10 +103,7 @@ export interface MemberAdminService {
     query: MemberListQuery,
     signal?: AbortSignal,
   ): Promise<MemberListResult>;
-  getMember(
-    userId: string,
-    signal?: AbortSignal,
-  ): Promise<MemberDetailResult>;
+  getMember(userId: string, signal?: AbortSignal): Promise<MemberDetailResult>;
   provisionMember(input: ProvisionMemberInput): Promise<ProvisionMemberResult>;
   updateMemberStatus(
     userId: string,

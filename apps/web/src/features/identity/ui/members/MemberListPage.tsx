@@ -56,7 +56,7 @@ export function MemberListPage({
     qFilter !== undefined;
 
   const [searchDraft, setSearchDraft] = useState(qFilter ?? "");
-  const [items, setItems] = useState<MemberSummary[]>([]);
+  const [rawItems, setItems] = useState<MemberSummary[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -67,20 +67,13 @@ export function MemberListPage({
   const requestSeq = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    setSearchDraft(qFilter ?? "");
-  }, [qFilter]);
-
-  useEffect(() => {
-    if (!statusUpdate) return;
-    setItems((prev) =>
-      prev.map((item) =>
+  const items = statusUpdate
+    ? rawItems.map((item) =>
         item.id === statusUpdate.userId
           ? { ...item, isActive: statusUpdate.isActive }
           : item,
-      ),
-    );
-  }, [statusUpdate]);
+      )
+    : rawItems;
 
   const fetchPage = useCallback(
     async (cursor: string | null, append: boolean) => {
@@ -139,11 +132,51 @@ export function MemberListPage({
   );
 
   useEffect(() => {
-    void fetchPage(null, false);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const seq = ++requestSeq.current;
+
+    void (async () => {
+      const result = await service.listMembers(
+        {
+          role: roleFilter,
+          isActive: activeFilter,
+          q: qFilter,
+          cursor: null,
+        },
+        controller.signal,
+      );
+      if (seq !== requestSeq.current || controller.signal.aborted) return;
+      setLoading(false);
+      setContinuationError(false);
+      if (!result.ok) {
+        if (result.code === "unauthorized") {
+          onSessionExpired();
+          return;
+        }
+        setErrorCode(result.code);
+        setItems([]);
+        setHasMore(false);
+        setNextCursor(null);
+        return;
+      }
+      setErrorCode(null);
+      setItems(result.items);
+      setNextCursor(result.nextCursor);
+      setHasMore(result.hasMore);
+    })();
     return () => {
-      abortRef.current?.abort();
+      controller.abort();
     };
-  }, [fetchPage, reloadToken]);
+  }, [
+    service,
+    roleFilter,
+    activeFilter,
+    qFilter,
+    onSessionExpired,
+    reloadToken,
+  ]);
 
   const updateParam = (key: string, value: string | undefined) => {
     const next = new URLSearchParams(searchParams);
@@ -186,7 +219,11 @@ export function MemberListPage({
     <section className="members-page flex w-full flex-col gap-5">
       <div className="flex flex-col gap-3 min-[651px]:flex-row min-[651px]:items-start min-[651px]:justify-between">
         <div>
-          <h1 id="page-title" tabIndex={-1} className="text-[1.75rem] font-bold">
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="text-[1.75rem] font-bold"
+          >
             {t("membersTitle")}
           </h1>
           <p className="mt-1 text-sm text-muted">{t("membersSubtitle")}</p>
@@ -302,7 +339,9 @@ export function MemberListPage({
         </div>
       ) : errorCode ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-8 text-center">
-          <h2 className="text-lg font-semibold">{errorCopy(errorCode).title}</h2>
+          <h2 className="text-lg font-semibold">
+            {errorCopy(errorCode).title}
+          </h2>
           <p className="m-0 max-w-md text-sm text-muted">
             {errorCopy(errorCode).text}
           </p>
@@ -317,7 +356,9 @@ export function MemberListPage({
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-8 text-center">
           <h2 className="text-lg font-semibold">
-            {t(hasFilters ? "membersEmptyFilteredTitle" : "membersEmptyAllTitle")}
+            {t(
+              hasFilters ? "membersEmptyFilteredTitle" : "membersEmptyAllTitle",
+            )}
           </h2>
           <p className="m-0 max-w-md text-sm text-muted">
             {t(hasFilters ? "membersEmptyFilteredText" : "membersEmptyAllText")}
@@ -435,7 +476,9 @@ export function MemberListPage({
           </div>
 
           {continuationError && (
-            <div className={`${noticeErrorFlat} flex items-center justify-between gap-3`}>
+            <div
+              className={`${noticeErrorFlat} flex items-center justify-between gap-3`}
+            >
               <span>{t("membersContinuationError")}</span>
               <button
                 type="button"

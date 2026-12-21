@@ -40,12 +40,16 @@ export function MemberStatusDialog({
     const el = dialogRef.current;
     if (!el) return;
     if (member) {
-      setErrorText(null);
       if (!el.open) el.showModal();
     } else if (el.open) {
       el.close();
     }
   }, [member]);
+
+  const handleClose = () => {
+    setErrorText(null);
+    onClose();
+  };
 
   const suspending = member?.isActive === true;
 
@@ -54,7 +58,10 @@ export function MemberStatusDialog({
     setSubmitting(true);
     setErrorText(null);
 
-    const result = await service.updateMemberStatus(member.id, !member.isActive);
+    const result = await service.updateMemberStatus(
+      member.id,
+      !member.isActive,
+    );
     setSubmitting(false);
 
     if (result.ok) {
@@ -99,20 +106,21 @@ export function MemberStatusDialog({
       aria-describedby="member-status-description"
       onCancel={(event) => {
         event.preventDefault();
-        if (!submitting) onClose();
+        if (!submitting) handleClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !submitting) onClose();
+        if (event.target === event.currentTarget && !submitting) handleClose();
       }}
     >
-      <CloseButton onClick={() => !submitting && onClose()} />
+      <CloseButton onClick={() => !submitting && handleClose()} />
       <h2 id="member-status-title" className="text-xl font-bold">
         {t(suspending ? "membersSuspendTitle" : "membersRestoreTitle")}
       </h2>
       {member && (
         <p id="member-status-description" className="text-sm">
-          <strong className="text-ink">{member.fullName}</strong> ({member.email}
-          ) — {t(suspending ? "membersSuspendText" : "membersRestoreText")}
+          <strong className="text-ink">{member.fullName}</strong> (
+          {member.email}) —{" "}
+          {t(suspending ? "membersSuspendText" : "membersRestoreText")}
         </p>
       )}
       {errorText && (
@@ -125,7 +133,7 @@ export function MemberStatusDialog({
           type="button"
           className={btnSecondary}
           disabled={submitting}
-          onClick={onClose}
+          onClick={handleClose}
         >
           {t("cancel")}
         </button>

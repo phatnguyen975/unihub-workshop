@@ -27,7 +27,9 @@ const studentDetail = {
   updatedAt: "2026-09-08T10:15:00Z",
 };
 
-function makeService(overrides?: Partial<MemberAdminService>): MemberAdminService {
+function makeService(
+  overrides?: Partial<MemberAdminService>,
+): MemberAdminService {
   return {
     listMembers: vi.fn(),
     getMember: vi.fn().mockResolvedValue({ ok: true, member: studentDetail }),

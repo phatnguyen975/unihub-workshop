@@ -65,7 +65,13 @@ describe("members model helpers", () => {
       lastLoginAt: null,
       createdAt: "2026-08-01T07:00:00Z",
     };
-    const b: MemberSummary = { ...a, id: "550e8400-e29b-41d4-a716-446655440002" };
-    expect(mergeMembersById([a], [a, b]).map((m) => m.id)).toEqual([a.id, b.id]);
+    const b: MemberSummary = {
+      ...a,
+      id: "550e8400-e29b-41d4-a716-446655440002",
+    };
+    expect(mergeMembersById([a], [a, b]).map((m) => m.id)).toEqual([
+      a.id,
+      b.id,
+    ]);
   });
 });

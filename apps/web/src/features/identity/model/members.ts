@@ -72,7 +72,9 @@ export const provisionMemberSchema = z.object({
   }),
 });
 
-export function parseMemberRoleParam(value: string | null): MemberRole | undefined {
+export function parseMemberRoleParam(
+  value: string | null,
+): MemberRole | undefined {
   if (!value) return undefined;
   const normalized = value.trim().toUpperCase();
   if (

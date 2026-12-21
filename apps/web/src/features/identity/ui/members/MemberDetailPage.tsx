@@ -4,12 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/shared/ui/Avatar";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatDateTime } from "@/shared/lib/format";
-import {
-  backLink,
-  btn,
-  btnDanger,
-  btnOutline,
-} from "@/shared/ui/styles";
+import { backLink, btn, btnDanger, btnOutline } from "@/shared/ui/styles";
 import type { MemberDetail } from "../../model/members";
 import type {
   MemberAdminService,
@@ -39,21 +34,21 @@ export function MemberDetailPage({
   statusUpdate = null,
 }: MemberDetailPageProps) {
   const { t, locale } = useLocale();
-  const [member, setMember] = useState<MemberDetail | null>(null);
+  const [loadedMember, setLoadedMember] = useState<MemberDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorCode, setErrorCode] = useState<MemberDetailErrorCode | null>(
     null,
   );
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    if (!statusUpdate || !member || member.id !== statusUpdate.userId) return;
-    setMember({
-      ...member,
-      isActive: statusUpdate.isActive,
-      updatedAt: statusUpdate.updatedAt,
-    });
-  }, [statusUpdate, member]);
+  const member =
+    loadedMember && statusUpdate && loadedMember.id === statusUpdate.userId
+      ? {
+          ...loadedMember,
+          isActive: statusUpdate.isActive,
+          updatedAt: statusUpdate.updatedAt,
+        }
+      : loadedMember;
 
   const load = useCallback(async () => {
     abortRef.current?.abort();
@@ -72,18 +67,36 @@ export function MemberDetailPage({
         return;
       }
       setErrorCode(result.code);
-      setMember(null);
+      setLoadedMember(null);
       return;
     }
-    setMember(result.member);
+    setLoadedMember(result.member);
   }, [service, userId, onSessionExpired]);
 
   useEffect(() => {
-    void load();
+    const controller = new AbortController();
+    let cancelled = false;
+    void (async () => {
+      const result = await service.getMember(userId, controller.signal);
+      if (cancelled || controller.signal.aborted) return;
+      setLoading(false);
+      if (!result.ok) {
+        if (result.code === "unauthorized") {
+          onSessionExpired();
+          return;
+        }
+        setErrorCode(result.code);
+        setLoadedMember(null);
+        return;
+      }
+      setErrorCode(null);
+      setLoadedMember(result.member);
+    })();
     return () => {
-      abortRef.current?.abort();
+      cancelled = true;
+      controller.abort();
     };
-  }, [load]);
+  }, [service, userId, onSessionExpired]);
 
   const isSelf = member?.id === currentUserId;
 

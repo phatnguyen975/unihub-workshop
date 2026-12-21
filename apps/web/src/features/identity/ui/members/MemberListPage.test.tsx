@@ -27,7 +27,9 @@ const memberB = {
   isActive: false,
 };
 
-function makeService(overrides?: Partial<MemberAdminService>): MemberAdminService {
+function makeService(
+  overrides?: Partial<MemberAdminService>,
+): MemberAdminService {
   return {
     listMembers: vi.fn().mockResolvedValue({
       ok: true,
@@ -42,7 +44,10 @@ function makeService(overrides?: Partial<MemberAdminService>): MemberAdminServic
   };
 }
 
-function renderPage(service: MemberAdminService, initialEntry = "/organizer/members") {
+function renderPage(
+  service: MemberAdminService,
+  initialEntry = "/organizer/members",
+) {
   return render(
     <LocaleProvider>
       <MemoryRouter initialEntries={[initialEntry]}>
@@ -126,7 +131,9 @@ describe("MemberListPage", () => {
 
     renderPage(makeService({ listMembers }));
 
-    expect(await screen.findByText("Unable to load members")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Unable to load members"),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Alice Nguyen")).toBeInTheDocument();
   });

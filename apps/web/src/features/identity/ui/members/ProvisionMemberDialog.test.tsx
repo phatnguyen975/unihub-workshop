@@ -14,7 +14,9 @@ beforeAll(() => {
   };
 });
 
-function makeService(overrides?: Partial<MemberAdminService>): MemberAdminService {
+function makeService(
+  overrides?: Partial<MemberAdminService>,
+): MemberAdminService {
   return {
     listMembers: vi.fn(),
     getMember: vi.fn(),
@@ -57,10 +59,7 @@ describe("ProvisionMemberDialog", () => {
       screen.getByLabelText("Email address"),
       "carol@techclub.org",
     );
-    await userEvent.type(
-      screen.getByLabelText("Full name"),
-      "Carol Danvers",
-    );
+    await userEvent.type(screen.getByLabelText("Full name"), "Carol Danvers");
     await userEvent.click(
       screen.getByRole("button", { name: "Create account" }),
     );

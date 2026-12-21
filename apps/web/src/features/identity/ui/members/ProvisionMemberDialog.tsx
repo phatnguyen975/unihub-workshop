@@ -60,13 +60,17 @@ export function ProvisionMemberDialog({
     const el = dialogRef.current;
     if (!el) return;
     if (open) {
-      setServerError(null);
-      reset({ email: "", fullName: "", phoneNumber: "", role: "STAFF" });
       if (!el.open) el.showModal();
     } else if (el.open) {
       el.close();
     }
-  }, [open, reset]);
+  }, [open]);
+
+  const handleClose = () => {
+    setServerError(null);
+    reset({ email: "", fullName: "", phoneNumber: "", role: "STAFF" });
+    onClose();
+  };
 
   const onSubmit = async (values: ProvisionMemberInput) => {
     if (submitting) return;
@@ -124,13 +128,13 @@ export function ProvisionMemberDialog({
       aria-describedby="provision-member-description"
       onCancel={(event) => {
         event.preventDefault();
-        if (!submitting) onClose();
+        if (!submitting) handleClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !submitting) onClose();
+        if (event.target === event.currentTarget && !submitting) handleClose();
       }}
     >
-      <CloseButton onClick={() => !submitting && onClose()} />
+      <CloseButton onClick={() => !submitting && handleClose()} />
       <h2 id="provision-member-title" className="text-xl font-bold">
         {t("membersProvisionTitle")}
       </h2>
@@ -138,10 +142,7 @@ export function ProvisionMemberDialog({
         {t("membersProvisionDescription")}
       </p>
 
-      <form
-        noValidate
-        onSubmit={(event) => void handleSubmit(onSubmit)(event)}
-      >
+      <form noValidate onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
         {serverError && (
           <div className={`${noticeErrorFlat} mt-4`} role="alert">
             {serverError}
@@ -158,11 +159,17 @@ export function ProvisionMemberDialog({
             autoComplete="off"
             className={fieldInput}
             aria-invalid={errors.email ? "true" : undefined}
-            aria-describedby={errors.email ? "provision-email-error" : undefined}
+            aria-describedby={
+              errors.email ? "provision-email-error" : undefined
+            }
             {...register("email")}
           />
           {errors.email?.message && (
-            <span id="provision-email-error" className={fieldError} role="alert">
+            <span
+              id="provision-email-error"
+              className={fieldError}
+              role="alert"
+            >
               {t(errors.email.message)}
             </span>
           )}
@@ -217,7 +224,11 @@ export function ProvisionMemberDialog({
             {t("membersProvisionPhoneHint")}
           </span>
           {errors.phoneNumber?.message && (
-            <span id="provision-phone-error" className={fieldError} role="alert">
+            <span
+              id="provision-phone-error"
+              className={fieldError}
+              role="alert"
+            >
               {t(errors.phoneNumber.message)}
             </span>
           )}
@@ -249,7 +260,7 @@ export function ProvisionMemberDialog({
             type="button"
             className={btnSecondary}
             disabled={submitting}
-            onClick={onClose}
+            onClick={handleClose}
           >
             {t("cancel")}
           </button>
