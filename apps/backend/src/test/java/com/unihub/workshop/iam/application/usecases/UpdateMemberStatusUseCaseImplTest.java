@@ -32,6 +32,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 @ExtendWith(MockitoExtension.class)
 class UpdateMemberStatusUseCaseImplTest {
@@ -59,12 +63,28 @@ class UpdateMemberStatusUseCaseImplTest {
 
     @BeforeEach
     void setUp() {
+        PlatformTransactionManager transactionManager =
+            new PlatformTransactionManager() {
+                @Override
+                public TransactionStatus getTransaction(
+                    TransactionDefinition definition
+                ) {
+                    return new SimpleTransactionStatus();
+                }
+
+                @Override
+                public void commit(TransactionStatus status) {}
+
+                @Override
+                public void rollback(TransactionStatus status) {}
+            };
         useCase = new UpdateMemberStatusUseCaseImpl(
             userRepository,
             refreshTokenRepository,
             jtiBlacklistPort,
             sessionTrackerPort,
-            eventPublisher
+            eventPublisher,
+            transactionManager
         );
     }
 

@@ -17,16 +17,16 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class UpdateMemberStatusUseCaseImpl
     implements UpdateMemberStatusUseCase
 {
@@ -36,6 +36,24 @@ public class UpdateMemberStatusUseCaseImpl
     private final JtiBlacklistPort jtiBlacklistPort;
     private final SessionTrackerPort sessionTrackerPort;
     private final ApplicationEventPublisher eventPublisher;
+    private final TransactionTemplate primaryTransaction;
+
+    public UpdateMemberStatusUseCaseImpl(
+        UserRepository userRepository,
+        RefreshTokenRepository refreshTokenRepository,
+        JtiBlacklistPort jtiBlacklistPort,
+        SessionTrackerPort sessionTrackerPort,
+        ApplicationEventPublisher eventPublisher,
+        PlatformTransactionManager transactionManager
+    ) {
+        this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.jtiBlacklistPort = jtiBlacklistPort;
+        this.sessionTrackerPort = sessionTrackerPort;
+        this.eventPublisher = eventPublisher;
+        this.primaryTransaction = new TransactionTemplate(transactionManager);
+        this.primaryTransaction.setReadOnly(false);
+    }
 
     @Override
     @Transactional(propagation = Propagation.NEVER)
@@ -108,31 +126,35 @@ public class UpdateMemberStatusUseCaseImpl
                 );
             }
 
-            // Revoke active refresh tokens in PostgreSQL
-            refreshTokenRepository.revokeAllActiveTokensForUser(
-                command.targetUserId(),
-                now
-            );
+            // Revoke active refresh tokens, update status, and publish outbox event
+            // in an explicit read-write PRIMARY transaction so routing never uses replica.
         }
 
-        // 5. Update user is_active status in PostgreSQL
-        userRepository.updateIsActive(
-            command.targetUserId(),
-            command.organizationId(),
-            command.isActive()
-        );
+        primaryTransaction.executeWithoutResult(status -> {
+            if (!command.isActive()) {
+                refreshTokenRepository.revokeAllActiveTokensForUser(
+                    command.targetUserId(),
+                    now
+                );
+            }
 
-        // 6. Publish outbox notification event
-        eventPublisher.publishEvent(
-            new UserStatusChangedEvent(
+            userRepository.updateIsActive(
                 command.targetUserId(),
                 command.organizationId(),
-                targetUser.email(),
-                targetUser.fullName(),
-                command.isActive(),
-                now
-            )
-        );
+                command.isActive()
+            );
+
+            eventPublisher.publishEvent(
+                new UserStatusChangedEvent(
+                    command.targetUserId(),
+                    command.organizationId(),
+                    targetUser.email(),
+                    targetUser.fullName(),
+                    command.isActive(),
+                    now
+                )
+            );
+        });
 
         log.info(
             "Updated active status for member {} in organization {} to isActive={} by organizer {}",
