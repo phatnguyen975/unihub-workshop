@@ -4,26 +4,22 @@
 > **Platform/Mode:** Web / `INTEGRATION` (direct React + Tailwind CSS v4 with live backend API)  
 > **Spec Revision:** 1 (`APPROVED`)  
 > **Task Plan Revision:** 1 (`APPROVED`)  
-> **Status:** `VERIFICATION_PENDING` (automated checks passed; target-environment manual & human acceptance checks pending)
+> **Status:** `ACCEPTED` (human accepted live behavior and UI on 2026-12-21)
 
 ## Automated Checks Executed
 
 | Scope | Command | Result | Date |
 | --- | --- | --- | --- |
 | Backend unit tests (`T1`) | `.\gradlew.bat test --tests "*GetOrganizationMemberUseCaseImplTest" --tests "*OrganizationControllerDetailTest"` in `apps/backend/` | `PASSED` (`BUILD SUCCESSFUL`) | 2026-12-21 |
+| Backend suspend tx fix | `.\gradlew.bat test --tests "*UpdateMemberStatusUseCaseImplTest"` in `apps/backend/` | `PASSED` (`BUILD SUCCESSFUL`) | 2026-12-21 |
 | Web formatting | `npm run format:check` in `apps/web/` | `PASSED` (`All matched files use Prettier code style!`) | 2026-12-21 |
 | Web lint, typecheck, tests & build | `npm run verify` in `apps/web/` (`eslint . && tsc -b && vitest run && tsc -b && vite build`) | `PASSED` (`0` lint errors/warnings, `54` test files / `375` tests passed, production build succeeded) | 2026-12-21 |
 
-## Pending Target-Environment & Human Checks
+## Human Target-Environment Verification and Fixes
 
-- Run backend and web locally and verify `/organizer/members` as an `ORGANIZER` account:
-  - List members, verify caller-omission note, filter by role/status, search keyword, clear filters, and cursor **Load more**.
-  - Open `/organizer/members/:userId` for both a staff/organizer member and a linked student (`organizationName`, `studentNumber`, `studentFaculty`).
-  - Provision a new `STAFF` / `ORGANIZER` account via the **Add member** modal, verify `201` success toast + list refetch, and verify `409` duplicate email stays in the modal.
-  - Suspend and restore a member via confirmation dialog (and confirm suspended account cannot keep active session).
-- Inspect responsive layout (`320 / 390 / 768 / 1440 px`), EN/VI localization, Light/Dark contrast, keyboard focus, and native dialogs.
-- Confirm real browser 200% zoom and screen-reader behavior.
+- **Backend read-only transaction fix (`60ff067`, `cd756ed`):** Fixed `cannot execute UPDATE in a read-only transaction` on member suspend by wrapping DB writes in an explicit primary read-write `TransactionTemplate` (`readOnly = false`) and setting `spring.jpa.open-in-view: false` so read-only replica connections are never reused across write transactions.
+- **UI polish (`7a39d37`):** Balanced padding on the Account settings notice, moved the search icon inside the search input, replaced native `<select>` elements with `CustomSelect` (`ChevronDown` icon and highlighted active option), added avatar borders, recolored the `STAFF` badge to sky blue, renamed `View details` to `View` / `Xem` without hover underline, and aligned hover styles across list and detail views.
 
 ## Human Acceptance
 
-Pending explicit human confirmation after target-environment review.
+`ACCEPTED`, acceptance revision 1 on 2026-12-21 on branch `feat/web-member-administration` (`7a39d37`). The user manually verified live backend behavior (including suspend/restore after the transaction fix) and the updated UI, and explicitly confirmed acceptance.
