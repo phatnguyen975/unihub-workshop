@@ -51,7 +51,11 @@ export const landing = (role?: Role) =>
       ? "/staff/workshops"
       : "/workshops";
 export const requiredRole = (path: string): Role | null =>
-  path === "/organizer/workshops"
+  path === "/organizer/workshops" ||
+  path === "/organizer/members" ||
+  /^\/organizer\/members\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    path,
+  )
     ? "ORGANIZER"
     : path === "/staff/workshops"
       ? "STAFF"
@@ -82,11 +86,15 @@ export function safeDestination(value: string, role?: Role): string {
       (![
         "/workshops",
         "/organizer/workshops",
+        "/organizer/members",
         "/staff/workshops",
         "/tickets",
         "/payments",
       ].includes(u.pathname) &&
         !/^\/workshops\/[a-z0-9-]+$/.test(u.pathname) &&
+        !/^\/organizer\/members\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          u.pathname,
+        ) &&
         !/^\/tickets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
           u.pathname,
         ) &&
@@ -95,7 +103,17 @@ export function safeDestination(value: string, role?: Role): string {
         )) ||
       u.hash ||
       [...u.searchParams.keys()].some(
-        (k) => !["q", "price", "from", "to", "cursor", "status"].includes(k),
+        (k) =>
+          ![
+            "q",
+            "price",
+            "from",
+            "to",
+            "cursor",
+            "status",
+            "role",
+            "isActive",
+          ].includes(k),
       ) ||
       (u.searchParams.has("price") &&
         !["free", "paid"].includes(u.searchParams.get("price") ?? "")) ||

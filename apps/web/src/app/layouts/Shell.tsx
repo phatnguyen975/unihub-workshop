@@ -9,6 +9,7 @@ import {
   ReceiptText,
   Settings,
   Sun,
+  Users,
 } from "lucide-react";
 import { useAccess } from "@/features/identity";
 import { useLocale } from "@/shared/ui/useLocale";
@@ -35,7 +36,9 @@ export function Shell({ children }: PropsWithChildren) {
   const workspace =
     identity?.role === "ORGANIZER" &&
     !!identity.organization &&
-    pathname === "/organizer/workshops";
+    (pathname === "/organizer/workshops" ||
+      pathname === "/organizer/members" ||
+      pathname.startsWith("/organizer/members/"));
   const locked = !["anonymous", "authenticated", "temporary"].includes(
     state.kind,
   );
@@ -65,14 +68,37 @@ export function Shell({ children }: PropsWithChildren) {
 
   const closeNavigation = () => navigationDialog.current?.close();
   const workshopNavigation = (
-    <nav className="workspace-navigation" aria-label={t("management")}>
+    <nav
+      className="workspace-navigation flex flex-col gap-1.5"
+      aria-label={t("management")}
+    >
       <NavLink
-        className="flex min-h-11 items-center gap-2.5 rounded-lg bg-tint p-3 text-sm font-semibold"
+        className={({ isActive }) =>
+          `flex min-h-11 items-center gap-2.5 rounded-lg p-3 text-sm font-semibold no-underline hover:no-underline ${
+            isActive
+              ? "bg-tint text-ink"
+              : "text-muted hover:bg-tint/60 hover:text-ink"
+          }`
+        }
         to="/organizer/workshops"
         onClick={closeNavigation}
       >
         <CalendarDays size={18} aria-hidden="true" />
         {t("workshops")}
+      </NavLink>
+      <NavLink
+        className={({ isActive }) =>
+          `flex min-h-11 items-center gap-2.5 rounded-lg p-3 text-sm font-semibold no-underline hover:no-underline ${
+            isActive
+              ? "bg-tint text-ink"
+              : "text-muted hover:bg-tint/60 hover:text-ink"
+          }`
+        }
+        to="/organizer/members"
+        onClick={closeNavigation}
+      >
+        <Users size={18} aria-hidden="true" />
+        {t("members")}
       </NavLink>
     </nav>
   );

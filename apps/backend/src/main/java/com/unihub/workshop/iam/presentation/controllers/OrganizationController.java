@@ -3,6 +3,7 @@ package com.unihub.workshop.iam.presentation.controllers;
 import com.unihub.workshop.iam.application.ports.in.GetOrganizationMemberUseCase;
 import com.unihub.workshop.iam.application.ports.in.ListMembersQuery;
 import com.unihub.workshop.iam.application.ports.in.ListOrganizationMembersUseCase;
+import com.unihub.workshop.iam.application.ports.in.OrganizationMemberDetail;
 import com.unihub.workshop.iam.application.ports.in.ProvisionUserCommand;
 import com.unihub.workshop.iam.application.ports.in.ProvisionUserUseCase;
 import com.unihub.workshop.iam.application.ports.in.UpdateMemberStatusCommand;
@@ -105,12 +106,12 @@ public class OrganizationController {
         Authentication authentication
     ) {
         UUID organizationId = getVerifiedOrganizationId(authentication);
-        User user = getOrganizationMemberUseCase.execute(
+        OrganizationMemberDetail detail = getOrganizationMemberUseCase.execute(
             organizationId,
             userId
         );
         return ApiResponse.success(
-            organizationMapper.toDetailResponse(user),
+            organizationMapper.toDetailResponse(detail),
             "Member details retrieved"
         );
     }

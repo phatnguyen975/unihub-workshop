@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.unihub.workshop.iam.application.ports.in.GetOrganizationMemberUseCase;
+import com.unihub.workshop.iam.application.ports.in.OrganizationMemberDetail;
 import com.unihub.workshop.iam.domain.model.User;
 import com.unihub.workshop.iam.domain.model.UserRole;
 import com.unihub.workshop.shared.exception.NotFoundException;
@@ -88,7 +89,9 @@ class OrganizationControllerDetailTest {
 
         when(
             getOrganizationMemberUseCase.execute(ORG_ID, TARGET_USER_ID)
-        ).thenReturn(member);
+        ).thenReturn(
+            new OrganizationMemberDetail(member, "Tech Club", null, null)
+        );
 
         mockMvc
             .perform(
@@ -104,6 +107,7 @@ class OrganizationControllerDetailTest {
             .andExpect(
                 jsonPath("$.data.organizationId").value(ORG_ID.toString())
             )
+            .andExpect(jsonPath("$.data.organizationName").value("Tech Club"))
             .andExpect(
                 jsonPath("$.data.email").value("alice.staff@techclub.org")
             )
@@ -154,7 +158,9 @@ class OrganizationControllerDetailTest {
 
         when(
             getOrganizationMemberUseCase.execute(ORG_ID, CALLER_ID)
-        ).thenReturn(callerUser);
+        ).thenReturn(
+            new OrganizationMemberDetail(callerUser, "Tech Club", null, null)
+        );
 
         mockMvc
             .perform(
@@ -201,7 +207,9 @@ class OrganizationControllerDetailTest {
 
         when(
             getOrganizationMemberUseCase.execute(ORG_ID, TARGET_USER_ID)
-        ).thenReturn(memberWithNulls);
+        ).thenReturn(
+            new OrganizationMemberDetail(memberWithNulls, null, null, null)
+        );
 
         mockMvc
             .perform(

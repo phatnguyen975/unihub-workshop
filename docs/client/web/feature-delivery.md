@@ -36,7 +36,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 08    | `web-paid-registration`         | Paid Workshop Registration            | L    | `web-access`, `web-workshop-discovery`, `web-ticket-wallet`                         | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 09    | `web-registration-cancellation` | Registration Cancellation             | M    | `web-ticket-wallet`                                                                 | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -182,6 +182,8 @@ Own payment list/detail, related registration navigation, pending/failure/reconc
 ### Organization Member Administration
 
 **Capability:** `web-member-administration`. **Source Owner:** `identity`.
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-21 on branch `feat/web-member-administration` (`7a39d37`). The user manually verified the integrated live behavior (including suspend/restore after the read-only transaction fix `cd756ed`) and the polished React/Tailwind UI. Automated checks passed (`apps/web`: `npm run format:check`, `npm run verify`: 54 test files / 375 tests; `apps/backend`: targeted IAM member detail and status tests). See [Verification](../../../specs/client/web/web-member-administration/verification.md).
 
 Organization-scoped member list/detail, staff/organizer provisioning and active-status management with confirmation and self/role restrictions. No cross-tenant powers.
 

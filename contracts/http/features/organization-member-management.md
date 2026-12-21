@@ -169,6 +169,7 @@ This contract defines the four REST endpoints for Feature 1.5 (`organization-mem
   "data": {
     "id": "550e8400-e29b-41d4-a716-446655440001",
     "organizationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "organizationName": "Tech Club",
     "email": "alice.staff@techclub.org",
     "fullName": "Alice Nguyen",
     "role": "STAFF",
@@ -177,6 +178,8 @@ This contract defines the four REST endpoints for Feature 1.5 (`organization-mem
     "isActive": true,
     "isTemporaryPassword": false,
     "studentRecordId": null,
+    "studentNumber": null,
+    "studentFaculty": null,
     "lastLoginAt": "2026-09-08T10:15:00Z",
     "createdAt": "2026-08-01T07:00:00Z",
     "updatedAt": "2026-09-08T10:15:00Z"
