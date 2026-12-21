@@ -38,7 +38,8 @@ function toIdentity(user: Record<string, unknown>): Identity | null {
     email,
     name,
     role,
-    organization: readString(user.organizationId),
+    organization:
+      readString(user.organizationName) ?? readString(user.organizationId),
     temporary: false,
     avatarUrl: readString(user.avatarUrl),
   };

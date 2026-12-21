@@ -17,6 +17,7 @@ public interface AuthPresentationMapper {
     @Mapping(target = "user", source = "user")
     LoginResponse toLoginResponse(AuthSessionResult result);
 
+    @Mapping(target = "organizationName", ignore = true)
     UserProfileResponse toProfile(User user);
 
     RefreshTokenResponse toRefreshTokenResponse(TokenResult result);
