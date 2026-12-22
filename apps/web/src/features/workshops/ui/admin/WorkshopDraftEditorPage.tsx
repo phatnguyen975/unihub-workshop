@@ -35,6 +35,7 @@ import {
   PublishWorkshopDialog,
   type PublishWorkshopTarget,
 } from "./PublishWorkshopDialog";
+import { PublishedWorkshopEditorPage } from "./PublishedWorkshopEditorPage";
 
 const TIMEZONES = [
   "Asia/Ho_Chi_Minh",
@@ -340,6 +341,18 @@ export function WorkshopDraftEditorPage({
           {t("adminWorkshopsBackToList")}
         </Link>
       </section>
+    );
+  }
+
+  if (loadedWorkshop && loadedWorkshop.status === "PUBLISHED") {
+    return (
+      <PublishedWorkshopEditorPage
+        service={service}
+        workshop={loadedWorkshop}
+        organizationLabel={organizationLabel}
+        onSessionExpired={onSessionExpired}
+        onWorkshopUpdated={(updated) => setLoadedWorkshop(updated)}
+      />
     );
   }
 

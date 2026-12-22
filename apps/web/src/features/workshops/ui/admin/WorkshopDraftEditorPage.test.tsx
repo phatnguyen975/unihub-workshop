@@ -86,6 +86,28 @@ describe("WorkshopDraftEditorPage", () => {
     );
 
     expect(
+      await screen.findByText("Edit published workshop"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows non-editable notice when workshop is COMPLETED", async () => {
+    renderEditor(
+      {
+        list: vi.fn(),
+        get: vi.fn().mockResolvedValue({
+          ok: true,
+          workshop: draftDetail({ status: "COMPLETED" }),
+        }),
+        saveDraft: vi.fn(),
+        deleteDraft: vi.fn(),
+        uploadMedia: vi.fn(),
+        publish: vi.fn(),
+        updatePublished: vi.fn(),
+      },
+      ID,
+    );
+
+    expect(
       await screen.findByText("Draft editing unavailable"),
     ).toBeInTheDocument();
   });
