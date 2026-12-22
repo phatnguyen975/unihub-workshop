@@ -10,6 +10,8 @@ import {
   parsePriceTypeParam,
   validateDraftForm,
   validateImageFile,
+  validatePublishedWorkshopForm,
+  evaluatePublishReadiness,
   type AdminWorkshopSummary,
   type DraftFormValues,
 } from "./admin";
@@ -149,5 +151,73 @@ describe("admin workshop model helpers", () => {
       }),
     );
     expect(errors.speakerFields?.[1]?.email).toBe("duplicate-email");
+  });
+});
+
+describe("evaluatePublishReadiness", () => {
+  const now = new Date("2026-10-01T00:00:00Z");
+
+  it("passes when all required publish fields are valid and in the future", () => {
+    const result = evaluatePublishReadiness(
+      {
+        title: "Spring Modulith",
+        location: "Hall A",
+        startsAt: "2026-10-15T09:00:00Z",
+        endsAt: "2026-10-15T12:00:00Z",
+        capacity: 100,
+      },
+      now,
+    );
+    expect(result.ready).toBe(true);
+    expect(result.issues).toEqual([]);
+  });
+
+  it("flags missing fields, past startsAt, and invalid endsAt", () => {
+    const result = evaluatePublishReadiness(
+      {
+        title: " ",
+        location: null,
+        startsAt: "2026-09-30T09:00:00Z",
+        endsAt: "2026-09-30T08:00:00Z",
+        capacity: 0,
+      },
+      now,
+    );
+    expect(result.ready).toBe(false);
+    expect(result.issues).toEqual([
+      "title",
+      "location",
+      "startsAtFuture",
+      "endsAtAfterStart",
+      "capacity",
+    ]);
+  });
+});
+
+describe("validatePublishedWorkshopForm", () => {
+  it("accepts valid title, description, coverImageUrl, and capacity", () => {
+    const result = validatePublishedWorkshopForm({
+      title: "Updated Workshop",
+      description: "Details",
+      coverImageUrl: "https://cdn.example.com/cover.jpg",
+      capacity: "150",
+    });
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual({});
+  });
+
+  it("rejects blank title, unsafe cover URL, and invalid capacity", () => {
+    const result = validatePublishedWorkshopForm({
+      title: "   ",
+      description: "",
+      coverImageUrl: "javascript:alert(1)",
+      capacity: "0",
+    });
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual({
+      title: "title",
+      coverImageUrl: "coverImageUrl",
+      capacity: "capacity",
+    });
   });
 });

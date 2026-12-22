@@ -59,6 +59,8 @@ describe("WorkshopDraftEditorPage", () => {
       saveDraft,
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
@@ -77,6 +79,8 @@ describe("WorkshopDraftEditorPage", () => {
         saveDraft: vi.fn(),
         deleteDraft: vi.fn(),
         uploadMedia: vi.fn(),
+        publish: vi.fn(),
+        updatePublished: vi.fn(),
       },
       ID,
     );
@@ -101,6 +105,8 @@ describe("WorkshopDraftEditorPage", () => {
         saveDraft,
         deleteDraft: vi.fn(),
         uploadMedia: vi.fn(),
+        publish: vi.fn(),
+        updatePublished: vi.fn(),
       },
       ID,
     );

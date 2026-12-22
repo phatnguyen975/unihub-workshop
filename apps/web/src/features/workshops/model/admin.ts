@@ -412,3 +412,144 @@ export function fromDateTimeLocalValue(localValue: string): string | null {
   if (Number.isNaN(date.getTime())) return null;
   return date.toISOString();
 }
+
+export type PublishReadinessIssueKey =
+  | "title"
+  | "location"
+  | "startsAt"
+  | "startsAtFuture"
+  | "endsAt"
+  | "endsAtAfterStart"
+  | "capacity";
+
+export interface PublishReadinessCheck {
+  key: PublishReadinessIssueKey;
+  passed: boolean;
+}
+
+export interface PublishReadinessResult {
+  ready: boolean;
+  checks: PublishReadinessCheck[];
+  issues: PublishReadinessIssueKey[];
+}
+
+export function evaluatePublishReadiness(
+  workshop: {
+    title: string | null | undefined;
+    location: string | null | undefined;
+    startsAt: string | null | undefined;
+    endsAt: string | null | undefined;
+    capacity: number | null | undefined;
+  },
+  now: Date = new Date(),
+): PublishReadinessResult {
+  const titleTrimmed = (workshop.title ?? "").trim();
+  const locationTrimmed = (workshop.location ?? "").trim();
+  const startMs = workshop.startsAt
+    ? Date.parse(workshop.startsAt)
+    : Number.NaN;
+  const endMs = workshop.endsAt ? Date.parse(workshop.endsAt) : Number.NaN;
+  const hasValidStart = Number.isFinite(startMs);
+  const hasValidEnd = Number.isFinite(endMs);
+
+  const checks: PublishReadinessCheck[] = [
+    {
+      key: "title",
+      passed: titleTrimmed.length >= 1 && titleTrimmed.length <= 255,
+    },
+    {
+      key: "location",
+      passed: locationTrimmed.length >= 1 && locationTrimmed.length <= 255,
+    },
+    {
+      key: "startsAt",
+      passed: hasValidStart,
+    },
+    {
+      key: "startsAtFuture",
+      passed: hasValidStart && startMs > now.getTime(),
+    },
+    {
+      key: "endsAt",
+      passed: hasValidEnd,
+    },
+    {
+      key: "endsAtAfterStart",
+      passed: hasValidStart && hasValidEnd && endMs > startMs,
+    },
+    {
+      key: "capacity",
+      passed:
+        typeof workshop.capacity === "number" &&
+        Number.isInteger(workshop.capacity) &&
+        workshop.capacity >= 1 &&
+        workshop.capacity <= 1_000_000,
+    },
+  ];
+
+  const issues = checks.filter((c) => !c.passed).map((c) => c.key);
+  return {
+    ready: issues.length === 0,
+    checks,
+    issues,
+  };
+}
+
+export interface UpdatePublishedWorkshopInput {
+  id: string;
+  version: number;
+  title?: string;
+  description?: string;
+  coverImageUrl?: string;
+  capacity?: number;
+}
+
+export interface PublishedWorkshopFormInput {
+  title: string;
+  description: string;
+  coverImageUrl: string;
+  capacity: string;
+}
+
+export type PublishedWorkshopFieldErrorKey =
+  "title" | "description" | "coverImageUrl" | "capacity";
+
+export interface PublishedWorkshopValidationResult {
+  valid: boolean;
+  errors: Partial<Record<PublishedWorkshopFieldErrorKey, string>>;
+}
+
+export function validatePublishedWorkshopForm(
+  input: PublishedWorkshopFormInput,
+): PublishedWorkshopValidationResult {
+  const errors: Partial<Record<PublishedWorkshopFieldErrorKey, string>> = {};
+  const title = input.title.trim();
+  if (title.length === 0 || title.length > 255) {
+    errors.title = "title";
+  }
+
+  if (input.description.trim().length > 5000) {
+    errors.description = "description";
+  }
+
+  const cover = input.coverImageUrl.trim();
+  if (cover.length > 0 && (cover.length > 2048 || !isSafeHttpUrl(cover))) {
+    errors.coverImageUrl = "coverImageUrl";
+  }
+
+  const capTrimmed = input.capacity.trim();
+  const capNum = Number(capTrimmed);
+  if (
+    capTrimmed.length === 0 ||
+    !Number.isInteger(capNum) ||
+    capNum < 1 ||
+    capNum > 1_000_000
+  ) {
+    errors.capacity = "capacity";
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+  };
+}

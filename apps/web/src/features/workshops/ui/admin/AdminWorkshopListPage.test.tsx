@@ -64,6 +64,8 @@ describe("AdminWorkshopListPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     };
 
     renderPage(service);
@@ -102,6 +104,8 @@ describe("AdminWorkshopListPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("First")).toBeInTheDocument();
@@ -122,6 +126,8 @@ describe("AdminWorkshopListPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("No workshops yet")).toBeInTheDocument();

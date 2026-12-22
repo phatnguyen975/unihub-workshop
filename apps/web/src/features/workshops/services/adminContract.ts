@@ -4,6 +4,7 @@ import type {
   AdminWorkshopSummary,
   MediaAssetType,
   SaveDraftInput,
+  UpdatePublishedWorkshopInput,
   UploadedMedia,
 } from "../model/admin";
 
@@ -53,6 +54,24 @@ export type UploadMediaResult =
   | { ok: true; media: UploadedMedia }
   | { ok: false; code: AdminWorkshopErrorCode; detail?: string };
 
+export type PublishWorkshopResult =
+  | { ok: true; workshop: AdminWorkshopDetail }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
+export type UpdatePublishedWorkshopResult =
+  | { ok: true; workshop: AdminWorkshopDetail }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
 export interface AdminWorkshopService {
   list(
     query: AdminWorkshopListQuery,
@@ -66,4 +85,8 @@ export interface AdminWorkshopService {
     type: MediaAssetType,
     signal?: AbortSignal,
   ): Promise<UploadMediaResult>;
+  publish(id: string, version: number): Promise<PublishWorkshopResult>;
+  updatePublished(
+    input: UpdatePublishedWorkshopInput,
+  ): Promise<UpdatePublishedWorkshopResult>;
 }

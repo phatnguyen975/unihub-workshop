@@ -47,6 +47,8 @@ describe("DeleteDraftDialog", () => {
         saveDraft: vi.fn(),
         deleteDraft,
         uploadMedia: vi.fn(),
+        publish: vi.fn(),
+        updatePublished: vi.fn(),
       },
       onDeleted,
       onClose,
@@ -69,6 +71,8 @@ describe("DeleteDraftDialog", () => {
         saveDraft: vi.fn(),
         deleteDraft,
         uploadMedia: vi.fn(),
+        publish: vi.fn(),
+        updatePublished: vi.fn(),
       },
       vi.fn(),
       onClose,
@@ -88,6 +92,8 @@ describe("DeleteDraftDialog", () => {
         .fn()
         .mockResolvedValueOnce({ ok: false, code: "conflict" }),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Delete draft" }));
