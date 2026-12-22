@@ -38,7 +38,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 10    | `web-payment-history`           | Payment History and Status            | M    | `web-access`, `web-ticket-wallet`                                                   | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 11    | `web-member-administration`     | Organization Member Administration    | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DONE` | `VERIFIED`       | `ACCEPTED`    |
-| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `APPROVED` | `READY_FOR_BUILD` | `VERIFICATION_PENDING` |
 | 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -204,6 +204,8 @@ Organizer workshop list, create/save/edit draft, validation, speakers/schedule/l
 ### Workshop Publishing and Updates
 
 **Capability:** `web-workshop-publishing`. **Source Owner:** `workshops`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-workshop-publishing/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-workshop-publishing/tasks.md) revision 1 on 2026-12-22 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
 
 Review publish readiness, publish and inspect/manage the allowed post-publish fields/transitions. Reuse authoring UI with lifecycle constraints.
 
