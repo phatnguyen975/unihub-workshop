@@ -533,16 +533,27 @@ export function AdminWorkshopListPage({
                           >
                             <Eye size={16} aria-hidden="true" />
                           </Link>
+                          {(workshop.status === "DRAFT" ||
+                            workshop.status === "PUBLISHED") && (
+                            <Link
+                              to={`/organizer/workshops/${workshop.id}/edit`}
+                              title={t(
+                                workshop.status === "DRAFT"
+                                  ? "adminWorkshopsEdit"
+                                  : "adminWorkshopEditAction",
+                              )}
+                              aria-label={`${t(
+                                workshop.status === "DRAFT"
+                                  ? "adminWorkshopsEdit"
+                                  : "adminWorkshopEditAction",
+                              )} ${workshop.title}`}
+                              className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
+                            >
+                              <Pencil size={16} aria-hidden="true" />
+                            </Link>
+                          )}
                           {workshop.status === "DRAFT" && (
                             <>
-                              <Link
-                                to={`/organizer/workshops/${workshop.id}/edit`}
-                                title={t("adminWorkshopsEdit")}
-                                aria-label={`${t("adminWorkshopsEdit")} ${workshop.title}`}
-                                className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
-                              >
-                                <Pencil size={16} aria-hidden="true" />
-                              </Link>
                               {onPublishDraft && (
                                 <button
                                   type="button"

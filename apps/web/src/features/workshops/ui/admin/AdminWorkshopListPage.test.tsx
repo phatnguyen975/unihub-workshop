@@ -75,7 +75,10 @@ describe("AdminWorkshopListPage", () => {
       screen.getByRole("link", { name: "Edit Draft Event" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Edit Live Event" }),
+      screen.getByRole("link", { name: "Edit Live Event" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Delete Live Event" }),
     ).not.toBeInTheDocument();
   });
 

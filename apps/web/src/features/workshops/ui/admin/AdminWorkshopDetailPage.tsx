@@ -186,6 +186,17 @@ export function AdminWorkshopDetailPage({
           <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
           {t("adminWorkshopsBackToList")}
         </Link>
+        {workshop.status === "PUBLISHED" && (
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to={`/organizer/workshops/${workshop.id}/edit`}
+              className={`${btnSecondary} gap-2`}
+            >
+              <Pencil size={16} aria-hidden="true" />
+              {t("adminWorkshopEditAction")}
+            </Link>
+          </div>
+        )}
         {workshop.status === "DRAFT" && (
           <div className="flex flex-wrap gap-2">
             {onPublishDraft && (
