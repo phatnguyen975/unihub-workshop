@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, RefreshCw, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, Save, Send, Trash2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { CustomSelect } from "@/shared/ui/CustomSelect";
 import { useLocale } from "@/shared/ui/useLocale";
@@ -31,6 +31,10 @@ import type {
 } from "../../services/adminContract";
 import { MediaUploadField } from "./MediaUploadField";
 import { SpeakersEditor } from "./SpeakersEditor";
+import {
+  PublishWorkshopDialog,
+  type PublishWorkshopTarget,
+} from "./PublishWorkshopDialog";
 
 const TIMEZONES = [
   "Asia/Ho_Chi_Minh",
@@ -109,6 +113,8 @@ export function WorkshopDraftEditorPage({
     details?: string[];
     conflictReason?: "version" | "status" | "unknown";
   } | null>(null);
+  const [publishTarget, setPublishTarget] =
+    useState<PublishWorkshopTarget | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -381,15 +387,44 @@ export function WorkshopDraftEditorPage({
             )}
           </h1>
         </div>
-        {loadedWorkshop && onDeleteDraft && (
-          <button
-            type="button"
-            className={`${btnDanger} gap-2`}
-            onClick={() => onDeleteDraft(loadedWorkshop)}
-          >
-            <Trash2 size={16} aria-hidden="true" />
-            {t("adminWorkshopDetailDeleteDraft")}
-          </button>
+        {loadedWorkshop && (
+          <div className="flex flex-wrap gap-2">
+            {loadedWorkshop.status === "DRAFT" && (
+              <button
+                type="button"
+                className={`${btn} gap-2`}
+                disabled={saving}
+                onClick={() => {
+                  setPublishTarget({
+                    id: loadedWorkshop.id,
+                    title: values.title.trim() || loadedWorkshop.title,
+                    location: values.location.trim() || null,
+                    timezone: values.timezone.trim() || loadedWorkshop.timezone,
+                    startsAt: fromDateTimeLocalValue(values.startsAt),
+                    endsAt: fromDateTimeLocalValue(values.endsAt),
+                    capacity: values.capacity.trim()
+                      ? Number(values.capacity.trim())
+                      : null,
+                    version: loadedWorkshop.version,
+                    speakerCount: values.speakers.length,
+                  });
+                }}
+              >
+                <Send size={16} aria-hidden="true" />
+                {t("adminWorkshopPublishAction")}
+              </button>
+            )}
+            {onDeleteDraft && (
+              <button
+                type="button"
+                className={`${btnDanger} gap-2`}
+                onClick={() => onDeleteDraft(loadedWorkshop)}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+                {t("adminWorkshopDetailDeleteDraft")}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -662,6 +697,21 @@ export function WorkshopDraftEditorPage({
           </button>
         </div>
       </form>
+      <PublishWorkshopDialog
+        target={publishTarget}
+        service={service}
+        showEditLink={false}
+        onClose={() => setPublishTarget(null)}
+        onSessionExpired={onSessionExpired}
+        onReloaded={(latest) => {
+          setLoadedWorkshop(latest);
+          setValues(toFormValues(latest));
+        }}
+        onPublished={(published) => {
+          toast.success(t("adminWorkshopPublishSuccess"));
+          navigate(`/organizer/workshops/${published.id}`, { replace: true });
+        }}
+      />
     </section>
   );
 }

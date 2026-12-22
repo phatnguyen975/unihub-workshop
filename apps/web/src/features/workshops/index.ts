@@ -6,6 +6,10 @@ export {
   DeleteDraftDialog,
   type DeleteDraftTarget,
 } from "./ui/admin/DeleteDraftDialog";
+export {
+  PublishWorkshopDialog,
+  type PublishWorkshopTarget,
+} from "./ui/admin/PublishWorkshopDialog";
 export { createWorkshopService } from "./data/mock/service";
 export type { WorkshopListResult, WorkshopService } from "./services/contract";
 export type {
