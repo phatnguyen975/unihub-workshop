@@ -20,6 +20,7 @@ function makeService(
     publish: vi.fn(),
     updatePublished: vi.fn(),
     reschedule: vi.fn(),
+    cancel: vi.fn(),
     ...overrides,
   };
 }

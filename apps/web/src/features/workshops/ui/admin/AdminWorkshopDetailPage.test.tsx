@@ -70,6 +70,7 @@ describe("AdminWorkshopDetailPage", () => {
       publish: vi.fn(),
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
+      cancel: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -98,6 +99,7 @@ describe("AdminWorkshopDetailPage", () => {
       publish: vi.fn(),
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
+      cancel: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -120,6 +122,7 @@ describe("AdminWorkshopDetailPage", () => {
       publish: vi.fn(),
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
+      cancel: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop not found")).toBeInTheDocument();

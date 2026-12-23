@@ -2,6 +2,7 @@ import type {
   AdminWorkshopDetail,
   AdminWorkshopListQuery,
   AdminWorkshopSummary,
+  CancelWorkshopInput,
   MediaAssetType,
   RescheduleWorkshopInput,
   SaveDraftInput,
@@ -82,6 +83,15 @@ export type RescheduleWorkshopResult =
       validationErrors?: string[];
     };
 
+export type CancelWorkshopResult =
+  | { ok: true; workshop: AdminWorkshopDetail }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
 export interface AdminWorkshopService {
   list(
     query: AdminWorkshopListQuery,
@@ -100,4 +110,5 @@ export interface AdminWorkshopService {
     input: UpdatePublishedWorkshopInput,
   ): Promise<UpdatePublishedWorkshopResult>;
   reschedule(input: RescheduleWorkshopInput): Promise<RescheduleWorkshopResult>;
+  cancel(input: CancelWorkshopInput): Promise<CancelWorkshopResult>;
 }
