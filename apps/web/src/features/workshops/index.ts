@@ -14,6 +14,10 @@ export {
   RescheduleWorkshopDialog,
   type RescheduleWorkshopTarget,
 } from "./ui/admin/RescheduleWorkshopDialog";
+export {
+  CancelWorkshopDialog,
+  type CancelWorkshopTarget,
+} from "./ui/admin/CancelWorkshopDialog";
 export { createWorkshopService } from "./data/mock/service";
 export type { WorkshopListResult, WorkshopService } from "./services/contract";
 export type {
@@ -23,6 +27,7 @@ export type {
   AdminWorkshopSort,
   AdminWorkshopStatus,
   AdminWorkshopSummary,
+  CancelWorkshopInput,
   DraftFormValues,
   DraftValidationErrors,
   MediaAssetType,
@@ -37,6 +42,7 @@ export type {
   AdminWorkshopErrorCode,
   AdminWorkshopListResult,
   AdminWorkshopService,
+  CancelWorkshopResult,
   DeleteDraftResult,
   RescheduleWorkshopResult,
   SaveDraftResult,
