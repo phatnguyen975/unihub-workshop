@@ -18,3 +18,6 @@ export function createHttpRegistrations(
 
 export { createHttpWalletService } from "./walletService";
 export type { HttpWalletServiceOptions } from "./walletService";
+export { createHttpRegistrationRosterService } from "./rosterService";
+export type { HttpRosterServiceOptions } from "./rosterService";
+export type { RosterSseOptions } from "./rosterSse";
