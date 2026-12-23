@@ -26,8 +26,10 @@ Executed from `apps/web/`:
 - `src/features/registrations/data/http/rosterService.test.ts` (4 tests): invalid UUID short-circuit, `200 OK` summary parsing, omitting `status` on `ALL` and mapping omitted `nextCursor` (`@JsonInclude(NON_NULL)`) to `null`, error mappings (`400`, `401`, `403`, `429`, network).
 - `src/features/registrations/ui/roster/RegistrationRosterPage.test.tsx` (6 tests): KPI + roster load, status filter cursor reset, **Load more** deduplication, SSE `registration.updated` KPI update + refresh banner, `DRAFT` read-only banner, `401` session expiry.
 
-## Pending Manual / Live Verification
+## Human Acceptance (2026-12-24)
 
-- Live browser verification against running backend (`GET .../registrations/summary`, `GET .../registrations`, `GET /api/v1/stream/events` SSE).
-- Visual inspection of EN/VI localization, Light/Dark contrast, and responsive layouts at `320`/`390`/`768`/`1440` px.
-- Real 200% zoom and assistive-technology checks.
+- **Status:** `ACCEPTED` (acceptance revision 1, branch `feat/web-registration-roster`).
+- Manually verified against running backend including live SSE `registration.updated` updates (after `SecurityConfig` `DispatcherType.ASYNC` permitAll, `RealtimeRedisConfig` `@ConditionalOnBean` removal, and `rosterSse` 401 token refresh retry).
+- UI refinements accepted: removed *"New registration updates are available."* banner, refined `Live`/`Connecting`/`Manual` badges, and switched table/card status badges to clean semantic pill chips without leading dots.
+- `apps/backend`: `.\gradlew.bat :compileJava --quiet` passed (exit code 0).
+- Real 200% zoom and assistive-technology checks remain pending.
