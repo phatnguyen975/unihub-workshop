@@ -292,7 +292,7 @@ export function PublishWorkshopDialog({
         )}
         <button
           type="button"
-          className={btn}
+          className={`${btn} ${publishing ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"} disabled:opacity-60`}
           disabled={publishing || !readiness.ready}
           onClick={() => void handleConfirm()}
         >

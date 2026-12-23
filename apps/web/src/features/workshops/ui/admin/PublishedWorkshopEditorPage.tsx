@@ -181,13 +181,6 @@ export function PublishedWorkshopEditorPage({
       {serverError && (
         <div className={noticeErrorFlat} role="alert">
           <p>{serverError.message}</p>
-          {serverError.details && serverError.details.length > 0 && (
-            <ul className="mt-2 list-disc pl-5 text-xs">
-              {serverError.details.map((entry) => (
-                <li key={entry}>{entry}</li>
-              ))}
-            </ul>
-          )}
           {serverError.conflict && (
             <button
               type="button"
@@ -211,7 +204,7 @@ export function PublishedWorkshopEditorPage({
           <div className="min-[651px]:col-span-2">
             <div className={field}>
               <label className={fieldLabel} htmlFor="published-title">
-                {t("adminWorkshopFieldTitle")}
+                {t("adminWorkshopEditorTitle")}
               </label>
               <input
                 id="published-title"
@@ -223,9 +216,7 @@ export function PublishedWorkshopEditorPage({
                 aria-invalid={Boolean(fieldErrors.title)}
               />
               {fieldErrors.title && (
-                <p className={fieldError}>
-                  {t("adminWorkshopErrorTitleRequired")}
-                </p>
+                <p className={fieldError}>{t("adminWorkshopErrorRequired")}</p>
               )}
             </div>
           </div>
@@ -233,27 +224,25 @@ export function PublishedWorkshopEditorPage({
           <div className="min-[651px]:col-span-2">
             <div className={field}>
               <label className={fieldLabel} htmlFor="published-description">
-                {t("adminWorkshopFieldDescription")}
+                {t("adminWorkshopEditorDescription")}
               </label>
               <textarea
                 id="published-description"
-                className={`${fieldInput} min-h-[110px]`}
+                className={`${fieldInput} min-h-[110px] focus:border-brand focus:outline-2 focus:outline-offset-1 focus:outline-brand`}
                 maxLength={5000}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.description)}
               />
               {fieldErrors.description && (
-                <p className={fieldError}>
-                  {t("adminWorkshopErrorDescriptionMax")}
-                </p>
+                <p className={fieldError}>{t("adminWorkshopErrorMaxLength")}</p>
               )}
             </div>
           </div>
 
           <div className="min-[651px]:col-span-2">
             <MediaUploadField
-              label={t("adminWorkshopFieldCover")}
+              label={t("adminWorkshopEditorCoverImage")}
               assetType="COVER_IMAGE"
               value={coverImageUrl}
               service={service}
@@ -264,7 +253,7 @@ export function PublishedWorkshopEditorPage({
 
           <div className={field}>
             <label className={fieldLabel} htmlFor="published-capacity">
-              {t("adminWorkshopFieldCapacity")}
+              {t("adminWorkshopEditorCapacity")}
             </label>
             <input
               id="published-capacity"
@@ -278,7 +267,7 @@ export function PublishedWorkshopEditorPage({
             />
             {fieldErrors.capacity && (
               <p className={fieldError}>
-                {t("adminWorkshopErrorCapacityRange")}
+                {t("adminWorkshopErrorInvalidCapacity")}
               </p>
             )}
           </div>
@@ -292,7 +281,7 @@ export function PublishedWorkshopEditorPage({
           <dl className="grid grid-cols-1 gap-3 text-sm min-[651px]:grid-cols-2">
             <div>
               <dt className="text-xs font-semibold text-muted">
-                {t("adminWorkshopFieldOrganization")}
+                {t("adminWorkshopEditorOrganization")}
               </dt>
               <dd className="mt-0.5 font-medium text-ink">
                 {organizationLabel}
@@ -300,7 +289,7 @@ export function PublishedWorkshopEditorPage({
             </div>
             <div>
               <dt className="text-xs font-semibold text-muted">
-                {t("adminWorkshopFieldLocation")}
+                {t("adminWorkshopEditorLocation")}
               </dt>
               <dd className="mt-0.5 font-medium text-ink">
                 {workshop.location || "—"}
