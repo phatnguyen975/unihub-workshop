@@ -44,7 +44,7 @@ app:
   search:
     index-name: ${SEARCH_INDEX_NAME:workshops}
     swr:
-      soft-ttl-seconds: ${SEARCH_SWR_SOFT_TTL:300}
+      soft-ttl-seconds: ${SEARCH_SWR_SOFT_TTL:60}
       hard-ttl-seconds: ${SEARCH_SWR_HARD_TTL:86400}
       lock-timeout-seconds: ${SEARCH_SWR_LOCK_TIMEOUT:10}
   security:
