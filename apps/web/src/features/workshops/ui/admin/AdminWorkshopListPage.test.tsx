@@ -68,6 +68,10 @@ describe("AdminWorkshopListPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     };
 
     renderPage(service);
@@ -113,6 +117,10 @@ describe("AdminWorkshopListPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     expect(await screen.findByText("First")).toBeInTheDocument();
@@ -137,6 +145,10 @@ describe("AdminWorkshopListPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     expect(await screen.findByText("No workshops yet")).toBeInTheDocument();

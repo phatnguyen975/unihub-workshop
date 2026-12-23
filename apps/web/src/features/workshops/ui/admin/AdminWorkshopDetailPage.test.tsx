@@ -71,6 +71,15 @@ describe("AdminWorkshopDetailPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn().mockResolvedValue({
+        ok: true,
+        items: [],
+        nextCursor: null,
+        hasMore: false,
+      }),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -100,6 +109,15 @@ describe("AdminWorkshopDetailPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn().mockResolvedValue({
+        ok: true,
+        items: [],
+        nextCursor: null,
+        hasMore: false,
+      }),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -123,6 +141,15 @@ describe("AdminWorkshopDetailPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn().mockResolvedValue({
+        ok: true,
+        items: [],
+        nextCursor: null,
+        hasMore: false,
+      }),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop not found")).toBeInTheDocument();

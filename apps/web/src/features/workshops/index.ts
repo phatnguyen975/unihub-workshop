@@ -18,6 +18,9 @@ export {
   CancelWorkshopDialog,
   type CancelWorkshopTarget,
 } from "./ui/admin/CancelWorkshopDialog";
+export { AssignedStaffSection } from "./ui/admin/AssignedStaffSection";
+export { AssignStaffDialog } from "./ui/admin/AssignStaffDialog";
+export { RevokeStaffDialog } from "./ui/admin/RevokeStaffDialog";
 export { createWorkshopService } from "./data/mock/service";
 export type { WorkshopListResult, WorkshopService } from "./services/contract";
 export type {
@@ -27,9 +30,13 @@ export type {
   AdminWorkshopSort,
   AdminWorkshopStatus,
   AdminWorkshopSummary,
+  AssignedStaffItem,
+  AvailableStaffItem,
   CancelWorkshopInput,
   DraftFormValues,
   DraftValidationErrors,
+  ListAssignedStaffQuery,
+  ListAvailableStaffQuery,
   MediaAssetType,
   SaveDraftInput,
   SaveDraftSpeakerInput,
@@ -42,9 +49,13 @@ export type {
   AdminWorkshopErrorCode,
   AdminWorkshopListResult,
   AdminWorkshopService,
+  AssignStaffResult,
   CancelWorkshopResult,
   DeleteDraftResult,
+  ListAssignedStaffResult,
+  ListAvailableStaffResult,
   RescheduleWorkshopResult,
+  RevokeStaffResult,
   SaveDraftResult,
   UploadMediaResult,
 } from "./services/adminContract";

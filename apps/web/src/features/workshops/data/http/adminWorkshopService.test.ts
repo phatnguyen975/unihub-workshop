@@ -519,4 +519,199 @@ describe("createHttpAdminWorkshopService publish and updatePublished", () => {
       validationErrors: ["ends_at: already concluded"],
     });
   });
+
+  it("lists assigned staff and defaults omitted nullable fields to null", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 200,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: {
+          message: "Assigned staff retrieved successfully.",
+          data: {
+            items: [
+              {
+                userId: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                fullName: "Alice Nguyen",
+                email: "alice@example.com",
+                assignedAt: "2026-09-28T08:30:00Z",
+              },
+            ],
+            cursor: {
+              nextCursor: "next-1",
+              hasMore: true,
+            },
+          },
+        },
+        problem: null,
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.listAssignedStaff(
+      "550e8400-e29b-41d4-a716-446655440000",
+      { size: 20 },
+    );
+    expect(api.request).toHaveBeenCalledWith(
+      "GET",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/staff?size=20",
+      undefined,
+      { auth: true, signal: undefined },
+    );
+    expect(res).toEqual({
+      ok: true,
+      items: [
+        {
+          userId: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          fullName: "Alice Nguyen",
+          email: "alice@example.com",
+          avatarUrl: null,
+          phoneNumber: null,
+          assignedAt: "2026-09-28T08:30:00Z",
+        },
+      ],
+      nextCursor: "next-1",
+      hasMore: true,
+    });
+  });
+
+  it("lists available staff with query and activeAssignmentsCount", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 200,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: {
+          message: "Available staff retrieved successfully.",
+          data: {
+            items: [
+              {
+                userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                fullName: "Bob Tran",
+                email: "bob@example.com",
+                activeAssignmentsCount: 2,
+              },
+            ],
+            cursor: {
+              nextCursor: null,
+              hasMore: false,
+            },
+          },
+        },
+        problem: null,
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.listAvailableStaff(
+      "550e8400-e29b-41d4-a716-446655440000",
+      { q: "  bob ", size: 20 },
+    );
+    expect(api.request).toHaveBeenCalledWith(
+      "GET",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/staff/available?q=bob&size=20",
+      undefined,
+      { auth: true, signal: undefined },
+    );
+    expect(res).toEqual({
+      ok: true,
+      items: [
+        {
+          userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          fullName: "Bob Tran",
+          email: "bob@example.com",
+          avatarUrl: null,
+          phoneNumber: null,
+          activeAssignmentsCount: 2,
+        },
+      ],
+      nextCursor: null,
+      hasMore: false,
+    });
+  });
+
+  it("deduplicates staffUserIds on assignStaff and maps 201", async () => {
+    const staffId = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 201,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: {
+          message: "Staff members assigned successfully.",
+          data: {
+            workshopId: "550e8400-e29b-41d4-a716-446655440000",
+            assignedStaffs: [
+              {
+                userId: staffId,
+                fullName: "Alice Nguyen",
+                email: "alice@example.com",
+                assignedAt: "2026-09-29T09:15:00Z",
+              },
+            ],
+          },
+        },
+        problem: null,
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.assignStaff(
+      "550e8400-e29b-41d4-a716-446655440000",
+      [staffId, staffId],
+    );
+    expect(api.request).toHaveBeenCalledWith(
+      "POST",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/staff",
+      { staffUserIds: [staffId] },
+      { auth: true },
+    );
+    expect(res).toEqual({
+      ok: true,
+      workshopId: "550e8400-e29b-41d4-a716-446655440000",
+      assignedStaffs: [
+        {
+          userId: staffId,
+          fullName: "Alice Nguyen",
+          email: "alice@example.com",
+          avatarUrl: null,
+          phoneNumber: null,
+          assignedAt: "2026-09-29T09:15:00Z",
+        },
+      ],
+    });
+  });
+
+  it("revokes staff with DELETE and handles invalid-id and 204", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 204,
+        retryAfterSeconds: null,
+        bodyReadable: false,
+        body: null,
+        envelope: null,
+        problem: null,
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    expect(await service.revokeStaff("bad-id", "bad-id")).toEqual({
+      ok: false,
+      code: "invalid-id",
+    });
+    const res = await service.revokeStaff(
+      "550e8400-e29b-41d4-a716-446655440000",
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    );
+    expect(api.request).toHaveBeenCalledWith(
+      "DELETE",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/staff/3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      undefined,
+      { auth: true },
+    );
+    expect(res).toEqual({ ok: true });
+  });
 });

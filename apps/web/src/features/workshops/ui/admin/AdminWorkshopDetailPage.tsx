@@ -31,6 +31,7 @@ import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
 } from "../../services/adminContract";
+import { AssignedStaffSection } from "./AssignedStaffSection";
 import { WorkshopStatusBadge } from "./WorkshopStatusBadge";
 
 export interface AdminWorkshopDetailPageProps {
@@ -123,6 +124,12 @@ export function AdminWorkshopDetailPage({
     });
     return () => controller.abort();
   }, [service, workshopId, onSessionExpired, reloadToken]);
+
+  useEffect(() => {
+    if (workshop?.title) {
+      document.title = `${workshop.title} · UniHub`;
+    }
+  }, [workshop?.title]);
 
   if (loading) {
     return (
@@ -379,7 +386,7 @@ export function AdminWorkshopDetailPage({
                           ? speaker.avatarUrl
                           : null
                       }
-                      className="size-12 shrink-0 rounded-full"
+                      className="size-12 shrink-0 rounded-full border border-line"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{speaker.name}</p>
@@ -450,6 +457,13 @@ export function AdminWorkshopDetailPage({
           </dl>
         </div>
       </article>
+
+      <AssignedStaffSection
+        workshop={workshop}
+        service={service}
+        onSessionExpired={onSessionExpired}
+        onWorkshopChanged={() => void load()}
+      />
     </section>
   );
 }

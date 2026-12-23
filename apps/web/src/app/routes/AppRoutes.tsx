@@ -155,19 +155,36 @@ function Content() {
     }
   }, [identity]);
   useEffect(() => {
-    document.querySelector<HTMLElement>("#page-title")?.focus();
+    document
+      .querySelector<HTMLElement>("#page-title")
+      ?.focus({ preventScroll: true });
   }, [path, state.kind]);
   useEffect(() => {
-    document.title =
-      (path === "/login"
+    const pageTitle =
+      path === "/login"
         ? t("signIn")
         : path === "/register"
           ? t("createTitle")
           : path === "/verify-email"
             ? t("verifyTitle")
-            : path === "/change-temporary-password"
-              ? t("temporaryTitle")
-              : t("workshops")) + " · UniHub";
+            : path === "/forgot-password"
+              ? t("recoveryTitle")
+              : path === "/change-temporary-password"
+                ? t("temporaryTitle")
+                : path === "/account/settings"
+                  ? t("settings")
+                  : path === "/tickets" || path.startsWith("/tickets/")
+                    ? t("tickets")
+                    : path === "/payments" || path.startsWith("/payments/")
+                      ? t("paymentHistoryTitle")
+                      : path === "/organizer/members" ||
+                          path.startsWith("/organizer/members/")
+                        ? t("membersTitle")
+                        : path === "/staff/workshops" ||
+                            path.startsWith("/staff/workshops/")
+                          ? t("staffWorkshops")
+                          : t("workshops");
+    document.title = `${pageTitle} · UniHub`;
   }, [path, t]);
   if (["restoring", "renewing", "logging-out"].includes(state.kind))
     return (

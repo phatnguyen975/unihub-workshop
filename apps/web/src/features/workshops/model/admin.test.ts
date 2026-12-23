@@ -16,6 +16,11 @@ import {
   isWorkshopInProgress,
   validateCancelReason,
   MAX_CANCEL_REASON_LENGTH,
+  MAX_STAFF_SEARCH_LENGTH,
+  canManageWorkshopStaff,
+  isWorkshopStarted,
+  normalizeStaffSearchQuery,
+  mergeStaffById,
   evaluatePublishReadiness,
   toDateTimeLocalValue,
   type AdminWorkshopSummary,
@@ -400,5 +405,115 @@ describe("validateCancelReason", () => {
       valid: false,
       error: "max-length",
     });
+  });
+});
+
+describe("canManageWorkshopStaff and isWorkshopStarted", () => {
+  const now = new Date("2026-10-01T10:00:00Z");
+
+  it("allows managing staff only for upcoming PUBLISHED workshops", () => {
+    expect(
+      canManageWorkshopStaff(
+        { status: "PUBLISHED", startsAt: "2026-10-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      canManageWorkshopStaff(
+        { status: "PUBLISHED", startsAt: "2026-10-01T10:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canManageWorkshopStaff(
+        { status: "PUBLISHED", startsAt: "2026-10-01T09:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canManageWorkshopStaff({ status: "PUBLISHED", startsAt: null }, now),
+    ).toBe(false);
+    expect(
+      canManageWorkshopStaff(
+        { status: "DRAFT", startsAt: "2026-12-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canManageWorkshopStaff(
+        { status: "COMPLETED", startsAt: "2026-12-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canManageWorkshopStaff(
+        { status: "CANCELED", startsAt: "2026-12-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it("detects started PUBLISHED workshops", () => {
+    expect(
+      isWorkshopStarted(
+        { status: "PUBLISHED", startsAt: "2026-10-01T09:00:00Z" },
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      isWorkshopStarted(
+        { status: "PUBLISHED", startsAt: "2026-10-01T10:00:00Z" },
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      isWorkshopStarted(
+        { status: "PUBLISHED", startsAt: "2026-10-01T10:01:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isWorkshopStarted(
+        { status: "CANCELED", startsAt: "2026-10-01T09:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("normalizeStaffSearchQuery and mergeStaffById", () => {
+  it("trims, converts blank to undefined, and enforces max length", () => {
+    expect(normalizeStaffSearchQuery("   ")).toEqual({
+      valid: true,
+      q: undefined,
+    });
+    expect(normalizeStaffSearchQuery("  alice  ")).toEqual({
+      valid: true,
+      q: "alice",
+    });
+    expect(
+      normalizeStaffSearchQuery("a".repeat(MAX_STAFF_SEARCH_LENGTH + 1)),
+    ).toEqual({
+      valid: false,
+      error: "max-length",
+    });
+  });
+
+  it("deduplicates staff items by userId preserving order", () => {
+    const merged = mergeStaffById(
+      [
+        { userId: "u1", name: "Alice" },
+        { userId: "u2", name: "Bob" },
+      ],
+      [
+        { userId: "u2", name: "Bob duplicate" },
+        { userId: "u3", name: "Carol" },
+      ],
+    );
+    expect(merged).toEqual([
+      { userId: "u1", name: "Alice" },
+      { userId: "u2", name: "Bob" },
+      { userId: "u3", name: "Carol" },
+    ]);
   });
 });
