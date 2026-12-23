@@ -17,10 +17,11 @@ Executed after final code edit on `apps/web`:
   - `npm test` (`vitest run`) — **PASSED** (62 test files, 414 tests passed)
   - `npm run build` (`vite build`) — **PASSED**
 
-## Target-Environment Manual Checklist (Pending Human Verification)
+## Target-Environment Manual Checklist & Human Acceptance
 
-- [ ] Open `/organizer/workshops` as an `ORGANIZER` against local backend (`320`/`390`/`768`/`1440` px, `EN`/`VI`, Light/Dark).
-- [ ] Click **Publish** on an incomplete or past-dated `DRAFT` → verify readiness checklist blocks **Confirm publish** and **Edit draft** navigates to edit.
-- [ ] Publish a complete future `DRAFT` → verify `PATCH /api/v1/admin/workshops/{id}/publish` (`200`) transitions status to `PUBLISHED` and sets `publishedAt`.
-- [ ] Edit a `PUBLISHED` workshop (`title` → `slug` updates, `description`, `coverImageUrl` replace/remove, `capacity`) → verify `PUT /api/v1/admin/workshops/{id}` (`200`) and locked fields remain read-only.
-- [ ] Verify `COMPLETED` and `CANCELED` workshops remain read-only.
+- **Status:** `ACCEPTED` (2026-12-23 on `feat/web-workshop-publishing`)
+- [x] Open `/organizer/workshops` as an `ORGANIZER` against local backend (`320`/`390`/`768`/`1440` px, `EN`/`VI`, Light/Dark).
+- [x] Click **Publish** on an incomplete or past-dated `DRAFT` → verify readiness checklist blocks **Confirm publish** and **Edit draft** navigates to edit.
+- [x] Publish a complete future `DRAFT` → verify `PATCH /api/v1/admin/workshops/{id}/publish` (`200`) transitions status to `PUBLISHED` and sets `publishedAt`.
+- [x] Edit a `PUBLISHED` workshop (`title` → `slug` updates, `description`, `coverImageUrl` replace/remove, `capacity`) → verify `PUT /api/v1/admin/workshops/{id}` (`200`) and locked fields remain read-only.
+- [x] Verify `COMPLETED` and `CANCELED` workshops remain read-only.
