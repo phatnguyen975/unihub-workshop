@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Send,
   Trash2,
   X,
 } from "lucide-react";
@@ -43,6 +44,7 @@ export interface AdminWorkshopListPageProps {
   service: AdminWorkshopService;
   onSessionExpired: () => void;
   onDeleteDraft: (workshop: AdminWorkshopSummary) => void;
+  onPublishDraft?: (workshop: AdminWorkshopSummary) => void;
   reloadToken?: number;
   deletedId?: string | null;
 }
@@ -80,6 +82,7 @@ export function AdminWorkshopListPage({
   service,
   onSessionExpired,
   onDeleteDraft,
+  onPublishDraft,
   reloadToken = 0,
   deletedId = null,
 }: AdminWorkshopListPageProps) {
@@ -530,16 +533,38 @@ export function AdminWorkshopListPage({
                           >
                             <Eye size={16} aria-hidden="true" />
                           </Link>
+                          {(workshop.status === "DRAFT" ||
+                            workshop.status === "PUBLISHED") && (
+                            <Link
+                              to={`/organizer/workshops/${workshop.id}/edit`}
+                              title={t(
+                                workshop.status === "DRAFT"
+                                  ? "adminWorkshopsEdit"
+                                  : "adminWorkshopEditAction",
+                              )}
+                              aria-label={`${t(
+                                workshop.status === "DRAFT"
+                                  ? "adminWorkshopsEdit"
+                                  : "adminWorkshopEditAction",
+                              )} ${workshop.title}`}
+                              className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
+                            >
+                              <Pencil size={16} aria-hidden="true" />
+                            </Link>
+                          )}
                           {workshop.status === "DRAFT" && (
                             <>
-                              <Link
-                                to={`/organizer/workshops/${workshop.id}/edit`}
-                                title={t("adminWorkshopsEdit")}
-                                aria-label={`${t("adminWorkshopsEdit")} ${workshop.title}`}
-                                className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
-                              >
-                                <Pencil size={16} aria-hidden="true" />
-                              </Link>
+                              {onPublishDraft && (
+                                <button
+                                  type="button"
+                                  title={t("adminWorkshopPublishAction")}
+                                  aria-label={`${t("adminWorkshopPublishAction")} ${workshop.title}`}
+                                  onClick={() => onPublishDraft(workshop)}
+                                  className="inline-grid size-9 cursor-pointer place-items-center rounded-lg border border-brand/40 bg-tint text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
+                                >
+                                  <Send size={16} aria-hidden="true" />
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 title={t("adminWorkshopsDelete")}

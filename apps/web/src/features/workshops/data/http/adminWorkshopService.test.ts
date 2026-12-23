@@ -194,3 +194,122 @@ describe("createHttpAdminWorkshopService", () => {
     expect(result).toEqual({ ok: true });
   });
 });
+
+describe("createHttpAdminWorkshopService publish and updatePublished", () => {
+  function makeApi(result: Awaited<ReturnType<AdminAuthorizedApi["request"]>>) {
+    const api = mockApi();
+    vi.mocked(api.request).mockResolvedValueOnce(result);
+    return api;
+  }
+
+  it("maps 409 conflict on publish", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 409,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: null,
+        problem: {
+          type: "urn:unihub:error:conflict",
+          title: "Conflict",
+          status: 409,
+          detail: "Version mismatch",
+        },
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.publish(
+      "550e8400-e29b-41d4-a716-446655440000",
+      1,
+    );
+    expect(res).toEqual({
+      ok: false,
+      code: "conflict",
+      detail: "Version mismatch",
+      validationErrors: undefined,
+    });
+  });
+
+  it("sends PATCH publish with version and parses 200 workshop", async () => {
+    const api = makeApi(
+      okResponse(200, {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        organizationId: "11111111-2222-3333-4444-555555555555",
+        title: "Workshop",
+        slug: "workshop",
+        status: "PUBLISHED",
+        version: 1,
+        publishedAt: "2026-10-01T10:00:00Z",
+        createdAt: "2026-09-25T10:00:00Z",
+        updatedAt: "2026-10-01T10:00:00Z",
+        speakers: [],
+      }),
+    );
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.publish(
+      "550e8400-e29b-41d4-a716-446655440000",
+      0,
+    );
+    expect(api.request).toHaveBeenCalledWith(
+      "PATCH",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/publish",
+      { version: 0 },
+      { auth: true },
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.workshop.status).toBe("PUBLISHED");
+      expect(res.workshop.version).toBe(1);
+    }
+  });
+
+  it("sends PUT updatePublished with only allowed fields and maps 422", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 422,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: null,
+        problem: {
+          type: "urn:unihub:error:validation",
+          title: "Unprocessable Content",
+          status: 422,
+          detail:
+            "Capacity cannot be reduced below active registration count: 50",
+          validationErrors: ["capacity: too low"],
+        },
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.updatePublished({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      version: 2,
+      title: "New Title",
+      description: "",
+      coverImageUrl: "",
+      capacity: 10,
+    });
+    expect(api.request).toHaveBeenCalledWith(
+      "PUT",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000",
+      {
+        version: 2,
+        title: "New Title",
+        description: "",
+        coverImageUrl: "",
+        capacity: 10,
+      },
+      { auth: true },
+    );
+    expect(res).toEqual({
+      ok: false,
+      code: "validation",
+      detail: "Capacity cannot be reduced below active registration count: 50",
+      validationErrors: ["capacity: too low"],
+    });
+  });
+});

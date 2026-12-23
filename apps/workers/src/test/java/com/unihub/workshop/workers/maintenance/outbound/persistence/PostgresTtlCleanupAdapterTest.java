@@ -25,7 +25,7 @@ class PostgresTtlCleanupAdapterTest {
     @Test
     void purgeExpiredRows_executesBoundedSubqueryDelete() {
         String expectedSql =
-            "DELETE FROM idempotency_keys WHERE id IN (SELECT id FROM idempotency_keys WHERE expires_at < NOW() LIMIT 500)";
+            "DELETE FROM idempotency_keys WHERE id IN (SELECT ik.id FROM idempotency_keys ik WHERE ik.expires_at < NOW() AND NOT EXISTS (SELECT 1 FROM registrations r WHERE r.idempotency_key_id = ik.id) LIMIT 500)";
         when(jdbcTemplate.update(eq(expectedSql))).thenReturn(42);
 
         int result = adapter.purgeExpiredRows("idempotency_keys", 500);

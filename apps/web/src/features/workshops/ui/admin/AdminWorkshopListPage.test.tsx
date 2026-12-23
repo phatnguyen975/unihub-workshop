@@ -64,6 +64,8 @@ describe("AdminWorkshopListPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     };
 
     renderPage(service);
@@ -73,7 +75,10 @@ describe("AdminWorkshopListPage", () => {
       screen.getByRole("link", { name: "Edit Draft Event" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Edit Live Event" }),
+      screen.getByRole("link", { name: "Edit Live Event" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Delete Live Event" }),
     ).not.toBeInTheDocument();
   });
 
@@ -102,6 +107,8 @@ describe("AdminWorkshopListPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("First")).toBeInTheDocument();
@@ -122,6 +129,8 @@ describe("AdminWorkshopListPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("No workshops yet")).toBeInTheDocument();

@@ -7,9 +7,11 @@ import {
   AdminWorkshopDetailPage,
   AdminWorkshopListPage,
   DeleteDraftDialog,
+  PublishWorkshopDialog,
   WorkshopDraftEditorPage,
   WorkshopDiscovery,
   type DeleteDraftTarget,
+  type PublishWorkshopTarget,
 } from "@/features/workshops";
 import {
   FreeRegistrationAction,
@@ -132,6 +134,9 @@ function Content() {
   } | null>(null);
   const [deleteDraftTarget, setDeleteDraftTarget] =
     useState<DeleteDraftTarget | null>(null);
+  const [publishWorkshopTarget, setPublishWorkshopTarget] =
+    useState<PublishWorkshopTarget | null>(null);
+  const [workshopReloadToken, setWorkshopReloadToken] = useState(0);
   const [deletedWorkshopId, setDeletedWorkshopId] = useState<string | null>(
     null,
   );
@@ -547,7 +552,33 @@ function Content() {
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })
           }
+          onPublishDraft={(w) =>
+            setPublishWorkshopTarget({
+              id: w.id,
+              title: w.title,
+              location: w.location,
+              timezone: w.timezone,
+              startsAt: w.startsAt,
+              endsAt: w.endsAt,
+              capacity: w.capacity,
+              version: w.version,
+              speakerCount: w.speakerCount,
+            })
+          }
+          reloadToken={workshopReloadToken}
           deletedId={deletedWorkshopId}
+        />
+        <PublishWorkshopDialog
+          target={publishWorkshopTarget}
+          service={adminWorkshopService}
+          onEditDraft={(id) => navigate(`/organizer/workshops/${id}/edit`)}
+          onClose={() => setPublishWorkshopTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onReloaded={() => setWorkshopReloadToken((n) => n + 1)}
+          onPublished={() => {
+            setWorkshopReloadToken((n) => n + 1);
+            toast.success(t("adminWorkshopPublishSuccess"));
+          }}
         />
         <DeleteDraftDialog
           target={deleteDraftTarget}
@@ -619,6 +650,32 @@ function Content() {
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })
           }
+          onPublishDraft={(w) =>
+            setPublishWorkshopTarget({
+              id: w.id,
+              title: w.title,
+              location: w.location,
+              timezone: w.timezone,
+              startsAt: w.startsAt,
+              endsAt: w.endsAt,
+              capacity: w.capacity,
+              version: w.version,
+              speakerCount: w.speakers.length,
+            })
+          }
+          reloadToken={workshopReloadToken}
+        />
+        <PublishWorkshopDialog
+          target={publishWorkshopTarget}
+          service={adminWorkshopService}
+          onEditDraft={(id) => navigate(`/organizer/workshops/${id}/edit`)}
+          onClose={() => setPublishWorkshopTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onReloaded={() => setWorkshopReloadToken((n) => n + 1)}
+          onPublished={() => {
+            setWorkshopReloadToken((n) => n + 1);
+            toast.success(t("adminWorkshopPublishSuccess"));
+          }}
         />
         <DeleteDraftDialog
           target={deleteDraftTarget}

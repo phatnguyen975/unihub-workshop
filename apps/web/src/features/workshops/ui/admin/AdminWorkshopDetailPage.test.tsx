@@ -67,6 +67,8 @@ describe("AdminWorkshopDetailPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -92,6 +94,8 @@ describe("AdminWorkshopDetailPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -111,6 +115,8 @@ describe("AdminWorkshopDetailPage", () => {
       saveDraft: vi.fn(),
       deleteDraft: vi.fn(),
       uploadMedia: vi.fn(),
+      publish: vi.fn(),
+      updatePublished: vi.fn(),
     });
 
     expect(await screen.findByText("Workshop not found")).toBeInTheDocument();

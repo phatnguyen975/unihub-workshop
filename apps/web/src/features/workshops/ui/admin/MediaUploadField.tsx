@@ -150,11 +150,7 @@ export function MediaUploadField({
       {hasPreview ? (
         <div className="space-y-3">
           <div className="aspect-[16/9] max-h-80 w-full overflow-hidden rounded-2xl border-2 border-dashed border-line bg-canvas">
-            <img
-              src={value}
-              alt=""
-              className="size-full object-contain"
-            />
+            <img src={value} alt="" className="size-full object-contain" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button

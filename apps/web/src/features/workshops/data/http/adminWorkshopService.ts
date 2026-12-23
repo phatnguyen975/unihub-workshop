@@ -13,6 +13,7 @@ import {
   type AdminWorkshopStatus,
   type AdminWorkshopSummary,
   type MediaAssetType,
+  type UpdatePublishedWorkshopInput,
   type UploadedMedia,
 } from "../../model/admin";
 import type {
@@ -230,6 +231,80 @@ export function createHttpAdminWorkshopService(
       const media = parseMedia(envelope?.data, type);
       if (!media) return { ok: false, code: "unavailable" };
       return { ok: true, media };
+    },
+
+    async publish(id: string, version: number) {
+      if (!isValidUuid(id)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const result = await api.request(
+        "PATCH",
+        `${ADMIN_BASE}/${encodeURIComponent(id.trim())}/publish`,
+        { version },
+        { auth: true },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const workshop = parseDetail(envelope?.data);
+      if (!workshop) {
+        return { ok: false, code: "unavailable" };
+      }
+      return { ok: true, workshop };
+    },
+
+    async updatePublished(input: UpdatePublishedWorkshopInput) {
+      if (!isValidUuid(input.id)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const payload: Record<string, unknown> = {
+        version: input.version,
+      };
+      if (input.title !== undefined) payload.title = input.title;
+      if (input.description !== undefined)
+        payload.description = input.description;
+      if (input.coverImageUrl !== undefined)
+        payload.coverImageUrl = input.coverImageUrl;
+      if (input.capacity !== undefined) payload.capacity = input.capacity;
+
+      const result = await api.request(
+        "PUT",
+        `${ADMIN_BASE}/${encodeURIComponent(input.id.trim())}`,
+        payload,
+        { auth: true },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const workshop = parseDetail(envelope?.data);
+      if (!workshop) {
+        return { ok: false, code: "unavailable" };
+      }
+      return { ok: true, workshop };
     },
   };
 }
