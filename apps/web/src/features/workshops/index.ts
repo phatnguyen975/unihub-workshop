@@ -10,6 +10,10 @@ export {
   PublishWorkshopDialog,
   type PublishWorkshopTarget,
 } from "./ui/admin/PublishWorkshopDialog";
+export {
+  RescheduleWorkshopDialog,
+  type RescheduleWorkshopTarget,
+} from "./ui/admin/RescheduleWorkshopDialog";
 export { createWorkshopService } from "./data/mock/service";
 export type { WorkshopListResult, WorkshopService } from "./services/contract";
 export type {
@@ -34,6 +38,7 @@ export type {
   AdminWorkshopListResult,
   AdminWorkshopService,
   DeleteDraftResult,
+  RescheduleWorkshopResult,
   SaveDraftResult,
   UploadMediaResult,
 } from "./services/adminContract";
