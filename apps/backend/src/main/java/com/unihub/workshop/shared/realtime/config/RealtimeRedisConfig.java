@@ -2,7 +2,6 @@ package com.unihub.workshop.shared.realtime.config;
 
 import com.unihub.workshop.shared.realtime.infrastructure.RedisRealtimePublisherAdapter;
 import com.unihub.workshop.shared.realtime.infrastructure.RedisRealtimeSubscriber;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -16,7 +15,6 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 public class RealtimeRedisConfig {
 
     @Bean
-    @ConditionalOnBean(RedisConnectionFactory.class)
     public RedisMessageListenerContainer realtimeRedisMessageListenerContainer(
         RedisConnectionFactory connectionFactory,
         RedisRealtimeSubscriber subscriber

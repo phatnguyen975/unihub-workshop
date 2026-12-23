@@ -7,6 +7,7 @@ const STREAM_PATH = "/api/v1/stream/events";
 export interface RosterSseOptions {
   apiBaseUrl: string;
   getAccessToken: () => string | null;
+  refreshAccessToken?: () => Promise<boolean>;
   fetchFn?: typeof fetch;
 }
 
@@ -47,7 +48,12 @@ export function parseRegistrationUpdatedFrame(
   if (!payload) return null;
 
   const eventWorkshopId = readString(payload.workshopId);
-  if (!eventWorkshopId || eventWorkshopId !== workshopId) return null;
+  if (
+    !eventWorkshopId ||
+    eventWorkshopId.toLowerCase() !== workshopId.toLowerCase()
+  ) {
+    return null;
+  }
 
   const confirmedCount = readNonNegativeNumber(payload.confirmedCount);
   const pendingCount = readNonNegativeNumber(payload.pendingCount);
@@ -106,18 +112,31 @@ export function startRosterSseStream(
 
   handlers.onStateChange("connecting");
 
+  const openStream = (bearer: string) =>
+    fetchImpl(url, {
+      method: "GET",
+      headers: {
+        Accept: "text/event-stream",
+        Authorization: `Bearer ${bearer}`,
+      },
+      signal,
+    });
+
   void (async () => {
     try {
-      const response = await fetchImpl(url, {
-        method: "GET",
-        headers: {
-          Accept: "text/event-stream",
-          Authorization: `Bearer ${token}`,
-        },
-        signal,
-      });
-
+      let response = await openStream(token);
       if (signal.aborted) return;
+
+      if (response.status === 401 && options.refreshAccessToken) {
+        const refreshed = await options.refreshAccessToken();
+        if (signal.aborted) return;
+        const freshToken = refreshed ? options.getAccessToken() : null;
+        if (freshToken) {
+          response = await openStream(freshToken);
+          if (signal.aborted) return;
+        }
+      }
+
       if (!response.ok || !response.body) {
         handlers.onStateChange("manual");
         return;

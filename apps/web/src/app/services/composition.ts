@@ -80,6 +80,7 @@ export function createRuntimeAppComposition(
       sse: {
         apiBaseUrl: config.apiBaseUrl,
         getAccessToken: () => http.store.accessToken(),
+        refreshAccessToken: async () => (await http.api.refresh()) === "ok",
       },
     }),
     paymentService: createHttpPayments({ api: http.api }),
