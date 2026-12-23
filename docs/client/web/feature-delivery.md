@@ -253,6 +253,8 @@ List eligible organization staff, assign/unassign to an owned workshop and displ
 
 **Capability:** `web-registration-roster`. **Source Owner:** `registrations`.
 
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-registration-roster/SPEC.md) revision 1 (with decisions `D-01`–`D-07`) and [Task Plan](../../../specs/client/web/web-registration-roster/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
+
 Organization/workshop-scoped roster, registration states, supported filters and totals; respect participant privacy. Use fixtures rather than waiting for student booking UI.
 
 **Product References:** `workshop-registration-monitoring-and-roster`.
