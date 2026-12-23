@@ -561,7 +561,7 @@ export function AdminWorkshopListPage({
                                   disabled={!cancelAllowed}
                                   title={
                                     cancelAllowed
-                                      ? t("adminWorkshopCancelAction")
+                                      ? t("cancel")
                                       : t("adminWorkshopCancelConcluded")
                                   }
                                   aria-label={`${t("adminWorkshopCancelAction")} ${workshop.title}`}

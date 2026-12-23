@@ -17,7 +17,7 @@ export const btnOutline =
   "btn-outline inline-flex cursor-pointer items-center justify-center rounded-lg border border-line bg-surface px-4 py-2 text-[0.9375rem] font-semibold text-ink";
 
 export const btnDanger =
-  "btn-danger inline-flex cursor-pointer items-center justify-center rounded-lg border border-danger bg-transparent px-4 py-2 text-[0.9375rem] font-semibold text-danger disabled:cursor-not-allowed disabled:opacity-60";
+  "btn-danger inline-flex cursor-pointer items-center justify-center rounded-lg border border-danger bg-transparent px-4 py-2 text-[0.9375rem] font-semibold text-danger transition-colors hover:bg-danger hover:text-white disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-danger";
 
 const noticeBase =
   "notice rounded-[9px] border border-line border-l-[3px] border-l-brand bg-tint px-4 py-3.5 text-sm wrap-anywhere [&_a]:mt-3 [&_a]:inline-block [&_button]:mt-3 [&_p+p]:mt-2";
