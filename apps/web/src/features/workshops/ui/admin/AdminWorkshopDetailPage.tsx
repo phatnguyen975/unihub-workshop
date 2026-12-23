@@ -5,6 +5,7 @@ import {
   Ban,
   CalendarClock,
   CalendarDays,
+  ClipboardList,
   ExternalLink,
   MapPin,
   Pencil,
@@ -203,9 +204,16 @@ export function AdminWorkshopDetailPage({
           <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
           {t("adminWorkshopsBackToList")}
         </Link>
-        {workshop.status === "PUBLISHED" && (
+        {workshop.status !== "DRAFT" && (
           <div className="flex flex-wrap gap-2">
-            {onReschedule && (
+            <Link
+              to={`/organizer/workshops/${workshop.id}/registrations`}
+              className={`${btnSecondary} gap-2`}
+            >
+              <ClipboardList size={16} aria-hidden="true" />
+              {t("adminWorkshopRegistrationsAction")}
+            </Link>
+            {workshop.status === "PUBLISHED" && onReschedule && (
               <button
                 type="button"
                 className={`${btnSecondary} gap-2`}
@@ -215,14 +223,17 @@ export function AdminWorkshopDetailPage({
                 {t("adminWorkshopRescheduleAction")}
               </button>
             )}
-            <Link
-              to={`/organizer/workshops/${workshop.id}/edit`}
-              className={`${btnSecondary} gap-2`}
-            >
-              <Pencil size={16} aria-hidden="true" />
-              {t("adminWorkshopEditAction")}
-            </Link>
-            {onCancelWorkshop &&
+            {workshop.status === "PUBLISHED" && (
+              <Link
+                to={`/organizer/workshops/${workshop.id}/edit`}
+                className={`${btnSecondary} gap-2`}
+              >
+                <Pencil size={16} aria-hidden="true" />
+                {t("adminWorkshopEditAction")}
+              </Link>
+            )}
+            {workshop.status === "PUBLISHED" &&
+              onCancelWorkshop &&
               (() => {
                 const cancelAllowed = canCancelWorkshop(workshop);
                 return (

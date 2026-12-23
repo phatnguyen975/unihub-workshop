@@ -20,6 +20,7 @@ import {
 import {
   FreeRegistrationAction,
   PaidRegistrationAction,
+  RegistrationRosterPage,
   TicketDetail,
   TicketWallet,
   clearWalletViewCache,
@@ -51,6 +52,7 @@ import {
   adminWorkshopService,
   memberAdminService,
   paymentService,
+  registrationRosterService,
   walletService,
   workshopService,
 } from "../review/scenarioWiring";
@@ -810,6 +812,22 @@ function Content() {
           }}
         />
       </>
+    );
+  }
+  const rosterMatch = path.match(/^\/organizer\/workshops\/([^/]+)\/registrations$/);
+  if (rosterMatch && identity && registrationRosterService) {
+    const workshopId = decodeURIComponent(rosterMatch[1]);
+    return (
+      <RegistrationRosterPage
+        service={registrationRosterService}
+        workshopId={workshopId}
+        onSessionExpired={() => {
+          navigate(
+            `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
+            { replace: true },
+          );
+        }}
+      />
     );
   }
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
