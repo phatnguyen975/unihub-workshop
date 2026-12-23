@@ -100,7 +100,9 @@ describe("AssignStaffDialog", () => {
     await user.click(screen.getByLabelText(/Alice Nguyen/i));
     expect(screen.getByText("1 / 50 selected")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Assign selected \(1\)/i }));
+    await user.click(
+      screen.getByRole("button", { name: /Assign selected \(1\)/i }),
+    );
 
     await waitFor(() => {
       expect(service.assignStaff).toHaveBeenCalledWith("w1", ["u1"]);
@@ -138,7 +140,9 @@ describe("AssignStaffDialog", () => {
       expect(screen.getByText("Alice Nguyen")).toBeInTheDocument();
     });
     await user.click(screen.getByLabelText(/Alice Nguyen/i));
-    await user.click(screen.getByRole("button", { name: /Assign selected \(1\)/i }));
+    await user.click(
+      screen.getByRole("button", { name: /Assign selected \(1\)/i }),
+    );
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(
@@ -146,7 +150,9 @@ describe("AssignStaffDialog", () => {
       );
     });
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: /Refresh list/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Refresh list/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText("1 / 50 selected")).toBeInTheDocument();
   });
 });
