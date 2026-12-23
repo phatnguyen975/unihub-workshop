@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useLocale } from "@/shared/ui/useLocale";
@@ -43,12 +43,12 @@ export function ProvisionMemberDialog({
   const [submitting, setSubmitting] = useState(false);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
     setError,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<ProvisionMemberInput>({
     resolver: zodResolver(provisionMemberSchema),
@@ -60,7 +60,7 @@ export function ProvisionMemberDialog({
     },
   });
 
-  const selectedRole = watch("role");
+  const selectedRole = useWatch({ control, name: "role" });
 
   useEffect(() => {
     const el = dialogRef.current;
