@@ -10,7 +10,6 @@ import {
   fieldError,
   fieldInput,
   fieldLabel,
-  noticeErrorFlat,
 } from "@/shared/ui/styles";
 import {
   toDateTimeLocalValue,
@@ -341,7 +340,7 @@ export function RescheduleWorkshopDialog({
 
           {fieldErrors.schedule && (
             <p
-              className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs font-medium text-danger"
+              className="m-0 mt-4 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger"
               role="alert"
             >
               {reasonText(fieldErrors.schedule)}
@@ -349,10 +348,13 @@ export function RescheduleWorkshopDialog({
           )}
 
           {error && (
-            <div className={`${noticeErrorFlat} space-y-2`} role="alert">
-              <p>{error}</p>
+            <div
+              className="mt-4 space-y-1.5 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-xs text-danger"
+              role="alert"
+            >
+              <p className="m-0 font-medium">{error}</p>
               {validationErrors.length > 0 && (
-                <ul className="list-disc pl-5 text-xs">
+                <ul className="m-0 list-disc space-y-1 pl-4">
                   {validationErrors.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -361,7 +363,7 @@ export function RescheduleWorkshopDialog({
               {conflict && (
                 <button
                   type="button"
-                  className={`${btnSecondary} gap-1.5 text-xs`}
+                  className={`${btnSecondary} mt-2 gap-1.5 text-xs`}
                   disabled={reloading}
                   onClick={() => void handleReloadLatest()}
                 >
