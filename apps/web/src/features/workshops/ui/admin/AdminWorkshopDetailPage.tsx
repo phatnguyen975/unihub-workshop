@@ -125,6 +125,12 @@ export function AdminWorkshopDetailPage({
     return () => controller.abort();
   }, [service, workshopId, onSessionExpired, reloadToken]);
 
+  useEffect(() => {
+    if (workshop?.title) {
+      document.title = `${workshop.title} · UniHub`;
+    }
+  }, [workshop?.title]);
+
   if (loading) {
     return (
       <section className="space-y-4">

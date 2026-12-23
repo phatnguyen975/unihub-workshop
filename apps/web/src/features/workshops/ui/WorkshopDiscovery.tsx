@@ -183,6 +183,11 @@ export function WorkshopDiscovery({
     next.delete("cursor");
     setParams(next, { replace: true });
   }, [slug, read, readKey, cursorStatus.invalidCursor, params, setParams]);
+  useEffect(() => {
+    if (slug && detail.data) {
+      document.title = `${detail.data.title[locale]} · UniHub`;
+    }
+  }, [slug, detail.data, locale]);
   if (slug) {
     if (detail.isPending)
       return <section role="status">{vi ? "Đang tải…" : "Loading…"}</section>;
@@ -312,7 +317,7 @@ export function WorkshopDiscovery({
   }
   const criteria = activeCriteria;
   const pending = read?.key !== readKey;
-  const items = pending ? [] : (read?.items ?? []);
+  const items = read?.items ?? [];
   const pageResult = pageByCursor(items, cursor, criteria, 3);
   const { start: position, items: page } = pageResult;
   const setFilter = (name: string, value: string) => {
@@ -605,7 +610,9 @@ export function WorkshopDiscovery({
             {items.length} {vi ? "kết quả" : "results"}
           </p>
         )}
-        <div className="workshop-grid grid gap-4 min-[651px]:grid-cols-2 min-[1000px]:grid-cols-3 [&_article]:min-w-0 [&_article]:rounded-2xl [&_article]:border [&_article]:border-(--line) [&_article]:bg-(--surface)">
+        <div
+          className={`workshop-grid grid gap-4 transition-opacity min-[651px]:grid-cols-2 min-[1000px]:grid-cols-3 [&_article]:min-w-0 [&_article]:rounded-2xl [&_article]:border [&_article]:border-(--line) [&_article]:bg-(--surface) ${pending ? "pointer-events-none opacity-60" : ""}`}
+        >
           {page.map((item) => {
             const info = facts(item, locale);
             return (
