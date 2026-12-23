@@ -6,9 +6,7 @@ import { formatDateTime } from "@/shared/lib/format";
 import {
   btn,
   btnSecondary,
-  dialog as dialogClass,
   dialogActions,
-  field,
   fieldError,
   fieldInput,
   fieldLabel,
@@ -227,7 +225,7 @@ export function RescheduleWorkshopDialog({
   return (
     <dialog
       ref={dialogRef}
-      className={`${dialogClass} w-[min(540px,calc(100vw-2rem))] max-w-[540px]`}
+      className="m-auto w-[min(540px,calc(100%-32px))] rounded-[20px] border border-line bg-surface p-7 text-ink [&::backdrop]:bg-[#0b122280] [&_h2]:pr-10"
       aria-labelledby="reschedule-workshop-title"
       aria-describedby="reschedule-workshop-description"
       onCancel={(event) => {
@@ -259,22 +257,22 @@ export function RescheduleWorkshopDialog({
           onSubmit={(e) => void handleSubmit(e)}
           noValidate
         >
-          <div className="space-y-2.5 rounded-xl border border-line bg-canvas/50 p-4 text-sm">
-            <p className="font-semibold text-ink">{activeTarget.title}</p>
-            <dl className="space-y-1.5 text-xs">
+          <div className="rounded-xl border border-line bg-canvas/50 p-4 text-sm">
+            <p className="m-0 font-semibold text-ink">{activeTarget.title}</p>
+            <dl className="m-0 mt-3 space-y-2.5 text-xs">
               {activeTarget.location && (
-                <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                <div className="space-y-0.5">
                   <dt className="font-medium text-muted">
-                    {t("adminWorkshopDetailLocation")}:
+                    {t("adminWorkshopDetailLocation")}
                   </dt>
-                  <dd className="text-ink">{activeTarget.location}</dd>
+                  <dd className="m-0 text-ink">{activeTarget.location}</dd>
                 </div>
               )}
-              <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+              <div className="space-y-0.5">
                 <dt className="font-medium text-muted">
-                  {t("adminWorkshopRescheduleCurrentLabel")}:
+                  {t("adminWorkshopRescheduleCurrentLabel")}
                 </dt>
-                <dd className="text-ink">
+                <dd className="m-0 text-ink">
                   {activeTarget.startsAt
                     ? `${formatDateTime(activeTarget.startsAt, locale)}${activeTarget.endsAt ? ` → ${formatDateTime(activeTarget.endsAt, locale)}` : ""} (${workshopTz})`
                     : t("adminWorkshopsNotScheduled")}
@@ -284,21 +282,21 @@ export function RescheduleWorkshopDialog({
           </div>
 
           <div
-            className="flex flex-row items-start gap-2.5 rounded-xl border border-brand/25 bg-tint/60 px-3.5 py-2.5 text-xs leading-relaxed text-ink"
+            className="flex flex-row items-start gap-2.5 rounded-xl border border-brand/25 bg-tint/60 px-3.5 py-3 text-xs leading-relaxed text-ink"
             role="note"
           >
             <Info
-              size={16}
-              className="mt-0.5 shrink-0 text-brand"
+              size={15}
+              className="mt-[2px] shrink-0 text-brand"
               aria-hidden="true"
             />
-            <p className="m-0 min-w-0 flex-1">
+            <span className="min-w-0 flex-1">
               {t("adminWorkshopRescheduleImpactNotice")}
-            </p>
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3">
-            <div className={field}>
+          <div className="grid grid-cols-1 gap-4">
+            <div className="flex flex-col">
               <label className={fieldLabel} htmlFor="reschedule-starts-at">
                 {t("adminWorkshopRescheduleStartsAt")}
               </label>
@@ -312,11 +310,13 @@ export function RescheduleWorkshopDialog({
                 aria-invalid={Boolean(fieldErrors.startsAt)}
               />
               {fieldErrors.startsAt && (
-                <p className={fieldError}>{reasonText(fieldErrors.startsAt)}</p>
+                <p className={`${fieldError} m-0 mt-1.5`}>
+                  {reasonText(fieldErrors.startsAt)}
+                </p>
               )}
             </div>
 
-            <div className={field}>
+            <div className="flex flex-col">
               <label className={fieldLabel} htmlFor="reschedule-ends-at">
                 {t("adminWorkshopRescheduleEndsAt")}
               </label>
@@ -330,12 +330,14 @@ export function RescheduleWorkshopDialog({
                 aria-invalid={Boolean(fieldErrors.endsAt)}
               />
               {fieldErrors.endsAt && (
-                <p className={fieldError}>{reasonText(fieldErrors.endsAt)}</p>
+                <p className={`${fieldError} m-0 mt-1.5`}>
+                  {reasonText(fieldErrors.endsAt)}
+                </p>
               )}
             </div>
           </div>
 
-          <p className="text-xs text-muted">{tzNote}</p>
+          <p className="m-0 text-xs text-muted">{tzNote}</p>
 
           {fieldErrors.schedule && (
             <p
