@@ -41,7 +41,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -242,6 +242,8 @@ Review event cancellation impact, confirm destructive action and present final l
 **Capability:** `web-staff-assignment`. **Source Owner:** `workshops`.
 
 **INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-staff-assignment/SPEC.md) revision 1 (with decisions `D-01`–`D-07`) and [Task Plan](../../../specs/client/web/web-staff-assignment/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-24 on branch `feat/web-staff-assignment` (`c4de14c`). The user manually verified the integrated live behavior and polished React/Tailwind UI (assigned staff roster across statuses, debounced search + persistent multi-select batch assign, single revoke, backdrop dismiss, balanced dialog spacing, avatar borders). Automated checks passed (`npm run format:check`, `npm run lint`: 0 errors / 0 warnings, `npm run typecheck`, `npm test`: 67 test files / 447 tests, `npm run build`). See [Verification](../../../specs/client/web/web-staff-assignment/verification.md).
 
 List eligible organization staff, assign/unassign to an owned workshop and display eligibility/conflict results. User provisioning and workshop context are prerequisite outputs.
 

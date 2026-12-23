@@ -30,9 +30,11 @@ Executed from `apps/web/`:
 | `T5` | Wired into `AdminWorkshopDetailPage`, `AdminWorkshopListPage`, and `index.ts` (including ESLint/type fixes) |
 | `T6` | Automated verification & this record                               |
 
-## Pending Manual / Target-Environment Checks
+## Human Acceptance (2026-12-24)
 
-- Live backend smoke test against running stack (list assigned across statuses, debounced search + load-more available staff, atomic batch assign, revoke, started/draft read-only states).
-- Manual responsive review at `320`, `390`, `768`, and `1440` px in Light and Dark themes, EN and VI locales.
-- Real browser zoom (200%) and screen-reader dialog focus check.
-- Explicit human acceptance decision before marking `web-staff-assignment` `ACCEPTED` in `docs/client/web/feature-delivery.md`.
+- **Decision:** `ACCEPTED`, revision 1 on 2026-12-24 on branch `feat/web-staff-assignment` (`c4de14c` + `"Cancel"` button label polish).
+- **Verified scope:** Assigned check-in staff roster across all workshop statuses, debounced search + cursor load-more available staff, atomic batch assign (`<= 50`), single revoke confirmation, read-only/started gating, dialog backdrop close, balanced divider spacing, single search clear control, subtle avatar borders, EN/VI copy, and Light/Dark themes.
+
+## Remaining Non-Blocking Checks
+
+- Real browser zoom (200%) and screen-reader dialog focus certification.
