@@ -12,7 +12,6 @@ import {
   fieldError,
   fieldInput,
   fieldLabel,
-  notice,
   noticeErrorFlat,
 } from "@/shared/ui/styles";
 import {
@@ -228,7 +227,7 @@ export function RescheduleWorkshopDialog({
   return (
     <dialog
       ref={dialogRef}
-      className={dialogClass}
+      className={`${dialogClass} w-[min(540px,calc(100vw-2rem))] max-w-[540px]`}
       aria-labelledby="reschedule-workshop-title"
       aria-describedby="reschedule-workshop-description"
       onCancel={(event) => {
@@ -260,29 +259,45 @@ export function RescheduleWorkshopDialog({
           onSubmit={(e) => void handleSubmit(e)}
           noValidate
         >
-          <div className="rounded-xl border border-line bg-canvas/50 p-3 text-sm">
+          <div className="space-y-2.5 rounded-xl border border-line bg-canvas/50 p-4 text-sm">
             <p className="font-semibold text-ink">{activeTarget.title}</p>
-            {activeTarget.location && (
-              <p className="mt-0.5 text-xs text-muted">
-                {activeTarget.location}
-              </p>
-            )}
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">
-              {t("adminWorkshopRescheduleCurrentLabel")}
-            </p>
-            <p className="mt-0.5 text-xs text-ink">
-              {activeTarget.startsAt
-                ? `${formatDateTime(activeTarget.startsAt, locale)}${activeTarget.endsAt ? ` → ${formatDateTime(activeTarget.endsAt, locale)}` : ""} (${workshopTz})`
-                : t("adminWorkshopsNotScheduled")}
+            <dl className="space-y-1.5 text-xs">
+              {activeTarget.location && (
+                <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                  <dt className="font-medium text-muted">
+                    {t("adminWorkshopDetailLocation")}:
+                  </dt>
+                  <dd className="text-ink">{activeTarget.location}</dd>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                <dt className="font-medium text-muted">
+                  {t("adminWorkshopRescheduleCurrentLabel")}:
+                </dt>
+                <dd className="text-ink">
+                  {activeTarget.startsAt
+                    ? `${formatDateTime(activeTarget.startsAt, locale)}${activeTarget.endsAt ? ` → ${formatDateTime(activeTarget.endsAt, locale)}` : ""} (${workshopTz})`
+                    : t("adminWorkshopsNotScheduled")}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div
+            className="flex flex-row items-start gap-2.5 rounded-xl border border-brand/25 bg-tint/60 px-3.5 py-2.5 text-xs leading-relaxed text-ink"
+            role="note"
+          >
+            <Info
+              size={16}
+              className="mt-0.5 shrink-0 text-brand"
+              aria-hidden="true"
+            />
+            <p className="m-0 min-w-0 flex-1">
+              {t("adminWorkshopRescheduleImpactNotice")}
             </p>
           </div>
 
-          <div className={`${notice} flex items-start gap-2.5 text-xs`}>
-            <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <p>{t("adminWorkshopRescheduleImpactNotice")}</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3">
             <div className={field}>
               <label className={fieldLabel} htmlFor="reschedule-starts-at">
                 {t("adminWorkshopRescheduleStartsAt")}
@@ -323,7 +338,10 @@ export function RescheduleWorkshopDialog({
           <p className="text-xs text-muted">{tzNote}</p>
 
           {fieldErrors.schedule && (
-            <p className={fieldError} role="alert">
+            <p
+              className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs font-medium text-danger"
+              role="alert"
+            >
               {reasonText(fieldErrors.schedule)}
             </p>
           )}
