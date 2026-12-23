@@ -641,3 +641,56 @@ export function validateRescheduleForm(
     endsAtIso,
   };
 }
+
+export const MAX_CANCEL_REASON_LENGTH = 1000;
+
+export interface CancelWorkshopInput {
+  id: string;
+  version: number;
+  reason?: string;
+}
+
+export function canCancelWorkshop(
+  workshop: { status: AdminWorkshopStatus; endsAt: string | null },
+  now: Date = new Date(),
+): boolean {
+  if (workshop.status !== "PUBLISHED") return false;
+  if (workshop.endsAt === null) return true;
+  const endsMs = Date.parse(workshop.endsAt);
+  if (!Number.isFinite(endsMs)) return true;
+  return endsMs > now.getTime();
+}
+
+export function isWorkshopInProgress(
+  workshop: {
+    status: AdminWorkshopStatus;
+    startsAt: string | null;
+    endsAt: string | null;
+  },
+  now: Date = new Date(),
+): boolean {
+  if (workshop.status !== "PUBLISHED") return false;
+  if (!workshop.startsAt || !workshop.endsAt) return false;
+  const startsMs = Date.parse(workshop.startsAt);
+  const endsMs = Date.parse(workshop.endsAt);
+  if (!Number.isFinite(startsMs) || !Number.isFinite(endsMs)) return false;
+  const nowMs = now.getTime();
+  return startsMs <= nowMs && endsMs > nowMs;
+}
+
+export type CancelReasonValidationResult =
+  | { valid: true; reason: string | undefined }
+  | { valid: false; error: "max-length" };
+
+export function validateCancelReason(
+  raw: string,
+): CancelReasonValidationResult {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, reason: undefined };
+  }
+  if (trimmed.length > MAX_CANCEL_REASON_LENGTH) {
+    return { valid: false, error: "max-length" };
+  }
+  return { valid: true, reason: trimmed };
+}

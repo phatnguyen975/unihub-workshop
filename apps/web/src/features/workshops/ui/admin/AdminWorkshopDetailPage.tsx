@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowLeft,
+  Ban,
   CalendarClock,
   CalendarDays,
   ExternalLink,
@@ -21,7 +22,11 @@ import {
   btnSecondary,
   noticeErrorFlat,
 } from "@/shared/ui/styles";
-import { isSafeHttpUrl, type AdminWorkshopDetail } from "../../model/admin";
+import {
+  canCancelWorkshop,
+  isSafeHttpUrl,
+  type AdminWorkshopDetail,
+} from "../../model/admin";
 import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
@@ -35,6 +40,7 @@ export interface AdminWorkshopDetailPageProps {
   onDeleteDraft: (workshop: AdminWorkshopDetail) => void;
   onPublishDraft?: (workshop: AdminWorkshopDetail) => void;
   onReschedule?: (workshop: AdminWorkshopDetail) => void;
+  onCancelWorkshop?: (workshop: AdminWorkshopDetail) => void;
   reloadToken?: number;
 }
 
@@ -63,6 +69,7 @@ export function AdminWorkshopDetailPage({
   onDeleteDraft,
   onPublishDraft,
   onReschedule,
+  onCancelWorkshop,
   reloadToken = 0,
 }: AdminWorkshopDetailPageProps) {
   const { t, locale } = useLocale();
@@ -208,6 +215,26 @@ export function AdminWorkshopDetailPage({
               <Pencil size={16} aria-hidden="true" />
               {t("adminWorkshopEditAction")}
             </Link>
+            {onCancelWorkshop &&
+              (() => {
+                const cancelAllowed = canCancelWorkshop(workshop);
+                return (
+                  <button
+                    type="button"
+                    className={`${btnDanger} gap-2`}
+                    disabled={!cancelAllowed}
+                    title={
+                      cancelAllowed
+                        ? t("adminWorkshopCancelAction")
+                        : t("adminWorkshopCancelConcluded")
+                    }
+                    onClick={() => onCancelWorkshop(workshop)}
+                  >
+                    <Ban size={16} aria-hidden="true" />
+                    {t("adminWorkshopCancelAction")}
+                  </button>
+                );
+              })()}
           </div>
         )}
         {workshop.status === "DRAFT" && (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
+  Ban,
   CalendarClock,
   CalendarDays,
   Eye,
@@ -26,6 +27,7 @@ import {
   ADMIN_WORKSHOP_SORTS,
   ADMIN_WORKSHOP_STATUSES,
   DEFAULT_ADMIN_SORT,
+  canCancelWorkshop,
   isSafeHttpUrl,
   mergeWorkshopsById,
   normalizeAdminSearchQuery,
@@ -47,6 +49,7 @@ export interface AdminWorkshopListPageProps {
   onDeleteDraft: (workshop: AdminWorkshopSummary) => void;
   onPublishDraft?: (workshop: AdminWorkshopSummary) => void;
   onReschedule?: (workshop: AdminWorkshopSummary) => void;
+  onCancelWorkshop?: (workshop: AdminWorkshopSummary) => void;
   reloadToken?: number;
   deletedId?: string | null;
 }
@@ -86,6 +89,7 @@ export function AdminWorkshopListPage({
   onDeleteDraft,
   onPublishDraft,
   onReschedule,
+  onCancelWorkshop,
   reloadToken = 0,
   deletedId = null,
 }: AdminWorkshopListPageProps) {
@@ -547,6 +551,27 @@ export function AdminWorkshopListPage({
                               <CalendarClock size={16} aria-hidden="true" />
                             </button>
                           )}
+                          {workshop.status === "PUBLISHED" &&
+                            onCancelWorkshop &&
+                            (() => {
+                              const cancelAllowed = canCancelWorkshop(workshop);
+                              return (
+                                <button
+                                  type="button"
+                                  disabled={!cancelAllowed}
+                                  title={
+                                    cancelAllowed
+                                      ? t("cancel")
+                                      : t("adminWorkshopCancelConcluded")
+                                  }
+                                  aria-label={`${t("adminWorkshopCancelAction")} ${workshop.title}`}
+                                  onClick={() => onCancelWorkshop(workshop)}
+                                  className="inline-grid size-9 cursor-pointer place-items-center rounded-lg border border-line bg-surface text-danger transition-colors hover:border-danger/40 hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-line disabled:hover:bg-surface"
+                                >
+                                  <Ban size={16} aria-hidden="true" />
+                                </button>
+                              );
+                            })()}
                           {(workshop.status === "DRAFT" ||
                             workshop.status === "PUBLISHED") && (
                             <Link

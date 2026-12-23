@@ -67,6 +67,7 @@ describe("AdminWorkshopListPage", () => {
       publish: vi.fn(),
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
+      cancel: vi.fn(),
     };
 
     renderPage(service);
@@ -111,6 +112,7 @@ describe("AdminWorkshopListPage", () => {
       publish: vi.fn(),
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
+      cancel: vi.fn(),
     });
 
     expect(await screen.findByText("First")).toBeInTheDocument();
@@ -134,6 +136,7 @@ describe("AdminWorkshopListPage", () => {
       publish: vi.fn(),
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
+      cancel: vi.fn(),
     });
 
     expect(await screen.findByText("No workshops yet")).toBeInTheDocument();

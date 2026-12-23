@@ -1,12 +1,20 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { ArrowLeft, CalendarClock, Lock, RefreshCw, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  CalendarClock,
+  Lock,
+  RefreshCw,
+  Save,
+} from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatDateTime } from "@/shared/lib/format";
 import {
   backLink,
   btn,
+  btnDanger,
   btnSecondary,
   field,
   fieldError,
@@ -16,11 +24,16 @@ import {
   noticeErrorFlat,
 } from "@/shared/ui/styles";
 import {
+  canCancelWorkshop,
   validatePublishedWorkshopForm,
   type AdminWorkshopDetail,
   type PublishedWorkshopFieldErrorKey,
 } from "../../model/admin";
 import type { AdminWorkshopService } from "../../services/adminContract";
+import {
+  CancelWorkshopDialog,
+  type CancelWorkshopTarget,
+} from "./CancelWorkshopDialog";
 import { MediaUploadField } from "./MediaUploadField";
 import {
   RescheduleWorkshopDialog,
@@ -34,6 +47,7 @@ export interface PublishedWorkshopEditorPageProps {
   organizationLabel: string;
   onSessionExpired: () => void;
   onWorkshopUpdated?: (workshop: AdminWorkshopDetail) => void;
+  onWorkshopCanceled?: (workshop: AdminWorkshopDetail) => void;
 }
 
 export function PublishedWorkshopEditorPage({
@@ -42,6 +56,7 @@ export function PublishedWorkshopEditorPage({
   organizationLabel,
   onSessionExpired,
   onWorkshopUpdated,
+  onWorkshopCanceled,
 }: PublishedWorkshopEditorPageProps) {
   const { t, locale } = useLocale();
   const [workshop, setWorkshop] = useState(initialWorkshop);
@@ -62,6 +77,10 @@ export function PublishedWorkshopEditorPage({
   const [reloading, setReloading] = useState(false);
   const [rescheduleTarget, setRescheduleTarget] =
     useState<RescheduleWorkshopTarget | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<CancelWorkshopTarget | null>(
+    null,
+  );
+  const cancelAllowed = canCancelWorkshop(workshop);
   const [serverError, setServerError] = useState<{
     message: string;
     details?: string[];
@@ -167,15 +186,44 @@ export function PublishedWorkshopEditorPage({
             <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
             {t("adminWorkshopsBackToList")}
           </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1
-              id="page-title"
-              tabIndex={-1}
-              className="text-[1.75rem] font-bold"
-            >
-              {t("adminWorkshopPublishedEditTitle")}
-            </h1>
-            <WorkshopStatusBadge status={workshop.status} />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1
+                id="page-title"
+                tabIndex={-1}
+                className="text-[1.75rem] font-bold"
+              >
+                {t("adminWorkshopPublishedEditTitle")}
+              </h1>
+              <WorkshopStatusBadge status={workshop.status} />
+            </div>
+            {workshop.status === "PUBLISHED" && (
+              <button
+                type="button"
+                className={`${btnDanger} gap-2`}
+                disabled={!cancelAllowed}
+                title={
+                  cancelAllowed
+                    ? t("adminWorkshopCancelAction")
+                    : t("adminWorkshopCancelConcluded")
+                }
+                onClick={() =>
+                  setCancelTarget({
+                    id: workshop.id,
+                    title: workshop.title,
+                    location: workshop.location,
+                    timezone: workshop.timezone,
+                    startsAt: workshop.startsAt,
+                    endsAt: workshop.endsAt,
+                    status: workshop.status,
+                    version: workshop.version,
+                  })
+                }
+              >
+                <Ban size={16} aria-hidden="true" />
+                {t("adminWorkshopCancelAction")}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -374,6 +422,20 @@ export function PublishedWorkshopEditorPage({
           setWorkshop(updated);
           onWorkshopUpdated?.(updated);
           toast.success(t("adminWorkshopRescheduleSuccess"));
+        }}
+      />
+      <CancelWorkshopDialog
+        target={cancelTarget}
+        service={service}
+        onClose={() => setCancelTarget(null)}
+        onSessionExpired={onSessionExpired}
+        onReloaded={(latest) => {
+          setWorkshop(latest);
+          onWorkshopUpdated?.(latest);
+        }}
+        onCanceled={(updated) => {
+          setWorkshop(updated);
+          onWorkshopCanceled?.(updated);
         }}
       />
     </section>

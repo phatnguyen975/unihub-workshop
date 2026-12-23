@@ -69,6 +69,7 @@ function makeService(
     reschedule: vi
       .fn()
       .mockResolvedValue({ ok: true, workshop: publishedDetail }),
+    cancel: vi.fn(),
     ...overrides,
   };
 }

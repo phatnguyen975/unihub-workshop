@@ -412,4 +412,111 @@ describe("createHttpAdminWorkshopService publish and updatePublished", () => {
       validationErrors: ["speakers: jane@speaker.com overlaps"],
     });
   });
+
+  it("sends PATCH cancel with strictly version and optional reason, mapping canceledAt", async () => {
+    const cancelResponse = {
+      kind: "response" as const,
+      response: {
+        status: 200,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: {
+          message: "Workshop canceled successfully.",
+          data: {
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            organizationId: "11111111-2222-3333-4444-555555555555",
+            title: "Spring Modulith",
+            slug: "spring-modulith",
+            description: null,
+            coverImageUrl: null,
+            location: "Room A",
+            timezone: "Asia/Ho_Chi_Minh",
+            startsAt: "2026-12-01T10:00:00Z",
+            endsAt: "2026-12-01T12:00:00Z",
+            capacity: 100,
+            price: 0,
+            currency: "USD",
+            status: "CANCELED",
+            version: 3,
+            publishedAt: "2026-10-01T00:00:00Z",
+            canceledAt: "2026-10-02T08:00:00Z",
+            createdAt: "2026-09-25T00:00:00Z",
+            updatedAt: "2026-10-02T08:00:00Z",
+            speakers: [],
+          },
+        },
+        problem: null,
+      },
+    };
+    const api = makeApi(cancelResponse);
+    vi.mocked(api.request).mockResolvedValue(cancelResponse);
+    const service = createHttpAdminWorkshopService(api);
+    const resWithReason = await service.cancel({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      version: 2,
+      reason: "  Venue unavailable  ",
+    });
+    expect(api.request).toHaveBeenCalledWith(
+      "PATCH",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/cancel",
+      { version: 2, reason: "Venue unavailable" },
+      { auth: true },
+    );
+    expect(resWithReason.ok).toBe(true);
+    if (resWithReason.ok) {
+      expect(resWithReason.workshop.status).toBe("CANCELED");
+      expect(resWithReason.workshop.canceledAt).toBe("2026-10-02T08:00:00Z");
+      expect(resWithReason.workshop.version).toBe(3);
+    }
+
+    await service.cancel({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      version: 2,
+      reason: "   ",
+    });
+    expect(api.request).toHaveBeenLastCalledWith(
+      "PATCH",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/cancel",
+      { version: 2 },
+      { auth: true },
+    );
+  });
+
+  it("maps invalid-id, 422 validation, and 409 conflict on cancel", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 422,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: null,
+        problem: {
+          type: "urn:unihub:error:validation",
+          title: "Unprocessable Content",
+          status: 422,
+          detail: "Workshop has already concluded and cannot be canceled.",
+          validationErrors: ["ends_at: already concluded"],
+        },
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const invalid = await service.cancel({
+      id: "bad-id",
+      version: 1,
+    });
+    expect(invalid).toEqual({ ok: false, code: "invalid-id" });
+
+    const concluded = await service.cancel({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      version: 2,
+    });
+    expect(concluded).toEqual({
+      ok: false,
+      code: "validation",
+      detail: "Workshop has already concluded and cannot be canceled.",
+      validationErrors: ["ends_at: already concluded"],
+    });
+  });
 });

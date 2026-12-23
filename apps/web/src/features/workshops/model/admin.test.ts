@@ -12,6 +12,10 @@ import {
   validateImageFile,
   validatePublishedWorkshopForm,
   validateRescheduleForm,
+  canCancelWorkshop,
+  isWorkshopInProgress,
+  validateCancelReason,
+  MAX_CANCEL_REASON_LENGTH,
   evaluatePublishReadiness,
   toDateTimeLocalValue,
   type AdminWorkshopSummary,
@@ -287,5 +291,114 @@ describe("validateRescheduleForm", () => {
     );
     expect(result.valid).toBe(false);
     expect(result.errors).toEqual({ schedule: "unchanged" });
+  });
+});
+
+describe("canCancelWorkshop and isWorkshopInProgress", () => {
+  const now = new Date("2026-10-01T10:00:00Z");
+
+  it("allows canceling future and in-progress PUBLISHED workshops only", () => {
+    expect(
+      canCancelWorkshop(
+        { status: "PUBLISHED", endsAt: "2026-10-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      canCancelWorkshop(
+        { status: "PUBLISHED", endsAt: "2026-10-01T10:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canCancelWorkshop(
+        { status: "PUBLISHED", endsAt: "2026-10-01T09:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(canCancelWorkshop({ status: "PUBLISHED", endsAt: null }, now)).toBe(
+      true,
+    );
+    expect(
+      canCancelWorkshop(
+        { status: "DRAFT", endsAt: "2026-12-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canCancelWorkshop(
+        { status: "COMPLETED", endsAt: "2026-12-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canCancelWorkshop(
+        { status: "CANCELED", endsAt: "2026-12-01T12:00:00Z" },
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it("detects in-progress PUBLISHED workshops", () => {
+    expect(
+      isWorkshopInProgress(
+        {
+          status: "PUBLISHED",
+          startsAt: "2026-10-01T09:00:00Z",
+          endsAt: "2026-10-01T11:00:00Z",
+        },
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      isWorkshopInProgress(
+        {
+          status: "PUBLISHED",
+          startsAt: "2026-10-01T11:00:00Z",
+          endsAt: "2026-10-01T12:00:00Z",
+        },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isWorkshopInProgress(
+        {
+          status: "CANCELED",
+          startsAt: "2026-10-01T09:00:00Z",
+          endsAt: "2026-10-01T11:00:00Z",
+        },
+        now,
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("validateCancelReason", () => {
+  it("treats blank or whitespace-only values as undefined", () => {
+    expect(validateCancelReason("")).toEqual({
+      valid: true,
+      reason: undefined,
+    });
+    expect(validateCancelReason("   \n\t  ")).toEqual({
+      valid: true,
+      reason: undefined,
+    });
+  });
+
+  it("trims valid reason and rejects > MAX_CANCEL_REASON_LENGTH", () => {
+    expect(validateCancelReason("  Venue issue  ")).toEqual({
+      valid: true,
+      reason: "Venue issue",
+    });
+    expect(validateCancelReason("a".repeat(MAX_CANCEL_REASON_LENGTH))).toEqual({
+      valid: true,
+      reason: "a".repeat(MAX_CANCEL_REASON_LENGTH),
+    });
+    expect(
+      validateCancelReason("a".repeat(MAX_CANCEL_REASON_LENGTH + 1)),
+    ).toEqual({
+      valid: false,
+      error: "max-length",
+    });
   });
 });

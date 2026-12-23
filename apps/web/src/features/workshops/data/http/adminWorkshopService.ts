@@ -12,6 +12,7 @@ import {
   type AdminWorkshopListQuery,
   type AdminWorkshopStatus,
   type AdminWorkshopSummary,
+  type CancelWorkshopInput,
   type MediaAssetType,
   type RescheduleWorkshopInput,
   type UpdatePublishedWorkshopInput,
@@ -320,6 +321,42 @@ export function createHttpAdminWorkshopService(
       const result = await api.request(
         "PATCH",
         `${ADMIN_BASE}/${encodeURIComponent(input.id.trim())}/reschedule`,
+        payload,
+        { auth: true },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const workshop = parseDetail(envelope?.data);
+      if (!workshop) {
+        return { ok: false, code: "unavailable" };
+      }
+      return { ok: true, workshop };
+    },
+
+    async cancel(input: CancelWorkshopInput) {
+      if (!isValidUuid(input.id)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const trimmedReason = input.reason?.trim();
+      const payload: { version: number; reason?: string } = trimmedReason
+        ? { version: input.version, reason: trimmedReason }
+        : { version: input.version };
+      const result = await api.request(
+        "PATCH",
+        `${ADMIN_BASE}/${encodeURIComponent(input.id.trim())}/cancel`,
         payload,
         { auth: true },
       );
