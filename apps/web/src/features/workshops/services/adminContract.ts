@@ -99,7 +99,5 @@ export interface AdminWorkshopService {
   updatePublished(
     input: UpdatePublishedWorkshopInput,
   ): Promise<UpdatePublishedWorkshopResult>;
-  reschedule(
-    input: RescheduleWorkshopInput,
-  ): Promise<RescheduleWorkshopResult>;
+  reschedule(input: RescheduleWorkshopInput): Promise<RescheduleWorkshopResult>;
 }
