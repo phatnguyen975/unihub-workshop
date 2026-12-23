@@ -66,6 +66,7 @@ describe("AdminWorkshopListPage", () => {
       uploadMedia: vi.fn(),
       publish: vi.fn(),
       updatePublished: vi.fn(),
+      reschedule: vi.fn(),
     };
 
     renderPage(service);
@@ -109,6 +110,7 @@ describe("AdminWorkshopListPage", () => {
       uploadMedia: vi.fn(),
       publish: vi.fn(),
       updatePublished: vi.fn(),
+      reschedule: vi.fn(),
     });
 
     expect(await screen.findByText("First")).toBeInTheDocument();
@@ -131,6 +133,7 @@ describe("AdminWorkshopListPage", () => {
       uploadMedia: vi.fn(),
       publish: vi.fn(),
       updatePublished: vi.fn(),
+      reschedule: vi.fn(),
     });
 
     expect(await screen.findByText("No workshops yet")).toBeInTheDocument();

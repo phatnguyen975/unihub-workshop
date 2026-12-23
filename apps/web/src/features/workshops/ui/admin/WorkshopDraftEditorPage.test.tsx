@@ -61,6 +61,7 @@ describe("WorkshopDraftEditorPage", () => {
       uploadMedia: vi.fn(),
       publish: vi.fn(),
       updatePublished: vi.fn(),
+      reschedule: vi.fn(),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
@@ -81,6 +82,7 @@ describe("WorkshopDraftEditorPage", () => {
         uploadMedia: vi.fn(),
         publish: vi.fn(),
         updatePublished: vi.fn(),
+        reschedule: vi.fn(),
       },
       ID,
     );
@@ -103,6 +105,7 @@ describe("WorkshopDraftEditorPage", () => {
         uploadMedia: vi.fn(),
         publish: vi.fn(),
         updatePublished: vi.fn(),
+        reschedule: vi.fn(),
       },
       ID,
     );
@@ -129,6 +132,7 @@ describe("WorkshopDraftEditorPage", () => {
         uploadMedia: vi.fn(),
         publish: vi.fn(),
         updatePublished: vi.fn(),
+        reschedule: vi.fn(),
       },
       ID,
     );

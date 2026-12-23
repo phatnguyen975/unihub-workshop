@@ -608,5 +608,21 @@
   "adminWorkshopPublishedSaving": "Saving…",
   "adminWorkshopPublishedSaveSuccess": "Published workshop updated.",
   "adminWorkshopPublishedConflict": "This workshop was updated elsewhere. Reload the latest version to continue.",
-  "adminWorkshopPublishedSaveError": "Could not update the published workshop. Please try again."
+  "adminWorkshopPublishedSaveError": "Could not update the published workshop. Please try again.",
+  "adminWorkshopRescheduleAction": "Reschedule",
+  "adminWorkshopRescheduleTitle": "Reschedule workshop",
+  "adminWorkshopRescheduleSubtitle": "Choose a new start and end time for this published workshop.",
+  "adminWorkshopRescheduleCurrentLabel": "Current schedule",
+  "adminWorkshopRescheduleImpactNotice": "Registered participants will be notified asynchronously about the new schedule. Location, capacity, price, and speakers remain unchanged.",
+  "adminWorkshopRescheduleTimezoneNote": "Workshop timezone: {tz}. The inputs below use your browser's local timezone ({localTz}).",
+  "adminWorkshopRescheduleTimezoneSame": "Inputs use timezone: {tz}.",
+  "adminWorkshopRescheduleStartsAt": "New start time",
+  "adminWorkshopRescheduleEndsAt": "New end time",
+  "adminWorkshopRescheduleConfirm": "Confirm reschedule",
+  "adminWorkshopRescheduleSubmitting": "Rescheduling…",
+  "adminWorkshopRescheduleSuccess": "Workshop rescheduled. Participants will be notified.",
+  "adminWorkshopRescheduleConflict": "This workshop was updated elsewhere. Reload the latest version before rescheduling.",
+  "adminWorkshopRescheduleError": "Could not reschedule the workshop. Please try again.",
+  "adminWorkshopRescheduleErrorFuture": "New start time must be in the future.",
+  "adminWorkshopRescheduleErrorUnchanged": "Choose a schedule different from the current start and end times."
 }

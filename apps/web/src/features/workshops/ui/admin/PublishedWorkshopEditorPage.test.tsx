@@ -18,6 +18,7 @@ function makeService(
     uploadMedia: vi.fn(),
     publish: vi.fn(),
     updatePublished: vi.fn(),
+    reschedule: vi.fn(),
     ...overrides,
   };
 }
