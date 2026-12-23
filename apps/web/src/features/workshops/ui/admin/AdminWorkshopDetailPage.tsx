@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowLeft,
+  CalendarClock,
   CalendarDays,
   ExternalLink,
   MapPin,
@@ -33,6 +34,7 @@ export interface AdminWorkshopDetailPageProps {
   onSessionExpired: () => void;
   onDeleteDraft: (workshop: AdminWorkshopDetail) => void;
   onPublishDraft?: (workshop: AdminWorkshopDetail) => void;
+  onReschedule?: (workshop: AdminWorkshopDetail) => void;
   reloadToken?: number;
 }
 
@@ -60,6 +62,7 @@ export function AdminWorkshopDetailPage({
   onSessionExpired,
   onDeleteDraft,
   onPublishDraft,
+  onReschedule,
   reloadToken = 0,
 }: AdminWorkshopDetailPageProps) {
   const { t, locale } = useLocale();
@@ -188,6 +191,16 @@ export function AdminWorkshopDetailPage({
         </Link>
         {workshop.status === "PUBLISHED" && (
           <div className="flex flex-wrap gap-2">
+            {onReschedule && (
+              <button
+                type="button"
+                className={`${btnSecondary} gap-2`}
+                onClick={() => onReschedule(workshop)}
+              >
+                <CalendarClock size={16} aria-hidden="true" />
+                {t("adminWorkshopRescheduleAction")}
+              </button>
+            )}
             <Link
               to={`/organizer/workshops/${workshop.id}/edit`}
               className={`${btnSecondary} gap-2`}

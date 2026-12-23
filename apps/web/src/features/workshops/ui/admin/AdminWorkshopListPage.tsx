@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
+  CalendarClock,
   CalendarDays,
   Eye,
   Pencil,
@@ -45,6 +46,7 @@ export interface AdminWorkshopListPageProps {
   onSessionExpired: () => void;
   onDeleteDraft: (workshop: AdminWorkshopSummary) => void;
   onPublishDraft?: (workshop: AdminWorkshopSummary) => void;
+  onReschedule?: (workshop: AdminWorkshopSummary) => void;
   reloadToken?: number;
   deletedId?: string | null;
 }
@@ -83,6 +85,7 @@ export function AdminWorkshopListPage({
   onSessionExpired,
   onDeleteDraft,
   onPublishDraft,
+  onReschedule,
   reloadToken = 0,
   deletedId = null,
 }: AdminWorkshopListPageProps) {
@@ -533,6 +536,17 @@ export function AdminWorkshopListPage({
                           >
                             <Eye size={16} aria-hidden="true" />
                           </Link>
+                          {workshop.status === "PUBLISHED" && onReschedule && (
+                            <button
+                              type="button"
+                              title={t("adminWorkshopRescheduleAction")}
+                              aria-label={`${t("adminWorkshopRescheduleAction")} ${workshop.title}`}
+                              onClick={() => onReschedule(workshop)}
+                              className="inline-grid size-9 cursor-pointer place-items-center rounded-lg border border-line bg-surface text-ink transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand"
+                            >
+                              <CalendarClock size={16} aria-hidden="true" />
+                            </button>
+                          )}
                           {(workshop.status === "DRAFT" ||
                             workshop.status === "PUBLISHED") && (
                             <Link

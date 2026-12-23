@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { ArrowLeft, Lock, RefreshCw, Save } from "lucide-react";
+import { ArrowLeft, CalendarClock, Lock, RefreshCw, Save } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatDateTime } from "@/shared/lib/format";
@@ -22,6 +22,10 @@ import {
 } from "../../model/admin";
 import type { AdminWorkshopService } from "../../services/adminContract";
 import { MediaUploadField } from "./MediaUploadField";
+import {
+  RescheduleWorkshopDialog,
+  type RescheduleWorkshopTarget,
+} from "./RescheduleWorkshopDialog";
 import { WorkshopStatusBadge } from "./WorkshopStatusBadge";
 
 export interface PublishedWorkshopEditorPageProps {
@@ -56,6 +60,8 @@ export function PublishedWorkshopEditorPage({
   >({});
   const [saving, setSaving] = useState(false);
   const [reloading, setReloading] = useState(false);
+  const [rescheduleTarget, setRescheduleTarget] =
+    useState<RescheduleWorkshopTarget | null>(null);
   const [serverError, setServerError] = useState<{
     message: string;
     details?: string[];
@@ -274,10 +280,31 @@ export function PublishedWorkshopEditorPage({
         </div>
 
         <div className="rounded-xl border border-line bg-canvas/50 p-4 space-y-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <Lock size={15} aria-hidden="true" />
-            {t("adminWorkshopPublishedLockedHeading")}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Lock size={15} aria-hidden="true" />
+              {t("adminWorkshopPublishedLockedHeading")}
+            </h2>
+            <button
+              type="button"
+              className={`${btnSecondary} gap-1.5 px-3 py-1.5 text-xs`}
+              onClick={() =>
+                setRescheduleTarget({
+                  id: workshop.id,
+                  title: workshop.title,
+                  location: workshop.location,
+                  timezone: workshop.timezone,
+                  startsAt: workshop.startsAt,
+                  endsAt: workshop.endsAt,
+                  version: workshop.version,
+                  speakerCount: workshop.speakers.length,
+                })
+              }
+            >
+              <CalendarClock size={14} aria-hidden="true" />
+              {t("adminWorkshopRescheduleAction")}
+            </button>
+          </div>
           <dl className="grid grid-cols-1 gap-3 text-sm min-[651px]:grid-cols-2">
             <div>
               <dt className="text-xs font-semibold text-muted">
@@ -333,6 +360,22 @@ export function PublishedWorkshopEditorPage({
           </button>
         </div>
       </form>
+
+      <RescheduleWorkshopDialog
+        target={rescheduleTarget}
+        service={service}
+        onClose={() => setRescheduleTarget(null)}
+        onSessionExpired={onSessionExpired}
+        onReloaded={(latest) => {
+          setWorkshop(latest);
+          onWorkshopUpdated?.(latest);
+        }}
+        onRescheduled={(updated) => {
+          setWorkshop(updated);
+          onWorkshopUpdated?.(updated);
+          toast.success(t("adminWorkshopRescheduleSuccess"));
+        }}
+      />
     </section>
   );
 }
