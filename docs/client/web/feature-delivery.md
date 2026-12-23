@@ -40,7 +40,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 12    | `web-workshop-authoring`        | Workshop Draft Authoring              | L    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 13    | `web-workshop-publishing`       | Workshop Publishing and Updates       | M    | `web-workshop-authoring`                                                            | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `IN_PROGRESS` | `READY_FOR_BUILD` | `VERIFICATION_PENDING` |
+| 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -231,7 +231,7 @@ Review schedule change, affected participants and allowed lifecycle constraints,
 
 **INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-workshop-cancellation/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-workshop-cancellation/tasks.md) revision 1 on 2026-12-23 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
 
-**INTEGRATION Verification:** Implementation complete (`T1`–`T4`) on branch `feat/web-workshop-cancellation`; automated checks and live manual acceptance are tracked in [Verification](../../../specs/client/web/web-workshop-cancellation/verification.md).
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-23 on branch `feat/web-workshop-cancellation` (`5c26baa`). The user manually verified the integrated live behavior (status- and `endsAt`-gated **Cancel workshop** actions across List, Detail, and Published Editor; `CancelWorkshopDialog` impact notice and `reason` validation; `200 OK` cancellation displaying `canceledAt`; and `btnDanger` hover/tooltip polish). Automated checks passed (`npm run format:check`, `npm run lint`: 0 errors / 0 warnings, `npm run typecheck`, `npm test`: 64 test files / 433 tests, `npm run build`). See [Verification](../../../specs/client/web/web-workshop-cancellation/verification.md).
 
 Review event cancellation impact, confirm destructive action and present final lifecycle plus applicable registration/payment consequences; no invented automatic refunds.
 

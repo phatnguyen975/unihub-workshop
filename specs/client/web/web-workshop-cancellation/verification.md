@@ -5,7 +5,7 @@
 > **Branch:** `feat/web-workshop-cancellation`  
 > **Spec:** [SPEC.md](SPEC.md) revision 1 (`APPROVED`)  
 > **Tasks:** [tasks.md](tasks.md) revision 1 (`APPROVED`)  
-> **Status:** `VERIFICATION_PENDING` (automated checks running/verified; live manual acceptance pending human review)
+> **Status:** `ACCEPTED` (automated checks passed; user verified live integration and accepted on 2026-12-23)
 
 ## Automated Checks
 
@@ -31,4 +31,4 @@
 
 ## Human Acceptance
 
-Pending explicit human review and live integration verification.
+`ACCEPTED`, acceptance revision 1 on 2026-12-23 on branch `feat/web-workshop-cancellation` (`5c26baa`). User confirmed live behavior and UI polish (including `btnDanger` solid hover fill and shortened `"Cancel"` icon tooltip) and requested PR creation into `main`.
