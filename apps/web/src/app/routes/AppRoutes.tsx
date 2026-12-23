@@ -814,7 +814,9 @@ function Content() {
       </>
     );
   }
-  const rosterMatch = path.match(/^\/organizer\/workshops\/([^/]+)\/registrations$/);
+  const rosterMatch = path.match(
+    /^\/organizer\/workshops\/([^/]+)\/registrations$/,
+  );
   if (rosterMatch && identity && registrationRosterService) {
     const workshopId = decodeURIComponent(rosterMatch[1]);
     return (
