@@ -166,7 +166,7 @@ describe("RegistrationRosterPage", () => {
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
-  it("updates KPI summary in place and shows refresh banner on SSE event", async () => {
+  it("updates KPI summary in place on SSE event", async () => {
     let capturedHandlers: RosterStreamHandlers | null = null;
     const service = createService({
       subscribeUpdates: vi.fn((_id, handlers) => {
@@ -189,8 +189,8 @@ describe("RegistrationRosterPage", () => {
 
     await waitFor(() => expect(screen.getByText("80")).toBeInTheDocument());
     expect(
-      screen.getByText("New registration updates are available."),
-    ).toBeInTheDocument();
+      screen.queryByText("New registration updates are available."),
+    ).toBeNull();
   });
 
   it("shows DRAFT read-only note when workshop status is DRAFT", async () => {

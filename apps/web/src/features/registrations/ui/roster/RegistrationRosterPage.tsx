@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowLeft, Radio, RefreshCw, Users, WifiOff, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Radio,
+  RefreshCw,
+  Users,
+  WifiOff,
+} from "lucide-react";
 import { formatDateTime } from "@/shared/lib/format";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
   backLink,
-  btn,
   btnSecondary,
   noticeErrorFlat,
 } from "@/shared/ui/styles";
@@ -94,7 +99,6 @@ export function RegistrationRosterPage({
   const [loadMoreError, setLoadMoreError] =
     useState<RegistrationRosterErrorCode | null>(null);
   const [streamState, setStreamState] = useState<RosterStreamState>("manual");
-  const [hasNewUpdates, setHasNewUpdates] = useState(false);
 
   const rosterAbortRef = useRef<AbortController | null>(null);
   const loadMoreAbortRef = useRef<AbortController | null>(null);
@@ -179,9 +183,6 @@ export function RegistrationRosterPage({
       setItems(rosterRes.items);
       setNextCursor(rosterRes.nextCursor);
       setHasMore(rosterRes.hasMore);
-      if (isRefresh) {
-        setHasNewUpdates(false);
-      }
     },
     [service, workshopId, onSessionExpired],
   );
@@ -234,7 +235,6 @@ export function RegistrationRosterPage({
       {
         onEvent: (event) => {
           setSummary(applyRegistrationUpdatedEvent(event));
-          setHasNewUpdates(true);
         },
         onStateChange: (nextState) => {
           setStreamState(nextState);
@@ -330,10 +330,10 @@ export function RegistrationRosterPage({
 
   const streamBadgeClass =
     streamState === "live"
-      ? "bg-ok-soft text-ok"
+      ? "border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
       : streamState === "connecting" || streamState === "reconnecting"
-        ? "bg-warn-soft text-warn"
-        : "bg-canvas text-muted border border-line";
+        ? "border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
+        : "border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300";
 
   return (
     <section className="space-y-6">
@@ -348,11 +348,16 @@ export function RegistrationRosterPage({
 
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${streamBadgeClass}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${streamBadgeClass}`}
             role="status"
             aria-live="polite"
           >
-            {streamState === "manual" ? (
+            {streamState === "live" ? (
+              <span className="relative flex size-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+            ) : streamState === "manual" ? (
               <WifiOff size={12} aria-hidden="true" />
             ) : (
               <Radio size={12} aria-hidden="true" />
@@ -419,36 +424,6 @@ export function RegistrationRosterPage({
       )}
 
       {summary && <RosterSummaryCards summary={summary} />}
-
-      {hasNewUpdates && (
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand-soft/40 px-4 py-2.5 text-sm"
-          role="status"
-          aria-live="polite"
-        >
-          <span className="font-medium text-ink">
-            {t("rosterNewUpdatesBanner")}
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className={`${btn} py-1.5 text-xs`}
-              disabled={refreshing}
-              onClick={() => void loadInitial(statusFilter, true)}
-            >
-              {t("rosterRefreshList")}
-            </button>
-            <button
-              type="button"
-              className="rounded-lg p-1 text-muted hover:bg-canvas hover:text-ink"
-              aria-label={t("rosterDismissBanner")}
-              onClick={() => setHasNewUpdates(false)}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
 
       <div
         role="group"
