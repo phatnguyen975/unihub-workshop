@@ -71,3 +71,12 @@ export type {
   RosterStreamHandlers,
   RosterSummaryResult,
 } from "./services/rosterContract";
+export { RegistrationRosterPage } from "./ui/roster/RegistrationRosterPage";
+export type {
+  RegistrationRosterPageProps,
+  RosterWorkshopContext,
+} from "./ui/roster/RegistrationRosterPage";
+export { RosterStatusBadge } from "./ui/roster/RosterStatusBadge";
+export type { RosterStatusBadgeProps } from "./ui/roster/RosterStatusBadge";
+export { RosterSummaryCards } from "./ui/roster/RosterSummaryCards";
+export type { RosterSummaryCardsProps } from "./ui/roster/RosterSummaryCards";
