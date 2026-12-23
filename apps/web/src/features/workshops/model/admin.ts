@@ -553,3 +553,91 @@ export function validatePublishedWorkshopForm(
     errors,
   };
 }
+
+export interface RescheduleWorkshopInput {
+  id: string;
+  version: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface RescheduleFormInput {
+  startsAtLocal: string;
+  endsAtLocal: string;
+  currentStartsAt: string | null;
+  currentEndsAt: string | null;
+}
+
+export type RescheduleFieldErrorKey = "startsAt" | "endsAt" | "schedule";
+
+export type RescheduleErrorReason =
+  | "required"
+  | "invalid-date"
+  | "must-be-future"
+  | "ends-before-starts"
+  | "unchanged";
+
+export interface RescheduleValidationResult {
+  valid: boolean;
+  errors: Partial<Record<RescheduleFieldErrorKey, RescheduleErrorReason>>;
+  startsAtIso: string | null;
+  endsAtIso: string | null;
+}
+
+function toEpochMinute(isoOrMs: string | number | null): number | null {
+  if (isoOrMs === null) return null;
+  const ms = typeof isoOrMs === "number" ? isoOrMs : Date.parse(isoOrMs);
+  return Number.isFinite(ms) ? Math.floor(ms / 60_000) : null;
+}
+
+export function validateRescheduleForm(
+  input: RescheduleFormInput,
+  now: Date = new Date(),
+): RescheduleValidationResult {
+  const errors: Partial<
+    Record<RescheduleFieldErrorKey, RescheduleErrorReason>
+  > = {};
+
+  const startsRaw = input.startsAtLocal.trim();
+  const endsRaw = input.endsAtLocal.trim();
+  const startsAtIso = startsRaw ? fromDateTimeLocalValue(startsRaw) : null;
+  const endsAtIso = endsRaw ? fromDateTimeLocalValue(endsRaw) : null;
+
+  if (!startsRaw) {
+    errors.startsAt = "required";
+  } else if (!startsAtIso) {
+    errors.startsAt = "invalid-date";
+  } else if (Date.parse(startsAtIso) <= now.getTime()) {
+    errors.startsAt = "must-be-future";
+  }
+
+  if (!endsRaw) {
+    errors.endsAt = "required";
+  } else if (!endsAtIso) {
+    errors.endsAt = "invalid-date";
+  } else if (startsAtIso && Date.parse(endsAtIso) <= Date.parse(startsAtIso)) {
+    errors.endsAt = "ends-before-starts";
+  }
+
+  if (!errors.startsAt && !errors.endsAt && startsAtIso && endsAtIso) {
+    const curStartMin = toEpochMinute(input.currentStartsAt);
+    const curEndMin = toEpochMinute(input.currentEndsAt);
+    const nextStartMin = toEpochMinute(startsAtIso);
+    const nextEndMin = toEpochMinute(endsAtIso);
+    if (
+      curStartMin !== null &&
+      curEndMin !== null &&
+      nextStartMin === curStartMin &&
+      nextEndMin === curEndMin
+    ) {
+      errors.schedule = "unchanged";
+    }
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    startsAtIso,
+    endsAtIso,
+  };
+}

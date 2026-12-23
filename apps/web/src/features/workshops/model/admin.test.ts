@@ -11,7 +11,9 @@ import {
   validateDraftForm,
   validateImageFile,
   validatePublishedWorkshopForm,
+  validateRescheduleForm,
   evaluatePublishReadiness,
+  toDateTimeLocalValue,
   type AdminWorkshopSummary,
   type DraftFormValues,
 } from "./admin";
@@ -219,5 +221,71 @@ describe("validatePublishedWorkshopForm", () => {
       coverImageUrl: "coverImageUrl",
       capacity: "capacity",
     });
+  });
+});
+
+describe("validateRescheduleForm", () => {
+  const now = new Date("2026-10-01T00:00:00Z");
+
+  it("accepts a valid future schedule that differs from current window", () => {
+    const result = validateRescheduleForm(
+      {
+        startsAtLocal: toDateTimeLocalValue("2026-12-01T10:00:00Z"),
+        endsAtLocal: toDateTimeLocalValue("2026-12-01T12:00:00Z"),
+        currentStartsAt: "2026-11-01T10:00:00Z",
+        currentEndsAt: "2026-11-01T12:00:00Z",
+      },
+      now,
+    );
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual({});
+    expect(result.startsAtIso).toBe("2026-12-01T10:00:00.000Z");
+    expect(result.endsAtIso).toBe("2026-12-01T12:00:00.000Z");
+  });
+
+  it("flags required fields, past start, and end <= start", () => {
+    const missing = validateRescheduleForm(
+      {
+        startsAtLocal: "",
+        endsAtLocal: "",
+        currentStartsAt: null,
+        currentEndsAt: null,
+      },
+      now,
+    );
+    expect(missing.valid).toBe(false);
+    expect(missing.errors).toEqual({
+      startsAt: "required",
+      endsAt: "required",
+    });
+
+    const pastAndInverted = validateRescheduleForm(
+      {
+        startsAtLocal: toDateTimeLocalValue("2026-09-30T10:00:00Z"),
+        endsAtLocal: toDateTimeLocalValue("2026-09-30T09:00:00Z"),
+        currentStartsAt: "2026-11-01T10:00:00Z",
+        currentEndsAt: "2026-11-01T12:00:00Z",
+      },
+      now,
+    );
+    expect(pastAndInverted.valid).toBe(false);
+    expect(pastAndInverted.errors).toEqual({
+      startsAt: "must-be-future",
+      endsAt: "ends-before-starts",
+    });
+  });
+
+  it("rejects unchanged schedule matching current epoch minute", () => {
+    const result = validateRescheduleForm(
+      {
+        startsAtLocal: toDateTimeLocalValue("2026-11-01T10:00:00Z"),
+        endsAtLocal: toDateTimeLocalValue("2026-11-01T12:00:00Z"),
+        currentStartsAt: "2026-11-01T10:00:30Z",
+        currentEndsAt: "2026-11-01T12:00:45Z",
+      },
+      now,
+    );
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual({ schedule: "unchanged" });
   });
 });

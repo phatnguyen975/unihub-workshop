@@ -13,6 +13,7 @@ import {
   type AdminWorkshopStatus,
   type AdminWorkshopSummary,
   type MediaAssetType,
+  type RescheduleWorkshopInput,
   type UpdatePublishedWorkshopInput,
   type UploadedMedia,
 } from "../../model/admin";
@@ -282,6 +283,43 @@ export function createHttpAdminWorkshopService(
       const result = await api.request(
         "PUT",
         `${ADMIN_BASE}/${encodeURIComponent(input.id.trim())}`,
+        payload,
+        { auth: true },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const workshop = parseDetail(envelope?.data);
+      if (!workshop) {
+        return { ok: false, code: "unavailable" };
+      }
+      return { ok: true, workshop };
+    },
+
+    async reschedule(input: RescheduleWorkshopInput) {
+      if (!isValidUuid(input.id)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const payload = {
+        version: input.version,
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+      };
+      const result = await api.request(
+        "PATCH",
+        `${ADMIN_BASE}/${encodeURIComponent(input.id.trim())}/reschedule`,
         payload,
         { auth: true },
       );

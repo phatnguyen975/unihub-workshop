@@ -312,4 +312,105 @@ describe("createHttpAdminWorkshopService publish and updatePublished", () => {
       validationErrors: ["capacity: too low"],
     });
   });
+
+  it("sends PATCH reschedule with strictly version, startsAt, and endsAt", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 200,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: {
+          success: true,
+          message: "Workshop rescheduled successfully.",
+          data: {
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            organizationId: "11111111-2222-3333-4444-555555555555",
+            title: "Spring Modulith",
+            slug: "spring-modulith",
+            description: null,
+            coverImageUrl: null,
+            location: "Room A",
+            timezone: "Asia/Ho_Chi_Minh",
+            startsAt: "2026-12-01T10:00:00Z",
+            endsAt: "2026-12-01T12:00:00Z",
+            capacity: 100,
+            price: 0,
+            currency: "USD",
+            status: "PUBLISHED",
+            version: 3,
+            publishedAt: "2026-10-01T00:00:00Z",
+            createdAt: "2026-09-25T00:00:00Z",
+            updatedAt: "2026-10-01T15:00:00Z",
+            speakers: [],
+          },
+        },
+        problem: null,
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const res = await service.reschedule({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      version: 2,
+      startsAt: "2026-12-01T10:00:00Z",
+      endsAt: "2026-12-01T12:00:00Z",
+    });
+    expect(api.request).toHaveBeenCalledWith(
+      "PATCH",
+      "/api/v1/admin/workshops/550e8400-e29b-41d4-a716-446655440000/reschedule",
+      {
+        version: 2,
+        startsAt: "2026-12-01T10:00:00Z",
+        endsAt: "2026-12-01T12:00:00Z",
+      },
+      { auth: true },
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.workshop.version).toBe(3);
+      expect(res.workshop.startsAt).toBe("2026-12-01T10:00:00Z");
+    }
+  });
+
+  it("maps 422 collision errors and invalid-id on reschedule", async () => {
+    const api = makeApi({
+      kind: "response",
+      response: {
+        status: 422,
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        envelope: null,
+        problem: {
+          type: "urn:unihub:error:validation",
+          title: "Unprocessable Content",
+          status: 422,
+          detail: "Speaker schedule collision detected.",
+          validationErrors: ["speakers: jane@speaker.com overlaps"],
+        },
+      },
+    });
+    const service = createHttpAdminWorkshopService(api);
+    const invalid = await service.reschedule({
+      id: "not-a-uuid",
+      version: 1,
+      startsAt: "2026-12-01T10:00:00Z",
+      endsAt: "2026-12-01T12:00:00Z",
+    });
+    expect(invalid).toEqual({ ok: false, code: "invalid-id" });
+
+    const collision = await service.reschedule({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      version: 2,
+      startsAt: "2026-12-01T10:00:00Z",
+      endsAt: "2026-12-01T12:00:00Z",
+    });
+    expect(collision).toEqual({
+      ok: false,
+      code: "validation",
+      detail: "Speaker schedule collision detected.",
+      validationErrors: ["speakers: jane@speaker.com overlaps"],
+    });
+  });
 });
