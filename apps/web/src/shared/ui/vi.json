@@ -608,5 +608,21 @@
   "adminWorkshopPublishedSaving": "Đang lưu…",
   "adminWorkshopPublishedSaveSuccess": "Đã cập nhật workshop đã xuất bản.",
   "adminWorkshopPublishedConflict": "Workshop này đã được cập nhật ở nơi khác. Hãy tải lại phiên bản mới nhất để tiếp tục.",
-  "adminWorkshopPublishedSaveError": "Không thể cập nhật workshop đã xuất bản. Vui lòng thử lại."
+  "adminWorkshopPublishedSaveError": "Không thể cập nhật workshop đã xuất bản. Vui lòng thử lại.",
+  "adminWorkshopRescheduleAction": "Dời lịch",
+  "adminWorkshopRescheduleTitle": "Dời lịch workshop",
+  "adminWorkshopRescheduleSubtitle": "Chọn thời gian bắt đầu và kết thúc mới cho workshop đã xuất bản.",
+  "adminWorkshopRescheduleCurrentLabel": "Lịch hiện tại",
+  "adminWorkshopRescheduleImpactNotice": "Người đã đăng ký sẽ nhận thông báo bất đồng bộ về lịch mới. Địa điểm, sức chứa, giá vé và diễn giả được giữ nguyên.",
+  "adminWorkshopRescheduleTimezoneNote": "Múi giờ workshop: {tz}. Ô chọn ngày giờ bên dưới dùng múi giờ trình duyệt ({localTz}).",
+  "adminWorkshopRescheduleTimezoneSame": "Ô chọn ngày giờ dùng múi giờ: {tz}.",
+  "adminWorkshopRescheduleStartsAt": "Thời gian bắt đầu mới",
+  "adminWorkshopRescheduleEndsAt": "Thời gian kết thúc mới",
+  "adminWorkshopRescheduleConfirm": "Xác nhận dời lịch",
+  "adminWorkshopRescheduleSubmitting": "Đang dời lịch…",
+  "adminWorkshopRescheduleSuccess": "Đã dời lịch workshop. Thông báo sẽ được gửi đến người tham gia.",
+  "adminWorkshopRescheduleConflict": "Workshop này đã được cập nhật ở nơi khác. Hãy tải lại phiên bản mới nhất trước khi dời lịch.",
+  "adminWorkshopRescheduleError": "Không thể dời lịch workshop. Vui lòng thử lại.",
+  "adminWorkshopRescheduleErrorFuture": "Thời gian bắt đầu mới phải ở tương lai.",
+  "adminWorkshopRescheduleErrorUnchanged": "Vui lòng chọn khung giờ khác với lịch hiện tại."
 }
