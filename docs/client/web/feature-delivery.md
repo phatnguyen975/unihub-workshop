@@ -241,6 +241,8 @@ Review event cancellation impact, confirm destructive action and present final l
 
 **Capability:** `web-staff-assignment`. **Source Owner:** `workshops`.
 
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-staff-assignment/SPEC.md) revision 1 (with decisions `D-01`–`D-07`) and [Task Plan](../../../specs/client/web/web-staff-assignment/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
+
 List eligible organization staff, assign/unassign to an owned workshop and display eligibility/conflict results. User provisioning and workshop context are prerequisite outputs.
 
 **Product References:** `workshop-staff-assignment`.
