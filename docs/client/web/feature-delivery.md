@@ -219,6 +219,8 @@ Review publish readiness, publish and inspect/manage the allowed post-publish fi
 
 **INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-workshop-rescheduling/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-workshop-rescheduling/tasks.md) revision 1 on 2026-12-23 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
 
+**INTEGRATION Verification:** `VERIFICATION_PENDING` — tasks `T1`–`T5` implemented on branch `feat/web-workshop-rescheduling`. Automated checks passed (`npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`: 63 test files / 423 tests, `npm run build`). See [Verification](../../../specs/client/web/web-workshop-rescheduling/verification.md) for pending manual live checks and human acceptance.
+
 Review schedule change, affected participants and allowed lifecycle constraints, confirm and display resulting schedule/notification outcome without implementing notification delivery.
 
 **Product References:** `workshop-rescheduling`.

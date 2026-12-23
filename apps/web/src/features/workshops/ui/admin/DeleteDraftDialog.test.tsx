@@ -49,6 +49,7 @@ describe("DeleteDraftDialog", () => {
         uploadMedia: vi.fn(),
         publish: vi.fn(),
         updatePublished: vi.fn(),
+        reschedule: vi.fn(),
       },
       onDeleted,
       onClose,
@@ -73,6 +74,7 @@ describe("DeleteDraftDialog", () => {
         uploadMedia: vi.fn(),
         publish: vi.fn(),
         updatePublished: vi.fn(),
+        reschedule: vi.fn(),
       },
       vi.fn(),
       onClose,
@@ -94,6 +96,7 @@ describe("DeleteDraftDialog", () => {
       uploadMedia: vi.fn(),
       publish: vi.fn(),
       updatePublished: vi.fn(),
+      reschedule: vi.fn(),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Delete draft" }));

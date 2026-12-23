@@ -72,13 +72,18 @@ export function RescheduleWorkshopDialog({
   >({});
   const [reloadedTarget, setReloadedTarget] =
     useState<RescheduleWorkshopTarget | null>(null);
-  const [startsAtLocal, setStartsAtLocal] = useState("");
-  const [endsAtLocal, setEndsAtLocal] = useState("");
+  const [startsAtDraft, setStartsAtDraft] = useState<string | null>(null);
+  const [endsAtDraft, setEndsAtDraft] = useState<string | null>(null);
 
   const activeTarget =
     reloadedTarget && target && reloadedTarget.id === target.id
       ? reloadedTarget
       : target;
+
+  const startsAtLocal =
+    startsAtDraft ?? toDateTimeLocalValue(activeTarget?.startsAt ?? null);
+  const endsAtLocal =
+    endsAtDraft ?? toDateTimeLocalValue(activeTarget?.endsAt ?? null);
 
   const closeDialog = () => {
     setError(null);
@@ -86,6 +91,8 @@ export function RescheduleWorkshopDialog({
     setFieldErrors({});
     setConflict(false);
     setReloadedTarget(null);
+    setStartsAtDraft(null);
+    setEndsAtDraft(null);
     onClose();
   };
 
@@ -93,13 +100,6 @@ export function RescheduleWorkshopDialog({
     const el = dialogRef.current;
     if (!el) return;
     if (target) {
-      setStartsAtLocal(toDateTimeLocalValue(target.startsAt));
-      setEndsAtLocal(toDateTimeLocalValue(target.endsAt));
-      setFieldErrors({});
-      setError(null);
-      setValidationErrors([]);
-      setConflict(false);
-      setReloadedTarget(null);
       if (!el.open) el.showModal();
     } else if (el.open) {
       el.close();
@@ -207,8 +207,8 @@ export function RescheduleWorkshopDialog({
       version: latest.version,
       speakerCount: latest.speakers.length,
     });
-    setStartsAtLocal(toDateTimeLocalValue(latest.startsAt));
-    setEndsAtLocal(toDateTimeLocalValue(latest.endsAt));
+    setStartsAtDraft(null);
+    setEndsAtDraft(null);
     setConflict(false);
     setError(null);
     setValidationErrors([]);
@@ -293,7 +293,7 @@ export function RescheduleWorkshopDialog({
                 type="datetime-local"
                 value={startsAtLocal}
                 disabled={submitting}
-                onChange={(e) => setStartsAtLocal(e.target.value)}
+                onChange={(e) => setStartsAtDraft(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.startsAt)}
               />
               {fieldErrors.startsAt && (
@@ -311,7 +311,7 @@ export function RescheduleWorkshopDialog({
                 type="datetime-local"
                 value={endsAtLocal}
                 disabled={submitting}
-                onChange={(e) => setEndsAtLocal(e.target.value)}
+                onChange={(e) => setEndsAtDraft(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.endsAt)}
               />
               {fieldErrors.endsAt && (
