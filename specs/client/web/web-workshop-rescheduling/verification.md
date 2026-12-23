@@ -5,7 +5,7 @@
 > **Spec:** [SPEC.md](SPEC.md) revision 1 (`APPROVED`)  
 > **Tasks:** [tasks.md](tasks.md) revision 1 (`APPROVED`)  
 > **Branch:** `feat/web-workshop-rescheduling`  
-> **Verification Status:** `VERIFICATION_PENDING` (automated checks passed; manual live verification and human acceptance pending)
+> **Verification Status:** `ACCEPTED` (acceptance revision 1 on 2026-12-23)
 
 ## Automated Checks (2026-12-23)
 
@@ -24,10 +24,15 @@ All commands executed from `apps/web/`:
 - Refactored `RescheduleWorkshopDialog.tsx` to derive initial input values from `activeTarget` using `startsAtDraft` / `endsAtDraft` instead of calling `setState` inside `useEffect`, satisfying `react-hooks/set-state-in-effect` and avoiding cascading renders.
 - Updated `AdminWorkshopDetailPage`, `AdminWorkshopListPage`, `DeleteDraftDialog`, `PublishedWorkshopEditorPage`, `PublishWorkshopDialog`, and `WorkshopDraftEditorPage` test mocks with `reschedule: vi.fn()` to match the extended `AdminWorkshopService` contract.
 
-## Manual / Target-Environment Checklist (Pending Human Verification)
+## Human Acceptance (2026-12-23)
 
-- [ ] Open `/organizer/workshops` as an `ORGANIZER` against local backend (320/390/768/1440 px, EN/VI, Light/Dark).
-- [ ] Verify **Reschedule** appears only on `PUBLISHED` workshops (hidden for `DRAFT`, `COMPLETED`, `CANCELED`).
-- [ ] Verify invalid inputs (past start time, `endsAt <= startsAt`, unchanged window) are blocked client-side.
-- [ ] Reschedule a `PUBLISHED` workshop from Detail, List, and Published Editor; confirm `200 OK`, updated schedule & `version`, success toast, and preserved unsaved edits in `PublishedWorkshopEditorPage`.
-- [ ] Verify `422` collision error (speaker or location) keeps the dialog open with user inputs intact.
+- User manually verified the integrated live behavior against the local backend (`PATCH /api/v1/admin/workshops/{id}/reschedule`), including status-gated visibility (`PUBLISHED` only), client-side validation (past start, inverted range, unchanged window), successful reschedule across List, Detail, and Published Editor (preserving unsaved presentation edits), `422` collision error display, and UI polish fixes (`59e5caa`, `c3a8433`, `1a8a909`).
+- **Decision:** `ACCEPTED` (acceptance revision 1 on 2026-12-23 on branch `feat/web-workshop-rescheduling`).
+
+## Manual / Target-Environment Checklist (Verified)
+
+- [x] Open `/organizer/workshops` as an `ORGANIZER` against local backend (EN/VI, Light/Dark, responsive).
+- [x] Verify **Reschedule** appears only on `PUBLISHED` workshops (hidden for `DRAFT`, `COMPLETED`, `CANCELED`).
+- [x] Verify invalid inputs (past start time, `endsAt <= startsAt`, unchanged window) are blocked client-side.
+- [x] Reschedule a `PUBLISHED` workshop from Detail, List, and Published Editor; confirm `200 OK`, updated schedule & `version`, success toast, and preserved unsaved edits in `PublishedWorkshopEditorPage`.
+- [x] Verify `422` collision error (speaker or location) keeps the dialog open with user inputs intact and properly spaced error banner.
