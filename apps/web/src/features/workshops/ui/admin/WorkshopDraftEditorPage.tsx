@@ -88,6 +88,7 @@ export interface WorkshopDraftEditorPageProps {
   workshopId?: string;
   onSessionExpired: () => void;
   onDeleteDraft?: (workshop: AdminWorkshopDetail) => void;
+  onWorkshopCanceled?: (workshop: AdminWorkshopDetail) => void;
 }
 
 export function WorkshopDraftEditorPage({
@@ -96,6 +97,7 @@ export function WorkshopDraftEditorPage({
   workshopId,
   onSessionExpired,
   onDeleteDraft,
+  onWorkshopCanceled,
 }: WorkshopDraftEditorPageProps) {
   const { t } = useLocale();
   const navigate = useNavigate();
@@ -352,6 +354,7 @@ export function WorkshopDraftEditorPage({
         organizationLabel={organizationLabel}
         onSessionExpired={onSessionExpired}
         onWorkshopUpdated={(updated) => setLoadedWorkshop(updated)}
+        onWorkshopCanceled={onWorkshopCanceled}
       />
     );
   }

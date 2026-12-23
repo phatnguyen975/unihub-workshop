@@ -6,11 +6,13 @@ import {
 import {
   AdminWorkshopDetailPage,
   AdminWorkshopListPage,
+  CancelWorkshopDialog,
   DeleteDraftDialog,
   PublishWorkshopDialog,
   RescheduleWorkshopDialog,
   WorkshopDraftEditorPage,
   WorkshopDiscovery,
+  type CancelWorkshopTarget,
   type DeleteDraftTarget,
   type PublishWorkshopTarget,
   type RescheduleWorkshopTarget,
@@ -140,6 +142,8 @@ function Content() {
     useState<PublishWorkshopTarget | null>(null);
   const [rescheduleWorkshopTarget, setRescheduleWorkshopTarget] =
     useState<RescheduleWorkshopTarget | null>(null);
+  const [cancelWorkshopTarget, setCancelWorkshopTarget] =
+    useState<CancelWorkshopTarget | null>(null);
   const [workshopReloadToken, setWorkshopReloadToken] = useState(0);
   const [deletedWorkshopId, setDeletedWorkshopId] = useState<string | null>(
     null,
@@ -581,6 +585,18 @@ function Content() {
               speakerCount: w.speakerCount,
             })
           }
+          onCancelWorkshop={(w) =>
+            setCancelWorkshopTarget({
+              id: w.id,
+              title: w.title,
+              location: w.location,
+              timezone: w.timezone,
+              startsAt: w.startsAt,
+              endsAt: w.endsAt,
+              status: w.status,
+              version: w.version,
+            })
+          }
           reloadToken={workshopReloadToken}
           deletedId={deletedWorkshopId}
         />
@@ -605,6 +621,17 @@ function Content() {
           onRescheduled={() => {
             setWorkshopReloadToken((n) => n + 1);
             toast.success(t("adminWorkshopRescheduleSuccess"));
+          }}
+        />
+        <CancelWorkshopDialog
+          target={cancelWorkshopTarget}
+          service={adminWorkshopService}
+          onClose={() => setCancelWorkshopTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onReloaded={() => setWorkshopReloadToken((n) => n + 1)}
+          onCanceled={() => {
+            setWorkshopReloadToken((n) => n + 1);
+            toast.success(t("adminWorkshopCancelSuccess"));
           }}
         />
         <DeleteDraftDialog
@@ -648,6 +675,10 @@ function Content() {
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })
           }
+          onWorkshopCanceled={(w) => {
+            toast.success(t("adminWorkshopCancelSuccess"));
+            navigate(`/organizer/workshops/${w.id}`, { replace: true });
+          }}
         />
         <DeleteDraftDialog
           target={deleteDraftTarget}
@@ -702,6 +733,18 @@ function Content() {
               speakerCount: w.speakers.length,
             })
           }
+          onCancelWorkshop={(w) =>
+            setCancelWorkshopTarget({
+              id: w.id,
+              title: w.title,
+              location: w.location,
+              timezone: w.timezone,
+              startsAt: w.startsAt,
+              endsAt: w.endsAt,
+              status: w.status,
+              version: w.version,
+            })
+          }
           reloadToken={workshopReloadToken}
         />
         <PublishWorkshopDialog
@@ -725,6 +768,17 @@ function Content() {
           onRescheduled={() => {
             setWorkshopReloadToken((n) => n + 1);
             toast.success(t("adminWorkshopRescheduleSuccess"));
+          }}
+        />
+        <CancelWorkshopDialog
+          target={cancelWorkshopTarget}
+          service={adminWorkshopService}
+          onClose={() => setCancelWorkshopTarget(null)}
+          onSessionExpired={onSessionExpired}
+          onReloaded={() => setWorkshopReloadToken((n) => n + 1)}
+          onCanceled={() => {
+            setWorkshopReloadToken((n) => n + 1);
+            toast.success(t("adminWorkshopCancelSuccess"));
           }}
         />
         <DeleteDraftDialog
