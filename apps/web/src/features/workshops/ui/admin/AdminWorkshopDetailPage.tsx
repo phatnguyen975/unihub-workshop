@@ -31,6 +31,7 @@ import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
 } from "../../services/adminContract";
+import { AssignedStaffSection } from "./AssignedStaffSection";
 import { WorkshopStatusBadge } from "./WorkshopStatusBadge";
 
 export interface AdminWorkshopDetailPageProps {
@@ -450,6 +451,13 @@ export function AdminWorkshopDetailPage({
           </dl>
         </div>
       </article>
+
+      <AssignedStaffSection
+        workshop={workshop}
+        service={service}
+        onSessionExpired={onSessionExpired}
+        onWorkshopChanged={() => void load()}
+      />
     </section>
   );
 }

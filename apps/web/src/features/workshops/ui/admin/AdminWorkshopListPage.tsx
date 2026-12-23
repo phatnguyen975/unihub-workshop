@@ -10,6 +10,7 @@ import {
   Search,
   Send,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import { CustomSelect } from "@/shared/ui/CustomSelect";
@@ -539,6 +540,14 @@ export function AdminWorkshopListPage({
                             className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
                           >
                             <Eye size={16} aria-hidden="true" />
+                          </Link>
+                          <Link
+                            to={`/organizer/workshops/${workshop.id}#staff`}
+                            title={t("adminWorkshopStaffManageAction")}
+                            aria-label={`${t("adminWorkshopStaffManageAction")} ${workshop.title}`}
+                            className="inline-grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink no-underline transition-colors hover:border-brand/40 hover:bg-tint hover:text-brand hover:no-underline"
+                          >
+                            <Users size={16} aria-hidden="true" />
                           </Link>
                           {workshop.status === "PUBLISHED" && onReschedule && (
                             <button

@@ -98,9 +98,34 @@ export function AssignedStaffSection({
   );
 
   useEffect(() => {
-    void loadAssigned({ cursor: null, append: false });
-    return () => abortRef.current?.abort();
-  }, [loadAssigned]);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const seq = ++requestSeq.current;
+    void service
+      .listAssignedStaff(
+        workshop.id,
+        { cursor: null, size: 20 },
+        controller.signal,
+      )
+      .then((result) => {
+        if (controller.signal.aborted || seq !== requestSeq.current) return;
+        setLoading(false);
+        setLoadingMore(false);
+        if (!result.ok) {
+          if (result.code === "unauthorized") {
+            onSessionExpired();
+            return;
+          }
+          setErrorCode(result.code);
+          return;
+        }
+        setErrorCode(null);
+        setItems(result.items);
+        setNextCursor(result.nextCursor);
+        setHasMore(result.hasMore);
+      });
+    return () => controller.abort();
+  }, [service, workshop.id, onSessionExpired]);
 
   const countLabel = `${items.length}${hasMore ? "+" : ""}`;
 

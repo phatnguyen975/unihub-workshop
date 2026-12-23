@@ -54,7 +54,11 @@ export function AssignStaffDialog({
 
   const [searchDraft, setSearchDraft] = useState("");
   const [searchQuery, setSearchQuery] = useState<string | undefined>(undefined);
-  const [searchError, setSearchError] = useState(false);
+  const searchValidation = normalizeStaffSearchQuery(searchDraft);
+  const searchError = !searchValidation.valid;
+  const normalizedSearchQ = searchValidation.valid
+    ? searchValidation.q
+    : undefined;
   const [items, setItems] = useState<AvailableStaffItem[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -74,7 +78,6 @@ export function AssignStaffDialog({
     abortRef.current?.abort();
     setSearchDraft("");
     setSearchQuery(undefined);
-    setSearchError(false);
     setItems([]);
     setNextCursor(null);
     setHasMore(false);
@@ -114,14 +117,14 @@ export function AssignStaffDialog({
           return;
         }
         if (result.code === "bad-request" && opts.cursor) {
-          void loadAvailable({ q: opts.q, cursor: null, append: false });
+          setNextCursor(null);
+          setHasMore(false);
+          setListError(result.detail || t("adminWorkshopStaffLoadError"));
           return;
         }
         if (result.code === "conflict" || result.code === "validation") {
           onEligibilityChanged?.();
-          setListError(
-            result.detail || t("adminWorkshopStaffAssignConflict"),
-          );
+          setListError(result.detail || t("adminWorkshopStaffAssignConflict"));
           return;
         }
         if (result.code === "rate-limited") {
@@ -140,7 +143,14 @@ export function AssignStaffDialog({
       setNextCursor(result.nextCursor);
       setHasMore(result.hasMore);
     },
-    [service, workshopId, onSessionExpired, onEligibilityChanged, resetAndClose, t],
+    [
+      service,
+      workshopId,
+      onSessionExpired,
+      onEligibilityChanged,
+      resetAndClose,
+      t,
+    ],
   );
 
   useEffect(() => {
@@ -154,22 +164,20 @@ export function AssignStaffDialog({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    const validation = normalizeStaffSearchQuery(searchDraft);
-    if (!validation.valid) {
-      setSearchError(true);
-      return;
-    }
-    setSearchError(false);
+    if (!open || searchError) return;
     const timer = window.setTimeout(() => {
-      setSearchQuery(validation.q);
-      void loadAvailable({ q: validation.q, cursor: null, append: false });
+      setSearchQuery(normalizedSearchQ);
+      void loadAvailable({
+        q: normalizedSearchQ,
+        cursor: null,
+        append: false,
+      });
     }, 300);
     return () => {
       window.clearTimeout(timer);
       abortRef.current?.abort();
     };
-  }, [open, searchDraft, loadAvailable]);
+  }, [open, searchError, normalizedSearchQ, loadAvailable]);
 
   const toggleStaff = (staff: AvailableStaffItem) => {
     setSelected((prev) => {
@@ -214,9 +222,7 @@ export function AssignStaffDialog({
       }
       if (result.code === "conflict") {
         setConflict(true);
-        setSubmitError(
-          result.detail || t("adminWorkshopStaffAssignConflict"),
-        );
+        setSubmitError(result.detail || t("adminWorkshopStaffAssignConflict"));
         return;
       }
       if (result.code === "validation") {
@@ -251,7 +257,10 @@ export function AssignStaffDialog({
       }}
       className="m-auto w-[min(640px,calc(100%-24px))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
     >
-      <form onSubmit={(e) => void handleSubmit(e)} className="flex max-h-[88vh] flex-col">
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex max-h-[88vh] flex-col"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
           <div className="min-w-0">
             <h2 id="assign-staff-title" className="text-lg font-bold">
