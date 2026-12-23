@@ -217,6 +217,8 @@ Review publish readiness, publish and inspect/manage the allowed post-publish fi
 
 **Capability:** `web-workshop-rescheduling`. **Source Owner:** `workshops`.
 
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-workshop-rescheduling/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-workshop-rescheduling/tasks.md) revision 1 on 2026-12-23 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
+
 Review schedule change, affected participants and allowed lifecycle constraints, confirm and display resulting schedule/notification outcome without implementing notification delivery.
 
 **Product References:** `workshop-rescheduling`.
