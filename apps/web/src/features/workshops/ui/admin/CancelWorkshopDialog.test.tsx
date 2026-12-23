@@ -95,7 +95,9 @@ describe("CancelWorkshopDialog", () => {
     );
 
     expect(screen.getByText("Spring Modulith Deep Dive")).toBeInTheDocument();
-    expect(screen.getByText(/Refunds are not triggered automatically/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Refunds are not triggered automatically/i),
+    ).toBeInTheDocument();
 
     await user.type(
       screen.getByLabelText(/Cancellation reason/i),
@@ -204,17 +206,15 @@ describe("CancelWorkshopDialog", () => {
     );
 
     await waitFor(() =>
-      expect(
-        screen.getByText(/updated elsewhere/i),
-      ).toBeInTheDocument(),
+      expect(screen.getByText(/updated elsewhere/i)).toBeInTheDocument(),
     );
 
     await user.click(screen.getByRole("button", { name: /Reload latest/i }));
 
-    await waitFor(() => expect(onReloaded).toHaveBeenCalledWith(canceledDetail));
-    expect(
-      screen.getByText(/can no longer be canceled/i),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(onReloaded).toHaveBeenCalledWith(canceledDetail),
+    );
+    expect(screen.getByText(/can no longer be canceled/i)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Confirm cancellation/i }),
     ).toBeDisabled();

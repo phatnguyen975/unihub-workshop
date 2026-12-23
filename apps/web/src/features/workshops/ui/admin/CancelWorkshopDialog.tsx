@@ -203,10 +203,7 @@ export function CancelWorkshopDialog({
         <Ban size={20} aria-hidden="true" />
         {t("adminWorkshopCancelTitle")}
       </h2>
-      <p
-        id="cancel-workshop-description"
-        className="mt-1 text-sm text-muted"
-      >
+      <p id="cancel-workshop-description" className="mt-1 text-sm text-muted">
         {t("adminWorkshopCancelSubtitle")}
       </p>
 

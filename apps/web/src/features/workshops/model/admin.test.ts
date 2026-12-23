@@ -316,9 +316,9 @@ describe("canCancelWorkshop and isWorkshopInProgress", () => {
         now,
       ),
     ).toBe(false);
-    expect(
-      canCancelWorkshop({ status: "PUBLISHED", endsAt: null }, now),
-    ).toBe(true);
+    expect(canCancelWorkshop({ status: "PUBLISHED", endsAt: null }, now)).toBe(
+      true,
+    );
     expect(
       canCancelWorkshop(
         { status: "DRAFT", endsAt: "2026-12-01T12:00:00Z" },

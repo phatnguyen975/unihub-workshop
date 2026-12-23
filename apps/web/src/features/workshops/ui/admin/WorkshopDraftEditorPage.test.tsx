@@ -84,7 +84,7 @@ describe("WorkshopDraftEditorPage", () => {
         publish: vi.fn(),
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
-      cancel: vi.fn(),
+        cancel: vi.fn(),
       },
       ID,
     );
@@ -108,7 +108,7 @@ describe("WorkshopDraftEditorPage", () => {
         publish: vi.fn(),
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
-      cancel: vi.fn(),
+        cancel: vi.fn(),
       },
       ID,
     );
@@ -136,7 +136,7 @@ describe("WorkshopDraftEditorPage", () => {
         publish: vi.fn(),
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
-      cancel: vi.fn(),
+        cancel: vi.fn(),
       },
       ID,
     );
