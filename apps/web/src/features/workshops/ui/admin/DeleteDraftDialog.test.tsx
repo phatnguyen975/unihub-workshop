@@ -51,6 +51,10 @@ describe("DeleteDraftDialog", () => {
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
         cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
       },
       onDeleted,
       onClose,
@@ -77,6 +81,10 @@ describe("DeleteDraftDialog", () => {
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
         cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
       },
       vi.fn(),
       onClose,
@@ -100,6 +108,10 @@ describe("DeleteDraftDialog", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Delete draft" }));

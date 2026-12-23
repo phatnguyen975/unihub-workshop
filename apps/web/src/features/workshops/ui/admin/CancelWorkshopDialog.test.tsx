@@ -72,6 +72,10 @@ function makeService(
     updatePublished: vi.fn(),
     reschedule: vi.fn(),
     cancel: vi.fn().mockResolvedValue({ ok: true, workshop: canceledDetail }),
+    listAssignedStaff: vi.fn(),
+    listAvailableStaff: vi.fn(),
+    assignStaff: vi.fn(),
+    revokeStaff: vi.fn(),
     ...overrides,
   };
 }

@@ -2,7 +2,11 @@ import type {
   AdminWorkshopDetail,
   AdminWorkshopListQuery,
   AdminWorkshopSummary,
+  AssignedStaffItem,
+  AvailableStaffItem,
   CancelWorkshopInput,
+  ListAssignedStaffQuery,
+  ListAvailableStaffQuery,
   MediaAssetType,
   RescheduleWorkshopInput,
   SaveDraftInput,
@@ -92,6 +96,55 @@ export type CancelWorkshopResult =
       validationErrors?: string[];
     };
 
+export type ListAssignedStaffResult =
+  | {
+      ok: true;
+      items: AssignedStaffItem[];
+      nextCursor: string | null;
+      hasMore: boolean;
+    }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+    };
+
+export type ListAvailableStaffResult =
+  | {
+      ok: true;
+      items: AvailableStaffItem[];
+      nextCursor: string | null;
+      hasMore: boolean;
+    }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
+export type AssignStaffResult =
+  | {
+      ok: true;
+      workshopId: string;
+      assignedStaffs: AssignedStaffItem[];
+    }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
+export type RevokeStaffResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
 export interface AdminWorkshopService {
   list(
     query: AdminWorkshopListQuery,
@@ -111,4 +164,19 @@ export interface AdminWorkshopService {
   ): Promise<UpdatePublishedWorkshopResult>;
   reschedule(input: RescheduleWorkshopInput): Promise<RescheduleWorkshopResult>;
   cancel(input: CancelWorkshopInput): Promise<CancelWorkshopResult>;
+  listAssignedStaff(
+    workshopId: string,
+    query?: ListAssignedStaffQuery,
+    signal?: AbortSignal,
+  ): Promise<ListAssignedStaffResult>;
+  listAvailableStaff(
+    workshopId: string,
+    query?: ListAvailableStaffQuery,
+    signal?: AbortSignal,
+  ): Promise<ListAvailableStaffResult>;
+  assignStaff(
+    workshopId: string,
+    staffUserIds: string[],
+  ): Promise<AssignStaffResult>;
+  revokeStaff(workshopId: string, userId: string): Promise<RevokeStaffResult>;
 }

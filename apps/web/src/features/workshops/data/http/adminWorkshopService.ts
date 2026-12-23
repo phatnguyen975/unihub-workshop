@@ -6,13 +6,18 @@ import type {
 } from "@/shared/transport/http";
 import {
   ADMIN_WORKSHOP_STATUSES,
+  MAX_STAFF_BATCH_SIZE,
   isValidUuid,
   type AdminSpeaker,
   type AdminWorkshopDetail,
   type AdminWorkshopListQuery,
   type AdminWorkshopStatus,
   type AdminWorkshopSummary,
+  type AssignedStaffItem,
+  type AvailableStaffItem,
   type CancelWorkshopInput,
+  type ListAssignedStaffQuery,
+  type ListAvailableStaffQuery,
   type MediaAssetType,
   type RescheduleWorkshopInput,
   type UpdatePublishedWorkshopInput,
@@ -381,6 +386,179 @@ export function createHttpAdminWorkshopService(
       }
       return { ok: true, workshop };
     },
+
+    async listAssignedStaff(
+      workshopId: string,
+      query?: ListAssignedStaffQuery,
+      signal?: AbortSignal,
+    ) {
+      if (!isValidUuid(workshopId)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const params = new URLSearchParams();
+      if (query?.cursor) params.set("cursor", query.cursor);
+      if (typeof query?.size === "number" && query.size > 0) {
+        params.set("size", String(Math.min(100, Math.floor(query.size))));
+      }
+      const base = `${ADMIN_BASE}/${encodeURIComponent(workshopId.trim())}/staff`;
+      const path = params.toString() ? `${base}?${params.toString()}` : base;
+      const result = await api.request("GET", path, undefined, {
+        auth: true,
+        signal,
+      });
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+        };
+      }
+      const data = envelope?.data;
+      if (!isRecord(data) || !Array.isArray(data.items)) {
+        return { ok: false, code: "unavailable" };
+      }
+      const items = data.items
+        .map(parseAssignedStaff)
+        .filter((item): item is AssignedStaffItem => item !== null);
+      const cursor = isRecord(data.cursor) ? data.cursor : null;
+      return {
+        ok: true,
+        items,
+        nextCursor: readString(cursor?.nextCursor) ?? null,
+        hasMore: cursor?.hasMore === true,
+      };
+    },
+
+    async listAvailableStaff(
+      workshopId: string,
+      query?: ListAvailableStaffQuery,
+      signal?: AbortSignal,
+    ) {
+      if (!isValidUuid(workshopId)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const params = new URLSearchParams();
+      if (query?.q?.trim()) params.set("q", query.q.trim());
+      if (query?.cursor) params.set("cursor", query.cursor);
+      if (typeof query?.size === "number" && query.size > 0) {
+        params.set("size", String(Math.min(100, Math.floor(query.size))));
+      }
+      const base = `${ADMIN_BASE}/${encodeURIComponent(workshopId.trim())}/staff/available`;
+      const path = params.toString() ? `${base}?${params.toString()}` : base;
+      const result = await api.request("GET", path, undefined, {
+        auth: true,
+        signal,
+      });
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const data = envelope?.data;
+      if (!isRecord(data) || !Array.isArray(data.items)) {
+        return { ok: false, code: "unavailable" };
+      }
+      const items = data.items
+        .map(parseAvailableStaff)
+        .filter((item): item is AvailableStaffItem => item !== null);
+      const cursor = isRecord(data.cursor) ? data.cursor : null;
+      return {
+        ok: true,
+        items,
+        nextCursor: readString(cursor?.nextCursor) ?? null,
+        hasMore: cursor?.hasMore === true,
+      };
+    },
+
+    async assignStaff(workshopId: string, staffUserIds: string[]) {
+      if (!isValidUuid(workshopId)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const deduped = Array.from(
+        new Set(staffUserIds.map((id) => id.trim()).filter(isValidUuid)),
+      );
+      if (deduped.length === 0 || deduped.length > MAX_STAFF_BATCH_SIZE) {
+        return { ok: false, code: "bad-request" };
+      }
+      const result = await api.request(
+        "POST",
+        `${ADMIN_BASE}/${encodeURIComponent(workshopId.trim())}/staff`,
+        { staffUserIds: deduped },
+        { auth: true },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 201 && status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const data = envelope?.data;
+      if (!isRecord(data) || !Array.isArray(data.assignedStaffs)) {
+        return { ok: false, code: "unavailable" };
+      }
+      const assignedStaffs = data.assignedStaffs
+        .map(parseAssignedStaff)
+        .filter((item): item is AssignedStaffItem => item !== null);
+      return {
+        ok: true,
+        workshopId: readString(data.workshopId) ?? workshopId.trim(),
+        assignedStaffs,
+      };
+    },
+
+    async revokeStaff(workshopId: string, userId: string) {
+      if (!isValidUuid(workshopId) || !isValidUuid(userId)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const result = await api.request(
+        "DELETE",
+        `${ADMIN_BASE}/${encodeURIComponent(workshopId.trim())}/staff/${encodeURIComponent(userId.trim())}`,
+        undefined,
+        { auth: true },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, problem } = result.response;
+      if (status === 204 || status === 200) {
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        code: mapHttpStatus(status),
+        detail: problem?.detail,
+        validationErrors: problem?.validationErrors,
+      };
+    },
   };
 }
 
@@ -510,6 +688,44 @@ function parseDetail(raw: unknown): AdminWorkshopDetail | null {
     createdAt,
     updatedAt,
     speakers: parseSpeakers(raw.speakers),
+  };
+}
+
+function parseAssignedStaff(raw: unknown): AssignedStaffItem | null {
+  if (!isRecord(raw)) return null;
+  const userId = readString(raw.userId);
+  const fullName = readString(raw.fullName);
+  const email = readString(raw.email);
+  const assignedAt = readString(raw.assignedAt);
+  if (!userId || !fullName || !email || !assignedAt) return null;
+  return {
+    userId,
+    fullName,
+    email,
+    avatarUrl: readString(raw.avatarUrl) ?? null,
+    phoneNumber: readString(raw.phoneNumber) ?? null,
+    assignedAt,
+  };
+}
+
+function parseAvailableStaff(raw: unknown): AvailableStaffItem | null {
+  if (!isRecord(raw)) return null;
+  const userId = readString(raw.userId);
+  const fullName = readString(raw.fullName);
+  const email = readString(raw.email);
+  if (!userId || !fullName || !email) return null;
+  const count =
+    typeof raw.activeAssignmentsCount === "number" &&
+    Number.isFinite(raw.activeAssignmentsCount)
+      ? Math.max(0, Math.floor(raw.activeAssignmentsCount))
+      : 0;
+  return {
+    userId,
+    fullName,
+    email,
+    avatarUrl: readString(raw.avatarUrl) ?? null,
+    phoneNumber: readString(raw.phoneNumber) ?? null,
+    activeAssignmentsCount: count,
   };
 }
 

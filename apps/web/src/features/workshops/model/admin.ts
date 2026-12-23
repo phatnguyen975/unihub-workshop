@@ -694,3 +694,89 @@ export function validateCancelReason(
   }
   return { valid: true, reason: trimmed };
 }
+
+export const MAX_STAFF_BATCH_SIZE = 50;
+export const MAX_STAFF_SEARCH_LENGTH = 100;
+
+export interface AssignedStaffItem {
+  userId: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  phoneNumber: string | null;
+  assignedAt: string;
+}
+
+export interface AvailableStaffItem {
+  userId: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  phoneNumber: string | null;
+  activeAssignmentsCount: number;
+}
+
+export interface ListAssignedStaffQuery {
+  cursor?: string | null;
+  size?: number;
+}
+
+export interface ListAvailableStaffQuery {
+  q?: string;
+  cursor?: string | null;
+  size?: number;
+}
+
+export function canManageWorkshopStaff(
+  workshop: { status: AdminWorkshopStatus; startsAt: string | null },
+  now: Date = new Date(),
+): boolean {
+  if (workshop.status !== "PUBLISHED") return false;
+  if (!workshop.startsAt) return false;
+  const startsMs = Date.parse(workshop.startsAt);
+  if (!Number.isFinite(startsMs)) return false;
+  return startsMs > now.getTime();
+}
+
+export function isWorkshopStarted(
+  workshop: { status: AdminWorkshopStatus; startsAt: string | null },
+  now: Date = new Date(),
+): boolean {
+  if (workshop.status !== "PUBLISHED") return false;
+  if (!workshop.startsAt) return false;
+  const startsMs = Date.parse(workshop.startsAt);
+  if (!Number.isFinite(startsMs)) return false;
+  return startsMs <= now.getTime();
+}
+
+export type StaffSearchQueryValidationResult =
+  | { valid: true; q: string | undefined }
+  | { valid: false; error: "max-length" };
+
+export function normalizeStaffSearchQuery(
+  raw: string,
+): StaffSearchQueryValidationResult {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, q: undefined };
+  }
+  if (trimmed.length > MAX_STAFF_SEARCH_LENGTH) {
+    return { valid: false, error: "max-length" };
+  }
+  return { valid: true, q: trimmed };
+}
+
+export function mergeStaffById<T extends { userId: string }>(
+  existing: T[],
+  incoming: T[],
+): T[] {
+  const seen = new Set(existing.map((item) => item.userId));
+  const merged = [...existing];
+  for (const item of incoming) {
+    if (!seen.has(item.userId)) {
+      seen.add(item.userId);
+      merged.push(item);
+    }
+  }
+  return merged;
+}

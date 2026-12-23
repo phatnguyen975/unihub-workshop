@@ -63,6 +63,10 @@ describe("WorkshopDraftEditorPage", () => {
       updatePublished: vi.fn(),
       reschedule: vi.fn(),
       cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
@@ -85,6 +89,10 @@ describe("WorkshopDraftEditorPage", () => {
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
         cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
       },
       ID,
     );
@@ -109,6 +117,10 @@ describe("WorkshopDraftEditorPage", () => {
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
         cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
       },
       ID,
     );
@@ -137,6 +149,10 @@ describe("WorkshopDraftEditorPage", () => {
         updatePublished: vi.fn(),
         reschedule: vi.fn(),
         cancel: vi.fn(),
+      listAssignedStaff: vi.fn(),
+      listAvailableStaff: vi.fn(),
+      assignStaff: vi.fn(),
+      revokeStaff: vi.fn(),
       },
       ID,
     );

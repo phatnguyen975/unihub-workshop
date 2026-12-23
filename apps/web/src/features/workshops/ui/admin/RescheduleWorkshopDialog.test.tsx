@@ -70,6 +70,10 @@ function makeService(
       .fn()
       .mockResolvedValue({ ok: true, workshop: publishedDetail }),
     cancel: vi.fn(),
+    listAssignedStaff: vi.fn(),
+    listAvailableStaff: vi.fn(),
+    assignStaff: vi.fn(),
+    revokeStaff: vi.fn(),
     ...overrides,
   };
 }
