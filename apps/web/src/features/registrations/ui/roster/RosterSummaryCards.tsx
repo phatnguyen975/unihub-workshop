@@ -16,10 +16,7 @@ export function RosterSummaryCards({ summary }: RosterSummaryCardsProps) {
   ).format(summary.occupancyPercentage);
 
   return (
-    <section
-      aria-label={t("rosterPageTitle")}
-      className="space-y-3"
-    >
+    <section aria-label={t("rosterPageTitle")} className="space-y-3">
       <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-line bg-surface p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-muted">

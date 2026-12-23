@@ -1,8 +1,5 @@
 export type RegistrationRosterStatus =
-  | "PENDING"
-  | "CONFIRMED"
-  | "CANCELED"
-  | "FAILED";
+  "PENDING" | "CONFIRMED" | "CANCELED" | "FAILED";
 
 export type RosterStatusFilter = "ALL" | RegistrationRosterStatus;
 
@@ -58,10 +55,7 @@ export interface RegistrationUpdatedEvent {
 }
 
 export type RosterStreamState =
-  | "connecting"
-  | "live"
-  | "reconnecting"
-  | "manual";
+  "connecting" | "live" | "reconnecting" | "manual";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import {
-  ArrowLeft,
-  Radio,
-  RefreshCw,
-  Users,
-  WifiOff,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Radio, RefreshCw, Users, WifiOff, X } from "lucide-react";
 import { formatDateTime } from "@/shared/lib/format";
 import { useLocale } from "@/shared/ui/useLocale";
 import {
@@ -384,11 +377,7 @@ export function RegistrationRosterPage({
       </div>
 
       <header className="space-y-1">
-        <h1
-          id="page-title"
-          tabIndex={-1}
-          className="text-[1.75rem] font-bold"
-        >
+        <h1 id="page-title" tabIndex={-1} className="text-[1.75rem] font-bold">
           {t("rosterPageTitle")}
         </h1>
         {workshop && (
@@ -496,11 +485,7 @@ export function RegistrationRosterPage({
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-line bg-surface p-10 text-center">
-          <Users
-            size={28}
-            className="mx-auto text-muted"
-            aria-hidden="true"
-          />
+          <Users size={28} className="mx-auto text-muted" aria-hidden="true" />
           <h2 className="mt-3 text-base font-semibold">
             {statusFilter === "ALL"
               ? t("rosterEmptyTitle")

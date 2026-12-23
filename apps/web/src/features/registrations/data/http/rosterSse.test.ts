@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { parseRegistrationUpdatedFrame, startRosterSseStream } from "./rosterSse";
+import {
+  parseRegistrationUpdatedFrame,
+  startRosterSseStream,
+} from "./rosterSse";
 
 const WORKSHOP_ID = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
 
@@ -33,9 +36,14 @@ describe("parseRegistrationUpdatedFrame", () => {
   });
 
   it("ignores heartbeats, wrong workshopId, and malformed JSON", () => {
-    expect(parseRegistrationUpdatedFrame(": heartbeat", WORKSHOP_ID)).toBeNull();
     expect(
-      parseRegistrationUpdatedFrame("event: ping\ndata: {bad json", WORKSHOP_ID),
+      parseRegistrationUpdatedFrame(": heartbeat", WORKSHOP_ID),
+    ).toBeNull();
+    expect(
+      parseRegistrationUpdatedFrame(
+        "event: ping\ndata: {bad json",
+        WORKSHOP_ID,
+      ),
     ).toBeNull();
     const otherWorkshop = `data: ${JSON.stringify({
       eventType: "registration.updated",
@@ -48,7 +56,9 @@ describe("parseRegistrationUpdatedFrame", () => {
         lastUpdatedAt: "2026-12-24T05:00:00Z",
       },
     })}`;
-    expect(parseRegistrationUpdatedFrame(otherWorkshop, WORKSHOP_ID)).toBeNull();
+    expect(
+      parseRegistrationUpdatedFrame(otherWorkshop, WORKSHOP_ID),
+    ).toBeNull();
   });
 });
 
