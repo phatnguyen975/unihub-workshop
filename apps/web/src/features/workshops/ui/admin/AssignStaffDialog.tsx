@@ -9,12 +9,7 @@ import { RefreshCw, Search, UserPlus, X } from "lucide-react";
 import { Avatar } from "@/shared/ui/Avatar";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useLocale } from "@/shared/ui/useLocale";
-import {
-  btn,
-  btnSecondary,
-  fieldError,
-  fieldInput,
-} from "@/shared/ui/styles";
+import { btn, btnSecondary, fieldError, fieldInput } from "@/shared/ui/styles";
 import {
   MAX_STAFF_BATCH_SIZE,
   isSafeHttpUrl,

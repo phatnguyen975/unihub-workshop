@@ -45,3 +45,38 @@ export type {
   WalletListResult,
   WalletService,
 } from "./services/contract";
+export {
+  DEFAULT_ROSTER_PAGE_SIZE,
+  ROSTER_STATUS_FILTERS,
+  applyRegistrationUpdatedEvent,
+  isRosterStatus,
+  isValidRosterUuid,
+  mergeRosterItems,
+} from "./model/roster";
+export type {
+  AttendeeRosterItem,
+  AttendeeRosterStudent,
+  RegistrationRosterStatus,
+  RegistrationUpdatedEvent,
+  RosterPage,
+  RosterStatusFilter,
+  RosterStreamState,
+  WorkshopRegistrationSummary,
+} from "./model/roster";
+export type {
+  RegistrationRosterErrorCode,
+  RegistrationRosterService,
+  RosterListResult,
+  RosterQuery,
+  RosterStreamHandlers,
+  RosterSummaryResult,
+} from "./services/rosterContract";
+export { RegistrationRosterPage } from "./ui/roster/RegistrationRosterPage";
+export type {
+  RegistrationRosterPageProps,
+  RosterWorkshopContext,
+} from "./ui/roster/RegistrationRosterPage";
+export { RosterStatusBadge } from "./ui/roster/RosterStatusBadge";
+export type { RosterStatusBadgeProps } from "./ui/roster/RosterStatusBadge";
+export { RosterSummaryCards } from "./ui/roster/RosterSummaryCards";
+export type { RosterSummaryCardsProps } from "./ui/roster/RosterSummaryCards";

@@ -8,7 +8,10 @@ import {
   createHttpAdminWorkshopService,
   createHttpWorkshopService,
 } from "@/features/workshops/data/http/index";
-import { createHttpRegistrations } from "@/features/registrations/data/http/index";
+import {
+  createHttpRegistrationRosterService,
+  createHttpRegistrations,
+} from "@/features/registrations/data/http/index";
 import { createHttpPayments } from "@/features/payments/data/http/index";
 import type {
   AccountRecoveryService,
@@ -22,7 +25,10 @@ import type {
   AdminWorkshopService,
   WorkshopService,
 } from "@/features/workshops";
-import type { WalletService } from "@/features/registrations";
+import type {
+  RegistrationRosterService,
+  WalletService,
+} from "@/features/registrations";
 import type { PaymentService } from "@/features/payments";
 import type { RuntimeConfig } from "../config/runtime";
 
@@ -42,6 +48,7 @@ export interface RuntimeAppComposition {
   adminWorkshopService: AdminWorkshopService;
   workshopService: WorkshopService;
   walletService: WalletService;
+  registrationRosterService: RegistrationRosterService;
   paymentService: PaymentService;
 }
 
@@ -68,6 +75,14 @@ export function createRuntimeAppComposition(
     adminWorkshopService: createHttpAdminWorkshopService(http.api),
     workshopService: createHttpWorkshopService(http.transport),
     walletService: createHttpRegistrations({ api: http.api }),
+    registrationRosterService: createHttpRegistrationRosterService({
+      api: http.api,
+      sse: {
+        apiBaseUrl: config.apiBaseUrl,
+        getAccessToken: () => http.store.accessToken(),
+        refreshAccessToken: async () => (await http.api.refresh()) === "ok",
+      },
+    }),
     paymentService: createHttpPayments({ api: http.api }),
   };
 }

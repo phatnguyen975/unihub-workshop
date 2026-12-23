@@ -42,7 +42,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 14    | `web-workshop-rescheduling`     | Workshop Rescheduling                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -252,6 +252,10 @@ List eligible organization staff, assign/unassign to an owned workshop and displ
 ### Organizer Registration Roster
 
 **Capability:** `web-registration-roster`. **Source Owner:** `registrations`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-registration-roster/SPEC.md) revision 1 (with decisions `D-01`–`D-07`) and [Task Plan](../../../specs/client/web/web-registration-roster/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-24 on branch `feat/web-registration-roster`. The user manually verified the integrated live behavior (summary KPIs, status filters, cursor pagination, live SSE `registration.updated` after `SecurityConfig` ASYNC dispatch and `RealtimeRedisConfig` fixes, 401 stream token refresh) and the polished React/Tailwind UI (no refresh banner, semantic `Live`/`Manual` badge, clean status chips without dots). Automated checks passed (`apps/web`: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`: 71 test files / 465 tests, `npm run build`; `apps/backend`: `gradlew :compileJava`). See [Verification](../../../specs/client/web/web-registration-roster/verification.md).
 
 Organization/workshop-scoped roster, registration states, supported filters and totals; respect participant privacy. Use fixtures rather than waiting for student booking UI.
 
