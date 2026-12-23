@@ -625,7 +625,7 @@
   "adminWorkshopRescheduleError": "Could not reschedule the workshop. Please try again.",
   "adminWorkshopRescheduleErrorFuture": "New start time must be in the future.",
   "adminWorkshopRescheduleErrorUnchanged": "Choose a schedule different from the current start and end times.",
-  "adminWorkshopCancelAction": "Cancel workshop",
+  "adminWorkshopCancelAction": "Cancel",
   "adminWorkshopCancelConcluded": "This workshop has already concluded and cannot be canceled.",
   "adminWorkshopCancelTitle": "Cancel workshop",
   "adminWorkshopCancelSubtitle": "Permanently cancel this published workshop before it concludes.",

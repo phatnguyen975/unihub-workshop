@@ -625,7 +625,7 @@
   "adminWorkshopRescheduleError": "Không thể dời lịch workshop. Vui lòng thử lại.",
   "adminWorkshopRescheduleErrorFuture": "Thời gian bắt đầu mới phải ở tương lai.",
   "adminWorkshopRescheduleErrorUnchanged": "Vui lòng chọn khung giờ khác với lịch hiện tại.",
-  "adminWorkshopCancelAction": "Hủy workshop",
+  "adminWorkshopCancelAction": "Hủy",
   "adminWorkshopCancelConcluded": "Workshop đã kết thúc nên không thể hủy.",
   "adminWorkshopCancelTitle": "Hủy workshop",
   "adminWorkshopCancelSubtitle": "Hủy vĩnh viễn workshop đã xuất bản này trước khi kết thúc.",
