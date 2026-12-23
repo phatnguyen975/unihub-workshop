@@ -670,7 +670,7 @@
   "adminWorkshopStaffNoMatch": "Không tìm thấy nhân sự phù hợp với từ khóa.",
   "adminWorkshopStaffNoEligible": "Hiện không còn nhân sự đủ điều kiện cho khung giờ này.",
   "adminWorkshopStaffRefreshList": "Tải lại danh sách",
-  "adminWorkshopStaffAssignConfirm": "Phân công ({count})",
+  "adminWorkshopStaffAssignConfirm": "Xác nhận phân công",
   "adminWorkshopStaffAssignSubmitting": "Đang phân công…",
   "adminWorkshopStaffAssignSuccess": "Đã phân công {count} nhân sự cho workshop này.",
   "adminWorkshopStaffAssignError": "Không thể phân công các nhân sự đã chọn. Vui lòng thử lại.",

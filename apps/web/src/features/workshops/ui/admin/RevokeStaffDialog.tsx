@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { UserMinus } from "lucide-react";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useLocale } from "@/shared/ui/useLocale";
-import { btnDanger, btnSecondary, dialogActions } from "@/shared/ui/styles";
+import { btnDanger, btnSecondary } from "@/shared/ui/styles";
 import type { AssignedStaffItem } from "../../model/admin";
 import type { AdminWorkshopService } from "../../services/adminContract";
 
@@ -95,6 +95,9 @@ export function RevokeStaffDialog({
         e.preventDefault();
         if (!submitting) resetAndClose();
       }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current && !submitting) resetAndClose();
+      }}
       className="m-auto w-[min(460px,calc(100%-24px))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
     >
       <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
@@ -136,7 +139,7 @@ export function RevokeStaffDialog({
         )}
       </div>
 
-      <div className={`${dialogActions} border-t border-line px-6 py-4`}>
+      <div className="flex flex-wrap justify-end gap-2.5 border-t border-line px-6 py-4">
         <button
           type="button"
           className={btnSecondary}

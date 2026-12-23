@@ -229,7 +229,7 @@ export function AssignedStaffSection({
                         ? staff.avatarUrl
                         : null
                     }
-                    className="size-10 shrink-0 rounded-full"
+                    className="size-10 shrink-0 rounded-full border border-line"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">

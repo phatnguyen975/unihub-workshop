@@ -12,7 +12,6 @@ import { useLocale } from "@/shared/ui/useLocale";
 import {
   btn,
   btnSecondary,
-  dialogActions,
   fieldError,
   fieldInput,
 } from "@/shared/ui/styles";
@@ -255,6 +254,9 @@ export function AssignStaffDialog({
         e.preventDefault();
         if (!submitting) resetAndClose();
       }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current && !submitting) resetAndClose();
+      }}
       className="m-auto w-[min(640px,calc(100%-24px))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
     >
       <form
@@ -286,7 +288,7 @@ export function AssignStaffDialog({
                 className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
               />
               <input
-                type="search"
+                type="text"
                 value={searchDraft}
                 onChange={(e) => setSearchDraft(e.target.value)}
                 placeholder={t("adminWorkshopStaffSearchPlaceholder")}
@@ -415,7 +417,7 @@ export function AssignStaffDialog({
               {t("adminWorkshopStaffLoading")}
             </p>
           ) : items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-line py-8 text-center text-sm text-muted">
+            <div className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-muted">
               <p>
                 {searchQuery
                   ? t("adminWorkshopStaffNoMatch")
@@ -424,7 +426,7 @@ export function AssignStaffDialog({
               {searchQuery && (
                 <button
                   type="button"
-                  className={`${btnSecondary} mt-3 text-xs`}
+                  className={`${btnSecondary} mt-3`}
                   onClick={() => setSearchDraft("")}
                 >
                   {t("adminWorkshopStaffSearchClear")}
@@ -457,7 +459,7 @@ export function AssignStaffDialog({
                             ? staff.avatarUrl
                             : null
                         }
-                        className="size-9 shrink-0 rounded-full"
+                        className="size-9 shrink-0 rounded-full border border-line"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">
@@ -504,7 +506,7 @@ export function AssignStaffDialog({
           )}
         </div>
 
-        <div className={`${dialogActions} border-t border-line px-6 py-4`}>
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-line px-6 py-4">
           <button
             type="button"
             className={btnSecondary}
@@ -515,16 +517,13 @@ export function AssignStaffDialog({
           </button>
           <button
             type="submit"
-            className={`${btn} gap-2`}
+            className={`${btn} gap-2 disabled:cursor-not-allowed! disabled:opacity-60`}
             disabled={submitting || selected.size === 0}
           >
             <UserPlus size={16} aria-hidden="true" />
             {submitting
               ? t("adminWorkshopStaffAssignSubmitting")
-              : t("adminWorkshopStaffAssignConfirm").replace(
-                  "{count}",
-                  String(selected.size),
-                )}
+              : t("adminWorkshopStaffAssignConfirm")}
           </button>
         </div>
       </form>

@@ -380,7 +380,7 @@ export function AdminWorkshopDetailPage({
                           ? speaker.avatarUrl
                           : null
                       }
-                      className="size-12 shrink-0 rounded-full"
+                      className="size-12 shrink-0 rounded-full border border-line"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{speaker.name}</p>

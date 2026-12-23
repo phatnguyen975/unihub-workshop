@@ -670,7 +670,7 @@
   "adminWorkshopStaffNoMatch": "No available staff match your search.",
   "adminWorkshopStaffNoEligible": "No eligible staff are currently available for this schedule.",
   "adminWorkshopStaffRefreshList": "Refresh list",
-  "adminWorkshopStaffAssignConfirm": "Assign selected ({count})",
+  "adminWorkshopStaffAssignConfirm": "Confirm assign",
   "adminWorkshopStaffAssignSubmitting": "Assigning…",
   "adminWorkshopStaffAssignSuccess": "Assigned {count} staff member(s) to this workshop.",
   "adminWorkshopStaffAssignError": "Could not assign selected staff. Please try again.",
