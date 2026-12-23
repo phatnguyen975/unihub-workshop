@@ -624,5 +624,21 @@
   "adminWorkshopRescheduleConflict": "Workshop này đã được cập nhật ở nơi khác. Hãy tải lại phiên bản mới nhất trước khi dời lịch.",
   "adminWorkshopRescheduleError": "Không thể dời lịch workshop. Vui lòng thử lại.",
   "adminWorkshopRescheduleErrorFuture": "Thời gian bắt đầu mới phải ở tương lai.",
-  "adminWorkshopRescheduleErrorUnchanged": "Vui lòng chọn khung giờ khác với lịch hiện tại."
+  "adminWorkshopRescheduleErrorUnchanged": "Vui lòng chọn khung giờ khác với lịch hiện tại.",
+  "adminWorkshopCancelAction": "Hủy workshop",
+  "adminWorkshopCancelConcluded": "Workshop đã kết thúc nên không thể hủy.",
+  "adminWorkshopCancelTitle": "Hủy workshop",
+  "adminWorkshopCancelSubtitle": "Hủy vĩnh viễn workshop đã xuất bản này trước khi kết thúc.",
+  "adminWorkshopCancelInProgressWarning": "Workshop này đã bắt đầu. Việc hủy lúc này sẽ đóng workshop ngay lập tức và thông báo cho người tham gia.",
+  "adminWorkshopCancelImpactNotice": "Hành động này là vĩnh viễn và không thể hoàn tác. Workshop sẽ chuyển sang trạng thái CANCELED, bị gỡ khỏi trang tìm kiếm công khai và người tham gia sẽ được thông báo bất đồng bộ. Hệ thống không tự động hoàn tiền từ thao tác này.",
+  "adminWorkshopCancelReasonLabel": "Lý do hủy (không bắt buộc)",
+  "adminWorkshopCancelReasonPlaceholder": "Nêu lý do hủy workshop này…",
+  "adminWorkshopCancelReasonHelper": "Chỉ đính kèm trong thông báo hủy gửi người tham gia. Lý do này không được lưu trên trang chi tiết workshop.",
+  "adminWorkshopCancelReasonMaxLength": "Lý do không được vượt quá 1.000 ký tự sau khi bỏ khoảng trắng đầu/cuối.",
+  "adminWorkshopCancelConfirm": "Xác nhận hủy",
+  "adminWorkshopCancelSubmitting": "Đang hủy…",
+  "adminWorkshopCancelSuccess": "Đã hủy workshop. Thông báo sẽ được gửi đến người tham gia.",
+  "adminWorkshopCancelConflict": "Workshop này đã được cập nhật ở nơi khác. Hãy tải lại phiên bản mới nhất trước khi hủy.",
+  "adminWorkshopCancelNoLongerEligible": "Workshop này không còn đủ điều kiện hủy vì không còn ở trạng thái đã xuất bản hoặc đã kết thúc.",
+  "adminWorkshopCancelError": "Không thể hủy workshop. Vui lòng thử lại."
 }

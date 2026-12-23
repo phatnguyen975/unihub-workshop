@@ -624,5 +624,21 @@
   "adminWorkshopRescheduleConflict": "This workshop was updated elsewhere. Reload the latest version before rescheduling.",
   "adminWorkshopRescheduleError": "Could not reschedule the workshop. Please try again.",
   "adminWorkshopRescheduleErrorFuture": "New start time must be in the future.",
-  "adminWorkshopRescheduleErrorUnchanged": "Choose a schedule different from the current start and end times."
+  "adminWorkshopRescheduleErrorUnchanged": "Choose a schedule different from the current start and end times.",
+  "adminWorkshopCancelAction": "Cancel workshop",
+  "adminWorkshopCancelConcluded": "This workshop has already concluded and cannot be canceled.",
+  "adminWorkshopCancelTitle": "Cancel workshop",
+  "adminWorkshopCancelSubtitle": "Permanently cancel this published workshop before it concludes.",
+  "adminWorkshopCancelInProgressWarning": "This workshop has already started. Canceling it now will close it immediately and notify participants.",
+  "adminWorkshopCancelImpactNotice": "This action is permanent and cannot be undone. The workshop will be marked CANCELED, removed from public catalog search, and participants will be notified asynchronously. Refunds are not triggered automatically from this action.",
+  "adminWorkshopCancelReasonLabel": "Cancellation reason (optional)",
+  "adminWorkshopCancelReasonPlaceholder": "Explain why this workshop is being canceled…",
+  "adminWorkshopCancelReasonHelper": "Included in cancellation notifications only. It is not saved on the workshop detail page.",
+  "adminWorkshopCancelReasonMaxLength": "Reason must not exceed 1,000 characters after trimming.",
+  "adminWorkshopCancelConfirm": "Confirm cancellation",
+  "adminWorkshopCancelSubmitting": "Canceling…",
+  "adminWorkshopCancelSuccess": "Workshop canceled. Participants will be notified.",
+  "adminWorkshopCancelConflict": "This workshop was updated elsewhere. Reload the latest version before canceling.",
+  "adminWorkshopCancelNoLongerEligible": "This workshop can no longer be canceled because it is no longer published or has already concluded.",
+  "adminWorkshopCancelError": "Could not cancel the workshop. Please try again."
 }
