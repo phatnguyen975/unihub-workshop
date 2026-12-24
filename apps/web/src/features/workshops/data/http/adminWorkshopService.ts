@@ -23,6 +23,11 @@ import {
   type UpdatePublishedWorkshopInput,
   type UploadedMedia,
 } from "../../model/admin";
+import {
+  BROCHURE_SUMMARY_STATUSES,
+  type BrochureSummaryJob,
+  type BrochureSummaryStatus,
+} from "../../model/brochure";
 import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
@@ -559,6 +564,130 @@ export function createHttpAdminWorkshopService(
         validationErrors: problem?.validationErrors,
       };
     },
+
+    async uploadBrochure(
+      workshopId: string,
+      file: File,
+      signal?: AbortSignal,
+    ) {
+      if (!isValidUuid(workshopId)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const formData = new FormData();
+      formData.append("file", file);
+      const result = await api.postForm(
+        `${ADMIN_BASE}/${encodeURIComponent(workshopId.trim())}/brochure`,
+        formData,
+        { auth: true, signal },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 202 && status !== 200) {
+        return {
+          ok: false,
+          code: status === 413 ? "validation" : mapHttpStatus(status),
+          detail: problem?.detail,
+          validationErrors: problem?.validationErrors,
+        };
+      }
+      const data = envelope?.data;
+      if (!isRecord(data)) {
+        return { ok: false, code: "unavailable" };
+      }
+      const jobId = readString(data.jobId);
+      const brochureId = readString(data.brochureId);
+      const createdAt = readString(data.createdAt);
+      if (!jobId || !brochureId || !createdAt) {
+        return { ok: false, code: "unavailable" };
+      }
+      return {
+        ok: true,
+        job: {
+          jobId,
+          brochureId,
+          status: "PROCESSING",
+          createdAt,
+        },
+      };
+    },
+
+    async getBrochureSummaryJob(workshopId: string, signal?: AbortSignal) {
+      if (!isValidUuid(workshopId)) {
+        return { ok: false, code: "invalid-id" };
+      }
+      const result = await api.request(
+        "GET",
+        `${ADMIN_BASE}/${encodeURIComponent(workshopId.trim())}/brochure/summary-job`,
+        undefined,
+        { auth: true, signal },
+      );
+      if (result.kind !== "response") {
+        return {
+          ok: false,
+          code: result.kind === "network" ? "offline" : "unavailable",
+        };
+      }
+      const { status, envelope, problem } = result.response;
+      if (status !== 200) {
+        return {
+          ok: false,
+          code: mapHttpStatus(status),
+          detail: problem?.detail,
+        };
+      }
+      const job = parseBrochureSummaryJob(envelope?.data);
+      if (!job) {
+        return { ok: false, code: "unavailable" };
+      }
+      return { ok: true, job };
+    },
+  };
+}
+
+function parseBrochureSummaryJob(raw: unknown): BrochureSummaryJob | null {
+  if (!isRecord(raw)) return null;
+  const jobId = readString(raw.jobId);
+  const brochureId = readString(raw.brochureId);
+  const workshopId = readString(raw.workshopId);
+  const statusText = readString(raw.status)?.toUpperCase();
+  const createdAt = readString(raw.createdAt);
+  if (
+    !jobId ||
+    !brochureId ||
+    !workshopId ||
+    !statusText ||
+    !createdAt ||
+    !(BROCHURE_SUMMARY_STATUSES as readonly string[]).includes(statusText)
+  ) {
+    return null;
+  }
+  const attempts =
+    typeof raw.attempts === "number" && Number.isFinite(raw.attempts)
+      ? raw.attempts
+      : 0;
+  const byteSize =
+    typeof raw.byteSize === "number" && Number.isFinite(raw.byteSize)
+      ? raw.byteSize
+      : null;
+
+  return {
+    jobId,
+    brochureId,
+    workshopId,
+    status: statusText as BrochureSummaryStatus,
+    resultText: readString(raw.resultText) ?? null,
+    errorMessage: readString(raw.errorMessage) ?? null,
+    attempts,
+    completedAt: readString(raw.completedAt) ?? null,
+    createdAt,
+    fileName: readString(raw.fileName) ?? null,
+    byteSize,
+    uploadedAt: readString(raw.uploadedAt) ?? null,
   };
 }
 

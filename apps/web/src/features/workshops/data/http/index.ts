@@ -10,3 +10,9 @@ export function createHttpWorkshops(baseUrl: string): WorkshopService {
 export { createHttpWorkshopService } from "./workshopService";
 export { createHttpAdminWorkshopService } from "./adminWorkshopService";
 export { createHttpStaffWorkshopService } from "./staffWorkshopService";
+export {
+  parseBrochureSummaryFrame,
+  startBrochureSummarySseStream,
+  type BrochureSummarySseOptions,
+  type BrochureSummaryStreamHandlers,
+} from "./brochureSse";

@@ -47,6 +47,13 @@ export type {
   WorkshopPriceType,
 } from "./model/admin";
 export type {
+  BrochureFileValidationError,
+  BrochureSummaryEvent,
+  BrochureSummaryJob,
+  BrochureSummaryStatus,
+  BrochureUploadAccepted,
+} from "./model/brochure";
+export type {
   AdminWorkshopDetailResult,
   AdminWorkshopErrorCode,
   AdminWorkshopListResult,
@@ -54,11 +61,13 @@ export type {
   AssignStaffResult,
   CancelWorkshopResult,
   DeleteDraftResult,
+  GetBrochureSummaryResult,
   ListAssignedStaffResult,
   ListAvailableStaffResult,
   RescheduleWorkshopResult,
   RevokeStaffResult,
   SaveDraftResult,
+  UploadBrochureResult,
   UploadMediaResult,
 } from "./services/adminContract";
 export type {
