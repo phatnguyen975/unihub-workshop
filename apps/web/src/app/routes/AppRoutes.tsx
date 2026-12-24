@@ -703,6 +703,7 @@ function Content() {
           service={adminWorkshopService}
           organizationLabel={organizationDisplayName(identity.organization)}
           workshopId={workshopEditMatch[1]}
+          brochureSseOptions={notificationSse}
           onSessionExpired={onSessionExpired}
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })

@@ -428,46 +428,48 @@ export function BrochureSummaryPanel({
         </div>
       )}
 
-      <dialog
-        ref={confirmDialogRef}
-        className={dialogClass}
-        aria-labelledby="replace-description-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          setConfirmOpen(false);
-        }}
-        onClick={(event) => {
-          if (event.target === confirmDialogRef.current) {
+      {confirmOpen && (
+        <dialog
+          ref={confirmDialogRef}
+          className={dialogClass}
+          aria-labelledby="replace-description-title"
+          onCancel={(event) => {
+            event.preventDefault();
             setConfirmOpen(false);
-          }
-        }}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <h3 id="replace-description-title" className="text-lg font-bold">
-            {t("brochureConfirmReplaceTitle")}
-          </h3>
-          <CloseButton onClick={() => setConfirmOpen(false)} />
-        </div>
-        <p className="mt-3 text-sm text-muted">
-          {t("brochureConfirmReplaceBody")}
-        </p>
-        <div className={dialogActions}>
-          <button
-            type="button"
-            className={btnSecondary}
-            onClick={() => setConfirmOpen(false)}
-          >
-            {t("brochureConfirmReplaceCancel")}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            onClick={handleConfirmReplace}
-          >
-            {t("brochureConfirmReplaceAction")}
-          </button>
-        </div>
-      </dialog>
+          }}
+          onClick={(event) => {
+            if (event.target === confirmDialogRef.current) {
+              setConfirmOpen(false);
+            }
+          }}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <h3 id="replace-description-title" className="text-lg font-bold">
+              {t("brochureConfirmReplaceTitle")}
+            </h3>
+            <CloseButton onClick={() => setConfirmOpen(false)} />
+          </div>
+          <p className="mt-3 text-sm text-muted">
+            {t("brochureConfirmReplaceBody")}
+          </p>
+          <div className={dialogActions}>
+            <button
+              type="button"
+              className={btnSecondary}
+              onClick={() => setConfirmOpen(false)}
+            >
+              {t("brochureConfirmReplaceCancel")}
+            </button>
+            <button
+              type="button"
+              className={btn}
+              onClick={handleConfirmReplace}
+            >
+              {t("brochureConfirmReplaceAction")}
+            </button>
+          </div>
+        </dialog>
+      )}
     </section>
   );
 }

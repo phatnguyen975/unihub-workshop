@@ -34,6 +34,8 @@ import {
   CancelWorkshopDialog,
   type CancelWorkshopTarget,
 } from "./CancelWorkshopDialog";
+import type { BrochureSummarySseOptions } from "../../data/http/brochureSse";
+import { BrochureSummaryPanel } from "./BrochureSummaryPanel";
 import { MediaUploadField } from "./MediaUploadField";
 import {
   RescheduleWorkshopDialog,
@@ -45,6 +47,7 @@ export interface PublishedWorkshopEditorPageProps {
   service: AdminWorkshopService;
   workshop: AdminWorkshopDetail;
   organizationLabel: string;
+  brochureSseOptions?: BrochureSummarySseOptions;
   onSessionExpired: () => void;
   onWorkshopUpdated?: (workshop: AdminWorkshopDetail) => void;
   onWorkshopCanceled?: (workshop: AdminWorkshopDetail) => void;
@@ -54,6 +57,7 @@ export function PublishedWorkshopEditorPage({
   service,
   workshop: initialWorkshop,
   organizationLabel,
+  brochureSseOptions,
   onSessionExpired,
   onWorkshopUpdated,
   onWorkshopCanceled,
@@ -292,6 +296,17 @@ export function PublishedWorkshopEditorPage({
                 <p className={fieldError}>{t("adminWorkshopErrorMaxLength")}</p>
               )}
             </div>
+          </div>
+
+          <div className="min-[651px]:col-span-2">
+            <BrochureSummaryPanel
+              service={service}
+              workshopId={workshop.id}
+              currentDescription={description}
+              sseOptions={brochureSseOptions}
+              onApplyDescription={setDescription}
+              onSessionExpired={onSessionExpired}
+            />
           </div>
 
           <div className="min-[651px]:col-span-2">

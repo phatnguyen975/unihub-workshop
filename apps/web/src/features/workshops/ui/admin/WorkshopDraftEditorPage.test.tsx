@@ -67,6 +67,10 @@ describe("WorkshopDraftEditorPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
@@ -93,6 +97,10 @@ describe("WorkshopDraftEditorPage", () => {
         listAvailableStaff: vi.fn(),
         assignStaff: vi.fn(),
         revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
       },
       ID,
     );
@@ -121,6 +129,10 @@ describe("WorkshopDraftEditorPage", () => {
         listAvailableStaff: vi.fn(),
         assignStaff: vi.fn(),
         revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
       },
       ID,
     );
@@ -153,6 +165,10 @@ describe("WorkshopDraftEditorPage", () => {
         listAvailableStaff: vi.fn(),
         assignStaff: vi.fn(),
         revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
       },
       ID,
     );
