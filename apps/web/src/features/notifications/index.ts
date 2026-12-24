@@ -21,3 +21,10 @@ export {
   type NotificationService,
 } from "./services/notificationContract";
 export { createHttpNotificationService } from "./data/http/httpNotificationService";
+export {
+  NotificationsProvider,
+  useNotifications,
+  type NotificationReadSyncEvent,
+  type NotificationsContextValue,
+  type NotificationsProviderProps,
+} from "./ui/NotificationsContext";
