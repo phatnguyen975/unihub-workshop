@@ -40,7 +40,9 @@ export function resolveNotificationCopy(
     case "WORKSHOP_REGISTERED":
       return {
         category: "registration",
-        title: isVi ? "Đăng ký workshop thành công" : "Workshop registration confirmed",
+        title: isVi
+          ? "Đăng ký workshop thành công"
+          : "Workshop registration confirmed",
         summary: isVi
           ? `Bạn đã đăng ký thành công ${ws}.`
           : `You are registered for ${ws}.`,
@@ -88,7 +90,9 @@ export function resolveNotificationCopy(
     case "STAFF_REVOKED_FROM_WORKSHOP":
       return {
         category: "staff",
-        title: isVi ? "Thu hồi phân công workshop" : "Workshop assignment removed",
+        title: isVi
+          ? "Thu hồi phân công workshop"
+          : "Workshop assignment removed",
         summary: isVi
           ? `Bạn không còn phụ trách ${ws}.`
           : `Your staff assignment for ${ws} was removed.`,
@@ -104,7 +108,9 @@ export function resolveNotificationCopy(
     case "USER_STATUS_CHANGED":
       return {
         category: "account",
-        title: isVi ? "Trạng thái tài khoản thay đổi" : "Account status updated",
+        title: isVi
+          ? "Trạng thái tài khoản thay đổi"
+          : "Account status updated",
         summary: reason
           ? reason
           : isVi

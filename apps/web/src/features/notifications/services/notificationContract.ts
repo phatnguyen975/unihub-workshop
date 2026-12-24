@@ -7,8 +7,7 @@ import type {
 } from "../model/notification";
 
 export type NotificationResult<T> =
-  | { kind: "ok"; data: T }
-  | { kind: "error"; error: NotificationFailure };
+  { kind: "ok"; data: T } | { kind: "error"; error: NotificationFailure };
 
 export interface ListNotificationsParams {
   filter?: NotificationFilter;

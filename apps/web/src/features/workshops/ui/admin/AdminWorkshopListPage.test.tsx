@@ -72,6 +72,8 @@ describe("AdminWorkshopListPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi.fn(),
     };
 
     renderPage(service);
@@ -121,6 +123,8 @@ describe("AdminWorkshopListPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi.fn(),
     });
 
     expect(await screen.findByText("First")).toBeInTheDocument();
@@ -149,6 +153,8 @@ describe("AdminWorkshopListPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi.fn(),
     });
 
     expect(await screen.findByText("No workshops yet")).toBeInTheDocument();

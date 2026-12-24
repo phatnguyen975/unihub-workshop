@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.unihub.workshop.shared.exception.ForbiddenException;
 import com.unihub.workshop.shared.exception.NotFoundException;
+import com.unihub.workshop.workshops.application.ports.in.BrochureSummaryJobResult;
 import com.unihub.workshop.workshops.application.ports.in.GetBrochureSummaryJobQuery;
 import com.unihub.workshop.workshops.application.ports.out.AiSummaryJobRepository;
 import com.unihub.workshop.workshops.application.ports.out.WorkshopBrochureRepository;
@@ -133,15 +134,18 @@ class GetBrochureSummaryJobUseCaseImplTest {
             Optional.of(job)
         );
 
-        AiSummaryJob result = useCase.getSummaryJob(query);
+        BrochureSummaryJobResult result = useCase.getSummaryJob(query);
 
         assertThat(result).isNotNull();
-        assertThat(result.id()).isEqualTo(JOB_ID);
-        assertThat(result.workshopId()).isEqualTo(WORKSHOP_ID);
-        assertThat(result.brochureId()).isEqualTo(BROCHURE_ID);
-        assertThat(result.status()).isEqualTo(AiSummaryJobStatus.COMPLETED);
-        assertThat(result.resultText()).isEqualTo("Generated summary text");
-        assertThat(result.errorMessage()).isNull();
+        assertThat(result.job().id()).isEqualTo(JOB_ID);
+        assertThat(result.job().workshopId()).isEqualTo(WORKSHOP_ID);
+        assertThat(result.job().brochureId()).isEqualTo(BROCHURE_ID);
+        assertThat(result.job().status()).isEqualTo(AiSummaryJobStatus.COMPLETED);
+        assertThat(result.job().resultText()).isEqualTo("Generated summary text");
+        assertThat(result.job().errorMessage()).isNull();
+        assertThat(result.brochure().fileName()).isEqualTo("brochure.pdf");
+        assertThat(result.brochure().byteSize()).isEqualTo(1024L);
+        assertThat(result.brochure().uploadedAt()).isNotNull();
 
         verify(workshopRepository).findById(WORKSHOP_ID);
         verify(brochureRepository).findActiveByWorkshopId(WORKSHOP_ID);

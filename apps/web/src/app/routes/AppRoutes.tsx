@@ -703,6 +703,7 @@ function Content() {
           service={adminWorkshopService}
           organizationLabel={organizationDisplayName(identity.organization)}
           workshopId={workshopEditMatch[1]}
+          brochureSseOptions={notificationSse ?? undefined}
           onSessionExpired={onSessionExpired}
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })
@@ -736,6 +737,7 @@ function Content() {
         <AdminWorkshopDetailPage
           service={adminWorkshopService}
           workshopId={workshopDetailMatch[1]}
+          brochureSseOptions={notificationSse ?? undefined}
           onSessionExpired={onSessionExpired}
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })

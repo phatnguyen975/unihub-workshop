@@ -33,12 +33,16 @@ import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
 } from "../../services/adminContract";
+import type { BrochureSummarySseOptions } from "../../data/http/brochureSse";
 import { AssignedStaffSection } from "./AssignedStaffSection";
+import { BrochureSummaryCard } from "./BrochureSummaryCard";
+import { BrochureSummaryEditor } from "./BrochureSummaryEditor";
 import { WorkshopStatusBadge } from "./WorkshopStatusBadge";
 
 export interface AdminWorkshopDetailPageProps {
   service: AdminWorkshopService;
   workshopId: string;
+  brochureSseOptions?: BrochureSummarySseOptions;
   onSessionExpired: () => void;
   onDeleteDraft: (workshop: AdminWorkshopDetail) => void;
   onPublishDraft?: (workshop: AdminWorkshopDetail) => void;
@@ -68,6 +72,7 @@ function formatPrice(
 export function AdminWorkshopDetailPage({
   service,
   workshopId,
+  brochureSseOptions,
   onSessionExpired,
   onDeleteDraft,
   onPublishDraft,
@@ -377,9 +382,13 @@ export function AdminWorkshopDetailPage({
               <h2 className="text-sm font-semibold text-muted">
                 {t("adminWorkshopDetailDescription")}
               </h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">
-                {workshop.description}
-              </p>
+              <div className="mt-2">
+                <BrochureSummaryEditor
+                  markdown={workshop.description}
+                  readOnly
+                  borderless
+                />
+              </div>
             </div>
           )}
 
@@ -476,6 +485,13 @@ export function AdminWorkshopDetailPage({
           </dl>
         </div>
       </article>
+
+      <BrochureSummaryCard
+        workshop={workshop}
+        service={service}
+        sseOptions={brochureSseOptions}
+        onSessionExpired={onSessionExpired}
+      />
 
       <AssignedStaffSection
         workshop={workshop}

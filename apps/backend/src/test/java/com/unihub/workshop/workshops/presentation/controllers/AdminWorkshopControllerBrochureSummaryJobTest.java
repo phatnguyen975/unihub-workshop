@@ -13,10 +13,12 @@ import com.unihub.workshop.shared.exception.NotFoundException;
 import com.unihub.workshop.shared.security.JwtAuthenticatedPrincipal;
 import com.unihub.workshop.shared.web.GlobalExceptionHandler;
 import com.unihub.workshop.shared.web.GlobalResponseBodyAdvice;
+import com.unihub.workshop.workshops.application.ports.in.BrochureSummaryJobResult;
 import com.unihub.workshop.workshops.application.ports.in.GetBrochureSummaryJobQuery;
 import com.unihub.workshop.workshops.application.ports.in.GetBrochureSummaryJobUseCase;
 import com.unihub.workshop.workshops.domain.model.AiSummaryJob;
 import com.unihub.workshop.workshops.domain.model.AiSummaryJobStatus;
+import com.unihub.workshop.workshops.domain.model.WorkshopBrochure;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -104,11 +106,21 @@ class AdminWorkshopControllerBrochureSummaryJobTest {
             .createdAt(createdAt)
             .build();
 
+        Instant uploadedAt = Instant.parse("2026-10-12T00:00:00Z");
+        WorkshopBrochure brochure = WorkshopBrochure.builder()
+            .id(BROCHURE_ID)
+            .workshopId(WORKSHOP_ID)
+            .fileName("ai-workshop-brochure.pdf")
+            .byteSize(245760L)
+            .uploadedAt(uploadedAt)
+            .isActive(true)
+            .build();
+
         when(
             getBrochureSummaryJobUseCase.getSummaryJob(
                 any(GetBrochureSummaryJobQuery.class)
             )
-        ).thenReturn(job);
+        ).thenReturn(new BrochureSummaryJobResult(job, brochure));
 
         mockMvc
             .perform(
@@ -140,6 +152,13 @@ class AdminWorkshopControllerBrochureSummaryJobTest {
             )
             .andExpect(
                 jsonPath("$.data.createdAt").value("2026-10-12T00:00:00Z")
+            )
+            .andExpect(
+                jsonPath("$.data.fileName").value("ai-workshop-brochure.pdf")
+            )
+            .andExpect(jsonPath("$.data.byteSize").value(245760))
+            .andExpect(
+                jsonPath("$.data.uploadedAt").value("2026-10-12T00:00:00Z")
             );
 
         verify(getBrochureSummaryJobUseCase).getSummaryJob(
@@ -166,11 +185,21 @@ class AdminWorkshopControllerBrochureSummaryJobTest {
             .createdAt(createdAt)
             .build();
 
+        Instant uploadedAt = Instant.parse("2026-10-12T00:00:00Z");
+        WorkshopBrochure brochure = WorkshopBrochure.builder()
+            .id(BROCHURE_ID)
+            .workshopId(WORKSHOP_ID)
+            .fileName("ai-workshop-brochure.pdf")
+            .byteSize(245760L)
+            .uploadedAt(uploadedAt)
+            .isActive(true)
+            .build();
+
         when(
             getBrochureSummaryJobUseCase.getSummaryJob(
                 any(GetBrochureSummaryJobQuery.class)
             )
-        ).thenReturn(job);
+        ).thenReturn(new BrochureSummaryJobResult(job, brochure));
 
         mockMvc
             .perform(
@@ -209,11 +238,21 @@ class AdminWorkshopControllerBrochureSummaryJobTest {
             .createdAt(createdAt)
             .build();
 
+        Instant uploadedAt = Instant.parse("2026-10-12T00:00:00Z");
+        WorkshopBrochure brochure = WorkshopBrochure.builder()
+            .id(BROCHURE_ID)
+            .workshopId(WORKSHOP_ID)
+            .fileName("ai-workshop-brochure.pdf")
+            .byteSize(245760L)
+            .uploadedAt(uploadedAt)
+            .isActive(true)
+            .build();
+
         when(
             getBrochureSummaryJobUseCase.getSummaryJob(
                 any(GetBrochureSummaryJobQuery.class)
             )
-        ).thenReturn(job);
+        ).thenReturn(new BrochureSummaryJobResult(job, brochure));
 
         mockMvc
             .perform(

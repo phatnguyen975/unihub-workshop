@@ -18,6 +18,7 @@ import {
   walletPage,
   walletStatePanel,
 } from "@/shared/ui/styles";
+import { BrochureSummaryEditor } from "../admin/BrochureSummaryEditor";
 import { useLocale } from "@/shared/ui/useLocale";
 import type {
   StaffAssignedWorkshopDetail,
@@ -409,9 +410,13 @@ export function StaffWorkshopDetailPage({
           >
             {t("staffWorkshopDetailDescription")}
           </h2>
-          <p className="m-0 whitespace-pre-line text-sm leading-relaxed text-muted">
-            {workshop.description}
-          </p>
+          <div className="mt-2 text-muted">
+            <BrochureSummaryEditor
+              markdown={workshop.description}
+              readOnly
+              borderless
+            />
+          </div>
         </section>
       )}
 

@@ -40,6 +40,8 @@ function makeService(
     listAvailableStaff: vi.fn(),
     assignStaff: vi.fn(),
     revokeStaff: vi.fn().mockResolvedValue({ ok: true }),
+    uploadBrochure: vi.fn(),
+    getBrochureSummaryJob: vi.fn(),
     ...overrides,
   };
 }

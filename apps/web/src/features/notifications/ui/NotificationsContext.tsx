@@ -18,9 +18,10 @@ import {
   type NotificationsContextValue,
 } from "./useNotifications";
 
-function parseSseFrame(
-  rawFrame: string,
-): { event: string | null; data: Record<string, unknown> | null } {
+function parseSseFrame(rawFrame: string): {
+  event: string | null;
+  data: Record<string, unknown> | null;
+} {
   let event: string | null = null;
   const dataLines: string[] = [];
 
@@ -83,7 +84,9 @@ export function NotificationsProvider({
   );
 
   const setUnreadCount = useCallback((count: number) => {
-    setUnreadCountState(Math.max(0, Number.isFinite(count) ? Math.floor(count) : 0));
+    setUnreadCountState(
+      Math.max(0, Number.isFinite(count) ? Math.floor(count) : 0),
+    );
   }, []);
 
   const refreshUnreadCount = useCallback(async () => {
@@ -131,9 +134,7 @@ export function NotificationsProvider({
 
           if (type === "notification.read" && payload) {
             const nextUnread =
-              typeof payload.unreadCount === "number"
-                ? payload.unreadCount
-                : 0;
+              typeof payload.unreadCount === "number" ? payload.unreadCount : 0;
             const id = typeof payload.id === "string" ? payload.id : null;
             const all = payload.all === true;
             const readAt =
@@ -158,7 +159,15 @@ export function NotificationsProvider({
     );
 
     return () => controller.abort();
-  }, [apiBaseUrl, enabled, getAccessToken, recordRead, refreshAccessToken, refreshUnreadCount, setUnreadCount]);
+  }, [
+    apiBaseUrl,
+    enabled,
+    getAccessToken,
+    recordRead,
+    refreshAccessToken,
+    refreshUnreadCount,
+    setUnreadCount,
+  ]);
 
   const markAsRead = useCallback(
     async (id: string) => {

@@ -29,6 +29,8 @@ import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
 } from "../../services/adminContract";
+import type { BrochureSummarySseOptions } from "../../data/http/brochureSse";
+import { BrochureSummaryPanel } from "./BrochureSummaryPanel";
 import { MediaUploadField } from "./MediaUploadField";
 import { SpeakersEditor } from "./SpeakersEditor";
 import {
@@ -86,6 +88,7 @@ export interface WorkshopDraftEditorPageProps {
   service: AdminWorkshopService;
   organizationLabel: string;
   workshopId?: string;
+  brochureSseOptions?: BrochureSummarySseOptions;
   onSessionExpired: () => void;
   onDeleteDraft?: (workshop: AdminWorkshopDetail) => void;
   onWorkshopCanceled?: (workshop: AdminWorkshopDetail) => void;
@@ -95,6 +98,7 @@ export function WorkshopDraftEditorPage({
   service,
   organizationLabel,
   workshopId,
+  brochureSseOptions,
   onSessionExpired,
   onDeleteDraft,
   onWorkshopCanceled,
@@ -352,6 +356,7 @@ export function WorkshopDraftEditorPage({
         service={service}
         workshop={loadedWorkshop}
         organizationLabel={organizationLabel}
+        brochureSseOptions={brochureSseOptions}
         onSessionExpired={onSessionExpired}
         onWorkshopUpdated={(updated) => setLoadedWorkshop(updated)}
         onWorkshopCanceled={onWorkshopCanceled}
@@ -538,6 +543,17 @@ export function WorkshopDraftEditorPage({
               </span>
             )}
           </div>
+
+          <BrochureSummaryPanel
+            service={service}
+            workshopId={loadedWorkshop?.id ?? workshopId}
+            currentDescription={values.description}
+            sseOptions={brochureSseOptions}
+            onApplyDescription={(nextDescription) =>
+              setValues((prev) => ({ ...prev, description: nextDescription }))
+            }
+            onSessionExpired={onSessionExpired}
+          />
 
           <MediaUploadField
             label={t("adminWorkshopEditorCoverImage")}

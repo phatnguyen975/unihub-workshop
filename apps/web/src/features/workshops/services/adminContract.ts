@@ -13,6 +13,10 @@ import type {
   UpdatePublishedWorkshopInput,
   UploadedMedia,
 } from "../model/admin";
+import type {
+  BrochureSummaryJob,
+  BrochureUploadAccepted,
+} from "../model/brochure";
 
 export type AdminWorkshopErrorCode =
   | "unauthorized"
@@ -145,6 +149,19 @@ export type RevokeStaffResult =
       validationErrors?: string[];
     };
 
+export type UploadBrochureResult =
+  | { ok: true; job: BrochureUploadAccepted }
+  | {
+      ok: false;
+      code: AdminWorkshopErrorCode;
+      detail?: string;
+      validationErrors?: string[];
+    };
+
+export type GetBrochureSummaryResult =
+  | { ok: true; job: BrochureSummaryJob }
+  | { ok: false; code: AdminWorkshopErrorCode; detail?: string };
+
 export interface AdminWorkshopService {
   list(
     query: AdminWorkshopListQuery,
@@ -179,4 +196,13 @@ export interface AdminWorkshopService {
     staffUserIds: string[],
   ): Promise<AssignStaffResult>;
   revokeStaff(workshopId: string, userId: string): Promise<RevokeStaffResult>;
+  uploadBrochure(
+    workshopId: string,
+    file: File,
+    signal?: AbortSignal,
+  ): Promise<UploadBrochureResult>;
+  getBrochureSummaryJob(
+    workshopId: string,
+    signal?: AbortSignal,
+  ): Promise<GetBrochureSummaryResult>;
 }

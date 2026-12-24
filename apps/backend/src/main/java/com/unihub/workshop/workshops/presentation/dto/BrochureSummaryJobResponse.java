@@ -14,5 +14,8 @@ public record BrochureSummaryJobResponse(
     String errorMessage,
     int attempts,
     Instant completedAt,
-    Instant createdAt
+    Instant createdAt,
+    String fileName,
+    Long byteSize,
+    Instant uploadedAt
 ) {}

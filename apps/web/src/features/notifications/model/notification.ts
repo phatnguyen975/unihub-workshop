@@ -1,12 +1,7 @@
 export type NotificationFilter = "all" | "unread";
 
 export type NotificationCategory =
-  | "workshop"
-  | "registration"
-  | "staff"
-  | "account"
-  | "file"
-  | "system";
+  "workshop" | "registration" | "staff" | "account" | "file" | "system";
 
 export interface NotificationItem {
   id: string;
