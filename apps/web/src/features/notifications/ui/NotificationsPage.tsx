@@ -256,7 +256,7 @@ export function NotificationsPage({
       )}
 
       {hasMore && !loading && (
-        <div className="mt-6 text-center">
+        <div className="mt-3 text-center">
           <button
             type="button"
             className={btnSecondary}
