@@ -959,9 +959,11 @@ function Content() {
 export function AppRoutes() {
   const { state } = useAccess();
   const enabled = state.kind === "authenticated";
+  const userId = state.kind === "authenticated" ? state.identity.id : "anon";
 
   return (
     <NotificationsProvider
+      key={userId}
       service={notificationService}
       enabled={enabled}
       apiBaseUrl={notificationSse?.apiBaseUrl}
