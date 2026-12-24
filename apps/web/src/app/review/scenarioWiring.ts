@@ -30,6 +30,7 @@ export const walletService =
 export const paymentService =
   runtime?.paymentService ?? requireMock(mockPaymentService);
 export const notificationService = runtime?.notificationService ?? null;
+export const ingestionReportService = runtime?.ingestionReportService ?? null;
 export const notificationSse = runtime?.notificationSse ?? null;
 
 function requireMock<T>(value: T | null): T {

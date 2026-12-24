@@ -19,6 +19,10 @@ import {
   createHttpNotificationService,
   type NotificationService,
 } from "@/features/notifications";
+import {
+  createHttpIngestionReportService,
+  type IngestionReportService,
+} from "@/features/ingestion";
 import type {
   AccountRecoveryService,
   AccountSettingsService,
@@ -61,6 +65,7 @@ export interface RuntimeAppComposition {
   attendanceMonitoringService: AttendanceMonitoringService;
   paymentService: PaymentService;
   notificationService: NotificationService;
+  ingestionReportService: IngestionReportService;
   notificationSse: {
     apiBaseUrl: string;
     getAccessToken: () => string | null;
@@ -110,6 +115,7 @@ export function createRuntimeAppComposition(
     }),
     paymentService: createHttpPayments({ api: http.api }),
     notificationService: createHttpNotificationService(http.api),
+    ingestionReportService: createHttpIngestionReportService(http.api),
     notificationSse: {
       apiBaseUrl: config.apiBaseUrl,
       getAccessToken: () => http.store.accessToken(),
