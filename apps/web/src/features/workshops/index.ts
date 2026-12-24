@@ -1,4 +1,6 @@
 export { WorkshopDiscovery } from "./ui/WorkshopDiscovery";
+export { StaffWorkshopListPage } from "./ui/staff/StaffWorkshopListPage";
+export { StaffWorkshopDetailPage } from "./ui/staff/StaffWorkshopDetailPage";
 export { AdminWorkshopListPage } from "./ui/admin/AdminWorkshopListPage";
 export { AdminWorkshopDetailPage } from "./ui/admin/AdminWorkshopDetailPage";
 export { WorkshopDraftEditorPage } from "./ui/admin/WorkshopDraftEditorPage";
