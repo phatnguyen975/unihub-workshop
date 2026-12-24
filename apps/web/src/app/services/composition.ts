@@ -15,6 +15,10 @@ import {
 } from "@/features/registrations/data/http/index";
 import { createHttpAttendanceMonitoringService } from "@/features/attendances/data/http/index";
 import { createHttpPayments } from "@/features/payments/data/http/index";
+import {
+  createHttpNotificationService,
+  type NotificationService,
+} from "@/features/notifications";
 import type {
   AccountRecoveryService,
   AccountSettingsService,
@@ -56,6 +60,12 @@ export interface RuntimeAppComposition {
   registrationRosterService: RegistrationRosterService;
   attendanceMonitoringService: AttendanceMonitoringService;
   paymentService: PaymentService;
+  notificationService: NotificationService;
+  notificationSse: {
+    apiBaseUrl: string;
+    getAccessToken: () => string | null;
+    refreshAccessToken: () => Promise<boolean>;
+  };
 }
 
 /** Real IAM composition used by the application. */
@@ -99,6 +109,12 @@ export function createRuntimeAppComposition(
       },
     }),
     paymentService: createHttpPayments({ api: http.api }),
+    notificationService: createHttpNotificationService(http.api),
+    notificationSse: {
+      apiBaseUrl: config.apiBaseUrl,
+      getAccessToken: () => http.store.accessToken(),
+      refreshAccessToken: async () => (await http.api.refresh()) === "ok",
+    },
   };
 }
 

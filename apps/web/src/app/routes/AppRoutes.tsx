@@ -28,6 +28,10 @@ import {
   clearWalletViewCache,
 } from "@/features/registrations";
 import { AttendanceMonitoringPage } from "@/features/attendances";
+import {
+  NotificationsPage,
+  NotificationsProvider,
+} from "@/features/notifications";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -55,6 +59,8 @@ import {
   adminWorkshopService,
   attendanceMonitoringService,
   memberAdminService,
+  notificationService,
+  notificationSse,
   paymentService,
   registrationRosterService,
   staffWorkshopService,
@@ -190,7 +196,9 @@ function Content() {
                         : path === "/staff/workshops" ||
                             path.startsWith("/staff/workshops/")
                           ? t("staffWorkshops")
-                          : t("workshops");
+                          : path === "/notifications"
+                            ? t("notificationsTitle")
+                            : t("workshops");
     document.title = `${pageTitle} · UniHub`;
   }, [path, t]);
   if (["restoring", "renewing", "logging-out"].includes(state.kind))
@@ -883,6 +891,27 @@ function Content() {
       />
     );
   }
+  if (path === "/notifications") {
+    if (!identity) {
+      return (
+        <Navigate
+          to={"/login?next=" + encodeURIComponent(path + location.search)}
+          replace
+        />
+      );
+    }
+    return (
+      <NotificationsPage
+        role={identity.role}
+        onSessionExpired={() => {
+          navigate(
+            "/login?next=" + encodeURIComponent(path + location.search),
+            { replace: true },
+          );
+        }}
+      />
+    );
+  }
   if (path === "/organizer/workshops" || path === "/staff/workshops") {
     const title = path === "/staff/workshops" ? "staffWorkshops" : "workshops";
     return (
@@ -928,9 +957,22 @@ function Content() {
   );
 }
 export function AppRoutes() {
+  const { state } = useAccess();
+  const enabled = state.kind === "authenticated";
+  const userId = state.kind === "authenticated" ? state.identity.id : "anon";
+
   return (
-    <Shell>
-      <Content />
-    </Shell>
+    <NotificationsProvider
+      key={userId}
+      service={notificationService}
+      enabled={enabled}
+      apiBaseUrl={notificationSse?.apiBaseUrl}
+      getAccessToken={notificationSse?.getAccessToken}
+      refreshAccessToken={notificationSse?.refreshAccessToken}
+    >
+      <Shell>
+        <Content />
+      </Shell>
+    </NotificationsProvider>
   );
 }

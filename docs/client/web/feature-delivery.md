@@ -45,7 +45,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 
@@ -288,6 +288,10 @@ STAFF list/detail of assigned workshops, schedule/location and preparation guida
 ### In-App Notification Inbox
 
 **Capability:** `web-notifications`. **Source Owner:** `notifications`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-notifications/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-notifications/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype).
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-24 on branch `feat/web-notifications` (`7051174`). The user manually verified the live header bell badge/popover, `/notifications` inbox (`All`/`Unread` chips, cursor **Load more**), SSE realtime sync, multi-account isolation (`key={userId}`), cumulative `readIds` mark-read state, and UI polish. See [Verification](../../../specs/client/web/web-notifications/verification.md).
 
 Role-scoped inbox, unread/read/read-all behavior and safe navigation to accessible tickets/workshops. Typed notification links may add targets as their capabilities are available.
 
