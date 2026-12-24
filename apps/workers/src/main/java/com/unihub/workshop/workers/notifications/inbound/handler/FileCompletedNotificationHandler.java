@@ -42,7 +42,7 @@ public class FileCompletedNotificationHandler
                 "FILE_COMPLETED",
                 event.sourceFileKey(),
                 "FILE_COMPLETED",
-                "/admin/import",
+                "/organizer/ingestion-reports",
                 "Student Directory Ingestion Completed",
                 "ingestion-completed"
             );

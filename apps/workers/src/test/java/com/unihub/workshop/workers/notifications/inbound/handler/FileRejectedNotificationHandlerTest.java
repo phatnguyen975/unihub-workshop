@@ -57,7 +57,9 @@ class FileRejectedNotificationHandlerTest {
             "uploads/students-corrupted.csv"
         );
         assertThat(cmd.inAppEventKey()).isEqualTo("FILE_REJECTED");
-        assertThat(cmd.inAppActionUrl()).isEqualTo("/admin/import");
+        assertThat(cmd.inAppActionUrl()).isEqualTo(
+            "/organizer/ingestion-reports"
+        );
         assertThat(cmd.emailSubject()).isEqualTo(
             "Student Directory Ingestion Rejected"
         );
