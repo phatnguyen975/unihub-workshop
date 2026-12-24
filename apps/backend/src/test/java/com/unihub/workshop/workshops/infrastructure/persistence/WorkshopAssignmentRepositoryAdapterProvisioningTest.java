@@ -196,6 +196,7 @@ class WorkshopAssignmentRepositoryAdapterProvisioningTest {
             "Room",
             Timestamp.from(start),
             Timestamp.from(start.plusSeconds(3600)),
+            "Asia/Ho_Chi_Minh",
             "PUBLISHED",
             "Faculty",
             Timestamp.from(assignedAt),
