@@ -279,7 +279,7 @@ test("role page containers are centered while their heading groups stay at top l
     if (email === "an@example.test") {
       await expect(
         page.locator('.product-nav a[href="/staff/workshops"]'),
-      ).toHaveCount(0);
+      ).toHaveCount(1);
       await page.getByRole("button", { name: en.account, exact: true }).click();
       await expect(
         page
