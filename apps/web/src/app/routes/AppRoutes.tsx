@@ -737,6 +737,7 @@ function Content() {
         <AdminWorkshopDetailPage
           service={adminWorkshopService}
           workshopId={workshopDetailMatch[1]}
+          brochureSseOptions={notificationSse}
           onSessionExpired={onSessionExpired}
           onDeleteDraft={(w) =>
             setDeleteDraftTarget({ id: w.id, title: w.title })

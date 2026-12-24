@@ -80,6 +80,10 @@ describe("AdminWorkshopDetailPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -118,6 +122,10 @@ describe("AdminWorkshopDetailPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
     });
 
     expect(await screen.findByText("Workshop Detail")).toBeInTheDocument();
@@ -150,6 +158,10 @@ describe("AdminWorkshopDetailPage", () => {
       listAvailableStaff: vi.fn(),
       assignStaff: vi.fn(),
       revokeStaff: vi.fn(),
+      uploadBrochure: vi.fn(),
+      getBrochureSummaryJob: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: "not-found" }),
     });
 
     expect(await screen.findByText("Workshop not found")).toBeInTheDocument();

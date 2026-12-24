@@ -33,12 +33,15 @@ import type {
   AdminWorkshopErrorCode,
   AdminWorkshopService,
 } from "../../services/adminContract";
+import type { BrochureSummarySseOptions } from "../../data/http/brochureSse";
 import { AssignedStaffSection } from "./AssignedStaffSection";
+import { BrochureSummaryCard } from "./BrochureSummaryCard";
 import { WorkshopStatusBadge } from "./WorkshopStatusBadge";
 
 export interface AdminWorkshopDetailPageProps {
   service: AdminWorkshopService;
   workshopId: string;
+  brochureSseOptions?: BrochureSummarySseOptions;
   onSessionExpired: () => void;
   onDeleteDraft: (workshop: AdminWorkshopDetail) => void;
   onPublishDraft?: (workshop: AdminWorkshopDetail) => void;
@@ -68,6 +71,7 @@ function formatPrice(
 export function AdminWorkshopDetailPage({
   service,
   workshopId,
+  brochureSseOptions,
   onSessionExpired,
   onDeleteDraft,
   onPublishDraft,
@@ -476,6 +480,13 @@ export function AdminWorkshopDetailPage({
           </dl>
         </div>
       </article>
+
+      <BrochureSummaryCard
+        workshop={workshop}
+        service={service}
+        sseOptions={brochureSseOptions}
+        onSessionExpired={onSessionExpired}
+      />
 
       <AssignedStaffSection
         workshop={workshop}
