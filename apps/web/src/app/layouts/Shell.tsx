@@ -131,8 +131,8 @@ export function Shell({ children }: PropsWithChildren) {
         }}
       >
         <div
-          className={`header-inner mx-auto flex min-h-20 max-w-[1280px] flex-wrap items-center px-5 py-3.5 min-[651px]:flex-nowrap min-[651px]:gap-6 min-[651px]:px-8 min-[651px]:py-4 min-[901px]:gap-9 ${
-            workspace ? "has-workspace-menu gap-1.5" : "gap-3.5"
+          className={`header-inner mx-auto flex min-h-20 max-w-[1280px] flex-wrap items-center px-2 py-3.5 min-[651px]:flex-nowrap min-[651px]:gap-6 min-[651px]:px-8 min-[651px]:py-4 min-[901px]:gap-9 ${
+            workspace ? "has-workspace-menu gap-1" : "gap-3.5"
           }`}
         >
           {workspace && (
@@ -207,7 +207,7 @@ export function Shell({ children }: PropsWithChildren) {
               </NavLink>
             )}
           </nav>
-          <div className="header-actions ml-auto flex items-center gap-1.5 min-[651px]:gap-2.5">
+          <div className="header-actions ml-auto flex items-center gap-1 min-[651px]:gap-2.5">
             <button
               className={iconButton}
               aria-label={t("theme")}
