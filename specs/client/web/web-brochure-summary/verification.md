@@ -4,7 +4,7 @@
 > **Platform/Mode:** Web / `INTEGRATION` (direct React + Tailwind CSS v4 with live backend API)  
 > **Spec Revision:** [SPEC.md](SPEC.md) rev 1 (`APPROVED` 2026-12-24)  
 > **Task Plan:** [tasks.md](tasks.md) rev 1 (`APPROVED` 2026-12-24)  
-> **Status:** `VERIFICATION_PENDING` (automated checks passed; manual live-target checks pending human confirmation)
+> **Status:** `ACCEPTED` (human acceptance revision 1 on 2026-12-24 for branch `feat/web-brochure-summary` through `b315155`)
 
 ## Automated Checks Executed
 
