@@ -1,10 +1,8 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { NotificationService } from "../services/notificationContract";
-import {
-  NotificationsProvider,
-  useNotifications,
-} from "./NotificationsContext";
+import { NotificationsProvider } from "./NotificationsContext";
+import { useNotifications } from "./useNotifications";
 
 function Probe() {
   const { unreadCount, markAllAsRead, markAsRead } = useNotifications();

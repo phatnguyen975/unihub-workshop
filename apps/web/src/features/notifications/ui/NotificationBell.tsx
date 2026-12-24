@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bell, CheckCheck } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
@@ -8,7 +8,7 @@ import {
 } from "../model/notification";
 import { resolveSafeNotificationRoute } from "../model/notificationLink";
 import { NotificationRow } from "./NotificationRow";
-import { useNotifications } from "./NotificationsContext";
+import { useNotifications } from "./useNotifications";
 
 export interface NotificationBellProps {
   role: "STUDENT" | "STAFF" | "ORGANIZER";
@@ -56,30 +56,43 @@ export function NotificationBell({
   }, [service, setUnreadCount]);
 
   useEffect(() => {
-    if (!open) return;
-    void loadPreview();
-  }, [open, loadPreview, newEventSeq]);
+    if (!open || !service) return;
+    let cancelled = false;
+    void (async () => {
+      const result = await service.listNotifications({ size: 5 });
+      if (cancelled) return;
+      if (result.kind === "ok") {
+        setItems(result.data.items);
+        setUnreadCount(result.data.unreadCount);
+        setError(false);
+      } else {
+        setError(true);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, service, setUnreadCount, newEventSeq]);
 
-  useEffect(() => {
-    if (!lastReadEvent) return;
-    setItems((prev) =>
-      prev.map((item) => {
-        if (lastReadEvent.all) {
-          return item.isRead
-            ? item
-            : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt };
-        }
-        if (lastReadEvent.id && item.id === lastReadEvent.id) {
-          return {
-            ...item,
-            isRead: true,
-            readAt: lastReadEvent.readAt ?? item.readAt,
-          };
-        }
-        return item;
-      }),
-    );
-  }, [lastReadEvent]);
+  const visibleItems = useMemo(() => {
+    if (!lastReadEvent) return items;
+    return items.map((item) => {
+      if (lastReadEvent.all) {
+        return item.isRead
+          ? item
+          : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt };
+      }
+      if (lastReadEvent.id && item.id === lastReadEvent.id) {
+        return {
+          ...item,
+          isRead: true,
+          readAt: lastReadEvent.readAt ?? item.readAt,
+        };
+      }
+      return item;
+    });
+  }, [items, lastReadEvent]);
 
   useEffect(() => {
     if (!open) return;
@@ -186,12 +199,12 @@ export function NotificationBell({
                   {t("retry")}
                 </button>
               </div>
-            ) : items.length === 0 ? (
+            ) : visibleItems.length === 0 ? (
               <p className="py-6 text-center text-xs text-muted">
                 {t("notificationsEmpty")}
               </p>
             ) : (
-              items.map((item) => (
+              visibleItems.map((item) => (
                 <NotificationRow
                   key={item.id}
                   item={item}

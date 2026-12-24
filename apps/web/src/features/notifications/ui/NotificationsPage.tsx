@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { BellOff, CheckCheck, RefreshCw } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
@@ -9,7 +9,7 @@ import type {
 } from "../model/notification";
 import { resolveSafeNotificationRoute } from "../model/notificationLink";
 import { NotificationRow } from "./NotificationRow";
-import { useNotifications } from "./NotificationsContext";
+import { useNotifications } from "./useNotifications";
 
 export interface NotificationsPageProps {
   role: "STUDENT" | "STAFF" | "ORGANIZER";
@@ -67,37 +67,54 @@ export function NotificationsPage({
   );
 
   useEffect(() => {
+    if (!service) return;
     const controller = new AbortController();
-    void loadFirstPage(filter, controller.signal);
-    return () => controller.abort();
-  }, [filter, loadFirstPage, newEventSeq]);
-
-  useEffect(() => {
-    if (!lastReadEvent) return;
-    setItems((prev) => {
-      if (lastReadEvent.all) {
-        if (filter === "unread") return [];
-        return prev.map((item) =>
-          item.isRead
-            ? item
-            : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt },
-        );
-      }
-      if (!lastReadEvent.id) return prev;
-      if (filter === "unread") {
-        return prev.filter((item) => item.id !== lastReadEvent.id);
-      }
-      return prev.map((item) =>
-        item.id === lastReadEvent.id
-          ? {
-              ...item,
-              isRead: true,
-              readAt: lastReadEvent.readAt ?? item.readAt,
-            }
-          : item,
+    void (async () => {
+      const result = await service.listNotifications(
+        { filter, size: 20 },
+        controller.signal,
       );
-    });
-  }, [lastReadEvent, filter]);
+      if (controller.signal.aborted) return;
+      if (result.kind === "ok") {
+        setItems(result.data.items);
+        setUnreadCount(result.data.unreadCount);
+        setNextCursor(result.data.cursor.nextCursor ?? null);
+        setHasMore(result.data.cursor.hasMore);
+        setErrorKind(null);
+      } else if (result.error.kind === "unauthorized") {
+        onSessionExpired?.();
+      } else {
+        setErrorKind(result.error.kind);
+      }
+      setLoading(false);
+    })();
+    return () => controller.abort();
+  }, [filter, newEventSeq, onSessionExpired, service, setUnreadCount]);
+
+  const visibleItems = useMemo(() => {
+    if (!lastReadEvent) return items;
+    if (lastReadEvent.all) {
+      if (filter === "unread") return [];
+      return items.map((item) =>
+        item.isRead
+          ? item
+          : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt },
+      );
+    }
+    if (!lastReadEvent.id) return items;
+    if (filter === "unread") {
+      return items.filter((item) => item.id !== lastReadEvent.id);
+    }
+    return items.map((item) =>
+      item.id === lastReadEvent.id
+        ? {
+            ...item,
+            isRead: true,
+            readAt: lastReadEvent.readAt ?? item.readAt,
+          }
+        : item,
+    );
+  }, [items, lastReadEvent, filter]);
 
   const handleLoadMore = async () => {
     if (!service || !nextCursor || loadingMore) return;
@@ -223,7 +240,7 @@ export function NotificationsPage({
         <div className={walletStatePanel} role="status">
           <p className="m-0 text-sm text-muted">{t("notificationsLoading")}</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <div className={`${walletStatePanel} flex flex-col items-center gap-2`}>
           <BellOff size={28} className="text-muted" aria-hidden="true" />
           <p className="m-0 text-sm font-medium text-ink">
@@ -234,7 +251,7 @@ export function NotificationsPage({
         </div>
       ) : (
         <div className="space-y-2.5">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <NotificationRow
               key={item.id}
               item={item}
