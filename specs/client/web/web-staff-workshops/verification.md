@@ -6,7 +6,8 @@
 > **Tasks:** [tasks.md](tasks.md) rev 1 (`APPROVED`)  
 > **Branch:** `feat/web-staff-workshops`  
 > **Date:** 2026-12-24  
-> **Technical Status:** `VERIFIED` (automated checks); live target-environment & human acceptance pending.
+> **Technical Status:** `VERIFIED`  
+> **Human Acceptance:** `ACCEPTED` on 2026-12-24 (branch `feat/web-staff-workshops`, commit `0d7db44`).
 
 ## Automated Checks Executed
 
@@ -27,10 +28,12 @@
 - `2ab45c9` — `feat(web): add EN/VI copy for staff workshops portal` (T3)
 - `e89af28` — `feat(web): build staff workshop list and detail pages` (T4)
 - `4444052` — `feat(web): wire staff workshops routes, guards and nav` (T5)
-- T6/T7 verification commit follows.
+- `8f3ef14` — `test(web): add staff workshops tests and verification` (T6, T7)
+- `13e3c68` — `style(web): apply Prettier formatting to staff.test.ts`
+- `6213bd3` — `fix(web): use CustomSelect and distinct 403 message`
+- `ca4eecc` — `fix(web): pass auth: true in staffWorkshopService requests`
+- `0d7db44` — `fix(web): polish staff workshop card, avatar and search clear`
 
-## Pending Manual / Target-Environment Checks
+## Human Acceptance Decision (2026-12-24)
 
-- Live browser test against running backend with a provisioned `STAFF` account (list filters, cursor pagination, `PUBLISHED` and `COMPLETED` detail views, read-only attendance snapshot, `Check-in on Mobile` card).
-- Visual review across Light/Dark themes, EN/VI locales, and `320`/`390`/`768`/`1440` px viewports.
-- Human acceptance decision before updating `docs/client/web/feature-delivery.md` to `ACCEPTED`.
+The user verified the live integrated flow on `feat/web-staff-workshops` and explicitly accepted `web-staff-workshops` (revision 1). Ready for PR merge into `main`.
