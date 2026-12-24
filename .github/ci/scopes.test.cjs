@@ -2,19 +2,17 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { selectScopes, gatePasses } = require("./scopes.cjs");
 
-test("documentation and mobile changes do not select unrelated applications", () => {
-  assert.deepEqual(
-    selectScopes([
-      "README.md",
-      "docs/client/web/tooling.md",
-      "apps/mobile/package.json",
-    ]),
-    { backend: false, workers: false, web: false },
-  );
+test("documentation changes do not select unrelated applications", () => {
+  assert.deepEqual(selectScopes(["README.md", "docs/client/web/tooling.md"]), {
+    backend: false,
+    workers: false,
+    web: false,
+    mobile: false,
+  });
 });
 
 test("each app and its workflow select only their own scope", () => {
-  for (const scope of ["backend", "workers", "web"]) {
+  for (const scope of ["backend", "workers", "web", "mobile"]) {
     for (const path of [
       `apps/${scope}/package.json`,
       `.github/workflows/ci-${scope}.yml`,
@@ -22,7 +20,10 @@ test("each app and its workflow select only their own scope", () => {
       assert.deepEqual(
         selectScopes([path]),
         Object.fromEntries(
-          ["backend", "workers", "web"].map((name) => [name, name === scope]),
+          ["backend", "workers", "web", "mobile"].map((name) => [
+            name,
+            name === scope,
+          ]),
         ),
       );
     }
@@ -31,6 +32,7 @@ test("each app and its workflow select only their own scope", () => {
     backend: true,
     workers: false,
     web: true,
+    mobile: false,
   });
 });
 
@@ -45,6 +47,7 @@ test("shared CI policy changes select all applications", () => {
       backend: true,
       workers: true,
       web: true,
+      mobile: true,
     });
   }
 });
@@ -67,13 +70,14 @@ function results(selected) {
 }
 
 test("gate accepts every valid scope combination", () => {
-  for (let mask = 0; mask < 8; mask++) {
+  for (let mask = 0; mask < 16; mask++) {
     assert.equal(
       gatePasses(
         results({
           backend: !!(mask & 1),
           workers: !!(mask & 2),
           web: !!(mask & 4),
+          mobile: !!(mask & 8),
         }),
       ),
       true,
@@ -89,16 +93,31 @@ test("gate rejects failed, cancelled, missing or unexpectedly skipped checks", (
     "timed_out",
     undefined,
   ]) {
-    const needs = results({ backend: false, workers: false, web: true });
+    const needs = results({
+      backend: false,
+      workers: false,
+      web: true,
+      mobile: false,
+    });
     needs.web.result = result;
     assert.equal(gatePasses(needs), false);
   }
   for (const result of ["failure", "cancelled", "skipped"]) {
-    const needs = results({ backend: false, workers: false, web: false });
+    const needs = results({
+      backend: false,
+      workers: false,
+      web: false,
+      mobile: false,
+    });
     needs.changes.result = result;
     assert.equal(gatePasses(needs), false);
   }
-  const needs = results({ backend: false, workers: false, web: false });
+  const needs = results({
+    backend: false,
+    workers: false,
+    web: false,
+    mobile: false,
+  });
   delete needs.changes.outputs.web;
   assert.equal(gatePasses(needs), false);
 });

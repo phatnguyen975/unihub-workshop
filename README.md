@@ -11,6 +11,7 @@
 [![ci-backend](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-backend.yml/badge.svg)](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-backend.yml)
 [![ci-workers](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-workers.yml/badge.svg)](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-workers.yml)
 [![ci-web](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-web.yml/badge.svg?branch=main)](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-web.yml)
+[![ci-mobile](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-mobile.yml/badge.svg?branch=main)](https://github.com/phatnguyen975/unihub-workshop/actions/workflows/ci-mobile.yml)
 
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.6-6DB33F?logo=springboot&logoColor=white)
