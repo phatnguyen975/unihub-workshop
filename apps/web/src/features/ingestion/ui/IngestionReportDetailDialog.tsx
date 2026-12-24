@@ -7,9 +7,7 @@ import { useLocale } from "@/shared/ui/useLocale";
 import {
   btn,
   btnOutline,
-  btnSecondary,
   dialog as dialogClass,
-  dialogActions,
   noticeErrorFlat,
   statusTone,
 } from "@/shared/ui/styles";
@@ -186,7 +184,7 @@ export function IngestionReportDetailDialog({
       </dl>
 
       <div className="mt-5 rounded-xl border border-line p-4">
-        <p className="m-0 text-xs font-semibold text-muted uppercase">
+        <p className="m-0 mt-0! text-xs font-semibold text-muted uppercase">
           {t("ingestionDetailArtifactSection")}
         </p>
 
@@ -197,7 +195,7 @@ export function IngestionReportDetailDialog({
         )}
 
         {!report.artifactAvailable ? (
-          <p className="mt-2 mb-0 text-sm text-muted">
+          <p className="mt-2! mb-0 text-sm text-muted">
             {t("ingestionNoArtifact")}
           </p>
         ) : (
@@ -253,12 +251,6 @@ export function IngestionReportDetailDialog({
             </div>
           </div>
         )}
-      </div>
-
-      <div className={dialogActions}>
-        <button type="button" className={btnSecondary} onClick={onClose}>
-          {t("ingestionClose")}
-        </button>
       </div>
     </dialog>
   );

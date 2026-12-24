@@ -226,7 +226,11 @@ export function IngestionReportsPage({
     <section className="boundary mx-auto w-full max-w-[1080px] space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 id="page-title" tabIndex={-1} className="m-0 text-2xl font-bold">
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="m-0 text-[1.75rem] font-bold"
+          >
             {t("ingestionTitle")}
           </h1>
           <p className="mt-1.5 mb-0 text-sm text-muted">
