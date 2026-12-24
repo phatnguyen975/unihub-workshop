@@ -4,6 +4,7 @@ import com.unihub.workshop.registrations.api.dto.ConfirmPaidRegistrationCommand;
 import com.unihub.workshop.registrations.api.dto.FailPaidRegistrationCommand;
 import com.unihub.workshop.registrations.api.dto.RegistrationConfirmedDto;
 import com.unihub.workshop.registrations.api.dto.RegistrationPaymentContextDto;
+import com.unihub.workshop.registrations.api.dto.RegistrationStudentSummaryDto;
 import com.unihub.workshop.registrations.api.dto.RegistrationTicketContextDto;
 import java.util.Collection;
 import java.util.Map;
@@ -63,6 +64,20 @@ public interface RegistrationApi {
      * @return registration context keyed by registration identifier; empty when no ids are supplied
      */
     Map<UUID, RegistrationTicketContextDto> getTicketContexts(
+        UUID workshopId,
+        Collection<UUID> registrationIds
+    );
+
+    /**
+     * Resolves student identity summaries for registrations belonging to a workshop
+     * in a single batched lookup. Registrations without a matching student profile
+     * are omitted from the returned map.
+     *
+     * @param workshopId workshop owning the registrations
+     * @param registrationIds registration identifiers to resolve
+     * @return student summaries keyed by registration identifier; empty when none match
+     */
+    Map<UUID, RegistrationStudentSummaryDto> getStudentSummariesByRegistrationIds(
         UUID workshopId,
         Collection<UUID> registrationIds
     );

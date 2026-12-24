@@ -3,14 +3,19 @@ package com.unihub.workshop.attendances.presentation.mapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.unihub.workshop.attendances.application.ports.in.SyncAttendancesCommand;
+import com.unihub.workshop.attendances.domain.model.Attendance;
 import com.unihub.workshop.attendances.domain.model.AttendanceClassification;
 import com.unihub.workshop.attendances.domain.model.AttendanceOutcome;
+import com.unihub.workshop.attendances.domain.model.AttendanceStatus;
+import com.unihub.workshop.attendances.domain.model.AttendanceSummary;
 import com.unihub.workshop.attendances.domain.model.SyncEntry;
+import com.unihub.workshop.attendances.presentation.dto.AttendanceSummaryResponse;
 import com.unihub.workshop.attendances.presentation.dto.AttendanceSyncEntryRequest;
 import com.unihub.workshop.attendances.presentation.dto.AttendanceSyncOutcomeResponse;
 import com.unihub.workshop.attendances.presentation.dto.AttendanceSyncRequest;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -154,5 +159,62 @@ class AttendancePresentationMapperTest {
         assertThat(responses)
             .extracting(AttendanceSyncOutcomeResponse::status)
             .containsExactly("SUCCESS", "INVALID_TICKET");
+    }
+
+    @Test
+    @DisplayName(
+        "toSummaryResponse enriches recent scans with student info and leaves missing profiles null"
+    )
+    void toSummaryResponse_enrichesStudentWhenPresent() {
+        UUID enrichedRegId = UUID.randomUUID();
+        UUID missingRegId = UUID.randomUUID();
+        UUID studentId = UUID.randomUUID();
+        Instant checkedInAt = Instant.parse("2026-12-24T09:00:00Z");
+
+        Attendance first = Attendance.builder()
+            .id(UUID.randomUUID())
+            .workshopId(WORKSHOP_ID)
+            .registrationId(enrichedRegId)
+            .status(AttendanceStatus.VALID)
+            .checkedInAt(checkedInAt)
+            .createdAt(checkedInAt)
+            .build();
+        Attendance second = Attendance.builder()
+            .id(UUID.randomUUID())
+            .workshopId(WORKSHOP_ID)
+            .registrationId(missingRegId)
+            .status(AttendanceStatus.VALID)
+            .checkedInAt(checkedInAt.minusSeconds(60))
+            .createdAt(checkedInAt.minusSeconds(60))
+            .build();
+
+        AttendanceSummary summary = AttendanceSummary.of(
+            WORKSHOP_ID,
+            100,
+            10,
+            2,
+            List.of(first, second),
+            Map.of(
+                enrichedRegId,
+                new AttendanceSummary.StudentSummary(
+                    studentId,
+                    "Ada Lovelace",
+                    "SE123456",
+                    "ada@example.edu"
+                )
+            )
+        );
+
+        AttendanceSummaryResponse response = mapper.toSummaryResponse(summary);
+
+        assertThat(response.recentScans()).hasSize(2);
+        assertThat(response.recentScans().get(0).student()).isNotNull();
+        assertThat(response.recentScans().get(0).student().fullName()).isEqualTo(
+            "Ada Lovelace"
+        );
+        assertThat(
+            response.recentScans().get(0).student().studentNumber()
+        ).isEqualTo("SE123456");
+        assertThat(response.recentScans().get(1).student()).isNull();
     }
 }

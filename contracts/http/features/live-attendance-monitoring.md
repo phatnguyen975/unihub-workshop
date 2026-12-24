@@ -118,6 +118,7 @@ Authentication, transport binding, and quota filters retain their platform order
 | `registrationId` | UUID string         | Registration referenced by this attendance; not the student's user identifier.                           |
 | `checkedInAt`    | ISO-8601 UTC string | Stored check-in time; offline scans preserve the clamped device scan time.                               |
 | `createdAt`      | ISO-8601 UTC string | Server receipt/creation time of the attendance record.                                                   |
+| `student`        | Object (optional)   | Omitted when unavailable (`@JsonInclude(NON_NULL)`). Contains `{ id, fullName, studentNumber, email }` for organizer check-in preview readability (added per `web-attendance-monitoring` `D-03`, backward-compatible). |
 
 Order is fixed: `checkedInAt DESC, id DESC`. Equal timestamps are resolved by UUID identifier descending using the database's identifier order, not arrival order. The preview is not sorted by `createdAt`; late offline arrivals may remain outside the newest ten.
 

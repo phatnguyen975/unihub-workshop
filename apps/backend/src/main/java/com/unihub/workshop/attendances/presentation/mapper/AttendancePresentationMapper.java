@@ -25,9 +25,46 @@ public interface AttendancePresentationMapper {
         String role
     );
 
-    AttendanceSummaryResponse toSummaryResponse(AttendanceSummary summary);
-
-    AttendanceSummaryResponse.RecentScan toRecentScan(Attendance attendance);
+    default AttendanceSummaryResponse toSummaryResponse(
+        AttendanceSummary summary
+    ) {
+        if (summary == null) {
+            return null;
+        }
+        List<AttendanceSummaryResponse.RecentScan> scans = summary
+            .recentScans()
+            .stream()
+            .map(scan -> {
+                AttendanceSummary.StudentSummary student = summary
+                    .studentSummaries()
+                    .get(scan.registrationId());
+                AttendanceSummaryResponse.StudentSummary studentResponse =
+                    student != null
+                        ? new AttendanceSummaryResponse.StudentSummary(
+                              student.id(),
+                              student.fullName(),
+                              student.studentNumber(),
+                              student.email()
+                          )
+                        : null;
+                return new AttendanceSummaryResponse.RecentScan(
+                    scan.id(),
+                    scan.registrationId(),
+                    scan.checkedInAt(),
+                    scan.createdAt(),
+                    studentResponse
+                );
+            })
+            .toList();
+        return new AttendanceSummaryResponse(
+            summary.workshopId(),
+            summary.capacity(),
+            summary.confirmedCount(),
+            summary.checkedInCount(),
+            summary.checkInPercentage(),
+            scans
+        );
+    }
 
     @Mapping(target = "workshopId", source = "workshopId")
     @Mapping(target = "staffUserId", source = "staffUserId")
