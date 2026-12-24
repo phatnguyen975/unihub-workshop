@@ -1,13 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AuthorizedApi } from "@/shared/transport/authorizedApi";
-import { createHttpStaffWorkshopService } from "./staffWorkshopService";
+import type { TransportResult } from "@/shared/transport/http";
+import {
+  createHttpStaffWorkshopService,
+  type StaffAuthorizedApi,
+} from "./staffWorkshopService";
 
-function makeApi(
-  response: Awaited<ReturnType<AuthorizedApi["request"]>>,
-): AuthorizedApi {
+function makeApi(result: TransportResult): StaffAuthorizedApi {
   return {
-    request: vi.fn().mockResolvedValue(response),
-    refresh: vi.fn().mockResolvedValue("ok"),
+    request: vi.fn().mockResolvedValue(result),
+  };
+}
+
+function okResponse(body: unknown): TransportResult {
+  return {
+    kind: "response",
+    response: {
+      status: 200,
+      retryAfterSeconds: null,
+      bodyReadable: true,
+      body,
+      envelope: null,
+      problem: null,
+    },
   };
 }
 
@@ -15,11 +29,8 @@ const VALID_ID = "b2a3f0b8-22f9-4b6a-9a54-1a8d8d1f20f4";
 
 describe("createHttpStaffWorkshopService", () => {
   it("serializes list query parameters and parses items + cursor", async () => {
-    const api = makeApi({
-      kind: "ok",
-      status: 200,
-      headers: new Headers(),
-      body: {
+    const api = makeApi(
+      okResponse({
         success: true,
         data: {
           items: [
@@ -40,8 +51,8 @@ describe("createHttpStaffWorkshopService", () => {
           ],
           cursor: { nextCursor: "abc", hasMore: true },
         },
-      },
-    });
+      }),
+    );
 
     const service = createHttpStaffWorkshopService(api);
     const result = await service.listAssigned({
@@ -54,8 +65,10 @@ describe("createHttpStaffWorkshopService", () => {
     });
 
     expect(api.request).toHaveBeenCalledWith(
+      "GET",
       "/api/v1/workshops/assigned?q=python&status=PUBLISHED&from=2026-12-01T00%3A00%3A00Z&to=2026-12-31T23%3A59%3A59Z&cursor=prev&size=10",
-      { method: "GET", signal: undefined },
+      undefined,
+      { signal: undefined },
     );
     expect(result.kind).toBe("ok");
     if (result.kind === "ok") {
@@ -67,11 +80,8 @@ describe("createHttpStaffWorkshopService", () => {
   });
 
   it("maps attendance snapshot and discards recentScans PII", async () => {
-    const api = makeApi({
-      kind: "ok",
-      status: 200,
-      headers: new Headers(),
-      body: {
+    const api = makeApi(
+      okResponse({
         success: true,
         data: {
           workshopId: VALID_ID,
@@ -86,8 +96,8 @@ describe("createHttpStaffWorkshopService", () => {
             },
           ],
         },
-      },
-    });
+      }),
+    );
 
     const service = createHttpStaffWorkshopService(api);
     const result = await service.getAttendanceSnapshot(VALID_ID);
@@ -107,12 +117,7 @@ describe("createHttpStaffWorkshopService", () => {
   });
 
   it("rejects invalid UUID without issuing request", async () => {
-    const api = makeApi({
-      kind: "ok",
-      status: 200,
-      headers: new Headers(),
-      body: {},
-    });
+    const api = makeApi(okResponse({}));
     const service = createHttpStaffWorkshopService(api);
     const result = await service.getAssignedDetail("bad-id");
     expect(result).toEqual({ kind: "error", code: "invalid-id" });
@@ -121,10 +126,15 @@ describe("createHttpStaffWorkshopService", () => {
 
   it("maps 429 Retry-After and network offline errors", async () => {
     const rateApi = makeApi({
-      kind: "http",
-      status: 429,
-      headers: new Headers({ "Retry-After": "15" }),
-      body: {},
+      kind: "response",
+      response: {
+        status: 429,
+        retryAfterSeconds: 15,
+        bodyReadable: true,
+        body: {},
+        envelope: null,
+        problem: null,
+      },
     });
     const rateRes = await createHttpStaffWorkshopService(rateApi).listAssigned(
       {},
@@ -136,8 +146,9 @@ describe("createHttpStaffWorkshopService", () => {
     });
 
     const offlineApi = makeApi({ kind: "network" });
-    const offlineRes =
-      await createHttpStaffWorkshopService(offlineApi).listAssigned({});
+    const offlineRes = await createHttpStaffWorkshopService(
+      offlineApi,
+    ).listAssigned({});
     expect(offlineRes).toEqual({ kind: "error", code: "offline" });
   });
 });

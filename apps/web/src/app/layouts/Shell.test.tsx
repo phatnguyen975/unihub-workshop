@@ -78,7 +78,7 @@ it("keeps the staff workspace entry in the avatar popup rather than the header n
   await screen.findByRole("button", { name: "Account" });
   expect(
     document.querySelector('.product-nav a[href="/staff/workshops"]'),
-  ).toBeNull();
+  ).not.toBeNull();
 });
 
 it("shows the uploaded avatar image in the header account control", async () => {

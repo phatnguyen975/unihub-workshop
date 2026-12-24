@@ -1,5 +1,18 @@
 import { isRecord, readString } from "@/shared/lib/typeGuards";
-import type { AuthorizedApi } from "@/shared/transport/authorizedApi";
+import type {
+  HttpMethod,
+  RequestOptions,
+  TransportResult,
+} from "@/shared/transport/http";
+
+export interface StaffAuthorizedApi {
+  request(
+    method: HttpMethod,
+    path: string,
+    body?: unknown,
+    options?: RequestOptions,
+  ): Promise<TransportResult>;
+}
 import {
   isValidStaffWorkshopUuid,
   type StaffAssignedWorkshopDetail,
@@ -107,9 +120,7 @@ function parseDetail(raw: unknown): StaffAssignedWorkshopDetail | null {
   };
 }
 
-function parseAttendanceSnapshot(
-  raw: unknown,
-): StaffAttendanceSnapshot | null {
+function parseAttendanceSnapshot(raw: unknown): StaffAttendanceSnapshot | null {
   if (!isRecord(raw)) return null;
   const workshopId = readString(raw.workshopId);
   const capacity = readNullableNumber(raw, "capacity");
@@ -135,23 +146,10 @@ function parseAttendanceSnapshot(
   };
 }
 
-function mapRetryAfter(headers: Headers | undefined): number | undefined {
-  const raw = headers?.get("Retry-After");
-  if (!raw) return undefined;
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
-}
-
-function mapError(
-  result: Extract<
-    Awaited<ReturnType<AuthorizedApi["request"]>>,
-    { kind: "http" | "network" }
-  >,
+function mapHttpStatus(
+  status: number,
+  retryAfterSeconds: number | null,
 ): StaffWorkshopErrorResult {
-  if (result.kind === "network") {
-    return { kind: "error", code: "offline" };
-  }
-  const status = result.status;
   if (status === 400) return { kind: "error", code: "bad-request" };
   if (status === 401) return { kind: "error", code: "unauthorized" };
   if (status === 403) return { kind: "error", code: "forbidden" };
@@ -160,14 +158,14 @@ function mapError(
     return {
       kind: "error",
       code: "rate-limited",
-      retryAfterSeconds: mapRetryAfter(result.headers),
+      retryAfterSeconds: retryAfterSeconds ?? undefined,
     };
   }
   if (status === 503) {
     return {
       kind: "error",
       code: "unavailable",
-      retryAfterSeconds: mapRetryAfter(result.headers),
+      retryAfterSeconds: retryAfterSeconds ?? undefined,
     };
   }
   return { kind: "error", code: "unavailable" };
@@ -186,19 +184,29 @@ function buildListPath(query: StaffWorkshopListQuery): string {
 }
 
 export function createHttpStaffWorkshopService(
-  api: AuthorizedApi,
+  api: StaffAuthorizedApi,
 ): StaffWorkshopService {
   return {
     async listAssigned(
       query: StaffWorkshopListQuery,
       signal?: AbortSignal,
     ): Promise<StaffWorkshopListResult> {
-      const response = await api.request(buildListPath(query), {
-        method: "GET",
+      const result = await api.request("GET", buildListPath(query), undefined, {
         signal,
       });
-      if (response.kind !== "ok") return mapError(response);
-      const envelope = isRecord(response.body) ? response.body : null;
+      if (result.kind === "network") return { kind: "error", code: "offline" };
+      if (result.kind === "timeout") {
+        return { kind: "error", code: "unavailable" };
+      }
+      if (result.response.status >= 400) {
+        return mapHttpStatus(
+          result.response.status,
+          result.response.retryAfterSeconds,
+        );
+      }
+      const envelope = isRecord(result.response.body)
+        ? result.response.body
+        : null;
       const data = envelope && isRecord(envelope.data) ? envelope.data : null;
       if (!data || !Array.isArray(data.items)) {
         return { kind: "error", code: "unavailable" };
@@ -224,12 +232,25 @@ export function createHttpStaffWorkshopService(
       if (!isValidStaffWorkshopUuid(workshopId)) {
         return { kind: "error", code: "invalid-id" };
       }
-      const response = await api.request(
+      const result = await api.request(
+        "GET",
         `/api/v1/workshops/assigned/${encodeURIComponent(workshopId)}`,
-        { method: "GET", signal },
+        undefined,
+        { signal },
       );
-      if (response.kind !== "ok") return mapError(response);
-      const envelope = isRecord(response.body) ? response.body : null;
+      if (result.kind === "network") return { kind: "error", code: "offline" };
+      if (result.kind === "timeout") {
+        return { kind: "error", code: "unavailable" };
+      }
+      if (result.response.status >= 400) {
+        return mapHttpStatus(
+          result.response.status,
+          result.response.retryAfterSeconds,
+        );
+      }
+      const envelope = isRecord(result.response.body)
+        ? result.response.body
+        : null;
       const parsed = envelope ? parseDetail(envelope.data) : null;
       if (!parsed) return { kind: "error", code: "unavailable" };
       return { kind: "ok", workshop: parsed };
@@ -242,12 +263,25 @@ export function createHttpStaffWorkshopService(
       if (!isValidStaffWorkshopUuid(workshopId)) {
         return { kind: "error", code: "invalid-id" };
       }
-      const response = await api.request(
+      const result = await api.request(
+        "GET",
         `/api/v1/workshops/${encodeURIComponent(workshopId)}/attendances/summary`,
-        { method: "GET", signal },
+        undefined,
+        { signal },
       );
-      if (response.kind !== "ok") return mapError(response);
-      const envelope = isRecord(response.body) ? response.body : null;
+      if (result.kind === "network") return { kind: "error", code: "offline" };
+      if (result.kind === "timeout") {
+        return { kind: "error", code: "unavailable" };
+      }
+      if (result.response.status >= 400) {
+        return mapHttpStatus(
+          result.response.status,
+          result.response.retryAfterSeconds,
+        );
+      }
+      const envelope = isRecord(result.response.body)
+        ? result.response.body
+        : null;
       const parsed = envelope ? parseAttendanceSnapshot(envelope.data) : null;
       if (!parsed) return { kind: "error", code: "unavailable" };
       return { kind: "ok", snapshot: parsed };

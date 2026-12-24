@@ -59,8 +59,6 @@ export function StaffWorkshopDetailPage({
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     void (async () => {
       const result = await service.getAssignedDetail(
@@ -77,6 +75,7 @@ export function StaffWorkshopDetailPage({
         setLoading(false);
         return;
       }
+      setError(null);
       setWorkshop(result.workshop);
       setLoading(false);
     })();
@@ -91,7 +90,6 @@ export function StaffWorkshopDetailPage({
     if (!workshop) return;
     const controller = new AbortController();
     let cancelled = false;
-    setSnapshotError(false);
 
     void (async () => {
       const result = await service.getAttendanceSnapshot(
@@ -107,6 +105,7 @@ export function StaffWorkshopDetailPage({
         setSnapshotError(true);
         return;
       }
+      setSnapshotError(false);
       setSnapshot(result.snapshot);
     })();
 

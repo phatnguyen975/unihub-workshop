@@ -63,11 +63,9 @@ export function StaffWorkshopListPage({
   const [reloadKey, setReloadKey] = useState(0);
 
   const dateBounds = buildStaffWorkshopDateBounds(urlFrom, urlTo);
+  const fromIso = dateBounds.valid ? dateBounds.from : undefined;
+  const toIso = dateBounds.valid ? dateBounds.to : undefined;
   const hasFilters = Boolean(urlQ.trim() || urlStatus || urlFrom || urlTo);
-
-  useEffect(() => {
-    setSearchInput(urlQ);
-  }, [urlQ]);
 
   const updateParams = useCallback(
     (patch: Record<string, string>) => {
@@ -93,22 +91,17 @@ export function StaffWorkshopListPage({
 
   // Fetch first page whenever active filters or reloadKey change
   useEffect(() => {
-    if (!dateBounds.valid) {
-      setLoading(false);
-      return;
-    }
+    if (!dateBounds.valid) return;
     const controller = new AbortController();
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     void (async () => {
       const result = await service.listAssigned(
         {
           q: urlQ.trim() || undefined,
           status: urlStatus || undefined,
-          from: dateBounds.from,
-          to: dateBounds.to,
+          from: fromIso,
+          to: toIso,
           size: 20,
         },
         controller.signal,
@@ -123,6 +116,7 @@ export function StaffWorkshopListPage({
         setLoading(false);
         return;
       }
+      setError(null);
       setItems(result.items);
       setNextCursor(result.nextCursor);
       setHasMore(result.hasMore);
@@ -138,8 +132,8 @@ export function StaffWorkshopListPage({
     urlQ,
     urlStatus,
     dateBounds.valid,
-    dateBounds.from,
-    dateBounds.to,
+    fromIso,
+    toIso,
     reloadKey,
     onSessionExpired,
   ]);
@@ -322,7 +316,7 @@ export function StaffWorkshopListPage({
         </div>
       )}
 
-      {loading ? (
+      {loading && dateBounds.valid ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           {[0, 1, 2].map((i) => (
             <div
