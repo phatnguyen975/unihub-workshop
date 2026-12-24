@@ -48,7 +48,10 @@ describe("staff workshop model helpers", () => {
   });
 
   it("appends unique workshop items preserving order", () => {
-    const merged = appendUniqueWorkshops([item("1"), item("2")], [item("2"), item("3")]);
+    const merged = appendUniqueWorkshops(
+      [item("1"), item("2")],
+      [item("2"), item("3")],
+    );
     expect(merged.map((w) => w.id)).toEqual(["1", "2", "3"]);
   });
 });
