@@ -1,5 +1,6 @@
 package com.unihub.workshop.attendances.presentation.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -13,10 +14,19 @@ public record AttendanceSummaryResponse(
     BigDecimal checkInPercentage,
     List<RecentScan> recentScans
 ) {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record RecentScan(
         UUID id,
         UUID registrationId,
         Instant checkedInAt,
-        Instant createdAt
+        Instant createdAt,
+        StudentSummary student
+    ) {}
+
+    public record StudentSummary(
+        UUID id,
+        String fullName,
+        String studentNumber,
+        String email
     ) {}
 }

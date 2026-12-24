@@ -20,6 +20,8 @@ export const memberAdminService = runtime?.memberAdminService ?? null;
 export const adminWorkshopService = runtime?.adminWorkshopService ?? null;
 export const registrationRosterService =
   runtime?.registrationRosterService ?? null;
+export const attendanceMonitoringService =
+  runtime?.attendanceMonitoringService ?? null;
 export const workshopService =
   runtime?.workshopService ?? requireMock(mockWorkshopService);
 export const walletService =

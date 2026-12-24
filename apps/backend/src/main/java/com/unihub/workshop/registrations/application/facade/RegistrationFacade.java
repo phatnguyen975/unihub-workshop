@@ -7,6 +7,7 @@ import com.unihub.workshop.registrations.api.dto.ConfirmPaidRegistrationCommand;
 import com.unihub.workshop.registrations.api.dto.FailPaidRegistrationCommand;
 import com.unihub.workshop.registrations.api.dto.RegistrationConfirmedDto;
 import com.unihub.workshop.registrations.api.dto.RegistrationPaymentContextDto;
+import com.unihub.workshop.registrations.api.dto.RegistrationStudentSummaryDto;
 import com.unihub.workshop.registrations.api.dto.RegistrationTicketContextDto;
 import com.unihub.workshop.registrations.application.ports.out.CapacityPort;
 import com.unihub.workshop.registrations.application.ports.out.QrSignaturePort;
@@ -20,8 +21,11 @@ import com.unihub.workshop.workshops.api.WorkshopApi;
 import com.unihub.workshop.workshops.api.dto.WorkshopRegistrationDetailsDto;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -243,6 +247,55 @@ public class RegistrationFacade implements RegistrationApi {
                     )
                 )
             );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, RegistrationStudentSummaryDto> getStudentSummariesByRegistrationIds(
+        UUID workshopId,
+        Collection<UUID> registrationIds
+    ) {
+        if (
+            workshopId == null ||
+            registrationIds == null ||
+            registrationIds.isEmpty()
+        ) {
+            return Map.of();
+        }
+        List<Registration> registrations =
+            registrationRepository.findAllByWorkshopIdAndIds(
+                workshopId,
+                registrationIds
+            );
+        if (registrations.isEmpty()) {
+            return Map.of();
+        }
+        Set<UUID> studentUserIds = registrations
+            .stream()
+            .map(Registration::studentUserId)
+            .collect(Collectors.toSet());
+        Map<UUID, StudentProfileDto> profiles = studentUserIds.isEmpty()
+            ? Map.of()
+            : iamApi.getStudentProfilesByIds(studentUserIds);
+        Map<UUID, RegistrationStudentSummaryDto> summaries =
+            new LinkedHashMap<>();
+        for (Registration registration : registrations) {
+            StudentProfileDto profile = profiles.get(
+                registration.studentUserId()
+            );
+            if (profile != null) {
+                summaries.put(
+                    registration.id(),
+                    new RegistrationStudentSummaryDto(
+                        profile.userId(),
+                        profile.fullName(),
+                        profile.studentNumber(),
+                        profile.email()
+                    )
+                );
+            }
+        }
+        return Map.copyOf(summaries);
     }
 
     @Override
