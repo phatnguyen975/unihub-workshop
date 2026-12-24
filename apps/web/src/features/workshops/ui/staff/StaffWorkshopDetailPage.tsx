@@ -435,7 +435,7 @@ export function StaffWorkshopDetailPage({
                 <Avatar
                   name={speaker.name}
                   avatarUrl={speaker.avatarUrl}
-                  className="size-11 shrink-0 rounded-full"
+                  className="size-11 shrink-0 rounded-full border border-line"
                 />
                 <div className="min-w-0">
                   <strong className="block text-sm font-semibold text-ink">

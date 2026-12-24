@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Building2, CalendarDays, MapPin, Search } from "lucide-react";
+import { Building2, CalendarDays, MapPin, Search, X } from "lucide-react";
 import { formatDateRange, formatShortDate } from "@/shared/lib/format";
 import { CustomSelect } from "@/shared/ui/CustomSelect";
 import {
@@ -210,13 +210,26 @@ export function StaffWorkshopListPage({
               />
               <input
                 id="staff-search"
-                type="search"
+                type="text"
                 maxLength={200}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={t("staffWorkshopsSearchPlaceholder")}
-                className={`${fieldInput} pl-9`}
+                className={`${fieldInput} pl-9 ${searchInput ? "pr-9" : ""}`}
               />
+              {searchInput && (
+                <button
+                  type="button"
+                  aria-label={t("staffWorkshopsClearFilters")}
+                  onClick={() => {
+                    setSearchInput("");
+                    updateParams({ q: "" });
+                  }}
+                  className="absolute top-1/2 right-2.5 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:text-ink"
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -412,12 +425,6 @@ export function StaffWorkshopListPage({
                     </dl>
                   </div>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="text-sm font-semibold text-brand max-[639px]:hidden"
-                >
-                  &rarr;
-                </span>
               </Link>
             </li>
           ))}
