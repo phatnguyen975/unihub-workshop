@@ -43,7 +43,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 15    | `web-workshop-cancellation`     | Workshop Cancellation                 | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `APPROVED` | `READY_FOR_BUILD` | `NOT_STARTED` |
+| 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `APPROVED` | `READY_FOR_BUILD` | `VERIFICATION_PENDING` |
 | 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -266,6 +266,8 @@ Organization/workshop-scoped roster, registration states, supported filters and 
 **Capability:** `web-attendance-monitoring`. **Source Owner:** `attendance`.
 
 **INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-attendance-monitoring/SPEC.md) revision 1 (with decisions `D-01`–`D-07`) and [Task Plan](../../../specs/client/web/web-attendance-monitoring/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype, plus additive `D-03` backend student enrichment).
+
+**INTEGRATION Verification:** `VERIFICATION_PENDING` — automated backend and web checks passed (`apps/web`: 75 test files / 481 tests, lint/typecheck/build/format green; `apps/backend`: attendance tests green). See [Verification](../../../specs/client/web/web-attendance-monitoring/verification.md) for commits and pending manual live checks.
 
 Workshop attendance summary/detail alongside participant context, loading/stale/reconnect outcomes and reconciled counts. No organizer scan controls or device queue editor.
 
