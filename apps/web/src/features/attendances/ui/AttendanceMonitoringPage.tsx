@@ -64,6 +64,9 @@ export function AttendanceMonitoringPage({
   const inFlightRef = useRef(false);
   const pendingRefreshRef = useRef(false);
   const requestAbortRef = useRef<AbortController | null>(null);
+  const fetchSummaryRef = useRef<
+    ((mode: "initial" | "refresh" | "coalesced") => Promise<void>) | null
+  >(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -133,6 +136,10 @@ export function AttendanceMonitoringPage({
   );
 
   useEffect(() => {
+    fetchSummaryRef.current = fetchSummary;
+  }, [fetchSummary]);
+
+  useEffect(() => {
     void fetchSummary("initial");
   }, [fetchSummary]);
 
@@ -147,7 +154,7 @@ export function AttendanceMonitoringPage({
             capacity: event.capacity,
             lastSyncedAt: event.lastSyncedAt,
           });
-          void fetchSummary("coalesced");
+          void fetchSummaryRef.current?.("coalesced");
         },
         onStateChange: (nextState) => {
           setStreamState(nextState);
@@ -156,7 +163,7 @@ export function AttendanceMonitoringPage({
       controller.signal,
     );
     return () => controller.abort();
-  }, [service, workshopId, fetchSummary]);
+  }, [service, workshopId]);
 
   useEffect(() => {
     document.title = workshop?.title
