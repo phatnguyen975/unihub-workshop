@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Building2, CalendarDays, MapPin, Search } from "lucide-react";
 import { formatDateRange, formatShortDate } from "@/shared/lib/format";
+import { CustomSelect } from "@/shared/ui/CustomSelect";
 import {
   btn,
   btnSecondary,
@@ -171,13 +172,15 @@ export function StaffWorkshopListPage({
   };
 
   const errorMessage = error
-    ? error.code === "bad-request"
-      ? t("staffWorkshopsBadRequestError")
-      : error.code === "rate-limited"
-        ? t("staffWorkshopsRateLimited")
-        : error.code === "offline"
-          ? t("staffWorkshopsOffline")
-          : t("staffWorkshopsLoadError")
+    ? error.code === "forbidden"
+      ? t("deniedText")
+      : error.code === "bad-request"
+        ? t("staffWorkshopsBadRequestError")
+        : error.code === "rate-limited"
+          ? t("staffWorkshopsRateLimited")
+          : error.code === "offline"
+            ? t("staffWorkshopsOffline")
+            : t("staffWorkshopsLoadError")
     : null;
 
   return (
@@ -221,20 +224,23 @@ export function StaffWorkshopListPage({
             <label htmlFor="staff-status" className={fieldLabel}>
               {t("staffWorkshopsStatusLabel")}
             </label>
-            <select
+            <CustomSelect
               id="staff-status"
+              label={t("staffWorkshopsStatusLabel")}
               value={urlStatus}
-              onChange={(e) => updateParams({ status: e.target.value })}
-              className={fieldInput}
-            >
-              <option value="">{t("staffWorkshopsStatusAll")}</option>
-              <option value="PUBLISHED">
-                {t("staffWorkshopsStatusPublished")}
-              </option>
-              <option value="COMPLETED">
-                {t("staffWorkshopsStatusCompleted")}
-              </option>
-            </select>
+              options={[
+                { value: "", label: t("staffWorkshopsStatusAll") },
+                {
+                  value: "PUBLISHED",
+                  label: t("staffWorkshopsStatusPublished"),
+                },
+                {
+                  value: "COMPLETED",
+                  label: t("staffWorkshopsStatusCompleted"),
+                },
+              ]}
+              onChange={(value) => updateParams({ status: value })}
+            />
           </div>
 
           <div className="min-w-0">
