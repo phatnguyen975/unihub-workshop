@@ -25,8 +25,11 @@ public class ListIngestionJobsUseCaseImpl implements ListIngestionJobsUseCase {
         }
 
         int pageSize = size == null ? 20 : size;
-        if (pageSize < 1 || pageSize > 100) {
-            throw new BadRequestException("size must be between 1 and 100");
+        if (pageSize < 1) {
+            throw new BadRequestException("size must be at least 1");
+        }
+        if (pageSize > 100) {
+            pageSize = 100;
         }
 
         return repository.findByOrganizationId(

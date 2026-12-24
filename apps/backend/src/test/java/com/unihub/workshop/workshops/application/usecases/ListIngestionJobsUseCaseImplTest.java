@@ -37,16 +37,29 @@ class ListIngestionJobsUseCaseImplTest {
         AppException ex = assertThrows(AppException.class, () ->
             useCase.execute(orgId, null, 0)
         );
-        assertEquals("size must be between 1 and 100", ex.getMessage());
+        assertEquals("size must be at least 1", ex.getMessage());
     }
 
     @Test
-    void execute_withSizeGreaterThan100_throwsException() {
+    void execute_withSizeGreaterThan100_clampsTo100() {
         UUID orgId = UUID.randomUUID();
-        AppException ex = assertThrows(AppException.class, () ->
-            useCase.execute(orgId, null, 500)
+        CursorPage<IngestionJobReport> expected = new CursorPage<>(
+            List.of(),
+            null,
+            false
         );
-        assertEquals("size must be between 1 and 100", ex.getMessage());
+        when(repository.findByOrganizationId(orgId, null, 100)).thenReturn(
+            expected
+        );
+
+        CursorPage<IngestionJobReport> result = useCase.execute(
+            orgId,
+            null,
+            500
+        );
+
+        assertSame(expected, result);
+        verify(repository).findByOrganizationId(orgId, null, 100);
     }
 
     @Test

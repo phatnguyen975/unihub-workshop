@@ -1,73 +1,63 @@
 package com.unihub.workshop.workshops.infrastructure.storage;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.net.MalformedURLException;
-import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import software.amazon.awssdk.services.s3.presigner.S3Presigner;
-import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
-import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 
 class MinioArtifactPresignAdapterTest {
 
-    private S3Presigner s3Presigner;
-    private MinioArtifactPresignAdapter adapter;
-    private static final String BUCKET = "test-bucket";
-
-    @BeforeEach
-    void setUp() {
-        s3Presigner = mock(S3Presigner.class);
-        adapter = new MinioArtifactPresignAdapter(
-            null,
-            "ap-southeast-1",
-            "",
-            "",
-            BUCKET
-        );
-        adapter.setS3Presigner(s3Presigner);
-    }
-
     @Test
-    void generateDownloadUrl_Success() throws MalformedURLException {
-        PresignedGetObjectRequest mockPresigned = mock(
-            PresignedGetObjectRequest.class
+    void generateDownloadUrl_usesPathStyleAndPublicUrlBase() {
+        MinioArtifactPresignAdapter adapter = new MinioArtifactPresignAdapter(
+            "http://minio:9000",
+            "http://localhost:9000",
+            "ap-southeast-1",
+            "minioadmin",
+            "minioadmin",
+            "unihub-csv-drops"
         );
-        URL expectedUrl = URI.create(
-            "https://minio/test-bucket/obj.csv?X-Amz-Expires=900"
-        ).toURL();
-        when(mockPresigned.url()).thenReturn(expectedUrl);
-        when(
-            s3Presigner.presignGetObject(any(GetObjectPresignRequest.class))
-        ).thenReturn(mockPresigned);
 
-        URL result = adapter.generateDownloadUrl(
-            "obj.csv",
+        URL url = adapter.generateDownloadUrl(
+            "rejected/org-a/row-reports/exec-1.csv",
             Duration.ofMinutes(15)
         );
 
-        assertEquals(expectedUrl, result);
+        assertEquals("http", url.getProtocol());
+        assertEquals("localhost", url.getHost());
+        assertEquals(9000, url.getPort());
+        assertTrue(
+            url.getPath().startsWith("/unihub-csv-drops/rejected/org-a/")
+        );
+        assertTrue(url.getQuery().contains("X-Amz-Expires=900"));
     }
 
     @Test
-    void generateDownloadUrl_SdkThrowsException_WrapsInRuntimeException() {
-        when(
-            s3Presigner.presignGetObject(any(GetObjectPresignRequest.class))
-        ).thenThrow(new RuntimeException("S3 Error"));
-
-        RuntimeException ex = assertThrows(RuntimeException.class, () ->
-            adapter.generateDownloadUrl("obj.csv", Duration.ofMinutes(15))
+    void generateDownloadUrl_fallsBackToInternalEndpointWhenPublicBaseBlank() {
+        MinioArtifactPresignAdapter adapter = new MinioArtifactPresignAdapter(
+            "http://localhost:9000",
+            " ",
+            "ap-southeast-1",
+            "minioadmin",
+            "minioadmin",
+            "unihub-csv-drops"
         );
 
+        URL url = adapter.generateDownloadUrl(
+            "rejected/org-a/source-files/students.csv",
+            Duration.ofMinutes(10)
+        );
+
+        assertEquals("localhost", url.getHost());
         assertTrue(
-            ex.getMessage().contains("Failed to generate pre-signed URL")
+            url
+                .getPath()
+                .startsWith(
+                    "/unihub-csv-drops/rejected/org-a/source-files/students.csv"
+                )
         );
-        assertEquals("S3 Error", ex.getCause().getMessage());
+        assertTrue(url.getQuery().contains("X-Amz-Expires=600"));
     }
 }

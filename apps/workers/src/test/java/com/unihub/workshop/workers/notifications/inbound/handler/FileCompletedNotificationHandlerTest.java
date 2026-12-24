@@ -59,7 +59,9 @@ class FileCompletedNotificationHandlerTest {
             "uploads/students-batch-2026.csv"
         );
         assertThat(cmd.inAppEventKey()).isEqualTo("FILE_COMPLETED");
-        assertThat(cmd.inAppActionUrl()).isEqualTo("/admin/import");
+        assertThat(cmd.inAppActionUrl()).isEqualTo(
+            "/organizer/ingestion-reports"
+        );
         assertThat(cmd.emailSubject()).isEqualTo(
             "Student Directory Ingestion Completed"
         );

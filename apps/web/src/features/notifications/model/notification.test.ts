@@ -73,6 +73,27 @@ describe("resolveSafeNotificationRoute", () => {
         "ORGANIZER",
       ),
     ).toBe("/organizer/workshops/abc-123");
+
+    expect(
+      resolveSafeNotificationRoute(
+        { actionUrl: "/organizer/ingestion-reports", payload: {} },
+        "ORGANIZER",
+      ),
+    ).toBe("/organizer/ingestion-reports");
+
+    expect(
+      resolveSafeNotificationRoute(
+        { actionUrl: "/admin/import", payload: {} },
+        "ORGANIZER",
+      ),
+    ).toBe("/organizer/ingestion-reports");
+
+    expect(
+      resolveSafeNotificationRoute(
+        { actionUrl: "/admin/import", payload: {} },
+        "STUDENT",
+      ),
+    ).toBeNull();
   });
 
   it("rejects cross-role routes and untrusted external origins", () => {

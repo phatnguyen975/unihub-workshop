@@ -42,7 +42,7 @@ public class FileRejectedNotificationHandler
                 "FILE_REJECTED",
                 event.sourceFileKey(),
                 "FILE_REJECTED",
-                "/admin/import",
+                "/organizer/ingestion-reports",
                 "Student Directory Ingestion Rejected",
                 "ingestion-rejected"
             );

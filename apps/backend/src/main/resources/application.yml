@@ -215,6 +215,8 @@ aws:
   secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
   s3:
     endpoint: ${AWS_S3_ENDPOINT:http://localhost:9000}
+    public-url-base: ${AWS_S3_PUBLIC_URL_BASE:}
+    bucket: ${AWS_S3_BUCKET:unihub-csv-drops}
     media-bucket: ${AWS_S3_MEDIA_BUCKET:unihub-media}
 
 # =============================================================================

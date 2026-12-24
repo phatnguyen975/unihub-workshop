@@ -57,6 +57,7 @@ export const requiredRole = (path: string): Role | null =>
     path,
   ) ||
   path === "/organizer/members" ||
+  path === "/organizer/ingestion-reports" ||
   /^\/organizer\/members\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     path,
   )
@@ -95,6 +96,7 @@ export function safeDestination(value: string, role?: Role): string {
         "/organizer/workshops",
         "/organizer/workshops/new",
         "/organizer/members",
+        "/organizer/ingestion-reports",
         "/staff/workshops",
         "/tickets",
         "/payments",

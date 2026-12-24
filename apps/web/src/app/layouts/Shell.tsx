@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import {
   CalendarDays,
+  FileWarning,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -40,7 +41,8 @@ export function Shell({ children }: PropsWithChildren) {
     (pathname === "/organizer/workshops" ||
       pathname.startsWith("/organizer/workshops/") ||
       pathname === "/organizer/members" ||
-      pathname.startsWith("/organizer/members/"));
+      pathname.startsWith("/organizer/members/") ||
+      pathname === "/organizer/ingestion-reports");
   const locked = !["anonymous", "authenticated", "temporary"].includes(
     state.kind,
   );
@@ -101,6 +103,20 @@ export function Shell({ children }: PropsWithChildren) {
       >
         <Users size={18} aria-hidden="true" />
         {t("members")}
+      </NavLink>
+      <NavLink
+        className={({ isActive }) =>
+          `flex min-h-11 items-center gap-2.5 rounded-lg p-3 text-sm font-semibold no-underline hover:no-underline ${
+            isActive
+              ? "bg-tint text-ink"
+              : "text-muted hover:bg-tint/60 hover:text-ink"
+          }`
+        }
+        to="/organizer/ingestion-reports"
+        onClick={closeNavigation}
+      >
+        <FileWarning size={18} aria-hidden="true" />
+        {t("ingestionReports")}
       </NavLink>
     </nav>
   );
@@ -382,7 +398,7 @@ export function Shell({ children }: PropsWithChildren) {
           <div className="organizer-layout mx-auto my-6 grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-6 px-5 min-[651px]:grid-cols-[220px_1fr] min-[651px]:px-8">
             <aside className="sidebar self-start rounded-2xl border border-line bg-surface p-5 max-[650px]:hidden">
               <p
-                className="organization mb-6 hidden text-[13px] wrap-anywhere text-muted min-[651px]:block"
+                className="organization mb-6 hidden text-[15px] font-bold wrap-anywhere text-ink min-[651px]:block"
                 title={organizationDisplayName(identity.organization)}
               >
                 {organizationDisplayName(identity.organization)}
@@ -446,7 +462,7 @@ export function Shell({ children }: PropsWithChildren) {
           <div>
             <CloseButton onClick={closeNavigation} />
             <h2 id="navigation-title">{t("management")}</h2>
-            <p className="organization mt-4 mb-6 text-[13px] wrap-anywhere text-muted">
+            <p className="organization mt-4 mb-6 text-[15px] font-bold wrap-anywhere text-ink">
               {organizationDisplayName(identity.organization)}
             </p>
             {workshopNavigation}
