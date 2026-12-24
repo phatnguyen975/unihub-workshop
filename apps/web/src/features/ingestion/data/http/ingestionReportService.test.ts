@@ -95,9 +95,8 @@ describe("createHttpIngestionReportService", () => {
         kind: "response",
         response: makeResponse({ status, problem: { title: "Error" } }),
       });
-      const result = await createHttpIngestionReportService(
-        client,
-      ).listIngestionJobs();
+      const result =
+        await createHttpIngestionReportService(client).listIngestionJobs();
       expect(result.kind).toBe("error");
       if (result.kind === "error") {
         expect(result.error).toBe(expected);
@@ -107,9 +106,8 @@ describe("createHttpIngestionReportService", () => {
 
   it("maps offline errors", async () => {
     const client = makeClient({ kind: "network" });
-    const result = await createHttpIngestionReportService(
-      client,
-    ).listIngestionJobs();
+    const result =
+      await createHttpIngestionReportService(client).listIngestionJobs();
     expect(result).toEqual({ kind: "error", error: "offline" });
   });
 
@@ -154,9 +152,10 @@ describe("createHttpIngestionReportService", () => {
       }),
     });
 
-    const result = await createHttpIngestionReportService(
-      client,
-    ).getRejectArtifactUrl("missing");
+    const result =
+      await createHttpIngestionReportService(client).getRejectArtifactUrl(
+        "missing",
+      );
 
     expect(result).toEqual({
       kind: "error",
