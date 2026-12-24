@@ -86,40 +86,47 @@ export function AttendanceMonitoringPage({
       const controller = new AbortController();
       requestAbortRef.current = controller;
       inFlightRef.current = true;
+      try {
+        let currentMode: "initial" | "refresh" | "coalesced" = mode;
+        while (mountedRef.current) {
+          if (currentMode === "initial") {
+            setLoading(true);
+          } else if (currentMode === "refresh") {
+            setRefreshing(true);
+          }
+          if (currentMode !== "coalesced") {
+            setErrorCode(null);
+            setRetryAfterSeconds(undefined);
+          }
 
-      if (mode === "initial") {
-        setLoading(true);
-      } else if (mode === "refresh") {
-        setRefreshing(true);
-      }
-      if (mode !== "coalesced") {
-        setErrorCode(null);
-        setRetryAfterSeconds(undefined);
-      }
+          const result = await service.getSummary(
+            workshopId,
+            controller.signal,
+          );
+          if (controller.signal.aborted || !mountedRef.current) return;
 
-      const result = await service.getSummary(workshopId, controller.signal);
-      if (controller.signal.aborted || !mountedRef.current) return;
+          setLoading(false);
+          setRefreshing(false);
 
-      inFlightRef.current = false;
-      setLoading(false);
-      setRefreshing(false);
+          if (!result.ok) {
+            if (result.code === "unauthorized") {
+              onSessionExpired();
+              return;
+            }
+            setErrorCode(result.code);
+            setRetryAfterSeconds(result.retryAfterSeconds);
+          } else {
+            setErrorCode(null);
+            setRetryAfterSeconds(undefined);
+            setSummary(result.summary);
+          }
 
-      if (!result.ok) {
-        if (result.code === "unauthorized") {
-          onSessionExpired();
-          return;
+          if (!pendingRefreshRef.current) break;
+          pendingRefreshRef.current = false;
+          currentMode = "coalesced";
         }
-        setErrorCode(result.code);
-        setRetryAfterSeconds(result.retryAfterSeconds);
-      } else {
-        setErrorCode(null);
-        setRetryAfterSeconds(undefined);
-        setSummary(result.summary);
-      }
-
-      if (pendingRefreshRef.current && mountedRef.current) {
-        pendingRefreshRef.current = false;
-        void fetchSummary("coalesced");
+      } finally {
+        inFlightRef.current = false;
       }
     },
     [service, workshopId, onSessionExpired],

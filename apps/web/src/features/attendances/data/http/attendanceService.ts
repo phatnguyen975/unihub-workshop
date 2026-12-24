@@ -44,14 +44,15 @@ export function createHttpAttendanceMonitoringService(
         };
       }
 
-      const { status, envelope, problem, headers } = result.response;
+      const { status, envelope, problem, retryAfterSeconds } = result.response;
       if (status !== 200) {
-        const retryAfterSeconds = parseRetryAfterSeconds(headers);
         return {
           ok: false,
           code: mapHttpStatus(status),
           detail: problem?.detail,
-          ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}),
+          ...(retryAfterSeconds !== null && retryAfterSeconds > 0
+            ? { retryAfterSeconds }
+            : {}),
         };
       }
 
@@ -72,19 +73,6 @@ export function createHttpAttendanceMonitoringService(
 
 function readNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-function parseRetryAfterSeconds(
-  headers?: Headers | Record<string, string>,
-): number | undefined {
-  if (!headers) return undefined;
-  const raw =
-    headers instanceof Headers
-      ? headers.get("retry-after")
-      : (headers["retry-after"] ?? headers["Retry-After"]);
-  if (!raw) return undefined;
-  const parsed = Number.parseInt(raw.trim(), 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 function parseStudent(raw: unknown): AttendanceStudentSummary | null {

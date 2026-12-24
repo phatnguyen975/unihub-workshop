@@ -1,8 +1,5 @@
 export type AttendanceStreamState =
-  | "connecting"
-  | "live"
-  | "reconnecting"
-  | "manual";
+  "connecting" | "live" | "reconnecting" | "manual";
 
 export interface AttendanceStudentSummary {
   id: string;

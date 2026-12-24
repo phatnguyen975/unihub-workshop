@@ -24,9 +24,11 @@ describe("createHttpAttendanceMonitoringService", () => {
       kind: "response",
       response: {
         status: 200,
-        headers: new Headers(),
+        retryAfterSeconds: null,
+        bodyReadable: true,
+        body: null,
+        problem: null,
         envelope: {
-          success: true,
           message: "ok",
           data: {
             workshopId: WORKSHOP_ID,
@@ -75,7 +77,10 @@ describe("createHttpAttendanceMonitoringService", () => {
       kind: "response",
       response: {
         status: 503,
-        headers: new Headers({ "Retry-After": "12" }),
+        retryAfterSeconds: 12,
+        bodyReadable: true,
+        body: null,
+        envelope: null,
         problem: {
           type: "urn:unihub:error:service-unavailable",
           title: "Service Unavailable",
