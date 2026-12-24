@@ -10,11 +10,7 @@ import {
 } from "lucide-react";
 import { formatDateTime } from "@/shared/lib/format";
 import { useLocale } from "@/shared/ui/useLocale";
-import {
-  backLink,
-  btnSecondary,
-  noticeErrorFlat,
-} from "@/shared/ui/styles";
+import { backLink, btnSecondary, noticeErrorFlat } from "@/shared/ui/styles";
 import {
   DEFAULT_ROSTER_PAGE_SIZE,
   ROSTER_STATUS_FILTERS,
