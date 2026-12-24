@@ -10,7 +10,7 @@ export interface StaffAuthorizedApi {
     method: HttpMethod,
     path: string,
     body?: unknown,
-    options?: RequestOptions,
+    options?: RequestOptions & { auth?: boolean },
   ): Promise<TransportResult>;
 }
 import {
@@ -192,6 +192,7 @@ export function createHttpStaffWorkshopService(
       signal?: AbortSignal,
     ): Promise<StaffWorkshopListResult> {
       const result = await api.request("GET", buildListPath(query), undefined, {
+        auth: true,
         signal,
       });
       if (result.kind === "network") return { kind: "error", code: "offline" };
@@ -236,7 +237,7 @@ export function createHttpStaffWorkshopService(
         "GET",
         `/api/v1/workshops/assigned/${encodeURIComponent(workshopId)}`,
         undefined,
-        { signal },
+        { auth: true, signal },
       );
       if (result.kind === "network") return { kind: "error", code: "offline" };
       if (result.kind === "timeout") {
@@ -267,7 +268,7 @@ export function createHttpStaffWorkshopService(
         "GET",
         `/api/v1/workshops/${encodeURIComponent(workshopId)}/attendances/summary`,
         undefined,
-        { signal },
+        { auth: true, signal },
       );
       if (result.kind === "network") return { kind: "error", code: "offline" };
       if (result.kind === "timeout") {

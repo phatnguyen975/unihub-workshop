@@ -68,7 +68,7 @@ describe("createHttpStaffWorkshopService", () => {
       "GET",
       "/api/v1/workshops/assigned?q=python&status=PUBLISHED&from=2026-12-01T00%3A00%3A00Z&to=2026-12-31T23%3A59%3A59Z&cursor=prev&size=10",
       undefined,
-      { signal: undefined },
+      { auth: true, signal: undefined },
     );
     expect(result.kind).toBe("ok");
     if (result.kind === "ok") {
