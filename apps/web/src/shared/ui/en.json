@@ -736,7 +736,7 @@
   "rosterRateLimited": "Too many requests. Please wait a moment and try again.",
   "rosterOffline": "You appear to be offline. Check your connection and try again.",
   "adminWorkshopAttendanceAction": "Attendance",
-  "attendancePageTitle": "Attendance monitoring",
+  "attendancePageTitle": "Attendance Monitoring",
   "attendancePageSubtitle": "Track live check-ins and the latest verified scans for this workshop.",
   "attendanceBackToWorkshop": "Back to workshop",
   "attendanceViewRoster": "Registrations",

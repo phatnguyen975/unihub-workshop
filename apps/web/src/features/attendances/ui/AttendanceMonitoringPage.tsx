@@ -185,26 +185,29 @@ export function AttendanceMonitoringPage({
       errorCode === "forbidden")
   ) {
     return (
-      <section className="mx-auto my-8 w-full max-w-[1080px] px-5 min-[651px]:px-8">
-        <div className="rounded-2xl border border-line bg-surface p-10 text-center">
-          <h1 id="page-title" tabIndex={-1} className="text-xl font-bold">
-            {t("attendanceNotFoundTitle")}
-          </h1>
-          <p className="mt-2 text-sm text-muted">
-            {t("attendanceNotFoundText")}
-          </p>
-          <Link className={backLink} to="/organizer/workshops">
-            <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
-            {t("adminWorkshopsBackToList")}
-          </Link>
-        </div>
+      <section className="rounded-2xl border border-line bg-surface p-10 text-center">
+        <h1 id="page-title" tabIndex={-1} className="text-xl font-bold">
+          {t("attendanceNotFoundTitle")}
+        </h1>
+        <p className="mt-2 text-sm text-muted">{t("attendanceNotFoundText")}</p>
+        <Link className={backLink} to="/organizer/workshops">
+          <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
+          {t("adminWorkshopsBackToList")}
+        </Link>
       </section>
     );
   }
 
+  const streamBadgeClass =
+    streamState === "live"
+      ? "border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+      : streamState === "connecting" || streamState === "reconnecting"
+        ? "border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
+        : "border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300";
+
   return (
-    <section className="mx-auto my-8 w-full max-w-[1080px] space-y-6 px-5 min-[651px]:px-8">
-      <div className="space-y-3">
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           className={`${backLink} mt-0`}
           to={`/organizer/workshops/${workshopId}`}
@@ -213,58 +216,57 @@ export function AttendanceMonitoringPage({
           {t("attendanceBackToWorkshop")}
         </Link>
 
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 id="page-title" tabIndex={-1} className="text-2xl font-bold">
-              {t("attendancePageTitle")}
-            </h1>
-            <p className="mt-1 text-sm text-muted">
-              {workshop?.title ?? t("attendancePageSubtitle")}
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${streamBadgeClass}`}
+            role="status"
+            aria-live="polite"
+          >
+            {streamState === "live" ? (
+              <span className="relative flex size-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+            ) : streamState === "manual" ? (
+              <WifiOff size={12} aria-hidden="true" />
+            ) : (
+              <Radio size={12} aria-hidden="true" />
+            )}
+            {t(STREAM_LABEL_KEYS[streamState])}
+          </span>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                streamState === "live"
-                  ? "border-ok/30 bg-ok/10 text-ok"
-                  : "border-line bg-surface text-muted"
-              }`}
-              role="status"
-              aria-live="polite"
-            >
-              {streamState === "live" ? (
-                <Radio size={13} aria-hidden="true" />
-              ) : (
-                <WifiOff size={13} aria-hidden="true" />
-              )}
-              {t(STREAM_LABEL_KEYS[streamState])}
-            </span>
+          <Link
+            to={`/organizer/workshops/${workshopId}/registrations`}
+            className={`${btnSecondary} gap-1.5`}
+          >
+            <ClipboardList size={14} aria-hidden="true" />
+            {t("attendanceViewRoster")}
+          </Link>
 
-            <Link
-              to={`/organizer/workshops/${workshopId}/registrations`}
-              className={`${btnSecondary} gap-2`}
-            >
-              <ClipboardList size={16} aria-hidden="true" />
-              {t("attendanceViewRoster")}
-            </Link>
-
-            <button
-              type="button"
-              className={`${btnSecondary} gap-2`}
-              disabled={refreshing || loading}
-              onClick={() => void fetchSummary("refresh")}
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "animate-spin" : undefined}
-                aria-hidden="true"
-              />
-              {refreshing ? t("attendanceRefreshing") : t("attendanceRefresh")}
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`${btnSecondary} gap-1.5`}
+            disabled={refreshing || loading}
+            onClick={() => void fetchSummary("refresh")}
+          >
+            <RefreshCw
+              size={14}
+              className={refreshing ? "animate-spin" : ""}
+              aria-hidden="true"
+            />
+            {refreshing ? t("attendanceRefreshing") : t("attendanceRefresh")}
+          </button>
         </div>
       </div>
+
+      <header className="space-y-1">
+        <h1 id="page-title" tabIndex={-1} className="text-[1.75rem] font-bold">
+          {t("attendancePageTitle")}
+        </h1>
+        <p className="text-sm text-muted">
+          {workshop?.title ?? t("attendancePageSubtitle")}
+        </p>
+      </header>
 
       {workshop?.status === "DRAFT" && (
         <div
