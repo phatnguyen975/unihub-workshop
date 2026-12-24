@@ -25,7 +25,8 @@ export function NotificationBell({
     unreadCount,
     setUnreadCount,
     service,
-    lastReadEvent,
+    readIds,
+    allReadAt,
     newEventSeq,
     markAsRead,
     markAllAsRead,
@@ -76,23 +77,16 @@ export function NotificationBell({
   }, [open, service, setUnreadCount, newEventSeq]);
 
   const visibleItems = useMemo(() => {
-    if (!lastReadEvent) return items;
+    if (readIds.size === 0 && !allReadAt) return items;
     return items.map((item) => {
-      if (lastReadEvent.all) {
-        return item.isRead
-          ? item
-          : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt };
-      }
-      if (lastReadEvent.id && item.id === lastReadEvent.id) {
-        return {
-          ...item,
-          isRead: true,
-          readAt: lastReadEvent.readAt ?? item.readAt,
-        };
+      if (item.isRead) return item;
+      const markedAll = allReadAt !== null && item.createdAt <= allReadAt;
+      if (markedAll || readIds.has(item.id)) {
+        return { ...item, isRead: true, readAt: item.readAt ?? allReadAt };
       }
       return item;
     });
-  }, [items, lastReadEvent]);
+  }, [items, readIds, allReadAt]);
 
   useEffect(() => {
     if (!open) return;

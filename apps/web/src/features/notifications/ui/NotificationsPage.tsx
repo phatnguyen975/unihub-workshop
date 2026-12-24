@@ -26,7 +26,8 @@ export function NotificationsPage({
     unreadCount,
     setUnreadCount,
     service,
-    lastReadEvent,
+    readIds,
+    allReadAt,
     newEventSeq,
     markAsRead,
     markAllAsRead,
@@ -92,29 +93,21 @@ export function NotificationsPage({
   }, [filter, newEventSeq, onSessionExpired, service, setUnreadCount]);
 
   const visibleItems = useMemo(() => {
-    if (!lastReadEvent) return items;
-    if (lastReadEvent.all) {
-      if (filter === "unread") return [];
-      return items.map((item) =>
-        item.isRead
-          ? item
-          : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt },
-      );
-    }
-    if (!lastReadEvent.id) return items;
+    if (readIds.size === 0 && !allReadAt) return items;
+    const isMarkedRead = (item: NotificationItem) =>
+      item.isRead ||
+      readIds.has(item.id) ||
+      (allReadAt !== null && item.createdAt <= allReadAt);
+
     if (filter === "unread") {
-      return items.filter((item) => item.id !== lastReadEvent.id);
+      return items.filter((item) => !isMarkedRead(item));
     }
     return items.map((item) =>
-      item.id === lastReadEvent.id
-        ? {
-            ...item,
-            isRead: true,
-            readAt: lastReadEvent.readAt ?? item.readAt,
-          }
+      !item.isRead && isMarkedRead(item)
+        ? { ...item, isRead: true, readAt: item.readAt ?? allReadAt }
         : item,
     );
-  }, [items, lastReadEvent, filter]);
+  }, [items, readIds, allReadAt, filter]);
 
   const handleLoadMore = async () => {
     if (!service || !nextCursor || loadingMore) return;

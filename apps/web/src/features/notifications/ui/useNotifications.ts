@@ -22,6 +22,8 @@ export interface NotificationsContextValue {
   setUnreadCount: (count: number) => void;
   streamState: SseStreamState;
   lastReadEvent: NotificationReadSyncEvent | null;
+  readIds: ReadonlySet<string>;
+  allReadAt: string | null;
   newEventSeq: number;
   refreshUnreadCount: () => Promise<void>;
   markAsRead: (
@@ -39,6 +41,8 @@ const FALLBACK_CONTEXT: NotificationsContextValue = {
   setUnreadCount: () => {},
   streamState: "manual",
   lastReadEvent: null,
+  readIds: new Set<string>(),
+  allReadAt: null,
   newEventSeq: 0,
   refreshUnreadCount: async () => {},
   markAsRead: async () => null,

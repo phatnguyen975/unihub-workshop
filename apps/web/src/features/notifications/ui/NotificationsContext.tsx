@@ -61,8 +61,26 @@ export function NotificationsProvider({
   const [streamState, setStreamState] = useState<SseStreamState>("manual");
   const [lastReadEvent, setLastReadEvent] =
     useState<NotificationReadSyncEvent | null>(null);
+  const [readIds, setReadIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [allReadAt, setAllReadAt] = useState<string | null>(null);
   const [newEventSeq, setNewEventSeq] = useState(0);
   const seqRef = useRef(0);
+
+  const recordRead = useCallback(
+    (id: string | null, all: boolean, readAt: string | null) => {
+      if (all) {
+        setAllReadAt(readAt ?? new Date().toISOString());
+      } else if (id) {
+        setReadIds((prev) => {
+          if (prev.has(id)) return prev;
+          const next = new Set(prev);
+          next.add(id);
+          return next;
+        });
+      }
+    },
+    [],
+  );
 
   const setUnreadCount = useCallback((count: number) => {
     setUnreadCountState(Math.max(0, Number.isFinite(count) ? Math.floor(count) : 0));
@@ -122,6 +140,7 @@ export function NotificationsProvider({
               typeof payload.readAt === "string" ? payload.readAt : null;
             seqRef.current += 1;
             setUnreadCount(nextUnread);
+            recordRead(id, all, readAt);
             setLastReadEvent({
               id,
               all,
@@ -139,7 +158,7 @@ export function NotificationsProvider({
     );
 
     return () => controller.abort();
-  }, [apiBaseUrl, enabled, getAccessToken, refreshAccessToken, refreshUnreadCount, setUnreadCount]);
+  }, [apiBaseUrl, enabled, getAccessToken, recordRead, refreshAccessToken, refreshUnreadCount, setUnreadCount]);
 
   const markAsRead = useCallback(
     async (id: string) => {
@@ -148,6 +167,11 @@ export function NotificationsProvider({
       if (result.kind === "ok") {
         seqRef.current += 1;
         setUnreadCount(result.data.unreadCount);
+        recordRead(
+          result.data.notification.id,
+          false,
+          result.data.notification.readAt ?? null,
+        );
         setLastReadEvent({
           id: result.data.notification.id,
           all: false,
@@ -158,7 +182,7 @@ export function NotificationsProvider({
       }
       return result;
     },
-    [service, setUnreadCount],
+    [recordRead, service, setUnreadCount],
   );
 
   const markAllAsRead = useCallback(async () => {
@@ -167,6 +191,7 @@ export function NotificationsProvider({
     if (result.kind === "ok") {
       seqRef.current += 1;
       setUnreadCount(result.data.unreadCount);
+      recordRead(null, true, null);
       setLastReadEvent({
         id: null,
         all: true,
@@ -176,7 +201,7 @@ export function NotificationsProvider({
       });
     }
     return result;
-  }, [service, setUnreadCount]);
+  }, [recordRead, service, setUnreadCount]);
 
   const value = useMemo<NotificationsContextValue>(
     () => ({
@@ -184,6 +209,8 @@ export function NotificationsProvider({
       setUnreadCount,
       streamState: enabled ? streamState : "manual",
       lastReadEvent: enabled ? lastReadEvent : null,
+      readIds: enabled ? readIds : new Set<string>(),
+      allReadAt: enabled ? allReadAt : null,
       newEventSeq: enabled ? newEventSeq : 0,
       refreshUnreadCount,
       markAsRead,
@@ -196,6 +223,8 @@ export function NotificationsProvider({
       setUnreadCount,
       streamState,
       lastReadEvent,
+      readIds,
+      allReadAt,
       newEventSeq,
       refreshUnreadCount,
       markAsRead,
