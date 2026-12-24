@@ -174,7 +174,7 @@ export function NotificationBell({
               type="button"
               disabled={unreadCount === 0 || markingAll}
               onClick={() => void handleMarkAll()}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border-0 bg-transparent px-2 text-xs font-medium text-brand hover:bg-tint disabled:opacity-45"
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-2 text-xs font-medium text-brand hover:bg-tint disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent"
             >
               <CheckCheck size={14} aria-hidden="true" />
               {t("notificationsMarkAllRead")}

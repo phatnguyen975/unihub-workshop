@@ -187,7 +187,7 @@ export function NotificationsPage({
 
         <button
           type="button"
-          className={btnSecondary}
+          className={`${btnSecondary} cursor-pointer disabled:cursor-not-allowed disabled:opacity-50`}
           disabled={unreadCount === 0 || markingAll}
           onClick={() => void handleMarkAll()}
         >
@@ -197,8 +197,8 @@ export function NotificationsPage({
       </div>
 
       <div
-        className="mb-4 inline-flex rounded-xl border border-line bg-surface p-1"
-        role="tablist"
+        className="mb-4 flex flex-wrap gap-2"
+        role="group"
         aria-label={t("notificationsFilterLabel")}
       >
         {(["all", "unread"] as const).map((tab) => {
@@ -207,13 +207,12 @@ export function NotificationsPage({
             <button
               key={tab}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => setFilter(tab)}
-              className={`min-h-9 rounded-lg border-0 px-4 text-sm font-semibold transition ${
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? "bg-tint text-brand"
-                  : "bg-transparent text-muted hover:text-ink"
+                  ? "bg-brand text-white"
+                  : "border border-line bg-surface text-muted hover:bg-canvas hover:text-ink"
               }`}
             >
               {tab === "all" ? t("notificationsTabAll") : t("notificationsTabUnread")}

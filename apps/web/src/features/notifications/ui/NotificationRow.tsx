@@ -107,9 +107,9 @@ export function NotificationRow({
           }}
           aria-label={t("notificationsMarkRead")}
           title={t("notificationsMarkRead")}
-          className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-muted transition hover:border-brand hover:text-brand disabled:opacity-50"
+          className="grid size-8 shrink-0 cursor-pointer place-items-center self-center rounded-full border border-line/80 bg-surface text-muted transition-colors hover:border-brand hover:bg-tint hover:text-brand focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Check size={15} aria-hidden="true" />
+          <Check size={14} strokeWidth={2.25} aria-hidden="true" />
         </button>
       )}
     </div>
