@@ -51,6 +51,13 @@ export function BrochureSummaryEditor({
     editable: !readOnly,
     editorProps: {
       attributes: {
+        ...(readOnly
+          ? { role: "region", "aria-label": t("brochureSectionTitle") }
+          : {
+              role: "textbox",
+              "aria-multiline": "true",
+              "aria-label": t("brochureSectionTitle"),
+            }),
         class: [
           "max-w-none text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-1.5 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-1 [&_h2]:mt-2.5 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:text-sm [&_h3]:font-semibold [&_li>p]:my-0 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
           borderless ? "" : "min-h-[88px] px-4 py-3",

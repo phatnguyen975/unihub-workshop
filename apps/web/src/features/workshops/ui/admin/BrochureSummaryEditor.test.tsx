@@ -22,6 +22,9 @@ describe("BrochureSummaryEditor", () => {
     });
 
     expect(screen.getByRole("toolbar")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: "AI Brochure Summary" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Heading" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Bold" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Italic" })).toBeInTheDocument();
@@ -39,6 +42,9 @@ describe("BrochureSummaryEditor", () => {
     });
 
     expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "AI Brochure Summary" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Read-only Summary")).toBeInTheDocument();
     expect(screen.getByText("Workshop overview.")).toBeInTheDocument();
   });
