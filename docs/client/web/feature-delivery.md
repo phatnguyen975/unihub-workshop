@@ -44,7 +44,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 16    | `web-staff-assignment`          | Workshop Staff Assignment             | M    | `web-member-administration`, `web-workshop-publishing`                              | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 17    | `web-registration-roster`       | Organizer Registration Roster         | M    | `web-workshop-publishing`                                                           | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 | 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
@@ -276,6 +276,10 @@ Workshop attendance summary/detail alongside participant context, loading/stale/
 ### Staff Assigned Workshop Portal
 
 **Capability:** `web-staff-workshops`. **Source Owner:** `workshops`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-staff-workshops/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-staff-workshops/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype, plus additive `D-02`/`D-03` backend detail endpoint and metadata).
+
+**INTEGRATION Acceptance:** `ACCEPTED`, acceptance revision 1 on 2026-12-24 on branch `feat/web-staff-workshops` (`0d7db44`). The user manually verified the integrated live behavior (assigned list with `CustomSelect` status filter, URL-synced search/date filters, cursor pagination, `PUBLISHED` & `COMPLETED` detail view, read-only attendance snapshot without PII, mobile hand-off card, and UI polish). Automated checks passed (`apps/web`: `npm run format:check`, `npm run lint`: 0 errors / 0 warnings, `npm run typecheck`, `npm test`: 79 test files / 496 tests, `npm run build`; `apps/backend`: targeted `workshops` staff tests). See [Verification](../../../specs/client/web/web-staff-workshops/verification.md).
 
 STAFF list/detail of assigned workshops, schedule/location and preparation guidance; hand off scanning to mobile. No web camera, offline capture or sync queue.
 

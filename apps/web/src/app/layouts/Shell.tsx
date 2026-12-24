@@ -191,6 +191,20 @@ export function Shell({ children }: PropsWithChildren) {
                 {t("myTickets")}
               </NavLink>
             )}
+            {identity?.role === "STAFF" && (
+              <NavLink
+                to="/staff/workshops"
+                className={({ isActive }) =>
+                  `relative py-2 text-sm font-semibold ${
+                    isActive
+                      ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-brand after:content-['']"
+                      : "text-muted"
+                  }`
+                }
+              >
+                {t("staffWorkshopsNav")}
+              </NavLink>
+            )}
           </nav>
           <div className="header-actions ml-auto flex items-center gap-1.5 min-[651px]:gap-2.5">
             <button

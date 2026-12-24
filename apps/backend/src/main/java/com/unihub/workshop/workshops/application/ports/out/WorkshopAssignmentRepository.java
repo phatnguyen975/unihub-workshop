@@ -8,10 +8,18 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 public interface WorkshopAssignmentRepository {
+    /**
+     * Finds a single non-CANCELED workshop assigned to a staff user.
+     */
+    Optional<StaffAssignedWorkshop> findAssignedWorkshopByStaffUserId(
+        UUID staffUserId,
+        UUID workshopId
+    );
     /**
      * Finds paginated workshops assigned to a staff user, sorted by starts_at ASC, id ASC.
      * Excludes CANCELED workshops.

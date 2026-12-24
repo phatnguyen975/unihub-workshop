@@ -14,7 +14,37 @@ public record StaffAssignedWorkshopResponse(
     String location,
     Instant startsAt,
     Instant endsAt,
+    String timezone,
     String status,
     String organizationName,
     Instant assignedAt
-) {}
+) {
+    public StaffAssignedWorkshopResponse(
+        UUID id,
+        String title,
+        String slug,
+        String description,
+        String coverImageUrl,
+        String location,
+        Instant startsAt,
+        Instant endsAt,
+        String status,
+        String organizationName,
+        Instant assignedAt
+    ) {
+        this(
+            id,
+            title,
+            slug,
+            description,
+            coverImageUrl,
+            location,
+            startsAt,
+            endsAt,
+            null,
+            status,
+            organizationName,
+            assignedAt
+        );
+    }
+}

@@ -12,10 +12,40 @@ public record StaffAssignedWorkshop(
     String location,
     Instant startsAt,
     Instant endsAt,
+    String timezone,
     WorkshopStatus status,
     String organizationName,
     Instant assignedAt
 ) {
+    public StaffAssignedWorkshop(
+        UUID id,
+        String title,
+        String slug,
+        String description,
+        String coverImageUrl,
+        String location,
+        Instant startsAt,
+        Instant endsAt,
+        WorkshopStatus status,
+        String organizationName,
+        Instant assignedAt
+    ) {
+        this(
+            id,
+            title,
+            slug,
+            description,
+            coverImageUrl,
+            location,
+            startsAt,
+            endsAt,
+            null,
+            status,
+            organizationName,
+            assignedAt
+        );
+    }
+
     public StaffAssignedWorkshop {
         if (id == null) {
             throw new IllegalArgumentException("id must not be null");
