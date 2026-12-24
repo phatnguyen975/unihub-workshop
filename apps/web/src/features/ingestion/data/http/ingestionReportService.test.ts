@@ -1,6 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AuthorizedHttpClient } from "@/shared/transport/http";
+import type {
+  AuthorizedHttpClient,
+  TransportResponse,
+} from "@/shared/transport/http";
 import { createHttpIngestionReportService } from "./ingestionReportService";
+
+function makeResponse(
+  overrides: Partial<TransportResponse> & { status: number },
+): TransportResponse {
+  return {
+    body: null,
+    retryAfterSeconds: null,
+    bodyReadable: true,
+    envelope: null,
+    problem: null,
+    ...overrides,
+  };
+}
 
 function makeClient(
   result: Awaited<ReturnType<AuthorizedHttpClient["request"]>>,
@@ -15,7 +31,7 @@ describe("createHttpIngestionReportService", () => {
   it("lists ingestion jobs and parses cursor metadata", async () => {
     const client = makeClient({
       kind: "response",
-      response: {
+      response: makeResponse({
         status: 200,
         body: {
           success: true,
@@ -34,7 +50,7 @@ describe("createHttpIngestionReportService", () => {
             cursor: { nextCursor: "cur-2", hasMore: true },
           },
         },
-      },
+      }),
     });
 
     const service = createHttpIngestionReportService(client);
@@ -77,7 +93,7 @@ describe("createHttpIngestionReportService", () => {
     ] as const) {
       const client = makeClient({
         kind: "response",
-        response: { status, body: null, problem: { title: "Error" } },
+        response: makeResponse({ status, problem: { title: "Error" } }),
       });
       const result = await createHttpIngestionReportService(
         client,
@@ -90,7 +106,7 @@ describe("createHttpIngestionReportService", () => {
   });
 
   it("maps offline errors", async () => {
-    const client = makeClient({ kind: "network-error", reason: "offline" });
+    const client = makeClient({ kind: "network" });
     const result = await createHttpIngestionReportService(
       client,
     ).listIngestionJobs();
@@ -100,7 +116,7 @@ describe("createHttpIngestionReportService", () => {
   it("parses pre-signed reject artifact URL", async () => {
     const client = makeClient({
       kind: "response",
-      response: {
+      response: makeResponse({
         status: 200,
         body: {
           success: true,
@@ -111,7 +127,7 @@ describe("createHttpIngestionReportService", () => {
             expiresAt: "2026-08-31T02:30:30Z",
           },
         },
-      },
+      }),
     });
 
     const result = await createHttpIngestionReportService(
@@ -132,7 +148,10 @@ describe("createHttpIngestionReportService", () => {
   it("maps 404 on getRejectArtifactUrl", async () => {
     const client = makeClient({
       kind: "response",
-      response: { status: 404, body: null, problem: { detail: "Not found" } },
+      response: makeResponse({
+        status: 404,
+        problem: { detail: "Not found" },
+      }),
     });
 
     const result = await createHttpIngestionReportService(

@@ -29,6 +29,12 @@ import {
 } from "@/features/registrations";
 import { AttendanceMonitoringPage } from "@/features/attendances";
 import {
+  IngestionReportDetailDialog,
+  IngestionReportsPage,
+  useArtifactDownload,
+  type IngestionJobReport,
+} from "@/features/ingestion";
+import {
   NotificationsPage,
   NotificationsProvider,
 } from "@/features/notifications";
@@ -58,6 +64,7 @@ import { StatusPage } from "./StatusPage";
 import {
   adminWorkshopService,
   attendanceMonitoringService,
+  ingestionReportService,
   memberAdminService,
   notificationService,
   notificationSse,
@@ -161,6 +168,27 @@ function Content() {
   const [deletedWorkshopId, setDeletedWorkshopId] = useState<string | null>(
     null,
   );
+  const [selectedIngestionReport, setSelectedIngestionReport] =
+    useState<IngestionJobReport | null>(null);
+  const [ingestionReloadToken, setIngestionReloadToken] = useState(0);
+  const onIngestionSessionExpired = () => {
+    navigate("/login?next=" + encodeURIComponent(path + location.search));
+  };
+  const noopIngestionService = {
+    listIngestionJobs: async () => ({
+      kind: "error" as const,
+      error: "unavailable" as const,
+    }),
+    getRejectArtifactUrl: async () => ({
+      kind: "error" as const,
+      error: "unavailable" as const,
+    }),
+  };
+  const artifactDownload = useArtifactDownload({
+    service: ingestionReportService ?? noopIngestionService,
+    onSessionExpired: onIngestionSessionExpired,
+    onNotFound: () => setIngestionReloadToken((n) => n + 1),
+  });
   useEffect(() => {
     if (!identity) {
       clearWalletViewCache();
@@ -193,12 +221,14 @@ function Content() {
                       : path === "/organizer/members" ||
                           path.startsWith("/organizer/members/")
                         ? t("membersTitle")
-                        : path === "/staff/workshops" ||
-                            path.startsWith("/staff/workshops/")
-                          ? t("staffWorkshops")
-                          : path === "/notifications"
-                            ? t("notificationsTitle")
-                            : t("workshops");
+                        : path === "/organizer/ingestion-reports"
+                          ? t("ingestionTitle")
+                          : path === "/staff/workshops" ||
+                              path.startsWith("/staff/workshops/")
+                            ? t("staffWorkshops")
+                            : path === "/notifications"
+                              ? t("notificationsTitle")
+                              : t("workshops");
     document.title = `${pageTitle} · UniHub`;
   }, [path, t]);
   if (["restoring", "renewing", "logging-out"].includes(state.kind))
@@ -912,6 +942,52 @@ function Content() {
           );
         }}
       />
+    );
+  }
+  if (
+    path === "/organizer/ingestion-reports" &&
+    identity &&
+    ingestionReportService
+  ) {
+    return (
+      <>
+        <IngestionReportsPage
+          service={ingestionReportService}
+          onSessionExpired={onIngestionSessionExpired}
+          onSelectReport={(report) => {
+            artifactDownload.clearArtifactError();
+            setSelectedIngestionReport(report);
+          }}
+          artifactLinks={artifactDownload.artifactLinks}
+          downloadingJobId={artifactDownload.downloadingJobId}
+          onDownloadArtifact={(report) =>
+            void artifactDownload.downloadArtifact(report)
+          }
+          reloadToken={ingestionReloadToken}
+        />
+        <IngestionReportDetailDialog
+          report={selectedIngestionReport}
+          artifact={
+            selectedIngestionReport
+              ? artifactDownload.artifactLinks[selectedIngestionReport.id]
+              : undefined
+          }
+          downloading={
+            selectedIngestionReport !== null &&
+            artifactDownload.downloadingJobId === selectedIngestionReport.id
+          }
+          errorKey={
+            selectedIngestionReport &&
+            artifactDownload.artifactError?.jobId === selectedIngestionReport.id
+              ? artifactDownload.artifactError.messageKey
+              : null
+          }
+          onClose={() => setSelectedIngestionReport(null)}
+          onDownload={(report) =>
+            void artifactDownload.downloadArtifact(report)
+          }
+        />
+      </>
     );
   }
   if (path === "/organizer/workshops" || path === "/staff/workshops") {

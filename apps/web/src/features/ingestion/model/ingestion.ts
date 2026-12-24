@@ -1,9 +1,7 @@
 export type IngestionJobOutcome = "COMPLETED" | "FILE_REJECTED";
 
 export type IngestionOutcomeCategory =
-  | "COMPLETED_CLEAN"
-  | "COMPLETED_WITH_REJECTS"
-  | "FILE_REJECTED";
+  "COMPLETED_CLEAN" | "COMPLETED_WITH_REJECTS" | "FILE_REJECTED";
 
 export type IngestionFilter = "all" | IngestionOutcomeCategory;
 

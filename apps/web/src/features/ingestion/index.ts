@@ -20,3 +20,12 @@ export type {
   ListIngestionJobsResult,
 } from "./services/contract";
 export { createHttpIngestionReportService } from "./data/http/index";
+export {
+  IngestionReportsPage,
+  type IngestionReportsPageProps,
+} from "./ui/IngestionReportsPage";
+export {
+  IngestionReportDetailDialog,
+  type IngestionReportDetailDialogProps,
+} from "./ui/IngestionReportDetailDialog";
+export { useArtifactDownload } from "./ui/useArtifactDownload";

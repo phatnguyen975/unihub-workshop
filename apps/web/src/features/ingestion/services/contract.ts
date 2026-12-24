@@ -17,12 +17,10 @@ export interface IngestionFailure {
 }
 
 export type ListIngestionJobsResult =
-  | ({ kind: "ok" } & IngestionJobPage)
-  | IngestionFailure;
+  ({ kind: "ok" } & IngestionJobPage) | IngestionFailure;
 
 export type GetRejectArtifactUrlResult =
-  | { kind: "ok"; artifact: RejectArtifactUrl }
-  | IngestionFailure;
+  { kind: "ok"; artifact: RejectArtifactUrl } | IngestionFailure;
 
 export interface IngestionReportService {
   listIngestionJobs(
