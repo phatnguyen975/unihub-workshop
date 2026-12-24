@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAccess } from "@/features/identity";
+import { NotificationBell } from "@/features/notifications";
 import { useLocale } from "@/shared/ui/useLocale";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import logo from "@/assets/unihub-logo.svg";
@@ -258,6 +259,12 @@ export function Shell({ children }: PropsWithChildren) {
                 </div>
               )}
             </div>
+            {identity && (
+              <NotificationBell
+                role={identity.role}
+                buttonClassName={iconButton}
+              />
+            )}
             {identity ? (
               <div
                 className="account-control relative"
