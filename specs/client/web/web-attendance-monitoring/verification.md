@@ -2,7 +2,7 @@
 
 > **Capability:** `web-attendance-monitoring`  
 > **Platform/Mode:** Web / `INTEGRATION` (direct React + Tailwind CSS v4 with live backend API + additive `D-03` backend enrichment)  
-> **Status:** `VERIFICATION_PENDING` (automated checks passed; awaiting live browser manual verification & human acceptance)  
+> **Status:** `ACCEPTED` (human accepted on 2026-12-24 after live UI/SSE review and alignment fixes)  
 > **Spec Reference:** [SPEC.md](SPEC.md) revision 1 (`APPROVED`)  
 > **Tasks Reference:** [tasks.md](tasks.md) revision 1 (`APPROVED`)
 
@@ -27,8 +27,9 @@
 - `d1fa8ee` — `feat(web): wire attendance route and cross-link actions` (`T5`)
 - `T6`/`T7` — `AttendanceMonitoringPage.test.tsx`, `retryAfterSeconds` cleanup, loop refactor, and verification records.
 
-## Pending Manual Checks (Before Human Acceptance)
+- `681524f` — `fix(web): align attendance layout, badge, and title with roster`
+- `18d214e` — `perf(web): reuse single multiplexed SSE stream across routes`
 
-- Live browser verification against running backend + Redis SSE (`attendance.updated` live counter update, coalesced summary refresh, `student` enrichment display, and `Manual` degrade).
-- Visual/responsive inspection at `320`, `390`, `768`, and `1440` px in EN/VI and Light/Dark themes.
-- Keyboard/focus and screen-reader spot-check on progress bar and links.
+## Human Acceptance (2026-12-24)
+
+The user manually verified the integrated live behavior (KPIs, `recentScans` student enrichment, cross-links between `Registrations` and `Attendance`, aligned layout/stream badge/title, and shared multiplexed SSE hub staying `Live` across route transitions) and explicitly accepted `web-attendance-monitoring`.
