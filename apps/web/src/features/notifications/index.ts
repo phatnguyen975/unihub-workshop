@@ -28,3 +28,11 @@ export {
   type NotificationsContextValue,
   type NotificationsProviderProps,
 } from "./ui/NotificationsContext";
+export {
+  NotificationBell,
+  type NotificationBellProps,
+} from "./ui/NotificationBell";
+export {
+  NotificationsPage,
+  type NotificationsPageProps,
+} from "./ui/NotificationsPage";

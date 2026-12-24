@@ -1,0 +1,263 @@
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { BellOff, CheckCheck, RefreshCw } from "lucide-react";
+import { useLocale } from "@/shared/ui/useLocale";
+import { btnSecondary, notice, walletPage, walletStatePanel } from "@/shared/ui/styles";
+import type {
+  NotificationFilter,
+  NotificationItem,
+} from "../model/notification";
+import { resolveSafeNotificationRoute } from "../model/notificationLink";
+import { NotificationRow } from "./NotificationRow";
+import { useNotifications } from "./NotificationsContext";
+
+export interface NotificationsPageProps {
+  role: "STUDENT" | "STAFF" | "ORGANIZER";
+  onSessionExpired?: () => void;
+}
+
+export function NotificationsPage({
+  role,
+  onSessionExpired,
+}: NotificationsPageProps) {
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  const {
+    unreadCount,
+    setUnreadCount,
+    service,
+    lastReadEvent,
+    newEventSeq,
+    markAsRead,
+    markAllAsRead,
+  } = useNotifications();
+  const [filter, setFilter] = useState<NotificationFilter>("all");
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [errorKind, setErrorKind] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [markingAll, setMarkingAll] = useState(false);
+
+  const loadFirstPage = useCallback(
+    async (activeFilter: NotificationFilter, signal?: AbortSignal) => {
+      if (!service) return;
+      setLoading(true);
+      setErrorKind(null);
+      const result = await service.listNotifications(
+        { filter: activeFilter, size: 20 },
+        signal,
+      );
+      if (signal?.aborted) return;
+      if (result.kind === "ok") {
+        setItems(result.data.items);
+        setUnreadCount(result.data.unreadCount);
+        setNextCursor(result.data.cursor.nextCursor ?? null);
+        setHasMore(result.data.cursor.hasMore);
+      } else if (result.error.kind === "unauthorized") {
+        onSessionExpired?.();
+      } else {
+        setErrorKind(result.error.kind);
+      }
+      setLoading(false);
+    },
+    [onSessionExpired, service, setUnreadCount],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadFirstPage(filter, controller.signal);
+    return () => controller.abort();
+  }, [filter, loadFirstPage, newEventSeq]);
+
+  useEffect(() => {
+    if (!lastReadEvent) return;
+    setItems((prev) => {
+      if (lastReadEvent.all) {
+        if (filter === "unread") return [];
+        return prev.map((item) =>
+          item.isRead
+            ? item
+            : { ...item, isRead: true, readAt: lastReadEvent.readAt ?? item.readAt },
+        );
+      }
+      if (!lastReadEvent.id) return prev;
+      if (filter === "unread") {
+        return prev.filter((item) => item.id !== lastReadEvent.id);
+      }
+      return prev.map((item) =>
+        item.id === lastReadEvent.id
+          ? {
+              ...item,
+              isRead: true,
+              readAt: lastReadEvent.readAt ?? item.readAt,
+            }
+          : item,
+      );
+    });
+  }, [lastReadEvent, filter]);
+
+  const handleLoadMore = async () => {
+    if (!service || !nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    const result = await service.listNotifications({
+      filter,
+      cursor: nextCursor,
+      size: 20,
+    });
+    if (result.kind === "ok") {
+      setItems((prev) => {
+        const seen = new Set(prev.map((x) => x.id));
+        const fresh = result.data.items.filter((x) => !seen.has(x.id));
+        return [...prev, ...fresh];
+      });
+      setUnreadCount(result.data.unreadCount);
+      setNextCursor(result.data.cursor.nextCursor ?? null);
+      setHasMore(result.data.cursor.hasMore);
+    } else if (result.error.kind === "unauthorized") {
+      onSessionExpired?.();
+    } else if (result.error.kind === "bad-request") {
+      void loadFirstPage(filter);
+    } else {
+      setErrorKind(result.error.kind);
+    }
+    setLoadingMore(false);
+  };
+
+  const handleMarkOne = async (id: string) => {
+    setBusyId(id);
+    const res = await markAsRead(id);
+    if (res?.kind === "error" && res.error.kind === "unauthorized") {
+      onSessionExpired?.();
+    }
+    setBusyId(null);
+  };
+
+  const handleMarkAll = async () => {
+    setMarkingAll(true);
+    const res = await markAllAsRead();
+    if (res?.kind === "error" && res.error.kind === "unauthorized") {
+      onSessionExpired?.();
+    }
+    setMarkingAll(false);
+  };
+
+  const handleSelect = async (item: NotificationItem) => {
+    if (!item.isRead) {
+      await markAsRead(item.id);
+    }
+    const target = resolveSafeNotificationRoute(item, role);
+    if (target) {
+      navigate(target);
+    }
+  };
+
+  return (
+    <section className={`${walletPage} max-w-[820px]`} aria-labelledby="page-title">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 id="page-title" tabIndex={-1} className="m-0 text-2xl font-bold text-ink">
+            {t("notificationsTitle")}
+          </h1>
+          <p className="mt-1 mb-0 text-sm text-muted">
+            {unreadCount > 0
+              ? t("notificationsUnreadSummary").replace("{count}", String(unreadCount))
+              : t("notificationsAllCaughtUp")}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className={btnSecondary}
+          disabled={unreadCount === 0 || markingAll}
+          onClick={() => void handleMarkAll()}
+        >
+          <CheckCheck size={16} aria-hidden="true" />
+          {t("notificationsMarkAllRead")}
+        </button>
+      </div>
+
+      <div
+        className="mb-4 inline-flex rounded-xl border border-line bg-surface p-1"
+        role="tablist"
+        aria-label={t("notificationsFilterLabel")}
+      >
+        {(["all", "unread"] as const).map((tab) => {
+          const active = filter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter(tab)}
+              className={`min-h-9 rounded-lg border-0 px-4 text-sm font-semibold transition ${
+                active
+                  ? "bg-tint text-brand"
+                  : "bg-transparent text-muted hover:text-ink"
+              }`}
+            >
+              {tab === "all" ? t("notificationsTabAll") : t("notificationsTabUnread")}
+            </button>
+          );
+        })}
+      </div>
+
+      {errorKind && (
+        <div className={`${notice} mb-4 flex items-center justify-between gap-3`} role="alert">
+          <span>{t("notificationsLoadError")}</span>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-brand"
+            onClick={() => void loadFirstPage(filter)}
+          >
+            <RefreshCw size={13} aria-hidden="true" />
+            {t("retry")}
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className={walletStatePanel} role="status">
+          <p className="m-0 text-sm text-muted">{t("notificationsLoading")}</p>
+        </div>
+      ) : items.length === 0 ? (
+        <div className={`${walletStatePanel} flex flex-col items-center gap-2`}>
+          <BellOff size={28} className="text-muted" aria-hidden="true" />
+          <p className="m-0 text-sm font-medium text-ink">
+            {filter === "unread"
+              ? t("notificationsAllCaughtUp")
+              : t("notificationsEmpty")}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {items.map((item) => (
+            <NotificationRow
+              key={item.id}
+              item={item}
+              busy={busyId === item.id}
+              onSelect={(target) => void handleSelect(target)}
+              onMarkRead={(id) => void handleMarkOne(id)}
+            />
+          ))}
+        </div>
+      )}
+
+      {hasMore && !loading && (
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            className={btnSecondary}
+            disabled={loadingMore}
+            onClick={() => void handleLoadMore()}
+          >
+            {loadingMore ? t("notificationsLoading") : t("notificationsLoadMore")}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

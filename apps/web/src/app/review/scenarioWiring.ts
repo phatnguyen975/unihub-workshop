@@ -29,6 +29,8 @@ export const walletService =
   runtime?.walletService ?? requireMock(mockWalletService);
 export const paymentService =
   runtime?.paymentService ?? requireMock(mockPaymentService);
+export const notificationService = runtime?.notificationService ?? null;
+export const notificationSse = runtime?.notificationSse ?? null;
 
 function requireMock<T>(value: T | null): T {
   if (value === null) throw new Error("Test service composition missing");
