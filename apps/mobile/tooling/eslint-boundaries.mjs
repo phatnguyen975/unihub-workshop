@@ -43,10 +43,7 @@ export const boundaries = {
       ) {
         reason =
           "Compose cross-feature work in bootstrap through explicit public interfaces.";
-      } else if (
-        owner.startsWith("bootstrap/") &&
-        target.startsWith("app/")
-      ) {
+      } else if (owner.startsWith("bootstrap/") && target.startsWith("app/")) {
         reason = "Bootstrap composition cannot import Expo Router route files.";
       } else if (
         (owner.startsWith("bootstrap/") || owner.startsWith("app/")) &&
