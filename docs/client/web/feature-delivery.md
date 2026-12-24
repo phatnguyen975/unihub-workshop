@@ -47,7 +47,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `APPROVED` | `READY_FOR_BUILD` | `IN_PROGRESS` |
 
 When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped. The `Integration` column reports the separate `INTEGRATION` lifecycle for each capability: `NOT_STARTED` until integration is scoped, `VERIFICATION_PENDING` while adapter or required checks remain incomplete, and `ACCEPTED` only within the scope recorded in that capability's entry.
 
@@ -312,6 +312,8 @@ Request summary for attached brochure, inspect processing/success/failure, revie
 ### Student Ingestion Reject Reports
 
 **Capability:** `web-ingestion-reports`. **Source Owner:** `operations`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-ingestion-reports/SPEC.md) revision 1 (with decisions `D-01`–`D-07`) and [Task Plan](../../../specs/client/web/web-ingestion-reports/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype, plus targeted `D-06`/`D-07` backend and worker alignment).
 
 Authorized organizer lists organization-scoped ingestion job reports, inspects outcomes/rejected-record context and downloads the available reject artifact with expiry/access/error feedback. Notifications provide an alternate entry point. No CSV upload, schedule control or infrastructure administration.
 
