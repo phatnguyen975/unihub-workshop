@@ -1,15 +1,12 @@
 import { isRecord, readString } from "@/shared/lib/typeGuards";
+import {
+  startAuthenticatedSseStream,
+  type SseStreamOptions,
+} from "@/shared/transport/sse";
 import type { RegistrationUpdatedEvent } from "../../model/roster";
 import type { RosterStreamHandlers } from "../../services/rosterContract";
 
-const STREAM_PATH = "/api/v1/stream/events";
-
-export interface RosterSseOptions {
-  apiBaseUrl: string;
-  getAccessToken: () => string | null;
-  refreshAccessToken?: () => Promise<boolean>;
-  fetchFn?: typeof fetch;
-}
+export type RosterSseOptions = SseStreamOptions;
 
 /**
  * Parses a single raw SSE frame (`event:` / `data:` lines) into a validated
@@ -100,77 +97,17 @@ export function startRosterSseStream(
   handlers: RosterStreamHandlers,
   signal: AbortSignal,
 ): void {
-  const token = options.getAccessToken();
-  if (!token) {
-    handlers.onStateChange("manual");
-    return;
-  }
-
-  const fetchImpl = options.fetchFn ?? fetch;
-  const baseUrl = options.apiBaseUrl.replace(/\/+$/, "");
-  const url = `${baseUrl}${STREAM_PATH}`;
-
-  handlers.onStateChange("connecting");
-
-  const openStream = (bearer: string) =>
-    fetchImpl(url, {
-      method: "GET",
-      headers: {
-        Accept: "text/event-stream",
-        Authorization: `Bearer ${bearer}`,
+  startAuthenticatedSseStream(
+    options,
+    {
+      onFrame: (frame) => {
+        const event = parseRegistrationUpdatedFrame(frame, workshopId);
+        if (event) {
+          handlers.onEvent(event);
+        }
       },
-      signal,
-    });
-
-  void (async () => {
-    try {
-      let response = await openStream(token);
-      if (signal.aborted) return;
-
-      if (response.status === 401 && options.refreshAccessToken) {
-        const refreshed = await options.refreshAccessToken();
-        if (signal.aborted) return;
-        const freshToken = refreshed ? options.getAccessToken() : null;
-        if (freshToken) {
-          response = await openStream(freshToken);
-          if (signal.aborted) return;
-        }
-      }
-
-      if (!response.ok || !response.body) {
-        handlers.onStateChange("manual");
-        return;
-      }
-
-      handlers.onStateChange("live");
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (!signal.aborted) {
-        const { done, value } = await reader.read();
-        if (done || signal.aborted) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const frames = buffer.split(/\r?\n\r?\n/);
-        buffer = frames.pop() ?? "";
-
-        for (const frame of frames) {
-          const event = parseRegistrationUpdatedFrame(frame, workshopId);
-          if (event) {
-            handlers.onEvent(event);
-          }
-        }
-      }
-
-      if (!signal.aborted) {
-        handlers.onStateChange("manual");
-      }
-    } catch {
-      if (!signal.aborted) {
-        handlers.onStateChange("manual");
-      }
-    }
-  })();
+      onStateChange: handlers.onStateChange,
+    },
+    signal,
+  );
 }
