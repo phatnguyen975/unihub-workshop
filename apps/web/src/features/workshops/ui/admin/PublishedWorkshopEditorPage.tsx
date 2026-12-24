@@ -184,51 +184,49 @@ export function PublishedWorkshopEditorPage({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Link className={`${backLink} mt-0`} to="/organizer/workshops">
-            <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
-            {t("adminWorkshopsBackToList")}
-          </Link>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1
-                id="page-title"
-                tabIndex={-1}
-                className="text-[1.75rem] font-bold"
-              >
-                {t("adminWorkshopPublishedEditTitle")}
-              </h1>
-              <WorkshopStatusBadge status={workshop.status} />
-            </div>
-            {workshop.status === "PUBLISHED" && (
-              <button
-                type="button"
-                className={`${btnDanger} gap-2`}
-                disabled={!cancelAllowed}
-                title={
-                  cancelAllowed
-                    ? t("adminWorkshopCancelAction")
-                    : t("adminWorkshopCancelConcluded")
-                }
-                onClick={() =>
-                  setCancelTarget({
-                    id: workshop.id,
-                    title: workshop.title,
-                    location: workshop.location,
-                    timezone: workshop.timezone,
-                    startsAt: workshop.startsAt,
-                    endsAt: workshop.endsAt,
-                    status: workshop.status,
-                    version: workshop.version,
-                  })
-                }
-              >
-                <Ban size={16} aria-hidden="true" />
-                {t("adminWorkshopCancelAction")}
-              </button>
-            )}
+      <div className="space-y-2">
+        <Link className={`${backLink} mt-0`} to="/organizer/workshops">
+          <ArrowLeft size={16} className="mr-1.5" aria-hidden="true" />
+          {t("adminWorkshopsBackToList")}
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1
+              id="page-title"
+              tabIndex={-1}
+              className="text-[1.75rem] font-bold"
+            >
+              {t("adminWorkshopPublishedEditTitle")}
+            </h1>
+            <WorkshopStatusBadge status={workshop.status} />
           </div>
+          {workshop.status === "PUBLISHED" && (
+            <button
+              type="button"
+              className={`${btnDanger} gap-2`}
+              disabled={!cancelAllowed}
+              title={
+                cancelAllowed
+                  ? t("adminWorkshopCancelAction")
+                  : t("adminWorkshopCancelConcluded")
+              }
+              onClick={() =>
+                setCancelTarget({
+                  id: workshop.id,
+                  title: workshop.title,
+                  location: workshop.location,
+                  timezone: workshop.timezone,
+                  startsAt: workshop.startsAt,
+                  endsAt: workshop.endsAt,
+                  status: workshop.status,
+                  version: workshop.version,
+                })
+              }
+            >
+              <Ban size={16} aria-hidden="true" />
+              {t("adminWorkshopCancelAction")}
+            </button>
+          )}
         </div>
       </div>
 

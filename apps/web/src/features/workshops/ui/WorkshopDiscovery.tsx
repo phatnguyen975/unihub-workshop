@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
+import { BrochureSummaryEditor } from "./admin/BrochureSummaryEditor";
 import { useLocale } from "@/shared/ui/useLocale";
 import { formatCurrency, formatDateTime } from "@/shared/lib/format";
 import { initialsOf } from "@/shared/lib/initials";
@@ -235,7 +236,11 @@ export function WorkshopDiscovery({
             {item.description && (
               <>
                 <h2>{vi ? "Giới thiệu" : "About this workshop"}</h2>
-                <p>{item.description[locale]}</p>
+                <BrochureSummaryEditor
+                  markdown={item.description[locale]}
+                  readOnly
+                  borderless
+                />
               </>
             )}
             {item.speakers.length > 0 && (

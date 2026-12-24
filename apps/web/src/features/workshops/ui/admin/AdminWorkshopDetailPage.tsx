@@ -36,6 +36,7 @@ import type {
 import type { BrochureSummarySseOptions } from "../../data/http/brochureSse";
 import { AssignedStaffSection } from "./AssignedStaffSection";
 import { BrochureSummaryCard } from "./BrochureSummaryCard";
+import { BrochureSummaryEditor } from "./BrochureSummaryEditor";
 import { WorkshopStatusBadge } from "./WorkshopStatusBadge";
 
 export interface AdminWorkshopDetailPageProps {
@@ -381,9 +382,13 @@ export function AdminWorkshopDetailPage({
               <h2 className="text-sm font-semibold text-muted">
                 {t("adminWorkshopDetailDescription")}
               </h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">
-                {workshop.description}
-              </p>
+              <div className="mt-2">
+                <BrochureSummaryEditor
+                  markdown={workshop.description}
+                  readOnly
+                  borderless
+                />
+              </div>
             </div>
           )}
 

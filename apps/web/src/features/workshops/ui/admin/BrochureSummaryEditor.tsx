@@ -16,6 +16,7 @@ import { useLocale } from "@/shared/ui/useLocale";
 export interface BrochureSummaryEditorProps {
   markdown: string;
   readOnly?: boolean;
+  borderless?: boolean;
   onChange?: (markdown: string) => void;
 }
 
@@ -25,6 +26,7 @@ const TOOLBAR_BTN =
 export function BrochureSummaryEditor({
   markdown,
   readOnly = false,
+  borderless = false,
   onChange,
 }: BrochureSummaryEditorProps) {
   const { t } = useLocale();
@@ -36,8 +38,9 @@ export function BrochureSummaryEditor({
     editable: !readOnly,
     editorProps: {
       attributes: {
-        class:
-          "prose prose-sm max-w-none min-h-[140px] px-4 py-3 text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:text-sm [&_h3]:font-semibold [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold",
+        class: borderless
+          ? "prose prose-sm max-w-none text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:text-sm [&_h3]:font-semibold [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold"
+          : "prose prose-sm max-w-none min-h-[140px] px-4 py-3 text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:text-sm [&_h3]:font-semibold [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold",
       },
     },
     onUpdate: ({ editor: instance }) => {
@@ -65,7 +68,13 @@ export function BrochureSummaryEditor({
   if (!editor) return null;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+    <div
+      className={
+        borderless
+          ? ""
+          : "overflow-hidden rounded-xl border border-line bg-surface"
+      }
+    >
       {!readOnly && (
         <div
           className="flex flex-wrap items-center gap-1 border-b border-line bg-canvas/60 px-2 py-1.5"
