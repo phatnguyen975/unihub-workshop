@@ -34,7 +34,7 @@ describe("createHttpNotificationService", () => {
       "GET",
       "/api/v1/notifications/unread-count",
       undefined,
-      { signal: undefined },
+      { signal: undefined, auth: true },
     );
     expect(result).toEqual({ kind: "ok", data: 5 });
   });
@@ -75,7 +75,7 @@ describe("createHttpNotificationService", () => {
       "GET",
       "/api/v1/notifications?size=10&cursor=prev&isRead=false",
       undefined,
-      { signal: undefined },
+      { signal: undefined, auth: true },
     );
     expect(result.kind).toBe("ok");
     if (result.kind === "ok") {

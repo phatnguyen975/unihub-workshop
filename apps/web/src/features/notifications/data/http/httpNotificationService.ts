@@ -72,7 +72,7 @@ export function createHttpNotificationService(
         "GET",
         "/api/v1/notifications/unread-count",
         undefined,
-        { signal },
+        { signal, auth: true },
       );
       if (res.kind !== "response") {
         return { kind: "error", error: { kind: "offline" } };
@@ -101,7 +101,10 @@ export function createHttpNotificationService(
 
       const qs = query.toString();
       const path = qs ? `/api/v1/notifications?${qs}` : "/api/v1/notifications";
-      const res = await client.request("GET", path, undefined, { signal });
+      const res = await client.request("GET", path, undefined, {
+        signal,
+        auth: true,
+      });
       if (res.kind !== "response") {
         return { kind: "error", error: { kind: "offline" } };
       }
@@ -139,7 +142,7 @@ export function createHttpNotificationService(
         "PATCH",
         `/api/v1/notifications/${encodeURIComponent(id)}/read`,
         undefined,
-        { signal },
+        { signal, auth: true },
       );
       if (res.kind !== "response") {
         return { kind: "error", error: { kind: "offline" } };
@@ -167,7 +170,7 @@ export function createHttpNotificationService(
         "PATCH",
         "/api/v1/notifications/read-all",
         undefined,
-        { signal },
+        { signal, auth: true },
       );
       if (res.kind !== "response") {
         return { kind: "error", error: { kind: "offline" } };
