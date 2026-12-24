@@ -18,6 +18,7 @@ const runtime = testMode ? null : getRuntimeAppComposition();
 
 export const memberAdminService = runtime?.memberAdminService ?? null;
 export const adminWorkshopService = runtime?.adminWorkshopService ?? null;
+export const staffWorkshopService = runtime?.staffWorkshopService ?? null;
 export const registrationRosterService =
   runtime?.registrationRosterService ?? null;
 export const attendanceMonitoringService =

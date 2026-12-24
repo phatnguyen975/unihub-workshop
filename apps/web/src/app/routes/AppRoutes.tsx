@@ -10,6 +10,8 @@ import {
   DeleteDraftDialog,
   PublishWorkshopDialog,
   RescheduleWorkshopDialog,
+  StaffWorkshopDetailPage,
+  StaffWorkshopListPage,
   WorkshopDraftEditorPage,
   WorkshopDiscovery,
   type CancelWorkshopTarget,
@@ -55,6 +57,7 @@ import {
   memberAdminService,
   paymentService,
   registrationRosterService,
+  staffWorkshopService,
   walletService,
   workshopService,
 } from "../review/scenarioWiring";
@@ -843,6 +846,34 @@ function Content() {
       <RegistrationRosterPage
         service={registrationRosterService}
         workshopId={workshopId}
+        onSessionExpired={() => {
+          navigate(
+            `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
+            { replace: true },
+          );
+        }}
+      />
+    );
+  }
+  if (path === "/staff/workshops" && identity && staffWorkshopService) {
+    return (
+      <StaffWorkshopListPage
+        service={staffWorkshopService}
+        onSessionExpired={() => {
+          navigate(
+            `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
+            { replace: true },
+          );
+        }}
+      />
+    );
+  }
+  const staffWorkshopDetailMatch = /^\/staff\/workshops\/([^/]+)$/.exec(path);
+  if (staffWorkshopDetailMatch && identity && staffWorkshopService) {
+    return (
+      <StaffWorkshopDetailPage
+        service={staffWorkshopService}
+        workshopId={decodeURIComponent(staffWorkshopDetailMatch[1])}
         onSessionExpired={() => {
           navigate(
             `/login?next=${encodeURIComponent(location.pathname + location.search)}`,

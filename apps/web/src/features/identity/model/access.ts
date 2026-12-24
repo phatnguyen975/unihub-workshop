@@ -61,7 +61,10 @@ export const requiredRole = (path: string): Role | null =>
     path,
   )
     ? "ORGANIZER"
-    : path === "/staff/workshops"
+    : path === "/staff/workshops" ||
+        /^\/staff\/workshops\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          path,
+        )
       ? "STAFF"
       : path === "/tickets" ||
           /^\/tickets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -101,6 +104,9 @@ export function safeDestination(value: string, role?: Role): string {
           u.pathname,
         ) &&
         !/^\/organizer\/members\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          u.pathname,
+        ) &&
+        !/^\/staff\/workshops\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
           u.pathname,
         ) &&
         !/^\/tickets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(

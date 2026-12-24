@@ -6,6 +6,7 @@ import type { MockIdentityService } from "@/features/identity/data/mock/index";
 import { createHttpAccess } from "@/features/identity/data/http/index";
 import {
   createHttpAdminWorkshopService,
+  createHttpStaffWorkshopService,
   createHttpWorkshopService,
 } from "@/features/workshops/data/http/index";
 import {
@@ -24,6 +25,7 @@ import type {
 } from "@/features/identity";
 import type {
   AdminWorkshopService,
+  StaffWorkshopService,
   WorkshopService,
 } from "@/features/workshops";
 import type {
@@ -48,6 +50,7 @@ export interface RuntimeAppComposition {
   access: AccessComposition;
   memberAdminService: MemberAdminService;
   adminWorkshopService: AdminWorkshopService;
+  staffWorkshopService: StaffWorkshopService;
   workshopService: WorkshopService;
   walletService: WalletService;
   registrationRosterService: RegistrationRosterService;
@@ -76,6 +79,7 @@ export function createRuntimeAppComposition(
     access: { service: http.service, settings: http.settings, mock: null },
     memberAdminService: http.memberAdmin,
     adminWorkshopService: createHttpAdminWorkshopService(http.api),
+    staffWorkshopService: createHttpStaffWorkshopService(http.api),
     workshopService: createHttpWorkshopService(http.transport),
     walletService: createHttpRegistrations({ api: http.api }),
     registrationRosterService: createHttpRegistrationRosterService({
