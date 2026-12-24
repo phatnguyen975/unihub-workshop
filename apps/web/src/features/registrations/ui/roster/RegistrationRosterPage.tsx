@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Radio,
   RefreshCw,
+  UserCheck,
   Users,
   WifiOff,
 } from "lucide-react";
@@ -364,6 +365,14 @@ export function RegistrationRosterPage({
             )}
             {t(STREAM_LABEL_KEYS[streamState])}
           </span>
+
+          <Link
+            to={`/organizer/workshops/${workshopId}/attendance`}
+            className={`${btnSecondary} gap-1.5`}
+          >
+            <UserCheck size={14} aria-hidden="true" />
+            {t("adminWorkshopAttendanceAction")}
+          </Link>
 
           <button
             type="button"

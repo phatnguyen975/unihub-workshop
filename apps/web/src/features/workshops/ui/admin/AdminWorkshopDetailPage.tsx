@@ -11,6 +11,7 @@ import {
   Pencil,
   Send,
   Trash2,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { Avatar } from "@/shared/ui/Avatar";
@@ -212,6 +213,13 @@ export function AdminWorkshopDetailPage({
             >
               <ClipboardList size={16} aria-hidden="true" />
               {t("adminWorkshopRegistrationsAction")}
+            </Link>
+            <Link
+              to={`/organizer/workshops/${workshop.id}/attendance`}
+              className={`${btnSecondary} gap-2`}
+            >
+              <UserCheck size={16} aria-hidden="true" />
+              {t("adminWorkshopAttendanceAction")}
             </Link>
             {workshop.status === "PUBLISHED" && onReschedule && (
               <button

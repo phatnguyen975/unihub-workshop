@@ -25,6 +25,7 @@ import {
   TicketWallet,
   clearWalletViewCache,
 } from "@/features/registrations";
+import { AttendanceMonitoringPage } from "@/features/attendances";
 import { CloseButton } from "@/shared/ui/CloseButton";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -50,6 +51,7 @@ import { Shell } from "../layouts/Shell";
 import { StatusPage } from "./StatusPage";
 import {
   adminWorkshopService,
+  attendanceMonitoringService,
   memberAdminService,
   paymentService,
   registrationRosterService,
@@ -812,6 +814,24 @@ function Content() {
           }}
         />
       </>
+    );
+  }
+  const attendanceMatch = path.match(
+    /^\/organizer\/workshops\/([^/]+)\/attendance$/,
+  );
+  if (attendanceMatch && identity && attendanceMonitoringService) {
+    const workshopId = decodeURIComponent(attendanceMatch[1]);
+    return (
+      <AttendanceMonitoringPage
+        service={attendanceMonitoringService}
+        workshopId={workshopId}
+        onSessionExpired={() => {
+          navigate(
+            `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
+            { replace: true },
+          );
+        }}
+      />
     );
   }
   const rosterMatch = path.match(
