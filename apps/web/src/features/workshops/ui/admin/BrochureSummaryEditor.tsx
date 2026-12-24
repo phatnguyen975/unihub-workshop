@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
@@ -23,6 +23,17 @@ export interface BrochureSummaryEditorProps {
 const TOOLBAR_BTN =
   "inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-transparent text-ink transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-brand/30 aria-pressed:bg-brand/10 aria-pressed:text-brand";
 
+function normalizeMarkdown(value: string): string {
+  return value
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/^[ \t]*&nbsp;[ \t]*$/gm, "")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function BrochureSummaryEditor({
   markdown,
   readOnly = false,
@@ -30,22 +41,30 @@ export function BrochureSummaryEditor({
   onChange,
 }: BrochureSummaryEditorProps) {
   const { t } = useLocale();
+  const normalized = normalizeMarkdown(markdown);
+  const lastEmittedRef = useRef<string | null>(null);
 
   const editor = useEditor({
-    extensions: [StarterKit, Markdown],
-    content: markdown,
+    extensions: [StarterKit.configure({ trailingNode: false }), Markdown],
+    content: normalized,
     contentType: "markdown",
     editable: !readOnly,
     editorProps: {
       attributes: {
-        class: borderless
-          ? "prose prose-sm max-w-none text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:text-sm [&_h3]:font-semibold [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold"
-          : "prose prose-sm max-w-none min-h-[140px] px-4 py-3 text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:text-sm [&_h3]:font-semibold [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold",
+        class: [
+          "max-w-none text-sm leading-relaxed text-ink focus:outline-none [&_h1]:mb-1.5 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-1 [&_h2]:mt-2.5 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:text-sm [&_h3]:font-semibold [&_li>p]:my-0 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+          borderless ? "" : "min-h-[88px] px-4 py-3",
+          readOnly ? "[&_p:empty]:hidden [&_p:has(>br:only-child)]:hidden" : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
       },
     },
     onUpdate: ({ editor: instance }) => {
       if (readOnly || !onChange) return;
-      onChange(instance.getMarkdown());
+      const next = normalizeMarkdown(instance.getMarkdown());
+      lastEmittedRef.current = next;
+      onChange(next);
     },
   });
 
@@ -56,14 +75,18 @@ export function BrochureSummaryEditor({
 
   useEffect(() => {
     if (!editor) return;
-    const current = editor.getMarkdown();
-    if (markdown !== current) {
-      editor.commands.setContent(markdown, {
+    if (lastEmittedRef.current === normalized) {
+      return;
+    }
+    const current = normalizeMarkdown(editor.getMarkdown());
+    if (normalized !== current) {
+      lastEmittedRef.current = normalized;
+      editor.commands.setContent(normalized, {
         contentType: "markdown",
         emitUpdate: false,
       });
     }
-  }, [editor, markdown]);
+  }, [editor, normalized]);
 
   if (!editor) return null;
 
