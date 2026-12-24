@@ -2,6 +2,7 @@ package com.unihub.workshop.workshops.application.usecases;
 
 import com.unihub.workshop.shared.exception.ForbiddenException;
 import com.unihub.workshop.shared.exception.NotFoundException;
+import com.unihub.workshop.workshops.application.ports.in.BrochureSummaryJobResult;
 import com.unihub.workshop.workshops.application.ports.in.GetBrochureSummaryJobQuery;
 import com.unihub.workshop.workshops.application.ports.in.GetBrochureSummaryJobUseCase;
 import com.unihub.workshop.workshops.application.ports.out.AiSummaryJobRepository;
@@ -9,6 +10,7 @@ import com.unihub.workshop.workshops.application.ports.out.WorkshopBrochureRepos
 import com.unihub.workshop.workshops.application.ports.out.WorkshopRepository;
 import com.unihub.workshop.workshops.domain.model.AiSummaryJob;
 import com.unihub.workshop.workshops.domain.model.Workshop;
+import com.unihub.workshop.workshops.domain.model.WorkshopBrochure;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,7 +29,9 @@ public class GetBrochureSummaryJobUseCaseImpl
 
     @Override
     @Transactional(readOnly = true)
-    public AiSummaryJob getSummaryJob(GetBrochureSummaryJobQuery query) {
+    public BrochureSummaryJobResult getSummaryJob(
+        GetBrochureSummaryJobQuery query
+    ) {
         Workshop workshop = workshopRepository
             .findById(query.workshopId())
             .orElseThrow(() ->
@@ -42,7 +46,7 @@ public class GetBrochureSummaryJobUseCaseImpl
             );
         }
 
-        brochureRepository
+        WorkshopBrochure brochure = brochureRepository
             .findActiveByWorkshopId(query.workshopId())
             .orElseThrow(() ->
                 new NotFoundException(
@@ -51,12 +55,14 @@ public class GetBrochureSummaryJobUseCaseImpl
                 )
             );
 
-        return jobRepository
+        AiSummaryJob job = jobRepository
             .findLatestByWorkshopId(query.workshopId())
             .orElseThrow(() ->
                 new NotFoundException(
                     "No summary job found for workshop: " + query.workshopId()
                 )
             );
+
+        return new BrochureSummaryJobResult(job, brochure);
     }
 }

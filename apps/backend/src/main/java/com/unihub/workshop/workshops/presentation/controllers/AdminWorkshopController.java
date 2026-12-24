@@ -13,6 +13,7 @@ import com.unihub.workshop.shared.storage.StoredMedia;
 import com.unihub.workshop.shared.web.ApiResponse;
 import com.unihub.workshop.workshops.application.ports.in.AssignStaffCommand;
 import com.unihub.workshop.workshops.application.ports.in.AssignStaffUseCase;
+import com.unihub.workshop.workshops.application.ports.in.BrochureSummaryJobResult;
 import com.unihub.workshop.workshops.application.ports.in.BrochureUploadResult;
 import com.unihub.workshop.workshops.application.ports.in.CancelWorkshopCommand;
 import com.unihub.workshop.workshops.application.ports.in.CancelWorkshopUseCase;
@@ -38,7 +39,6 @@ import com.unihub.workshop.workshops.application.ports.in.UpdateWorkshopCommand;
 import com.unihub.workshop.workshops.application.ports.in.UpdateWorkshopUseCase;
 import com.unihub.workshop.workshops.application.ports.in.UploadBrochureCommand;
 import com.unihub.workshop.workshops.application.ports.in.UploadBrochureUseCase;
-import com.unihub.workshop.workshops.domain.model.AiSummaryJob;
 import com.unihub.workshop.workshops.domain.model.AssignedStaff;
 import com.unihub.workshop.workshops.domain.model.AvailableStaff;
 import com.unihub.workshop.workshops.domain.model.Workshop;
@@ -577,10 +577,11 @@ public class AdminWorkshopController {
             id,
             organizationId
         );
-        AiSummaryJob job = getBrochureSummaryJobUseCase.getSummaryJob(query);
+        BrochureSummaryJobResult result =
+            getBrochureSummaryJobUseCase.getSummaryJob(query);
 
         return ApiResponse.success(
-            brochureMapper.toResponse(job),
+            brochureMapper.toResponse(result),
             "Summary job retrieved."
         );
     }

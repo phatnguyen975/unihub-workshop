@@ -183,7 +183,10 @@ On a successful `202 Accepted` response, the following side effects occur atomic
     "resultText": "## Workshop Summary\n\n**Objectives:** ...\n\n**Target Audience:** ...",
     "attempts": 1,
     "completedAt": "2026-10-12T00:05:00Z",
-    "createdAt": "2026-10-12T00:00:00Z"
+    "createdAt": "2026-10-12T00:00:00Z",
+    "fileName": "workshop-brochure.pdf",
+    "byteSize": 245760,
+    "uploadedAt": "2026-10-12T00:00:00Z"
   },
   "metadata": {
     "processedBy": "unihub-backend-2",
@@ -203,6 +206,9 @@ On a successful `202 Accepted` response, the following side effects occur atomic
 | `data.attempts`     | integer               |    No    | Number of processing attempts made (1–3).                                                                                                            |
 | `data.completedAt`  | string (ISO-8601 UTC) |   Yes    | Timestamp when the job reached a terminal state (`COMPLETED` or `FAILED`). Omitted when `status = PROCESSING`.                                       |
 | `data.createdAt`    | string (ISO-8601 UTC) |    No    | Timestamp when the job record was created.                                                                                                           |
+| `data.fileName`     | string                |   Yes    | Original file name of the active brochure PDF. Added as an additive field for UI display across reloads.                                             |
+| `data.byteSize`     | integer (long)        |   Yes    | File size in bytes of the active brochure PDF.                                                                                                       |
+| `data.uploadedAt`   | string (ISO-8601 UTC) |   Yes    | Timestamp when the active brochure PDF was uploaded.                                                                                                 |
 
 **Error Responses:**
 
