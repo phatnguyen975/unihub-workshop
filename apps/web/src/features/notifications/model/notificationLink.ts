@@ -18,6 +18,7 @@ const ALLOWLIST_BY_ROLE: Record<Role, RegExp[]> = {
     /^\/workshops(?:\/[a-z0-9-]+)?$/,
     /^\/organizer\/workshops(?:\/[a-zA-Z0-9-]+(?:\/(?:edit|roster|attendance|staff))?)?$/,
     /^\/organizer\/members(?:\/[a-zA-Z0-9-]+)?$/,
+    /^\/organizer\/ingestion-reports$/,
     /^\/account\/settings$/,
   ],
 };
@@ -68,8 +69,12 @@ export function resolveSafeNotificationRoute(
         : null;
 
   if (!rawCandidate) return null;
-  const path = extractCandidatePath(rawCandidate);
-  if (!path) return null;
+  const rawPath = extractCandidatePath(rawCandidate);
+  if (!rawPath) return null;
+  const path =
+    role === "ORGANIZER" && rawPath === "/admin/import"
+      ? "/organizer/ingestion-reports"
+      : rawPath;
 
   const patterns = ALLOWLIST_BY_ROLE[role];
   return patterns.some((pattern) => pattern.test(path)) ? path : null;

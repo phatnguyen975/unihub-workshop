@@ -20,6 +20,10 @@ describe("access navigation and validation", () => {
       "/workshops?q=design%20skills",
     );
     expect(safeDestination("/organizer/workshops", "STUDENT")).toBe("");
+    expect(safeDestination("/organizer/ingestion-reports", "ORGANIZER")).toBe(
+      "/organizer/ingestion-reports",
+    );
+    expect(safeDestination("/organizer/ingestion-reports", "STAFF")).toBe("");
     expect(landing("STAFF")).toBe("/staff/workshops");
   });
   it("allows public workshop detail intent and rejects unsafe or role-conflicting targets", () => {

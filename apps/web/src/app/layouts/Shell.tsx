@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import {
   CalendarDays,
+  FileWarning,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -40,7 +41,8 @@ export function Shell({ children }: PropsWithChildren) {
     (pathname === "/organizer/workshops" ||
       pathname.startsWith("/organizer/workshops/") ||
       pathname === "/organizer/members" ||
-      pathname.startsWith("/organizer/members/"));
+      pathname.startsWith("/organizer/members/") ||
+      pathname === "/organizer/ingestion-reports");
   const locked = !["anonymous", "authenticated", "temporary"].includes(
     state.kind,
   );
@@ -101,6 +103,20 @@ export function Shell({ children }: PropsWithChildren) {
       >
         <Users size={18} aria-hidden="true" />
         {t("members")}
+      </NavLink>
+      <NavLink
+        className={({ isActive }) =>
+          `flex min-h-11 items-center gap-2.5 rounded-lg p-3 text-sm font-semibold no-underline hover:no-underline ${
+            isActive
+              ? "bg-tint text-ink"
+              : "text-muted hover:bg-tint/60 hover:text-ink"
+          }`
+        }
+        to="/organizer/ingestion-reports"
+        onClick={closeNavigation}
+      >
+        <FileWarning size={18} aria-hidden="true" />
+        {t("ingestionReports")}
       </NavLink>
     </nav>
   );
