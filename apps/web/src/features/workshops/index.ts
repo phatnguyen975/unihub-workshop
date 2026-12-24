@@ -59,3 +59,19 @@ export type {
   SaveDraftResult,
   UploadMediaResult,
 } from "./services/adminContract";
+export type {
+  StaffAssignedWorkshopDetail,
+  StaffAssignedWorkshopItem,
+  StaffAssignedWorkshopSpeaker,
+  StaffAssignedWorkshopStatus,
+  StaffAttendanceSnapshot,
+  StaffWorkshopListQuery,
+} from "./model/staff";
+export type {
+  StaffAttendanceSnapshotResult,
+  StaffWorkshopDetailResult,
+  StaffWorkshopErrorCode,
+  StaffWorkshopErrorResult,
+  StaffWorkshopListResult,
+  StaffWorkshopService,
+} from "./services/staffContract";
