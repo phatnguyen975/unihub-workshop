@@ -107,6 +107,7 @@ This contract defines the single REST endpoint exposed by the `workshops` module
 | `location`         | string                | No       | Physical venue/room                                                                       |
 | `startsAt`         | string (ISO-8601 UTC) | No       | Workshop start timestamp                                                                  |
 | `endsAt`           | string (ISO-8601 UTC) | No       | Workshop end timestamp                                                                    |
+| `timezone`         | string                | **Yes**  | Workshop IANA timezone (e.g. `Asia/Ho_Chi_Minh`); additive, omitted when `null`           |
 | `status`           | string                | No       | Workshop lifecycle status — `PUBLISHED` or `COMPLETED` (never `CANCELED`)                 |
 | `organizationName` | string                | No       | Name of the organizing entity/faculty (from `organizations.name`)                         |
 | `assignedAt`       | string (ISO-8601 UTC) | No       | Timestamp when the staff member was assigned to this workshop                             |
@@ -222,6 +223,13 @@ None. This is a read-only endpoint. No records are created, modified, or deleted
 
 - **Satisfies:** FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-21
 - **Acceptance Criteria:** Scenarios 1 through 14
+
+### GET /api/v1/workshops/assigned/{workshopId}
+
+**Description:** Returns the full detail of a single non-`CANCELED` workshop (`PUBLISHED` or `COMPLETED`) that the authenticated `STAFF` member is explicitly assigned to, including `timezone`, `capacity`, and `speakers`. Unassigned, missing, `DRAFT`, or `CANCELED` workshops return `404 Not Found` to prevent enumeration.  
+**Required Role / Auth:** `AUTHENTICATED | STAFF` — Valid Bearer JWT with `role = STAFF`.  
+**Success — 200 OK:** `ApiResponse<StaffAssignedWorkshopDetailResponse>` containing `id`, `title`, `slug`, `description`, `coverImageUrl`, `location`, `startsAt`, `endsAt`, `timezone`, `status`, `capacity`, `organizationName`, `assignedAt`, and `speakers[]` (`id`, `name`, `bio`, `avatarUrl`, `linkedinUrl`, `email`, `sortOrder`). Null fields omitted via `@JsonInclude(NON_NULL)`.  
+**Errors:** `400 Bad Request` (invalid UUID), `401 Unauthorized`, `403 Forbidden` (non-`STAFF`), `404 Not Found` (missing, unassigned, `DRAFT`, or `CANCELED`), `429 Too Many Requests`, `500 Internal Server Error`, `503 Service Unavailable`.
 
 ## 4. Rate Limiting Behavior
 

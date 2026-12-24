@@ -16,10 +16,14 @@ import com.unihub.workshop.shared.pagination.PageResponse;
 import com.unihub.workshop.shared.security.JwtAuthenticatedPrincipal;
 import com.unihub.workshop.shared.web.GlobalExceptionHandler;
 import com.unihub.workshop.shared.web.GlobalResponseBodyAdvice;
+import com.unihub.workshop.workshops.application.ports.in.GetStaffAssignedWorkshopDetailQuery;
+import com.unihub.workshop.workshops.application.ports.in.GetStaffAssignedWorkshopDetailUseCase;
 import com.unihub.workshop.workshops.application.ports.in.ListStaffAssignedWorkshopsQuery;
 import com.unihub.workshop.workshops.application.ports.in.ListStaffAssignedWorkshopsUseCase;
 import com.unihub.workshop.workshops.domain.model.StaffAssignedWorkshop;
+import com.unihub.workshop.workshops.domain.model.StaffAssignedWorkshopDetail;
 import com.unihub.workshop.workshops.domain.model.WorkshopStatus;
+import com.unihub.workshop.workshops.presentation.dto.StaffAssignedWorkshopDetailResponse;
 import com.unihub.workshop.workshops.presentation.dto.StaffAssignedWorkshopResponse;
 import com.unihub.workshop.workshops.presentation.mapper.StaffWorkshopPresentationMapper;
 import java.sql.SQLException;
@@ -41,6 +45,7 @@ class StaffWorkshopControllerTest {
 
     private MockMvc mockMvc;
     private ListStaffAssignedWorkshopsUseCase useCase;
+    private GetStaffAssignedWorkshopDetailUseCase detailUseCase;
     private StaffWorkshopPresentationMapper presentationMapper;
 
     private static final UUID STAFF_ID = UUID.randomUUID();
@@ -48,10 +53,12 @@ class StaffWorkshopControllerTest {
     @BeforeEach
     void setUp() {
         useCase = mock(ListStaffAssignedWorkshopsUseCase.class);
+        detailUseCase = mock(GetStaffAssignedWorkshopDetailUseCase.class);
         presentationMapper = mock(StaffWorkshopPresentationMapper.class);
 
         StaffWorkshopController controller = new StaffWorkshopController(
             useCase,
+            detailUseCase,
             presentationMapper
         );
 
