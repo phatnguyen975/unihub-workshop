@@ -17,11 +17,7 @@ import type {
 const POLL_INTERVAL_MS = 5000;
 
 export type BrochureLoadState =
-  | "unsaved"
-  | "loading"
-  | "empty"
-  | "ready"
-  | "error";
+  "unsaved" | "loading" | "empty" | "ready" | "error";
 
 export interface UseBrochureSummaryOptions {
   service: AdminWorkshopService;
@@ -109,20 +105,44 @@ export function useBrochureSummary({
   );
 
   useEffect(() => {
-    if (!workshopId) {
-      setLoadState("unsaved");
-      setJob(null);
-      setErrorCode(null);
-      return;
-    }
-    void fetchLatest(false);
+    if (!workshopId) return;
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+    void service
+      .getBrochureSummaryJob(workshopId, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        if (!result.ok) {
+          if (result.code === "unauthorized") {
+            onSessionExpired();
+            return;
+          }
+          if (result.code === "not-found") {
+            setJob(null);
+            setErrorCode(null);
+            setLoadState("empty");
+            return;
+          }
+          setErrorCode(result.code);
+          setLoadState("error");
+          return;
+        }
+        setJob(result.job);
+        setErrorCode(null);
+        setLoadState("ready");
+      });
     return () => {
-      fetchAbortRef.current?.abort();
+      controller.abort();
     };
-  }, [workshopId, fetchLatest]);
+  }, [service, workshopId, onSessionExpired]);
 
-  const isProcessing = loadState === "ready" && job?.status === "PROCESSING";
-  const currentJobId = job?.jobId ?? null;
+  const effectiveLoadState: BrochureLoadState = !workshopId
+    ? "unsaved"
+    : loadState;
+  const effectiveJob = !workshopId ? null : job;
+  const isProcessing =
+    effectiveLoadState === "ready" && effectiveJob?.status === "PROCESSING";
+  const currentJobId = effectiveJob?.jobId ?? null;
 
   useEffect(() => {
     if (!workshopId || !sseOptions || !isProcessing) {
@@ -234,8 +254,8 @@ export function useBrochureSummary({
   );
 
   return {
-    loadState,
-    job,
+    loadState: effectiveLoadState,
+    job: effectiveJob,
     errorCode,
     uploading,
     uploadError,

@@ -52,7 +52,9 @@ export function BrochureSummaryPanel({
   const { t, locale } = useLocale();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const confirmDialogRef = useRef<HTMLDialogElement | null>(null);
-  const [draftSummary, setDraftSummary] = useState("");
+  const [edited, setEdited] = useState<{ jobId: string; text: string } | null>(
+    null,
+  );
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const {
@@ -73,11 +75,12 @@ export function BrochureSummaryPanel({
     onSessionExpired,
   });
 
-  useEffect(() => {
-    if (job?.status === "COMPLETED") {
-      setDraftSummary(job.resultText ?? "");
-    }
-  }, [job?.jobId, job?.status, job?.resultText]);
+  const draftSummary =
+    job?.status === "COMPLETED"
+      ? edited && edited.jobId === job.jobId
+        ? edited.text
+        : (job.resultText ?? "")
+      : "";
 
   useEffect(() => {
     const dialog = confirmDialogRef.current;
@@ -386,7 +389,9 @@ export function BrochureSummaryPanel({
 
               <BrochureSummaryEditor
                 markdown={draftSummary}
-                onChange={setDraftSummary}
+                onChange={(next) => {
+                  setEdited({ jobId: job.jobId, text: next });
+                }}
               />
 
               {(replaceOverLimit || appendOverLimit) && (

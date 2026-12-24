@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LocaleProvider } from "@/shared/ui/Locale";
+import { LocaleProvider } from "@/shared/ui/locale";
 import { BrochureSummaryEditor } from "./BrochureSummaryEditor";
 
 function renderEditor(props: {

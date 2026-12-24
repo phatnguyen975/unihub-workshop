@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { LocaleProvider } from "@/shared/ui/Locale";
+import { LocaleProvider } from "@/shared/ui/locale";
 import type { AdminWorkshopDetail } from "../../model/admin";
 import type { AdminWorkshopService } from "../../services/adminContract";
 import { BrochureSummaryCard } from "./BrochureSummaryCard";

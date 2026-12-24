@@ -78,6 +78,8 @@ function makeService(
     }),
     assignStaff: vi.fn(),
     revokeStaff: vi.fn(),
+    uploadBrochure: vi.fn(),
+    getBrochureSummaryJob: vi.fn(),
     ...overrides,
   };
 }

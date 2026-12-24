@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { LocaleProvider } from "@/shared/ui/Locale";
+import { LocaleProvider } from "@/shared/ui/locale";
 import type { AdminWorkshopService } from "../../services/adminContract";
 import { BrochureSummaryPanel } from "./BrochureSummaryPanel";
 
