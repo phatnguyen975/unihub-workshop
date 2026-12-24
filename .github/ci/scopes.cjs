@@ -1,7 +1,7 @@
 const { execFileSync } = require("node:child_process");
 const { appendFileSync } = require("node:fs");
 
-const scopes = ["backend", "workers", "web"];
+const scopes = ["backend", "workers", "web", "mobile"];
 
 function selectScopes(paths) {
   const shared = paths.some(

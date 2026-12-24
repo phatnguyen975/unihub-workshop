@@ -8,6 +8,7 @@
 | `workflows/ci-backend.yml` | Backend secret scanning and unit tests                                          |
 | `workflows/ci-workers.yml` | Workers secret scanning and unit tests                                          |
 | `workflows/ci-web.yml`     | Web secret scanning, lint, type checks, tests, build and browser verification   |
+| `workflows/ci-mobile.yml`  | Mobile secret scanning, lint, type checks and unit/component tests              |
 | `ci/scopes.cjs`            | Application selection and gate evaluation                                       |
 | `ci/scopes.test.cjs`       | Scope-selection and gate-policy regression tests                                |
 
@@ -22,8 +23,9 @@ Paths in this table are relative to `.github/`. Application tooling owns the com
 | `apps/backend/**`, `ci-backend.yml`                                | Backend                 |
 | `apps/workers/**`, `ci-workers.yml`                                | Workers                 |
 | `apps/web/**`, `ci-web.yml`                                        | Web                     |
-| `.gitleaks.toml`, `.gitattributes`, `ci-gate.yml`, `.github/ci/**` | All three               |
-| Documentation, mobile or other paths alone                         | No application workflow |
+| `apps/mobile/**`, `ci-mobile.yml`                                  | Mobile                  |
+| `.gitleaks.toml`, `.gitattributes`, `ci-gate.yml`, `.github/ci/**` | All four                |
+| Documentation or other paths alone                                 | No application workflow |
 
 Workflow filenames in this table are under `.github/workflows/`. Multiple selected application workflows run in parallel. Only applications registered in the scope policy have application verification; unregistered paths receive scope-policy and gate checks only.
 

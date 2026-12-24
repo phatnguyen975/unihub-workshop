@@ -8,6 +8,9 @@ This catalog tracks proposed and approved mobile capability bundles and their im
 
 - [Product Features](../../product-features.md)
 - [Source Structure](source-structure.md)
+- [Mobile UI Design](ui-design.md)
+- [Mobile Tooling Plan](tooling-plan.md)
+- [Mobile Tooling](tooling.md)
 - [Client Specifications](../../../specs/client/README.md)
 - [Client Workflow](../../../.agents/workflows/client.md)
 - [Client Templates](../../../.agents/templates/client/README.md)
@@ -20,20 +23,20 @@ The platform experience map and UI baseline live in `docs/client/mobile/experien
 
 ## Delivery Index
 
-> **Inventory Revision:** 1. **Inventory Status:** APPROVED. **Approval:** Human confirmed the 8 mobile capabilities, scope, recommended order and dependencies on 2026-11-11, aligned with experience-map revision 1. **Mode:** MOCK. Capability lifecycle remains `DRAFT`; required implementation tooling/verification setup is not established, so readiness is `WAITING_TOOLING`. Foundation and capability bundles are also pending. This is scope approval, not implementation approval or acceptance.
+> **Inventory Revision:** 1. **Inventory Status:** APPROVED. **Approval:** Human confirmed the 8 mobile capabilities, scope, recommended order and dependencies on 2026-11-11, aligned with experience-map revision 1. **Tooling:** Local implementation tooling (`lint`, `typecheck`, `test`, Expo SDK 58 packages and import boundaries) is verified under [Mobile Tooling](tooling.md) (2026-12-25). **UI Baseline:** [Mobile UI Design](ui-design.md) revision 1 is `APPROVED` (2026-12-25; no `foundation-prototype/` per scoped exception `MOB-EX-001`). Capability lifecycle remains `DRAFT` and readiness is `WAITING_BUNDLE` until each capability bundle is scoped and approved. This is scope/foundation approval, not implementation approval or acceptance.
 
 Dependency and size definitions are owned by [Client Capability Planning](../feature-planning.md). [Experience Map](experience-map.md) owns the journey/screen/state inventory. Order is recommended; only named prerequisites are hard edges. All capabilities also require the common scope/tooling/foundation/bundle gates.
 
-| Order | Capability ID                  | Outcome                             | Size | Hard Prerequisites                           | State   | Readiness         |
-| ----- | ------------------------------ | ----------------------------------- | ---- | -------------------------------------------- | ------- | ----------------- |
-| 01    | `mobile-access`                | Staff Access and Session            | M    | None                                         | `DRAFT` | `WAITING_TOOLING` |
-| 02    | `mobile-assigned-workshops`    | Assigned Workshop Selection         | M    | `mobile-access`                              | `DRAFT` | `WAITING_TOOLING` |
-| 03    | `mobile-offline-preparation`   | Offline Readiness and Preparation   | M    | `mobile-assigned-workshops`                  | `DRAFT` | `WAITING_TOOLING` |
-| 04    | `mobile-ticket-capture`        | Offline QR Attendance Capture       | L    | `mobile-offline-preparation`                 | `DRAFT` | `WAITING_TOOLING` |
-| 05    | `mobile-attendance-sync`       | Attendance Queue and Reconciliation | L    | `mobile-ticket-capture`                      | `DRAFT` | `WAITING_TOOLING` |
-| 06    | `mobile-attendance-monitoring` | Assigned Workshop Attendance Status | M    | `mobile-attendance-sync`                     | `DRAFT` | `WAITING_TOOLING` |
-| 07    | `mobile-account-settings`      | Staff Profile and Security          | M    | `mobile-access`                              | `DRAFT` | `WAITING_TOOLING` |
-| 08    | `mobile-notifications`         | Staff Notification Inbox            | M    | `mobile-access`, `mobile-assigned-workshops` | `DRAFT` | `WAITING_TOOLING` |
+| Order | Capability ID                  | Outcome                             | Size | Hard Prerequisites                           | State   | Readiness        |
+| ----- | ------------------------------ | ----------------------------------- | ---- | -------------------------------------------- | ------- | ---------------- |
+| 01    | `mobile-access`                | Staff Access and Session            | M    | None                                         | `DRAFT` | `WAITING_BUNDLE` |
+| 02    | `mobile-assigned-workshops`    | Assigned Workshop Selection         | M    | `mobile-access`                              | `DRAFT` | `WAITING_BUNDLE` |
+| 03    | `mobile-offline-preparation`   | Offline Readiness and Preparation   | M    | `mobile-assigned-workshops`                  | `DRAFT` | `WAITING_BUNDLE` |
+| 04    | `mobile-ticket-capture`        | Offline QR Attendance Capture       | L    | `mobile-offline-preparation`                 | `DRAFT` | `WAITING_BUNDLE` |
+| 05    | `mobile-attendance-sync`       | Attendance Queue and Reconciliation | L    | `mobile-ticket-capture`                      | `DRAFT` | `WAITING_BUNDLE` |
+| 06    | `mobile-attendance-monitoring` | Assigned Workshop Attendance Status | M    | `mobile-attendance-sync`                     | `DRAFT` | `WAITING_BUNDLE` |
+| 07    | `mobile-account-settings`      | Staff Profile and Security          | M    | `mobile-access`                              | `DRAFT` | `WAITING_BUNDLE` |
+| 08    | `mobile-notifications`         | Staff Notification Inbox            | M    | `mobile-access`, `mobile-assigned-workshops` | `DRAFT` | `WAITING_BUNDLE` |
 
 When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped.
 

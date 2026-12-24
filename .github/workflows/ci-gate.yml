@@ -21,6 +21,7 @@ jobs:
       backend: ${{ steps.scope.outputs.backend }}
       workers: ${{ steps.scope.outputs.workers }}
       web: ${{ steps.scope.outputs.web }}
+      mobile: ${{ steps.scope.outputs.mobile }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,10 +51,15 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     uses: ./.github/workflows/ci-web.yml
 
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    uses: ./.github/workflows/ci-mobile.yml
+
   gate:
     name: CI Gate
     if: always()
-    needs: [changes, backend, workers, web]
+    needs: [changes, backend, workers, web, mobile]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
