@@ -46,7 +46,7 @@ Dependency and size definitions are owned by [Client Capability Planning](../fea
 | 18    | `web-attendance-monitoring`     | Organizer Attendance Monitoring       | M    | `web-workshop-publishing`, `web-registration-roster`                                | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 19    | `web-staff-workshops`           | Staff Assigned Workshop Portal        | M    | `web-access`                                                                        | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
 | 20    | `web-notifications`             | In-App Notification Inbox             | M    | `web-access`, `web-ticket-wallet`, `web-workshop-publishing`, `web-staff-workshops` | `DONE`  | `VERIFIED`       | `ACCEPTED`    |
-| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
+| 21    | `web-brochure-summary`          | AI Brochure Summary Review            | M    | `web-workshop-authoring`                                                            | `APPROVED` | `READY_FOR_BUILD` | `IN_PROGRESS` |
 | 22    | `web-ingestion-reports`         | Student Ingestion Reject Reports      | M    | `web-access`                                                                        | `DRAFT` | `WAITING_BUNDLE` | `NOT_STARTED` |
 
 When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped. The `Integration` column reports the separate `INTEGRATION` lifecycle for each capability: `NOT_STARTED` until integration is scoped, `VERIFICATION_PENDING` while adapter or required checks remain incomplete, and `ACCEPTED` only within the scope recorded in that capability's entry.
@@ -300,6 +300,8 @@ Role-scoped inbox, unread/read/read-all behavior and safe navigation to accessib
 ### AI Brochure Summary Review
 
 **Capability:** `web-brochure-summary`. **Source Owner:** `workshops`.
+
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-brochure-summary/SPEC.md) revision 1 (with decisions `D-01`–`D-08`) and [Task Plan](../../../specs/client/web/web-brochure-summary/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype, Tiptap v3 review editor, additive `fileName`/`byteSize`/`uploadedAt` metadata on `GET .../summary-job`).
 
 Request summary for attached brochure, inspect processing/success/failure, review suggested text and apply through allowed draft editing. No automatic overwrite or requirement that all events use AI.
 
