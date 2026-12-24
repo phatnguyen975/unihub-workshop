@@ -277,6 +277,8 @@ Workshop attendance summary/detail alongside participant context, loading/stale/
 
 **Capability:** `web-staff-workshops`. **Source Owner:** `workshops`.
 
+**INTEGRATION Design Record:** Human approved [Capability Spec](../../../specs/client/web/web-staff-workshops/SPEC.md) revision 1 (with decisions `D-01`–`D-06`) and [Task Plan](../../../specs/client/web/web-staff-workshops/tasks.md) revision 1 on 2026-12-24 for direct React + Tailwind CSS v4 integration against the live backend API (`INTEGRATION` mode; no mock build or HTML prototype, plus additive `D-02`/`D-03` backend detail endpoint and metadata).
+
 STAFF list/detail of assigned workshops, schedule/location and preparation guidance; hand off scanning to mobile. No web camera, offline capture or sync queue.
 
 **Product References:** `mobile-offline-checkin`.
