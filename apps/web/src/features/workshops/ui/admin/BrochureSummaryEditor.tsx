@@ -101,10 +101,7 @@ export function BrochureSummaryEditor({
           >
             <Italic size={16} aria-hidden="true" />
           </button>
-          <span
-            className="mx-1 h-4 w-px bg-line"
-            aria-hidden="true"
-          />
+          <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
           <button
             type="button"
             className={TOOLBAR_BTN}
@@ -123,10 +120,7 @@ export function BrochureSummaryEditor({
           >
             <ListOrdered size={16} aria-hidden="true" />
           </button>
-          <span
-            className="mx-1 h-4 w-px bg-line"
-            aria-hidden="true"
-          />
+          <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
           <button
             type="button"
             className={TOOLBAR_BTN}

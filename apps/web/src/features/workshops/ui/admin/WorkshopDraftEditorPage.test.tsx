@@ -97,10 +97,10 @@ describe("WorkshopDraftEditorPage", () => {
         listAvailableStaff: vi.fn(),
         assignStaff: vi.fn(),
         revokeStaff: vi.fn(),
-      uploadBrochure: vi.fn(),
-      getBrochureSummaryJob: vi
-        .fn()
-        .mockResolvedValue({ ok: false, code: "not-found" }),
+        uploadBrochure: vi.fn(),
+        getBrochureSummaryJob: vi
+          .fn()
+          .mockResolvedValue({ ok: false, code: "not-found" }),
       },
       ID,
     );
@@ -129,10 +129,10 @@ describe("WorkshopDraftEditorPage", () => {
         listAvailableStaff: vi.fn(),
         assignStaff: vi.fn(),
         revokeStaff: vi.fn(),
-      uploadBrochure: vi.fn(),
-      getBrochureSummaryJob: vi
-        .fn()
-        .mockResolvedValue({ ok: false, code: "not-found" }),
+        uploadBrochure: vi.fn(),
+        getBrochureSummaryJob: vi
+          .fn()
+          .mockResolvedValue({ ok: false, code: "not-found" }),
       },
       ID,
     );
@@ -165,10 +165,10 @@ describe("WorkshopDraftEditorPage", () => {
         listAvailableStaff: vi.fn(),
         assignStaff: vi.fn(),
         revokeStaff: vi.fn(),
-      uploadBrochure: vi.fn(),
-      getBrochureSummaryJob: vi
-        .fn()
-        .mockResolvedValue({ ok: false, code: "not-found" }),
+        uploadBrochure: vi.fn(),
+        getBrochureSummaryJob: vi
+          .fn()
+          .mockResolvedValue({ ok: false, code: "not-found" }),
       },
       ID,
     );

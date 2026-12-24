@@ -81,9 +81,8 @@ export function createHttpNotificationService(
         return { kind: "error", error: mapFailure(res.response) };
       }
       const data = res.response.envelope?.data;
-      const count = data && typeof data.unreadCount === "number"
-        ? data.unreadCount
-        : null;
+      const count =
+        data && typeof data.unreadCount === "number" ? data.unreadCount : null;
       if (count === null) {
         return { kind: "error", error: { kind: "unavailable" } };
       }
@@ -152,7 +151,9 @@ export function createHttpNotificationService(
       }
 
       const data = res.response.envelope?.data;
-      const notification = data ? parseNotificationItem(data.notification) : null;
+      const notification = data
+        ? parseNotificationItem(data.notification)
+        : null;
       if (!notification || typeof data?.unreadCount !== "number") {
         return { kind: "error", error: { kind: "unavailable" } };
       }
@@ -190,7 +191,10 @@ export function createHttpNotificationService(
 
       return {
         kind: "ok",
-        data: { updatedCount: data.updatedCount, unreadCount: data.unreadCount },
+        data: {
+          updatedCount: data.updatedCount,
+          unreadCount: data.unreadCount,
+        },
       };
     },
   };

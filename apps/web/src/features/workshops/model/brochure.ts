@@ -49,9 +49,7 @@ export type BrochureSummaryEvent =
     };
 
 export type BrochureFileValidationError =
-  | "empty-file"
-  | "invalid-type"
-  | "file-too-large";
+  "empty-file" | "invalid-type" | "file-too-large";
 
 export function validateBrochureFile(
   file: Pick<File, "size" | "type" | "name">,

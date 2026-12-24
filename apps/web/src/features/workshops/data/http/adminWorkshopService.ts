@@ -565,11 +565,7 @@ export function createHttpAdminWorkshopService(
       };
     },
 
-    async uploadBrochure(
-      workshopId: string,
-      file: File,
-      signal?: AbortSignal,
-    ) {
+    async uploadBrochure(workshopId: string, file: File, signal?: AbortSignal) {
       if (!isValidUuid(workshopId)) {
         return { ok: false, code: "invalid-id" };
       }

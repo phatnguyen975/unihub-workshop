@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { BellOff, CheckCheck, RefreshCw } from "lucide-react";
 import { useLocale } from "@/shared/ui/useLocale";
-import { btnSecondary, notice, walletPage, walletStatePanel } from "@/shared/ui/styles";
+import {
+  btnSecondary,
+  notice,
+  walletPage,
+  walletStatePanel,
+} from "@/shared/ui/styles";
 import type {
   NotificationFilter,
   NotificationItem,
@@ -165,15 +170,25 @@ export function NotificationsPage({
   };
 
   return (
-    <section className={`${walletPage} max-w-[820px]`} aria-labelledby="page-title">
+    <section
+      className={`${walletPage} max-w-[820px]`}
+      aria-labelledby="page-title"
+    >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 id="page-title" tabIndex={-1} className="m-0 text-2xl font-bold text-ink">
+          <h1
+            id="page-title"
+            tabIndex={-1}
+            className="m-0 text-2xl font-bold text-ink"
+          >
             {t("notificationsTitle")}
           </h1>
           <p className="mt-1 mb-0 text-sm text-muted">
             {unreadCount > 0
-              ? t("notificationsUnreadSummary").replace("{count}", String(unreadCount))
+              ? t("notificationsUnreadSummary").replace(
+                  "{count}",
+                  String(unreadCount),
+                )
               : t("notificationsAllCaughtUp")}
           </p>
         </div>
@@ -208,14 +223,19 @@ export function NotificationsPage({
                   : "border border-line bg-surface text-muted hover:bg-canvas hover:text-ink"
               }`}
             >
-              {tab === "all" ? t("notificationsTabAll") : t("notificationsTabUnread")}
+              {tab === "all"
+                ? t("notificationsTabAll")
+                : t("notificationsTabUnread")}
             </button>
           );
         })}
       </div>
 
       {errorKind && (
-        <div className={`${notice} mb-4 flex items-center justify-between gap-3`} role="alert">
+        <div
+          className={`${notice} mb-4 flex items-center justify-between gap-3`}
+          role="alert"
+        >
           <span>{t("notificationsLoadError")}</span>
           <button
             type="button"
@@ -263,7 +283,9 @@ export function NotificationsPage({
             disabled={loadingMore}
             onClick={() => void handleLoadMore()}
           >
-            {loadingMore ? t("notificationsLoading") : t("notificationsLoadMore")}
+            {loadingMore
+              ? t("notificationsLoading")
+              : t("notificationsLoadMore")}
           </button>
         </div>
       )}
