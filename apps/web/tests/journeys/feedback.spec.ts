@@ -161,11 +161,16 @@ test("short pages center their body content and keep a compact footer and balanc
   await expect(
     page.getByRole("heading", { name: en.welcome, exact: true }),
   ).toBeVisible();
-  const main = await page.locator("main").boundingBox(),
-    content = await page.locator(".auth-layout").boundingBox();
-  expect(
-    Math.abs(main!.y + main!.height / 2 - content!.y - content!.height / 2),
-  ).toBeLessThan(3);
+  await expect
+    .poll(async () => {
+      const main = await page.locator("main").boundingBox();
+      const content = await page.locator(".auth-layout").boundingBox();
+      if (!main || !content) return Number.POSITIVE_INFINITY;
+      return Math.abs(
+        main.y + main.height / 2 - content.y - content.height / 2,
+      );
+    })
+    .toBeLessThan(3);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollHeight <= innerHeight,
