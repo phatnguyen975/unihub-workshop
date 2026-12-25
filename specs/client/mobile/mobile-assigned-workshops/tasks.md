@@ -65,7 +65,7 @@
 
 ## Phase C — `features/workshops` Vertical Slices (TDD)
 
-- [ ] **T-02: `features/workshops` domain models, filters, error mapper & EN/VI copy**
+- [x] **T-02: `features/workshops` domain models, filters, error mapper & EN/VI copy**
   - **Depends on:** `T-01`
   - **File scope:**
     - `apps/mobile/src/features/workshops/model/workshopTypes.ts`
