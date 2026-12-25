@@ -1,4 +1,15 @@
 export type { PublicKeyService } from "./services/publicKeyService";
+export {
+  AttendanceProvider,
+  useAttendanceServices,
+  type AttendanceContextValue,
+  type AttendanceProviderProps,
+} from "./services/AttendanceProvider";
+export {
+  useOfflinePreparation,
+  type UseOfflinePreparationInput,
+  type UseOfflinePreparationResult,
+} from "./services/useOfflinePreparation";
 export type {
   OfflineReadinessStatus,
   PreparationStep,
