@@ -1,7 +1,7 @@
 # Task Plan: Offline Readiness and Preparation (`mobile-offline-preparation`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `READY` (2026-12-25 — `SPEC.md` rev 1 and `OQ-01`–`OQ-05` all Option A approved; implementation not started)<br>
+> **Status:** `COMPLETED` (2026-12-25 — `T-01`–`T-06` implemented, polished, verified, and accepted)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [public-key-distribution.md](../../../../contracts/http/features/public-key-distribution.md) (`APPROVED`), [mobile-offline-checkin.md](../../../../contracts/http/features/mobile-offline-checkin.md) (`APPROVED`)<br>
 > **Hard Prerequisite:** `mobile-assigned-workshops` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #77)
@@ -15,7 +15,7 @@
 
 ## Phase A — `features/attendance` Core (TDD)
 
-- [ ] **T-01: `features/attendance` models, readiness evaluator, error mapper & EN/VI copy**
+- [x] **T-01: `features/attendance` models, readiness evaluator, error mapper & EN/VI copy**
   - **Depends on:** None
   - **File scope:**
     - `apps/mobile/src/features/attendance/model/publicKeyTypes.ts`
@@ -32,7 +32,7 @@
     - EN/VI translation key parity passes.
   - **AC covered:** `AC-003`, `AC-005`, `AC-006`.
 
-- [ ] **T-02: `features/attendance` public-key HTTP adapter & SQLite local store (Migration v2)**
+- [x] **T-02: `features/attendance` public-key HTTP adapter & SQLite local store (Migration v2)**
   - **Depends on:** `T-01`
   - **File scope:**
     - `apps/mobile/src/features/attendance/services/publicKeyService.ts`
@@ -51,7 +51,7 @@
 
 ## Phase B — Bootstrap & Migration Orchestration
 
-- [ ] **T-03: Centralized SQLite migrations (`bootstrap/lifecycle/`) & service wiring**
+- [x] **T-03: Centralized SQLite migrations (`bootstrap/lifecycle/`) & service wiring**
   - **Depends on:** `T-02`
   - **File scope:**
     - `apps/mobile/src/features/workshops/data/local/index.ts` (re-export `workshopsMigrationV1`)
@@ -67,7 +67,7 @@
 
 ## Phase C — Hook, Readiness UI & Workspace Composition
 
-- [ ] **T-04: `AttendanceProvider` & `useOfflinePreparation` orchestration hook**
+- [x] **T-04: `AttendanceProvider` & `useOfflinePreparation` orchestration hook**
   - **Depends on:** `T-01`, `T-02`, `T-03`
   - **File scope:**
     - `apps/mobile/src/features/attendance/services/AttendanceProvider.tsx`
@@ -81,7 +81,7 @@
     - Avoids tight auto-retry on `429`/`503`.
   - **AC covered:** `AC-003`, `AC-004`, `AC-005`.
 
-- [ ] **T-05: `ReadinessHeroCard` UI component (`MS-04`)**
+- [x] **T-05: `ReadinessHeroCard` UI component (`MS-04`)**
   - **Depends on:** `T-01`, `T-04`
   - **File scope:**
     - `apps/mobile/src/features/attendance/ui/ReadinessHeroCard.tsx`
@@ -96,7 +96,7 @@
     - Uses semantic theme tokens (`MOB-UI-001`, `MOB-UI-005`), `tabular-nums`, accessible roles/labels, min 48 pt primary button height.
   - **AC covered:** `AC-005`, `AC-006`.
 
-- [ ] **T-06: Compose `ReadinessHeroCard` into `WorkshopWorkspaceScreen` & route wiring + final verify**
+- [x] **T-06: Compose `ReadinessHeroCard` into `WorkshopWorkspaceScreen` & route wiring + final verify**
   - **Depends on:** `T-04`, `T-05`
   - **File scope:**
     - `apps/mobile/src/features/workshops/screens/WorkshopWorkspaceScreen.tsx` (replace placeholder card with optional `readinessSlot` prop, keeping `workshops` decoupled from `attendance`)
