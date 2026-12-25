@@ -17,7 +17,7 @@ const en = {
   "tabs.account": "Account",
   "errors.network": "Network connection failed. Please check and try again.",
   "errors.unexpected": "Something went wrong. Please try again.",
-  "auth.login.title": "Staff Sign In",
+  "auth.login.title": "Sign In",
   "auth.login.subtitle":
     "Sign in with your provisioned check-in staff account.",
   "auth.login.emailLabel": "Email",
@@ -25,9 +25,22 @@ const en = {
   "auth.login.passwordLabel": "Password",
   "auth.login.passwordPlaceholder": "Enter your password",
   "auth.login.submit": "Sign In",
-  "auth.login.forgotPassword": "Forgot password? (Opens Web)",
-  "auth.login.forgotPasswordError":
-    "Unable to open the browser. Please visit the UniHub web recovery page.",
+  "auth.login.forgotPassword": "Forgot password?",
+  "auth.forgot.title": "Reset Password",
+  "auth.forgot.subtitle":
+    "Enter your email to receive a 6-digit verification code.",
+  "auth.forgot.resetSubtitle":
+    "Enter the 6-digit code from your email and choose a new password.",
+  "auth.forgot.sendOtp": "Send Verification Code",
+  "auth.forgot.resendOtp": "Resend Code",
+  "auth.forgot.otpLabel": "Verification Code (OTP)",
+  "auth.forgot.otpPlaceholder": "6-digit code",
+  "auth.forgot.otpSent":
+    "A verification code has been sent if the account exists.",
+  "auth.forgot.submit": "Reset Password",
+  "auth.forgot.otpInvalid": "Please enter the 6-digit verification code.",
+  "auth.notice.passwordResetSuccess":
+    "Password reset successfully. Please sign in with your new password.",
   "auth.login.showPassword": "Show password",
   "auth.login.hidePassword": "Hide password",
   "auth.tempPassword.title": "Set Your Password",
@@ -99,7 +112,7 @@ const vi: Record<TranslationKey, string> = {
   "tabs.account": "Tài khoản",
   "errors.network": "Kết nối mạng thất bại. Vui lòng kiểm tra và thử lại.",
   "errors.unexpected": "Đã có lỗi xảy ra. Vui lòng thử lại.",
-  "auth.login.title": "Đăng nhập nhân viên",
+  "auth.login.title": "Đăng nhập",
   "auth.login.subtitle":
     "Đăng nhập bằng tài khoản nhân viên check-in được cấp.",
   "auth.login.emailLabel": "Email",
@@ -107,9 +120,19 @@ const vi: Record<TranslationKey, string> = {
   "auth.login.passwordLabel": "Mật khẩu",
   "auth.login.passwordPlaceholder": "Nhập mật khẩu",
   "auth.login.submit": "Đăng nhập",
-  "auth.login.forgotPassword": "Quên mật khẩu? (Mở Web)",
-  "auth.login.forgotPasswordError":
-    "Không thể mở trình duyệt. Vui lòng truy cập trang khôi phục trên UniHub Web.",
+  "auth.login.forgotPassword": "Quên mật khẩu?",
+  "auth.forgot.title": "Đặt lại mật khẩu",
+  "auth.forgot.subtitle": "Nhập email để nhận mã xác thực 6 chữ số.",
+  "auth.forgot.resetSubtitle": "Nhập mã 6 chữ số từ email và đặt mật khẩu mới.",
+  "auth.forgot.sendOtp": "Gửi mã xác thực",
+  "auth.forgot.resendOtp": "Gửi lại mã",
+  "auth.forgot.otpLabel": "Mã xác thực (OTP)",
+  "auth.forgot.otpPlaceholder": "Mã 6 chữ số",
+  "auth.forgot.otpSent": "Mã xác thực đã được gửi nếu tài khoản tồn tại.",
+  "auth.forgot.submit": "Đặt lại mật khẩu",
+  "auth.forgot.otpInvalid": "Vui lòng nhập mã xác thực gồm 6 chữ số.",
+  "auth.notice.passwordResetSuccess":
+    "Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.",
   "auth.login.showPassword": "Hiện mật khẩu",
   "auth.login.hidePassword": "Ẩn mật khẩu",
   "auth.tempPassword.title": "Đặt mật khẩu mới",

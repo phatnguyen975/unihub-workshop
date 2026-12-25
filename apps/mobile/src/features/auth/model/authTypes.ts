@@ -42,10 +42,17 @@ export interface TemporaryPasswordChangeInput {
   readonly newPassword: string;
 }
 
+export interface PasswordResetInput {
+  readonly email: string;
+  readonly otp: string;
+  readonly newPassword: string;
+}
+
 export type AuthNotice =
   | { readonly kind: "session-expired" }
   | { readonly kind: "unsupported-role" }
-  | { readonly kind: "logout-server-failed" };
+  | { readonly kind: "logout-server-failed" }
+  | { readonly kind: "password-reset-success" };
 
 export type AuthState =
   | { readonly status: "initializing" }

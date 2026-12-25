@@ -16,17 +16,19 @@ import type {
   AuthSessionResponse,
   AuthState,
   LoginCredentials,
+  PasswordResetInput,
   TemporaryPasswordChangeInput,
 } from "../model/authTypes";
 import type { AuthService } from "./authService";
 
 export interface AuthContextValue {
   readonly state: AuthState;
-  readonly webRecoveryUrl: string;
   signIn(credentials: LoginCredentials): Promise<void>;
   submitTemporaryPassword(
     input: Omit<TemporaryPasswordChangeInput, "email" | "currentPassword">,
   ): Promise<void>;
+  requestPasswordResetOtp(email: string): Promise<void>;
+  resetPassword(input: PasswordResetInput): Promise<void>;
   cancelTemporaryPassword(): void;
   signOut(): Promise<void>;
   clearNotice(): void;
@@ -38,7 +40,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export interface AuthProviderProps {
   readonly authService: AuthService;
   readonly sessionStore: AuthSessionStore;
-  readonly webRecoveryUrl: string;
   readonly onSessionExpiredRef?: { current: (() => void) | null };
   readonly children: ReactNode;
 }
@@ -60,7 +61,6 @@ function isTemporaryPasswordError(error: unknown): boolean {
 export function AuthProvider({
   authService,
   sessionStore,
-  webRecoveryUrl,
   onSessionExpiredRef,
   children,
 }: AuthProviderProps) {
@@ -270,12 +270,31 @@ export function AuthProvider({
     );
   }, []);
 
+  const requestPasswordResetOtp = useCallback(
+    async (email: string) => {
+      await authService.requestPasswordResetOtp(email);
+    },
+    [authService],
+  );
+
+  const resetPassword = useCallback(
+    async (input: PasswordResetInput) => {
+      await authService.resetPassword(input);
+      setState({
+        status: "unauthenticated",
+        notice: { kind: "password-reset-success" },
+      });
+    },
+    [authService],
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       state,
-      webRecoveryUrl,
       signIn,
       submitTemporaryPassword,
+      requestPasswordResetOtp,
+      resetPassword,
       cancelTemporaryPassword,
       signOut,
       clearNotice,
@@ -284,12 +303,13 @@ export function AuthProvider({
     [
       cancelTemporaryPassword,
       clearNotice,
+      requestPasswordResetOtp,
+      resetPassword,
       restoreSession,
       signIn,
       signOut,
       state,
       submitTemporaryPassword,
-      webRecoveryUrl,
     ],
   );
 

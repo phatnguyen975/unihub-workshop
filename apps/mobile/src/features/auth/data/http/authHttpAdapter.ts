@@ -5,6 +5,7 @@ import type {
   AuthTokens,
   AuthUser,
   LoginCredentials,
+  PasswordResetInput,
   TemporaryPasswordChangeInput,
 } from "../../model/authTypes";
 import type { AuthService } from "../../services/authService";
@@ -59,6 +60,24 @@ export function createAuthHttpAdapter(httpClient: HttpClient): AuthService {
         },
       );
       return authSessionResponseSchema.parse(data);
+    },
+
+    async requestPasswordResetOtp(email: string): Promise<void> {
+      await httpClient.request<void>("/api/v1/auth/otp/resend", {
+        method: "POST",
+        body: { email, purpose: "PASSWORD_RESET" },
+        skipAuth: true,
+        skipAuthRefresh: true,
+      });
+    },
+
+    async resetPassword(input: PasswordResetInput): Promise<void> {
+      await httpClient.request<void>("/api/v1/auth/password/reset", {
+        method: "POST",
+        body: input,
+        skipAuth: true,
+        skipAuthRefresh: true,
+      });
     },
 
     async refresh(refreshToken: string): Promise<AuthTokens> {

@@ -12,7 +12,6 @@ export interface AppServices {
   readonly authService: AuthService;
   readonly sessionStore: AuthSessionStore;
   readonly secureStorage: SecureStorage;
-  readonly webRecoveryUrl: string;
   readonly onSessionExpiredRef: { current: (() => void) | null };
 }
 
@@ -58,7 +57,6 @@ export function createAppServices(
     authService,
     sessionStore,
     secureStorage,
-    webRecoveryUrl: publicEnv.webRecoveryUrl,
     onSessionExpiredRef,
   };
 }

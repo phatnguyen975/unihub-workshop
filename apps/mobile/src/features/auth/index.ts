@@ -15,5 +15,9 @@ export type {
   TemporaryPasswordChangeInput,
   UserRole,
 } from "./model/authTypes";
-export { LoginScreen } from "./screens/LoginScreen";
+export {
+  ForgotPasswordScreen,
+  type ForgotPasswordScreenProps,
+} from "./screens/ForgotPasswordScreen";
+export { LoginScreen, type LoginScreenProps } from "./screens/LoginScreen";
 export { TemporaryPasswordScreen } from "./screens/TemporaryPasswordScreen";

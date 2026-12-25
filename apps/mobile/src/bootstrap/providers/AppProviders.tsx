@@ -73,7 +73,6 @@ export function AppProviders({
             <AuthProvider
               authService={services.authService}
               sessionStore={services.sessionStore}
-              webRecoveryUrl={services.webRecoveryUrl}
               onSessionExpiredRef={services.onSessionExpiredRef}
             >
               {children}

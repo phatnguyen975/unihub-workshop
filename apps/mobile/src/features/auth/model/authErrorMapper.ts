@@ -1,7 +1,8 @@
 import type { TranslationKey } from "@/shared/i18n";
 import { ApiError } from "@/shared/transport";
 
-export type AuthErrorContext = "login" | "temporary-password" | "logout";
+export type AuthErrorContext =
+  "login" | "temporary-password" | "forgot-password" | "logout";
 
 export type AuthErrorAction =
   "none" | "require-temporary-password" | "back-to-login";

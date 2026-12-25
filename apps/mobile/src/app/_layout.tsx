@@ -21,7 +21,10 @@ function AuthNavigationGate() {
     const inAuthGroup = routeSegments[0] === "(auth)";
 
     if (state.status === "unauthenticated") {
-      if (!inAuthGroup || routeSegments[1] !== "login") {
+      if (
+        !inAuthGroup ||
+        (routeSegments[1] !== "login" && routeSegments[1] !== "forgot-password")
+      ) {
         router.replace("/(auth)/login" as Href);
       }
       return;

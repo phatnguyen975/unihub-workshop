@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -19,10 +18,14 @@ import { useAuth } from "../services/AuthProvider";
 import { InlineNotice } from "../ui/InlineNotice";
 import { PasswordInputField } from "../ui/PasswordInputField";
 
-export function LoginScreen() {
+export interface LoginScreenProps {
+  readonly onForgotPassword?: () => void;
+}
+
+export function LoginScreen({ onForgotPassword }: LoginScreenProps) {
   const { colors, mode } = useTheme();
   const { t } = useI18n();
-  const { state, webRecoveryUrl, signIn, clearNotice } = useAuth();
+  const { state, signIn, clearNotice } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -66,15 +69,6 @@ export function LoginScreen() {
     }
   }
 
-  async function handleForgotPassword() {
-    setSubmitError(undefined);
-    try {
-      await Linking.openURL(webRecoveryUrl);
-    } catch {
-      setSubmitError(t("auth.login.forgotPasswordError"));
-    }
-  }
-
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
@@ -100,13 +94,21 @@ export function LoginScreen() {
 
             {notice ? (
               <InlineNotice
-                tone={notice.kind === "unsupported-role" ? "danger" : "warning"}
+                tone={
+                  notice.kind === "unsupported-role"
+                    ? "danger"
+                    : notice.kind === "password-reset-success"
+                      ? "success"
+                      : "warning"
+                }
                 message={t(
                   notice.kind === "unsupported-role"
                     ? "auth.notice.unsupportedRole"
                     : notice.kind === "logout-server-failed"
                       ? "auth.notice.logoutServerFailed"
-                      : "auth.notice.sessionExpired",
+                      : notice.kind === "password-reset-success"
+                        ? "auth.notice.passwordResetSuccess"
+                        : "auth.notice.sessionExpired",
                 )}
               />
             ) : null}
@@ -154,7 +156,7 @@ export function LoginScreen() {
               label={t("auth.login.forgotPassword")}
               variant="ghost"
               disabled={submitting}
-              onPress={() => void handleForgotPassword()}
+              onPress={onForgotPassword}
             />
           </Card>
         </ScrollView>

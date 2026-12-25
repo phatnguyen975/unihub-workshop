@@ -22,7 +22,8 @@ export function evaluatePasswordPolicy(
     hasDigit: /[0-9]/.test(password),
     hasSpecial: SPECIAL_CHAR_REGEX.test(password),
     differsFromCurrent:
-      currentPassword === undefined ? true : password !== currentPassword,
+      password.length > 0 &&
+      (currentPassword === undefined ? true : password !== currentPassword),
   };
 }
 
@@ -49,3 +50,28 @@ export function temporaryPasswordSchema(currentPassword: string) {
       path: ["confirmPassword"],
     });
 }
+
+export const forgotPasswordEmailSchema = z.object({
+  email: z.string().trim().min(1).max(254).email(),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    email: z.string().trim().min(1).max(254).email(),
+    otp: z
+      .string()
+      .trim()
+      .regex(/^[0-9]{6}$/),
+    newPassword: z
+      .string()
+      .min(8)
+      .max(255)
+      .refine((value) => /[A-Z]/.test(value))
+      .refine((value) => /[a-z]/.test(value))
+      .refine((value) => /[0-9]/.test(value))
+      .refine((value) => SPECIAL_CHAR_REGEX.test(value)),
+    confirmPassword: z.string().min(1),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+  });

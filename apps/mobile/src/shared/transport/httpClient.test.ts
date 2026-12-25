@@ -136,29 +136,30 @@ describe("createHttpClient", () => {
 
     const fetchMock = jest.fn(
       async (_url: RequestInfo | URL, init?: RequestInit) => {
-      const headers = init?.headers as Record<string, string>;
-      if (headers.Authorization === "Bearer fresh-token") {
+        const headers = init?.headers as Record<string, string>;
+        if (headers.Authorization === "Bearer fresh-token") {
+          return new Response(
+            JSON.stringify({ success: true, data: { ok: true } }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
         return new Response(
-          JSON.stringify({ success: true, data: { ok: true } }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        );
-      }
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: {
-            type: "urn:unihub:error:unauthorized",
-            title: "Unauthorized",
+          JSON.stringify({
+            success: false,
+            error: {
+              type: "urn:unihub:error:unauthorized",
+              title: "Unauthorized",
+              status: 401,
+              detail: "Token expired",
+            },
+          }),
+          {
             status: 401,
-            detail: "Token expired",
+            headers: { "Content-Type": "application/problem+json" },
           },
-        }),
-        {
-          status: 401,
-          headers: { "Content-Type": "application/problem+json" },
-        },
-      );
-    });
+        );
+      },
+    );
 
     const client = createHttpClient({
       baseUrl: "http://192.168.1.10:80",
