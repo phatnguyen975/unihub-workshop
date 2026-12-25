@@ -1,7 +1,7 @@
 # Task Plan: Offline QR Attendance Capture (`mobile-ticket-capture`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `APPROVED` / `READY` (`SPEC.md` rev 1, `OQ-01`–`OQ-05` Option A, and `tasks.md` approved on 2026-12-25; ready to implement `T-01`–`T-06`)<br>
+> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented, verified, and accepted)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [public-key-distribution.md](../../../../contracts/http/features/public-key-distribution.md) (`APPROVED`), [free-workshop-registration.md](../../../../contracts/http/features/free-workshop-registration.md) (`APPROVED`), [paid-workshop-registration.md](../../../../contracts/http/features/paid-workshop-registration.md) (`APPROVED`), [attendance-sync-reconciliation.md](../../../../contracts/http/features/attendance-sync-reconciliation.md) (`APPROVED`)<br>
 > **Hard Prerequisite:** `mobile-offline-preparation` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #78)
@@ -15,7 +15,7 @@
 
 ## Phase A — Crypto & Ticket Model (TDD)
 
-- [ ] **T-01: Pure-TS X.509 SPKI RSA-SHA256 verifier in `shared/platform`**
+- [x] **T-01: Pure-TS X.509 SPKI RSA-SHA256 verifier in `shared/platform`**
   - **Depends on:** None
   - **Goal:** Provide Expo Go & Jest compatible offline RS256 signature verification without native OpenSSL/JSI modules ([tooling.md](../../../../docs/client/mobile/tooling.md)).
   - **File scope:**
@@ -29,7 +29,7 @@
   - **AC covered:** `AC-002`.
   - **Device check:** Re-verified implicitly via `DEV-002` (real backend-signed student QR on Expo Go).
 
-- [ ] **T-02: QR ticket parser, capture types, cooldown helper & EN/VI copy**
+- [x] **T-02: QR ticket parser, capture types, cooldown helper & EN/VI copy**
   - **Depends on:** `T-01`
   - **Goal:** Implement strict `${qrPayload}.${qrSignature}` parsing (`OQ-01`), pure outcome classification (including active-first key fallback per `OQ-04`), scan cooldown logic (`1.5–2s`), and bilingual EN/VI dictionary keys.
   - **File scope:**
@@ -50,7 +50,7 @@
 
 ## Phase B — Durable Queue Persistence & Bootstrap Migrations
 
-- [ ] **T-03: `mobile_sync_queue` SQLite store (Migration v3) & centralized migration wiring**
+- [x] **T-03: `mobile_sync_queue` SQLite store (Migration v3) & centralized migration wiring**
   - **Depends on:** `T-02`
   - **Goal:** Persist captured scans atomically in `mobile_sync_queue` with `owner_user_id` isolation and `UNIQUE (owner_user_id, workshop_id, registration_id)` (`OQ-02`), and register Migration v3 in `bootstrap/lifecycle/`.
   - **File scope:**
@@ -76,7 +76,7 @@
 
 ## Phase C — Capture Orchestration & Scanner UI
 
-- [ ] **T-04: `useTicketCapture` hook & persistent `OfflineSyncBanner` component (`MOB-UI-004`)**
+- [x] **T-04: `useTicketCapture` hook & persistent `OfflineSyncBanner` component (`MOB-UI-004`)**
   - **Depends on:** `T-02`, `T-03`
   - **Goal:** Orchestrate offline scan verification, atomic persistence, cooldown, haptics, and queue counts; expose a reusable slim status pill outside the camera view.
   - **File scope:**
@@ -96,7 +96,7 @@
   - **AC covered:** `AC-003`, `AC-004`, `AC-005`.
   - **Device check:** `DEV-002`, `DEV-003`, `DEV-004`.
 
-- [ ] **T-05: `QrScannerScreen` full-screen modal UI (`MS-05`) & permission recovery**
+- [x] **T-05: `QrScannerScreen` full-screen modal UI (`MS-05`) & permission recovery**
   - **Depends on:** `T-04`
   - **Goal:** Build the dark viewfinder scanner screen per `ui-design.md` (`MS-05`, `MOB-UI-007`, `MOB-UI-009`, `MOB-UI-010`, `MOB-UI-012`).
   - **File scope:**
@@ -112,7 +112,7 @@
   - **AC covered:** `AC-004`, `AC-005`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-003`, `DEV-005`.
 
-- [ ] **T-06: Compose `ReadinessHeroCard` CTA, `OfflineSyncBanner`, modal route `/workshops/[id]/scan` & final verify**
+- [x] **T-06: Compose `ReadinessHeroCard` CTA, `OfflineSyncBanner`, modal route `/workshops/[id]/scan` & final verify**
   - **Depends on:** `T-04`, `T-05`
   - **Goal:** Wire `Start QR Check-in` (enabled for both `ready` and `stale` per `OQ-03`) into the modal route, mount `OfflineSyncBanner` in Workspace outside the camera view, preserve ESLint import boundaries, and run full verification.
   - **File scope:**
