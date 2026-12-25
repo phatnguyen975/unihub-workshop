@@ -209,6 +209,52 @@ const en = {
   "attendance.capture.offlineOnlyBanner":
     "Offline — Scans will be saved locally until connected",
   "attendance.capture.pendingBanner": "{{count}} scans pending sync",
+  "attendance.sync.summaryPending": "Pending",
+  "attendance.sync.summarySynced": "Synced",
+  "attendance.sync.summaryIssues": "Issues",
+  "attendance.sync.ctaSyncNow": "Sync Now",
+  "attendance.sync.ctaRetryFailed": "Retry Failed",
+  "attendance.sync.syncingProgress": "Syncing {{done}}/{{total}}...",
+  "attendance.sync.offlineHelper": "Connect to the internet to sync scans.",
+  "attendance.sync.filter.all": "All",
+  "attendance.sync.filter.pending": "Pending",
+  "attendance.sync.filter.synced": "Synced",
+  "attendance.sync.filter.issues": "Issues",
+  "attendance.sync.status.PENDING": "Pending",
+  "attendance.sync.status.SUCCESS": "Synced",
+  "attendance.sync.status.ALREADY_USED": "Already Used",
+  "attendance.sync.status.INVALID_TICKET": "Invalid Ticket",
+  "attendance.sync.status.FAILED": "Failed",
+  "attendance.sync.ticketLabel": "Ticket #{{shortId}}",
+  "attendance.sync.emptyTitle": "No scans recorded yet",
+  "attendance.sync.emptyBody":
+    "Scan student QR codes to build your offline check-in queue.",
+  "attendance.sync.emptyFilteredTitle": "No scans match this filter",
+  "attendance.sync.emptyFilteredReset": "Show All",
+  "attendance.sync.resultBanner": "{{synced}} synced, {{issues}} issues.",
+  "attendance.sync.resultAllSynced": "{{synced}} scans synced to server.",
+  "attendance.sync.error.network":
+    "Connection lost during sync. Failed scans are kept on this device for retry.",
+  "attendance.sync.error.badRequest":
+    "Sync request could not be processed. Please retry.",
+  "attendance.sync.error.forbidden":
+    "You are not assigned to this workshop. Local scans are preserved.",
+  "attendance.sync.error.notFound":
+    "This workshop is no longer available. Local scans are preserved.",
+  "attendance.sync.error.inFlight":
+    "A sync batch is already being processed. Please wait and retry.",
+  "attendance.sync.error.conflict":
+    "Sync request conflicted with a previous attempt. Tap Retry to re-send safely.",
+  "attendance.sync.error.workshopIneligible":
+    "Attendance cannot be synced for a draft or canceled workshop. Local scans are preserved.",
+  "attendance.sync.error.validation":
+    "The sync batch could not be validated. Please try again.",
+  "attendance.sync.error.rateLimited":
+    "Too many sync requests. Please wait before retrying.",
+  "attendance.sync.error.serverUnavailable":
+    "Sync service is temporarily unavailable. Local scans are preserved.",
+  "attendance.sync.error.invalidResponse":
+    "Received an unexpected sync response from the server. Please retry.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -415,6 +461,53 @@ const vi: Record<TranslationKey, string> = {
   "attendance.capture.offlineOnlyBanner":
     "Ngoại tuyến — Lượt quét sẽ được lưu trên máy",
   "attendance.capture.pendingBanner": "{{count}} lượt quét chờ đồng bộ",
+  "attendance.sync.summaryPending": "Chờ đồng bộ",
+  "attendance.sync.summarySynced": "Đã đồng bộ",
+  "attendance.sync.summaryIssues": "Vấn đề",
+  "attendance.sync.ctaSyncNow": "Đồng bộ ngay",
+  "attendance.sync.ctaRetryFailed": "Thử lại mục lỗi",
+  "attendance.sync.syncingProgress": "Đang đồng bộ {{done}}/{{total}}...",
+  "attendance.sync.offlineHelper": "Kết nối mạng để đồng bộ lượt quét.",
+  "attendance.sync.filter.all": "Tất cả",
+  "attendance.sync.filter.pending": "Chờ gửi",
+  "attendance.sync.filter.synced": "Đã đồng bộ",
+  "attendance.sync.filter.issues": "Vấn đề",
+  "attendance.sync.status.PENDING": "Chờ đồng bộ",
+  "attendance.sync.status.SUCCESS": "Đã đồng bộ",
+  "attendance.sync.status.ALREADY_USED": "Đã sử dụng",
+  "attendance.sync.status.INVALID_TICKET": "Vé không hợp lệ",
+  "attendance.sync.status.FAILED": "Thất bại",
+  "attendance.sync.ticketLabel": "Vé #{{shortId}}",
+  "attendance.sync.emptyTitle": "Chưa có lượt quét nào",
+  "attendance.sync.emptyBody":
+    "Quét mã QR của sinh viên để ghi nhận vào hàng đợi ngoại tuyến.",
+  "attendance.sync.emptyFilteredTitle": "Không có mục phù hợp bộ lọc",
+  "attendance.sync.emptyFilteredReset": "Xem tất cả",
+  "attendance.sync.resultBanner": "{{synced}} đã đồng bộ, {{issues}} vấn đề.",
+  "attendance.sync.resultAllSynced":
+    "Đã đồng bộ {{synced}} lượt quét lên máy chủ.",
+  "attendance.sync.error.network":
+    "Mất kết nối khi đồng bộ. Các lượt quét lỗi vẫn được lưu trên máy để thử lại.",
+  "attendance.sync.error.badRequest":
+    "Không thể xử lý yêu cầu đồng bộ. Vui lòng thử lại.",
+  "attendance.sync.error.forbidden":
+    "Bạn không được phân công workshop này. Dữ liệu trên máy vẫn được giữ nguyên.",
+  "attendance.sync.error.notFound":
+    "Workshop không còn khả dụng. Dữ liệu trên máy vẫn được giữ nguyên.",
+  "attendance.sync.error.inFlight":
+    "Lô đồng bộ đang được xử lý. Vui lòng đợi rồi thử lại.",
+  "attendance.sync.error.conflict":
+    "Yêu cầu đồng bộ bị xung đột. Bấm Thử lại để gửi lại an toàn.",
+  "attendance.sync.error.workshopIneligible":
+    "Không thể đồng bộ cho workshop nháp hoặc đã hủy. Dữ liệu trên máy vẫn được giữ nguyên.",
+  "attendance.sync.error.validation":
+    "Không thể kiểm tra hợp lệ lô đồng bộ. Vui lòng thử lại.",
+  "attendance.sync.error.rateLimited":
+    "Quá nhiều yêu cầu đồng bộ. Vui lòng đợi rồi thử lại.",
+  "attendance.sync.error.serverUnavailable":
+    "Dịch vụ đồng bộ tạm thời gián đoạn. Dữ liệu trên máy vẫn được giữ nguyên.",
+  "attendance.sync.error.invalidResponse":
+    "Phản hồi đồng bộ từ máy chủ không hợp lệ. Vui lòng thử lại.",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {
