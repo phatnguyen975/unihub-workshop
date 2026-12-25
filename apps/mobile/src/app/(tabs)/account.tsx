@@ -41,17 +41,17 @@ export default function AccountPlaceholderRoute() {
           ) : null}
         </View>
         <Card style={styles.card}>
-          <View style={styles.badgeRow}>
-            <StatusBadge label={t("app.staffBadge")} tone="brand" />
-          </View>
           {user ? (
             <>
               <Text style={[styles.label, { color: colors.muted }]}>
                 {t("shell.account.signedInAs")}
               </Text>
-              <Text style={[styles.name, { color: colors.ink }]}>
-                {user.fullName}
-              </Text>
+              <View style={styles.nameRow}>
+                <Text style={[styles.name, { color: colors.ink }]}>
+                  {user.fullName}
+                </Text>
+                <StatusBadge label={t("app.staffBadge")} tone="brand" />
+              </View>
               <Text style={[styles.email, { color: colors.muted }]}>
                 {user.email}
               </Text>
@@ -84,14 +84,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   title: { ...typography.title, flex: 1 },
-  badgeRow: {
+  nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    flexWrap: "wrap",
+    justifyContent: "space-between",
     gap: spacing.sm,
   },
   card: { gap: spacing.xs + 2 },
   label: { ...typography.caption },
-  name: { ...typography.sectionTitle },
+  name: { ...typography.sectionTitle, flex: 1 },
   email: { ...typography.meta },
 });

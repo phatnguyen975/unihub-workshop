@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,7 +20,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
 import { useNetworkStatus } from "@/shared/platform";
 import { radii, spacing, typography, useTheme } from "@/shared/theme";
-import { Button, Card, StatusBadge } from "@/shared/ui";
+import { Button, BrandLogo, Card, StatusBadge } from "@/shared/ui";
 import { formatWorkshopSchedule } from "../model/workshopDateFormat";
 import {
   formatWorkshopErrorMessage,
@@ -44,6 +45,7 @@ export function WorkshopWorkspaceScreen({
   const { locale, t } = useI18n();
   const { isOnline } = useNetworkStatus();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
+  const [imageFailed, setImageFailed] = useState(false);
 
   const { summary, detail, loading, isUsingCache, error, reload } =
     useAssignedWorkshopDetail(ownerUserId, workshopId);
@@ -144,6 +146,27 @@ export function WorkshopWorkspaceScreen({
 
             {activeTab === "overview" ? (
               <View style={styles.sectionStack}>
+                {display.coverImageUrl && !imageFailed ? (
+                  <Image
+                    source={{ uri: display.coverImageUrl }}
+                    resizeMode="cover"
+                    onError={() => setImageFailed(true)}
+                    style={[styles.banner, { borderColor: colors.line }]}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.bannerPlaceholder,
+                      {
+                        backgroundColor: colors.tint,
+                        borderColor: colors.line,
+                      },
+                    ]}
+                  >
+                    <BrandLogo size={40} />
+                  </View>
+                )}
+
                 <Card style={styles.card}>
                   <View style={styles.badgeRow}>
                     <StatusBadge
@@ -308,6 +331,20 @@ const styles = StyleSheet.create({
   },
   sectionStack: {
     gap: spacing.md,
+  },
+  banner: {
+    width: "100%",
+    height: 160,
+    borderRadius: radii.card,
+    borderWidth: 1,
+  },
+  bannerPlaceholder: {
+    width: "100%",
+    height: 160,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   card: {
     gap: spacing.sm,
