@@ -36,6 +36,10 @@ export {
   type OfflineSyncBannerProps,
 } from "./ui/OfflineSyncBanner";
 export {
+  AttendanceQueuePanel,
+  type AttendanceQueuePanelProps,
+} from "./ui/AttendanceQueuePanel";
+export {
   QrScannerScreen,
   type QrScannerScreenProps,
 } from "./screens/QrScannerScreen";
