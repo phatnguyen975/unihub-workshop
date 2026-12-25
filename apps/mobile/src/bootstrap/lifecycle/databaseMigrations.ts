@@ -4,12 +4,16 @@ import {
   type DatabaseExecutor,
   type SqliteMigration,
 } from "@/shared/platform";
-import { attendancePublicKeysMigrationV2 } from "@/features/attendance/data/local/index";
+import {
+  attendancePublicKeysMigrationV2,
+  attendanceSyncQueueMigrationV3,
+} from "@/features/attendance/data/local/index";
 import { workshopsMigrationV1 } from "@/features/workshops/data/local/index";
 
 export const appDatabaseMigrations: readonly SqliteMigration[] = [
   workshopsMigrationV1,
   attendancePublicKeysMigrationV2,
+  attendanceSyncQueueMigrationV3,
 ];
 
 let initializedPromise: Promise<DatabaseExecutor> | null = null;

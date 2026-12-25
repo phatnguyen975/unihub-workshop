@@ -20,3 +20,4 @@ export {
   type ConnectivitySnapshot,
   type NetworkStatus,
 } from "./network";
+export { verifyRsaSha256Signature } from "./rsaVerify";

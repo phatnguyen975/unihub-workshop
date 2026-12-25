@@ -1,10 +1,12 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { PublicKeysLocalStore } from "../data/local/publicKeysLocalStore";
+import type { SyncQueueLocalStore } from "../data/local/syncQueueLocalStore";
 import type { PublicKeyService } from "./publicKeyService";
 
 export interface AttendanceContextValue {
   readonly publicKeyService: PublicKeyService;
   readonly publicKeysLocalStore: PublicKeysLocalStore;
+  readonly syncQueueLocalStore: SyncQueueLocalStore;
 }
 
 const AttendanceContext = createContext<AttendanceContextValue | null>(null);
@@ -16,11 +18,12 @@ export interface AttendanceProviderProps extends AttendanceContextValue {
 export function AttendanceProvider({
   publicKeyService,
   publicKeysLocalStore,
+  syncQueueLocalStore,
   children,
 }: AttendanceProviderProps) {
   const value = useMemo<AttendanceContextValue>(
-    () => ({ publicKeyService, publicKeysLocalStore }),
-    [publicKeyService, publicKeysLocalStore],
+    () => ({ publicKeyService, publicKeysLocalStore, syncQueueLocalStore }),
+    [publicKeyService, publicKeysLocalStore, syncQueueLocalStore],
   );
 
   return (

@@ -100,6 +100,7 @@ export function AppProviders({
               <AttendanceProvider
                 publicKeyService={services.publicKeyService}
                 publicKeysLocalStore={services.publicKeysLocalStore}
+                syncQueueLocalStore={services.syncQueueLocalStore}
               >
                 <WorkshopsProvider
                   workshopsService={services.workshopsService}

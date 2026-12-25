@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { ApiError } from "@/shared/transport";
 import type { PublicKeysLocalStore } from "../data/local/publicKeysLocalStore";
+import type { SyncQueueLocalStore } from "../data/local/syncQueueLocalStore";
 import type { PublicKeyRecord } from "../model/publicKeyTypes";
 import { AttendanceProvider } from "./AttendanceProvider";
 import type { PublicKeyService } from "./publicKeyService";
@@ -16,6 +17,15 @@ function createWrapper(
       <AttendanceProvider
         publicKeyService={publicKeyService}
         publicKeysLocalStore={publicKeysLocalStore}
+        syncQueueLocalStore={
+          {
+            recordCapture: jest.fn(),
+            getWorkshopCounts: jest.fn(async () => ({
+              locallyRecorded: 0,
+              pendingSync: 0,
+            })),
+          } as SyncQueueLocalStore
+        }
       >
         {children}
       </AttendanceProvider>
@@ -41,6 +51,7 @@ describe("useOfflinePreparation", () => {
       getPublicKeyById: jest.fn(async (id) =>
         current?.keyId === id ? current : null,
       ),
+      listPublicKeys: jest.fn(async () => (current ? [current] : [])),
     };
     return store;
   }

@@ -16,6 +16,7 @@ export interface ReadinessHeroCardProps {
   readonly isOnline: boolean;
   readonly preparing: boolean;
   readonly onPrepare: () => void;
+  readonly onStartScan?: () => void;
 }
 
 function formatTimestamp(iso: string, locale: string): string {
@@ -34,6 +35,7 @@ export function ReadinessHeroCard({
   isOnline,
   preparing,
   onPrepare,
+  onStartScan,
 }: ReadinessHeroCardProps) {
   const { colors } = useTheme();
   const { locale, t } = useI18n();
@@ -179,12 +181,14 @@ export function ReadinessHeroCard({
           <>
             <Button
               label={t("attendance.prep.ctaStartScan")}
-              disabled
-              onPress={() => undefined}
+              disabled={!onStartScan}
+              onPress={() => onStartScan?.()}
             />
-            <Text style={[styles.helperText, { color: colors.muted }]}>
-              {t("attendance.prep.scanComingSoon")}
-            </Text>
+            {!onStartScan ? (
+              <Text style={[styles.helperText, { color: colors.muted }]}>
+                {t("attendance.prep.scanComingSoon")}
+              </Text>
+            ) : null}
             <Button
               label={t("attendance.prep.ctaRefresh")}
               variant="secondary"
@@ -200,12 +204,19 @@ export function ReadinessHeroCard({
           </>
         ) : (
           <>
+            {isStale && onStartScan ? (
+              <Button
+                label={t("attendance.prep.ctaStartScan")}
+                onPress={onStartScan}
+              />
+            ) : null}
             <Button
               label={
                 isFailed
                   ? t("attendance.prep.ctaRetry")
                   : t("attendance.prep.ctaPrepare")
               }
+              variant={isStale && onStartScan ? "secondary" : "primary"}
               loading={preparing}
               disabled={!isOnline}
               onPress={onPrepare}
