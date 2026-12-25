@@ -1,7 +1,7 @@
 # Task Plan: Assigned Workshop Selection (`mobile-assigned-workshops`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `APPROVED` (2026-12-25 — Phase A completed & verified; ready for Phase B/C)<br>
+> **Status:** `COMPLETED` (2026-12-25 — Phase A `MA-FX-01`–`MA-FX-06` and Phase B/C `T-01`–`T-06` implemented, verified, and accepted)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contract:** [mobile-offline-checkin.md](../../../../contracts/http/features/mobile-offline-checkin.md) (`APPROVED`)<br>
 > **Hard Prerequisite:** `mobile-access` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #76) — statuses untouched on this branch
