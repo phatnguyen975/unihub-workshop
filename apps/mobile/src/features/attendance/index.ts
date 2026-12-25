@@ -16,6 +16,10 @@ export type {
   PublicKeyRecord,
 } from "./model/publicKeyTypes";
 export {
+  ReadinessHeroCard,
+  type ReadinessHeroCardProps,
+} from "./ui/ReadinessHeroCard";
+export {
   DEFAULT_STALE_THRESHOLD_MS,
   evaluateOfflineReadiness,
   formatKeyFingerprint,
