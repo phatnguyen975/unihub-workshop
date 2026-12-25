@@ -20,6 +20,18 @@ export {
   type ReadinessHeroCardProps,
 } from "./ui/ReadinessHeroCard";
 export {
+  OfflineSyncBanner,
+  type OfflineSyncBannerProps,
+} from "./ui/OfflineSyncBanner";
+export {
+  QrScannerScreen,
+  type QrScannerScreenProps,
+} from "./screens/QrScannerScreen";
+export {
+  useWorkshopQueueCounts,
+  type UseWorkshopQueueCountsResult,
+} from "./services/useWorkshopQueueCounts";
+export {
   DEFAULT_STALE_THRESHOLD_MS,
   evaluateOfflineReadiness,
   formatKeyFingerprint,
