@@ -1,0 +1,1 @@
+export { createAuthHttpAdapter } from "./authHttpAdapter";

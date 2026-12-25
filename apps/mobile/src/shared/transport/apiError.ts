@@ -5,6 +5,7 @@ export interface ApiErrorOptions {
   readonly detail: string;
   readonly traceId?: string;
   readonly validationErrors?: readonly string[];
+  readonly retryAfterSeconds?: number;
   readonly isNetworkError?: boolean;
 }
 
@@ -15,6 +16,7 @@ export class ApiError extends Error {
   readonly detail: string;
   readonly traceId?: string;
   readonly validationErrors?: readonly string[];
+  readonly retryAfterSeconds?: number;
   readonly isNetworkError: boolean;
 
   constructor(options: ApiErrorOptions) {
@@ -26,6 +28,7 @@ export class ApiError extends Error {
     this.detail = options.detail;
     this.traceId = options.traceId;
     this.validationErrors = options.validationErrors;
+    this.retryAfterSeconds = options.retryAfterSeconds;
     this.isNetworkError = options.isNetworkError ?? false;
   }
 }

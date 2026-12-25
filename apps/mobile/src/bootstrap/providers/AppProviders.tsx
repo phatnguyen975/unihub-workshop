@@ -1,8 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider, type Metrics } from "react-native-safe-area-context";
 import { I18nProvider, type Locale } from "@/shared/i18n";
+import { SECURE_STORAGE_KEYS } from "@/shared/platform";
 import { ThemeProvider, type ThemePreference } from "@/shared/theme";
+import { AuthProvider } from "@/features/auth";
+import { createAppServices } from "../services/createAppServices";
 
 export interface AppProvidersProps {
   readonly children: ReactNode;
@@ -32,13 +35,49 @@ export function AppProviders({
   initialSafeAreaMetrics,
 }: AppProvidersProps) {
   const [queryClient] = useState(createQueryClient);
+  const [services] = useState(() => createAppServices());
+  const [hydratedLocale, setHydratedLocale] = useState<Locale>(initialLocale);
+  const [hydratedTheme, setHydratedTheme] =
+    useState<ThemePreference>(initialTheme);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      services.secureStorage.getItem(SECURE_STORAGE_KEYS.locale),
+      services.secureStorage.getItem(SECURE_STORAGE_KEYS.theme),
+    ]).then(([storedLocale, storedTheme]) => {
+      if (!active) {
+        return;
+      }
+      if (storedLocale === "en" || storedLocale === "vi") {
+        setHydratedLocale(storedLocale);
+      }
+      if (
+        storedTheme === "system" ||
+        storedTheme === "light" ||
+        storedTheme === "dark"
+      ) {
+        setHydratedTheme(storedTheme);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [services]);
 
   return (
     <SafeAreaProvider initialMetrics={initialSafeAreaMetrics}>
-      <ThemeProvider initialPreference={initialTheme}>
-        <I18nProvider initialLocale={initialLocale}>
+      <ThemeProvider initialPreference={hydratedTheme}>
+        <I18nProvider initialLocale={hydratedLocale}>
           <QueryClientProvider client={queryClient}>
-            {children}
+            <AuthProvider
+              authService={services.authService}
+              sessionStore={services.sessionStore}
+              webRecoveryUrl={services.webRecoveryUrl}
+              onSessionExpiredRef={services.onSessionExpiredRef}
+            >
+              {children}
+            </AuthProvider>
           </QueryClientProvider>
         </I18nProvider>
       </ThemeProvider>
