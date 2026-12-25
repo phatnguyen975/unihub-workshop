@@ -18,9 +18,14 @@ import {
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
-import { useNetworkStatus } from "@/shared/platform";
 import { radii, spacing, typography, useTheme } from "@/shared/theme";
-import { Button, BrandLogo, Card, StatusBadge } from "@/shared/ui";
+import {
+  Button,
+  BrandLogo,
+  Card,
+  MarkdownText,
+  StatusBadge,
+} from "@/shared/ui";
 import { formatWorkshopSchedule } from "../model/workshopDateFormat";
 import {
   formatWorkshopErrorMessage,
@@ -45,15 +50,15 @@ export function WorkshopWorkspaceScreen({
 }: WorkshopWorkspaceScreenProps) {
   const { colors, mode } = useTheme();
   const { locale, t } = useI18n();
-  const { isOnline } = useNetworkStatus();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
   const [imageFailed, setImageFailed] = useState(false);
 
-  const { summary, detail, loading, isUsingCache, error, reload } =
-    useAssignedWorkshopDetail(ownerUserId, workshopId);
+  const { summary, detail, loading, error, reload } = useAssignedWorkshopDetail(
+    ownerUserId,
+    workshopId,
+  );
 
   const display = detail ?? summary;
-  const isOffline = !isOnline || isUsingCache;
   const mappedError = error ? mapWorkshopError(error, "detail") : null;
 
   const tabs: readonly { readonly id: WorkspaceTab; readonly label: string }[] =
@@ -82,9 +87,6 @@ export function WorkshopWorkspaceScreen({
           >
             {display?.title ?? t("workshops.title")}
           </Text>
-          {isOffline ? (
-            <StatusBadge label={t("auth.offlineRestored")} tone="warning" />
-          ) : null}
         </View>
 
         {mappedError && !display ? (
@@ -148,8 +150,6 @@ export function WorkshopWorkspaceScreen({
 
             {activeTab === "overview" ? (
               <View style={styles.sectionStack}>
-                {readinessSlot}
-
                 {display.coverImageUrl && !imageFailed ? (
                   <Image
                     source={{ uri: display.coverImageUrl }}
@@ -170,6 +170,8 @@ export function WorkshopWorkspaceScreen({
                     <BrandLogo size={40} />
                   </View>
                 )}
+
+                {readinessSlot}
 
                 <Card style={styles.card}>
                   <View style={styles.badgeRow}>
@@ -228,9 +230,7 @@ export function WorkshopWorkspaceScreen({
                     <Text style={[styles.sectionTitle, { color: colors.ink }]}>
                       {t("workshops.workspace.description")}
                     </Text>
-                    <Text style={[styles.bodyText, { color: colors.muted }]}>
-                      {display.description}
-                    </Text>
+                    <MarkdownText content={display.description} />
                   </Card>
                 ) : null}
 

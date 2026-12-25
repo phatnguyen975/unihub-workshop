@@ -137,7 +137,7 @@ const en = {
   "workshops.workspace.statusPlaceholderBody":
     "Confirmed and pending attendance totals will appear here.",
   "workshops.workspace.backToList": "Back to Workshops",
-  "attendance.prep.readyTitle": "Ready for Offline Check-in",
+  "attendance.prep.readyTitle": "Ready for Offline",
   "attendance.prep.readyBody":
     "Verification key and workshop snapshot are cached on this device.",
   "attendance.prep.needsPrepTitle": "Preparation Required",
@@ -163,8 +163,7 @@ const en = {
     "QR scanner will be enabled in the next capability.",
   "attendance.prep.retainedCacheNotice":
     "Previous valid offline cache is still retained on this device.",
-  "attendance.prep.offlineDisabledNotice":
-    "Connect to the internet to download or refresh offline data.",
+  "attendance.prep.offlineDisabledNotice": "Reconnect to download or refresh.",
   "attendance.prep.failedStepKey": "Failed step: verification key.",
   "attendance.prep.failedStepWorkshop": "Failed step: workshop details.",
   "attendance.prep.failedStepBoth":
@@ -312,7 +311,7 @@ const vi: Record<TranslationKey, string> = {
   "workshops.workspace.statusPlaceholderBody":
     "Số lượng đã xác nhận và chờ đồng bộ sẽ hiển thị tại đây.",
   "workshops.workspace.backToList": "Quay lại danh sách",
-  "attendance.prep.readyTitle": "Sẵn sàng check-in ngoại tuyến",
+  "attendance.prep.readyTitle": "Sẵn sàng ngoại tuyến",
   "attendance.prep.readyBody":
     "Khóa xác thực và dữ liệu workshop đã được lưu trên thiết bị.",
   "attendance.prep.needsPrepTitle": "Cần chuẩn bị ngoại tuyến",
@@ -338,8 +337,7 @@ const vi: Record<TranslationKey, string> = {
     "Tính năng quét mã QR sẽ được mở ở bước tiếp theo.",
   "attendance.prep.retainedCacheNotice":
     "Bản dữ liệu ngoại tuyến hợp lệ trước đó vẫn được giữ trên máy.",
-  "attendance.prep.offlineDisabledNotice":
-    "Cần kết nối mạng để tải hoặc làm mới dữ liệu ngoại tuyến.",
+  "attendance.prep.offlineDisabledNotice": "Kết nối mạng để tải hoặc làm mới.",
   "attendance.prep.failedStepKey": "Bước lỗi: khóa xác thực.",
   "attendance.prep.failedStepWorkshop": "Bước lỗi: chi tiết workshop.",
   "attendance.prep.failedStepBoth":

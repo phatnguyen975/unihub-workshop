@@ -39,7 +39,7 @@ describe("ReadinessHeroCard", () => {
       ),
     );
 
-    expect(screen.getByText("Ready for Offline Check-in")).toBeTruthy();
+    expect(screen.getByText("Ready for Offline")).toBeTruthy();
     expect(screen.getByText(/a3f4c2e1…c4d3e2f1/)).toBeTruthy();
     expect(screen.getByText("Start QR Check-in")).toBeTruthy();
     expect(

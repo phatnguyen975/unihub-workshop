@@ -58,13 +58,6 @@ export function ReadinessHeroCard({
   const isFailed = readiness.status === "failed";
   const isStale = readiness.status === "stale";
 
-  const tone = isReady ? "success" : isFailed ? "danger" : "warning";
-  const accentColor = isReady
-    ? colors.success
-    : isFailed
-      ? colors.danger
-      : colors.warning;
-
   const titleKey = isReady
     ? "attendance.prep.readyTitle"
     : isFailed
@@ -87,14 +80,7 @@ export function ReadinessHeroCard({
         : "attendance.prep.failedStepWorkshop";
 
   return (
-    <Card
-      style={[
-        styles.card,
-        {
-          borderColor: accentColor,
-        },
-      ]}
-    >
+    <Card style={styles.card}>
       <View style={styles.headerRow}>
         {isReady ? (
           <CheckCircle2 size={20} color={colors.success} />
@@ -106,7 +92,7 @@ export function ReadinessHeroCard({
         <Text style={[styles.title, { color: colors.ink }]}>{t(titleKey)}</Text>
         <StatusBadge
           label={isOnline ? t("common.online") : t("common.offline")}
-          tone={isOnline ? tone : "warning"}
+          tone={isOnline ? "success" : "warning"}
         />
       </View>
 
@@ -188,12 +174,6 @@ export function ReadinessHeroCard({
         </View>
       ) : null}
 
-      {!isOnline ? (
-        <Text style={[styles.metaText, { color: colors.warning }]}>
-          {t("attendance.prep.offlineDisabledNotice")}
-        </Text>
-      ) : null}
-
       <View style={styles.actions}>
         {isReady ? (
           <>
@@ -212,18 +192,30 @@ export function ReadinessHeroCard({
               disabled={!isOnline}
               onPress={onPrepare}
             />
+            {!isOnline ? (
+              <Text style={[styles.helperText, { color: colors.warning }]}>
+                {t("attendance.prep.offlineDisabledNotice")}
+              </Text>
+            ) : null}
           </>
         ) : (
-          <Button
-            label={
-              isFailed
-                ? t("attendance.prep.ctaRetry")
-                : t("attendance.prep.ctaPrepare")
-            }
-            loading={preparing}
-            disabled={!isOnline}
-            onPress={onPrepare}
-          />
+          <>
+            <Button
+              label={
+                isFailed
+                  ? t("attendance.prep.ctaRetry")
+                  : t("attendance.prep.ctaPrepare")
+              }
+              loading={preparing}
+              disabled={!isOnline}
+              onPress={onPrepare}
+            />
+            {!isOnline ? (
+              <Text style={[styles.helperText, { color: colors.warning }]}>
+                {t("attendance.prep.offlineDisabledNotice")}
+              </Text>
+            ) : null}
+          </>
         )}
       </View>
     </Card>
