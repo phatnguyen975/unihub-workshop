@@ -96,7 +96,7 @@
     - Local store defines `mobile_assigned_workshops` migration v1 (composite PK `(owner_user_id, id)`), replaces only `owner_user_id` rows on unfiltered snapshot sync, supports local filtering by `q`/`status`/`from`/`to`, removes single row on `404`, isolates multiple accounts, never touches `mobile_sync_queue`.
   - **AC covered:** `AC-002`, `AC-004`, `AC-006`.
 
-- [ ] **T-04: `workshops` hooks/controller & `bootstrap/` wiring**
+- [x] **T-04: `workshops` hooks/controller & `bootstrap/` wiring**
   - **Depends on:** `T-03`
   - **File scope:**
     - `apps/mobile/src/features/workshops/services/useAssignedWorkshops.ts`

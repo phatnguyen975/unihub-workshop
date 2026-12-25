@@ -1,16 +1,28 @@
 import { createHttpClient } from "@/shared/transport";
-import { expoSecureStorage, type SecureStorage } from "@/shared/platform";
+import {
+  expoSecureStorage,
+  getAppDatabase,
+  type SecureStorage,
+} from "@/shared/platform";
 import { createAuthHttpAdapter } from "@/features/auth/data/http/index";
 import {
   createAuthSessionStore,
   type AuthSessionStore,
 } from "@/features/auth/data/local/index";
 import type { AuthService } from "@/features/auth";
+import { createWorkshopsHttpAdapter } from "@/features/workshops/data/http/index";
+import {
+  createWorkshopsLocalStore,
+  type WorkshopsLocalStore,
+} from "@/features/workshops/data/local/index";
+import type { WorkshopsService } from "@/features/workshops";
 import { publicEnv } from "../config/env";
 
 export interface AppServices {
   readonly authService: AuthService;
   readonly sessionStore: AuthSessionStore;
+  readonly workshopsService: WorkshopsService;
+  readonly workshopsLocalStore: WorkshopsLocalStore;
   readonly secureStorage: SecureStorage;
   readonly onSessionExpiredRef: { current: (() => void) | null };
 }
@@ -53,9 +65,14 @@ export function createAppServices(
   const authService = createAuthHttpAdapter(httpClient);
   authServiceRef = authService;
 
+  const workshopsService = createWorkshopsHttpAdapter(httpClient);
+  const workshopsLocalStore = createWorkshopsLocalStore(() => getAppDatabase());
+
   return {
     authService,
     sessionStore,
+    workshopsService,
+    workshopsLocalStore,
     secureStorage,
     onSessionExpiredRef,
   };

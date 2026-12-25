@@ -5,6 +5,7 @@ import { I18nProvider, type Locale } from "@/shared/i18n";
 import { SECURE_STORAGE_KEYS } from "@/shared/platform";
 import { ThemeProvider, type ThemePreference } from "@/shared/theme";
 import { AuthProvider } from "@/features/auth";
+import { WorkshopsProvider } from "@/features/workshops";
 import { createAppServices } from "../services/createAppServices";
 
 export interface AppProvidersProps {
@@ -95,7 +96,12 @@ export function AppProviders({
               sessionStore={services.sessionStore}
               onSessionExpiredRef={services.onSessionExpiredRef}
             >
-              {children}
+              <WorkshopsProvider
+                workshopsService={services.workshopsService}
+                localStore={services.workshopsLocalStore}
+              >
+                {children}
+              </WorkshopsProvider>
             </AuthProvider>
           </QueryClientProvider>
         </I18nProvider>
