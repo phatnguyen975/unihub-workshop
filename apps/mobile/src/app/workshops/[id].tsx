@@ -3,8 +3,10 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { ApiError } from "@/shared/transport";
 import { useNetworkStatus } from "@/shared/platform";
 import {
+  AttendanceQueuePanel,
   OfflineSyncBanner,
   ReadinessHeroCard,
+  useAttendanceSync,
   useOfflinePreparation,
   useWorkshopQueueCounts,
 } from "@/features/attendance";
@@ -17,11 +19,20 @@ import {
 
 export default function WorkshopWorkspaceRoute() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, tab } = useLocalSearchParams<{ id?: string; tab?: string }>();
   const { state } = useAuth();
   const { isOnline } = useNetworkStatus();
   const { workshopsService, localStore } = useWorkshopsServices();
   const ownerUserId = state.status === "authenticated" ? state.user.id : null;
+  const [selectedTab, setSelectedTab] = useState<
+    "overview" | "queue" | "status" | null
+  >(null);
+  const activeTab: "overview" | "queue" | "status" =
+    selectedTab ??
+    (tab === "queue" || tab === "status" || tab === "overview"
+      ? tab
+      : "overview");
+  const setActiveTab = setSelectedTab;
 
   const [workshopStatus, setWorkshopStatus] =
     useState<WorkshopStatus>("PUBLISHED");
@@ -78,7 +89,25 @@ export default function WorkshopWorkspaceRoute() {
     refreshWorkshopDetail,
   });
 
-  const { counts } = useWorkshopQueueCounts(ownerUserId, id);
+  const { counts, refresh: refreshCounts } = useWorkshopQueueCounts(
+    ownerUserId,
+    id,
+  );
+  const attendanceSync = useAttendanceSync({
+    ownerUserId,
+    workshopId: id,
+    onCountsChanged: () => {
+      void refreshCounts();
+    },
+  });
+
+  const { refresh: refreshAttendanceSync } = attendanceSync;
+
+  useEffect(() => {
+    if (tab === "queue") {
+      void refreshAttendanceSync();
+    }
+  }, [refreshAttendanceSync, tab]);
 
   const handleStartScan = useCallback(() => {
     if (!id) {
@@ -95,10 +124,21 @@ export default function WorkshopWorkspaceRoute() {
       ownerUserId={ownerUserId}
       workshopId={id}
       onBack={() => router.back()}
+      activeTab={activeTab}
+      onTabChange={(next) => {
+        setActiveTab(next);
+        if (next === "queue") {
+          void attendanceSync.refresh();
+        }
+      }}
       statusBannerSlot={
         <OfflineSyncBanner
           isOnline={isOnline}
           pendingSyncCount={counts.pendingSync}
+          onPress={() => {
+            setActiveTab("queue");
+            void attendanceSync.refresh();
+          }}
         />
       }
       readinessSlot={
@@ -108,6 +148,20 @@ export default function WorkshopWorkspaceRoute() {
           preparing={preparing}
           onPrepare={() => void prepare()}
           onStartScan={handleStartScan}
+        />
+      }
+      queueSlot={
+        <AttendanceQueuePanel
+          entries={attendanceSync.entries}
+          counts={attendanceSync.counts}
+          isOnline={isOnline}
+          loading={attendanceSync.loading}
+          syncing={attendanceSync.syncing}
+          progress={attendanceSync.progress}
+          lastResult={attendanceSync.lastResult}
+          syncError={attendanceSync.syncError}
+          onSyncNow={() => void attendanceSync.syncNow()}
+          onBackToWorkshops={() => router.back()}
         />
       }
     />

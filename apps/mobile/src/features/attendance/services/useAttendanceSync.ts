@@ -89,13 +89,9 @@ export function useAttendanceSync({
   useEffect(() => {
     let active = true;
     if (!ownerUserId || !workshopId) {
-      setEntries([]);
-      setCounts(EMPTY_COUNTS);
-      setLoading(false);
       return;
     }
 
-    setLoading(true);
     void Promise.all([
       syncQueueLocalStore.listQueueEntries(ownerUserId, workshopId),
       syncQueueLocalStore.getWorkshopSummaryCounts(ownerUserId, workshopId),

@@ -67,9 +67,9 @@ describe("createAttendanceSyncHttpAdapter", () => {
   });
 
   it("rejects malformed 207 response shapes", async () => {
-    const request = jest.fn().mockResolvedValue([
-      { syncId: SYNC_ID_1, status: "UNKNOWN_STATUS" },
-    ]);
+    const request = jest
+      .fn()
+      .mockResolvedValue([{ syncId: SYNC_ID_1, status: "UNKNOWN_STATUS" }]);
     const adapter = createAttendanceSyncHttpAdapter({ request });
 
     await expect(

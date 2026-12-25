@@ -137,8 +137,8 @@ describe("useAttendanceSync", () => {
     const onCountsChanged = jest.fn();
     const syncService: AttendanceSyncService = {
       syncBatch: jest.fn(async () => [
-        { syncId: "s-1", status: "SUCCESS" },
-        { syncId: "s-2", status: "ALREADY_USED" },
+        { syncId: "s-1", status: "SUCCESS" as const },
+        { syncId: "s-2", status: "ALREADY_USED" as const },
       ]),
     };
 

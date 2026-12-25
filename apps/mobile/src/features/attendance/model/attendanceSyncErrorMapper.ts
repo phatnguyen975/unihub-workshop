@@ -34,10 +34,7 @@ function isWorkshopIneligibleDetail(detail: string): boolean {
 export function mapAttendanceSyncError(
   error: unknown,
 ): MappedAttendanceSyncError {
-  if (
-    error instanceof Error &&
-    error.message === INVALID_SYNC_RESPONSE_ERROR
-  ) {
+  if (error instanceof Error && error.message === INVALID_SYNC_RESPONSE_ERROR) {
     return {
       kind: "invalid-response",
       messageKey: "attendance.sync.error.invalidResponse",
