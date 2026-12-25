@@ -53,7 +53,7 @@
 
 ## Phase B — Shared Platform Primitives
 
-- [ ] **T-01: `shared/platform` SQLite database runner & network connectivity helper**
+- [x] **T-01: `shared/platform` SQLite database runner & network connectivity helper**
   - **Depends on:** `MA-FX-06` (or coordinates `network.ts` cleanly)
   - **File scope:**
     - `apps/mobile/src/shared/platform/database.ts`

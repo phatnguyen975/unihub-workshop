@@ -5,6 +5,14 @@ export {
   type SecureStorageKey,
 } from "./secureStorage";
 export {
+  getAppDatabase,
+  runMigrations,
+  type DatabaseExecutor,
+  type SqliteBindValue,
+  type SqliteMigration,
+  type SqliteRunResult,
+} from "./database";
+export {
   getConnectivitySnapshot,
   isOnlineSnapshot,
   subscribeToConnectivity,
