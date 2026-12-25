@@ -8,7 +8,7 @@
 
 [Product Overview](../../product-overview.md), [Product Features](../../product-features.md), [Client Decisions](../adrs/README.md) and [Client Capability Planning](../feature-planning.md) define scope and interpretation. Source ownership follows [Source Structure](source-structure.md). Contracts are provider references; they do not replace the client requirement/design process.
 
-Only provisioned STAFF use the mobile app. Student/organizer credentials receive explicit unsupported-role feedback. Recovery is a handoff to the web recovery journey; initial temporary-password change remains in mobile access.
+Only provisioned STAFF use the mobile app. Student/organizer credentials receive explicit unsupported-role feedback. Both forgot-password (in-app OTP reset via `POST /api/v1/auth/otp/resend` + `POST /api/v1/auth/password/reset`) and initial temporary-password change remain in mobile access.
 
 ## Scope and Exclusions
 

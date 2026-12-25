@@ -128,7 +128,7 @@ Authenticated Shell (Bottom Tab Bar — 3 Tabs)
 
 ### MS-01: Staff Access and Session (`mobile-access`)
 
-- **Login Screen:** Clean `canvas` background, centered UniHub logo + `STAFF` badge at top, single elevated `surface` card with Email & Password inputs (with show/hide toggle), full-width `brand` Sign In button (48 pt height), and a secondary text link `Forgot password? (Opens Web)` that launches the web recovery URL via `Linking`.
+- **Login Screen:** Clean `canvas` background, centered UniHub logo + `STAFF` badge at top, single elevated `surface` card with Email & Password inputs (with show/hide toggle), full-width `brand` Sign In button (48 pt height), and a secondary text link `Forgot password?` that navigates to the in-app OTP Password Reset screen (`POST /api/v1/auth/otp/resend` → `POST /api/v1/auth/password/reset`).
 - **Wrong-Role Feedback:** If a `STUDENT` or `ORGANIZER` signs in, show a clear inline `warning`/`danger` callout explaining that the mobile app is for Check-in Staff only and directing them to UniHub Web.
 - **Temporary Password Change:** Dedicated blocking screen with password requirements checklist, new/confirm password inputs, and clear submit state.
 - **Session Expiry:** Non-destructive modal/redirect explaining session expiration while preserving any local unsent SQLite queue intact for the same account.
