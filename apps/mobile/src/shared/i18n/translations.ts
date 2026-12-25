@@ -176,6 +176,39 @@ const en = {
     "Verification key service is temporarily unavailable.",
   "attendance.prep.error.invalidKey":
     "Received an invalid verification key from the server.",
+  "attendance.capture.title": "QR Check-in",
+  "attendance.capture.alignHint": "Align the student QR code inside the frame",
+  "attendance.capture.torchOn": "Turn flashlight on",
+  "attendance.capture.torchOff": "Turn flashlight off",
+  "attendance.capture.close": "Close scanner",
+  "attendance.capture.staleBanner":
+    "Offline cache is older than 24h — refresh when online.",
+  "attendance.capture.counterRecorded": "Locally Recorded",
+  "attendance.capture.counterPending": "Pending Sync",
+  "attendance.capture.result.recordedTitle": "Recorded locally — Pending sync",
+  "attendance.capture.result.recordedMeta": "Ticket #{{shortId}}",
+  "attendance.capture.result.duplicateTitle": "Already scanned on this device",
+  "attendance.capture.result.duplicateMeta": "First scanned at {{time}}",
+  "attendance.capture.result.wrongWorkshop": "Wrong workshop ticket",
+  "attendance.capture.result.invalidSignature": "Invalid ticket signature",
+  "attendance.capture.result.invalidFormat": "Unrecognized QR code",
+  "attendance.capture.result.missingKey":
+    "Verification key unavailable — Prepare workshop first",
+  "attendance.capture.result.storageError":
+    "Could not save scan — Please try again",
+  "attendance.capture.permission.title": "Camera access required",
+  "attendance.capture.permission.body":
+    "Allow camera access to scan student workshop QR tickets offline.",
+  "attendance.capture.permission.deniedBody":
+    "Camera permission is blocked. Open device settings to enable it.",
+  "attendance.capture.permission.grant": "Grant Permission",
+  "attendance.capture.permission.openSettings": "Open Device Settings",
+  "attendance.capture.permission.back": "Back to Workspace",
+  "attendance.capture.offlineBanner":
+    "Offline — {{count}} scans waiting to sync",
+  "attendance.capture.offlineOnlyBanner":
+    "Offline — Scans will be saved locally until connected",
+  "attendance.capture.pendingBanner": "{{count}} scans pending sync",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -349,6 +382,40 @@ const vi: Record<TranslationKey, string> = {
   "attendance.prep.error.serviceUnavailable":
     "Dịch vụ khóa xác thực tạm thời gián đoạn.",
   "attendance.prep.error.invalidKey": "Khóa xác thực từ máy chủ không hợp lệ.",
+  "attendance.capture.title": "Quét mã QR",
+  "attendance.capture.alignHint": "Đưa mã QR vé của sinh viên vào khung",
+  "attendance.capture.torchOn": "Bật đèn pin",
+  "attendance.capture.torchOff": "Tắt đèn pin",
+  "attendance.capture.close": "Đóng máy quét",
+  "attendance.capture.staleBanner":
+    "Dữ liệu ngoại tuyến đã quá 24 giờ — hãy làm mới khi có mạng.",
+  "attendance.capture.counterRecorded": "Đã lưu trên máy",
+  "attendance.capture.counterPending": "Chờ đồng bộ",
+  "attendance.capture.result.recordedTitle":
+    "Đã lưu trên máy — Chờ đồng bộ",
+  "attendance.capture.result.recordedMeta": "Vé #{{shortId}}",
+  "attendance.capture.result.duplicateTitle": "Đã quét trên thiết bị này",
+  "attendance.capture.result.duplicateMeta": "Lần quét đầu lúc {{time}}",
+  "attendance.capture.result.wrongWorkshop": "Vé thuộc workshop khác",
+  "attendance.capture.result.invalidSignature": "Chữ ký vé không hợp lệ",
+  "attendance.capture.result.invalidFormat": "Mã QR không hợp lệ",
+  "attendance.capture.result.missingKey":
+    "Chưa có khóa xác thực — Hãy chuẩn bị workshop trước",
+  "attendance.capture.result.storageError":
+    "Không thể lưu lượt quét — Vui lòng thử lại",
+  "attendance.capture.permission.title": "Cần quyền truy cập camera",
+  "attendance.capture.permission.body":
+    "Cho phép truy cập camera để quét mã QR vé sinh viên khi ngoại tuyến.",
+  "attendance.capture.permission.deniedBody":
+    "Quyền camera đang bị chặn. Hãy mở cài đặt thiết bị để bật lại.",
+  "attendance.capture.permission.grant": "Cấp quyền camera",
+  "attendance.capture.permission.openSettings": "Mở cài đặt thiết bị",
+  "attendance.capture.permission.back": "Quay lại workshop",
+  "attendance.capture.offlineBanner":
+    "Ngoại tuyến — {{count}} lượt quét chờ đồng bộ",
+  "attendance.capture.offlineOnlyBanner":
+    "Ngoại tuyến — Lượt quét sẽ được lưu trên máy",
+  "attendance.capture.pendingBanner": "{{count}} lượt quét chờ đồng bộ",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {
