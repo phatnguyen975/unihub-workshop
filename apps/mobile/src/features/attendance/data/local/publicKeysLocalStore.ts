@@ -12,6 +12,7 @@ export interface PublicKeysLocalStore {
   savePublicKey(record: PublicKeyRecord): Promise<void>;
   getActivePublicKey(): Promise<PublicKeyRecord | null>;
   getPublicKeyById(keyId: string): Promise<PublicKeyRecord | null>;
+  listPublicKeys(): Promise<readonly PublicKeyRecord[]>;
 }
 
 function mapRow(row: PublicKeyRow): PublicKeyRecord {
@@ -68,6 +69,16 @@ export function createPublicKeysLocalStore(
         keyId,
       );
       return row ? mapRow(row) : null;
+    },
+
+    async listPublicKeys() {
+      const db = await ensureDb();
+      const rows = await db.getAllAsync<PublicKeyRow>(
+        `SELECT key_id, public_key_pem, issued_at
+         FROM mobile_public_keys
+         ORDER BY issued_at DESC`,
+      );
+      return rows.map(mapRow);
     },
   };
 }

@@ -3,7 +3,9 @@ import { expoSecureStorage, type SecureStorage } from "@/shared/platform";
 import { createPublicKeyHttpAdapter } from "@/features/attendance/data/http/index";
 import {
   createPublicKeysLocalStore,
+  createSyncQueueLocalStore,
   type PublicKeysLocalStore,
+  type SyncQueueLocalStore,
 } from "@/features/attendance/data/local/index";
 import type { PublicKeyService } from "@/features/attendance";
 import { createAuthHttpAdapter } from "@/features/auth/data/http/index";
@@ -28,6 +30,7 @@ export interface AppServices {
   readonly workshopsLocalStore: WorkshopsLocalStore;
   readonly publicKeyService: PublicKeyService;
   readonly publicKeysLocalStore: PublicKeysLocalStore;
+  readonly syncQueueLocalStore: SyncQueueLocalStore;
   readonly secureStorage: SecureStorage;
   readonly onSessionExpiredRef: { current: (() => void) | null };
 }
@@ -78,6 +81,9 @@ export function createAppServices(
   const publicKeysLocalStore = createPublicKeysLocalStore(() =>
     getInitializedAppDatabase(),
   );
+  const syncQueueLocalStore = createSyncQueueLocalStore(() =>
+    getInitializedAppDatabase(),
+  );
 
   return {
     authService,
@@ -86,6 +92,7 @@ export function createAppServices(
     workshopsLocalStore,
     publicKeyService,
     publicKeysLocalStore,
+    syncQueueLocalStore,
     secureStorage,
     onSessionExpiredRef,
   };

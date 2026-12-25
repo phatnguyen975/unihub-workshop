@@ -42,37 +42,43 @@ function createFakeDb(initialVersion: number): DatabaseExecutor & {
 }
 
 describe("initializeAppDatabase", () => {
-  it("runs both v1 and v2 migrations in order on a fresh database", async () => {
+  it("runs v1, v2 and v3 migrations in order on a fresh database", async () => {
     const db = createFakeDb(0);
     await initializeAppDatabase(async () => db, appDatabaseMigrations);
 
-    expect(db.userVersion).toBe(2);
+    expect(db.userVersion).toBe(3);
     expect(
       db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
     ).toBe(true);
     expect(
       db.executedSql.some((sql) => sql.includes("mobile_public_keys")),
     ).toBe(true);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_sync_queue")),
+    ).toBe(true);
   });
 
-  it("upgrades an existing v1 database to v2 without re-running v1", async () => {
-    const db = createFakeDb(1);
+  it("upgrades an existing v2 database to v3 without re-running v1 or v2", async () => {
+    const db = createFakeDb(2);
     await initializeAppDatabase(async () => db, appDatabaseMigrations);
 
-    expect(db.userVersion).toBe(2);
+    expect(db.userVersion).toBe(3);
     expect(
       db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
     ).toBe(false);
     expect(
       db.executedSql.some((sql) => sql.includes("mobile_public_keys")),
+    ).toBe(false);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_sync_queue")),
     ).toBe(true);
   });
 
-  it("is idempotent when already at v2", async () => {
-    const db = createFakeDb(2);
+  it("is idempotent when already at v3", async () => {
+    const db = createFakeDb(3);
     await initializeAppDatabase(async () => db, appDatabaseMigrations);
 
-    expect(db.userVersion).toBe(2);
+    expect(db.userVersion).toBe(3);
     expect(db.executedSql).toHaveLength(0);
   });
 });
