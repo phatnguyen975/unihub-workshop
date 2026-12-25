@@ -80,7 +80,7 @@
   - **Test-first:** Map filter chips (`Upcoming`, `Today`, `Published`, `Completed`, `All`) to exact API query params (`status`, `from`, `to`, `q`); format dates with workshop `timezone` (fallback local); map RFC 7807 errors (`400`, `403`, `404`, `429`, `503`, `500`, network); EN/VI key parity passes.
   - **AC covered:** `AC-002`, `AC-003`, `AC-007`.
 
-- [ ] **T-03: `features/workshops` HTTP adapter & SQLite local store**
+- [x] **T-03: `features/workshops` HTTP adapter & SQLite local store**
   - **Depends on:** `T-01`, `T-02`
   - **File scope:**
     - `apps/mobile/src/features/workshops/services/workshopsService.ts`

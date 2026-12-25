@@ -1,0 +1,1 @@
+export { createWorkshopsHttpAdapter } from "./workshopsHttpAdapter";
