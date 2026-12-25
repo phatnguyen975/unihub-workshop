@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { isOnlineSnapshot, subscribeToConnectivity } from "@/shared/platform";
 import { ApiError } from "@/shared/transport";
 import type { AuthSessionStore } from "../data/local";
 import type {
@@ -47,6 +48,13 @@ export interface AuthProviderProps {
 function isNetworkFailure(error: unknown): boolean {
   return (
     error instanceof ApiError && (error.isNetworkError || error.status === 0)
+  );
+}
+
+function isUnavailableForRestore(error: unknown): boolean {
+  return (
+    isNetworkFailure(error) ||
+    (error instanceof ApiError && error.status >= 500 && error.status <= 599)
   );
 }
 
@@ -156,7 +164,7 @@ export function AuthProvider({
         isOfflineRestored: false,
       });
     } catch (error) {
-      if (isNetworkFailure(error)) {
+      if (isUnavailableForRestore(error)) {
         const cachedUser = await sessionStore.getCachedUser();
         if (cachedUser) {
           setState({
@@ -185,6 +193,22 @@ export function AuthProvider({
       }
     };
   }, [onSessionExpiredRef, setUnauthenticated]);
+
+  useEffect(() => {
+    if (state.status !== "authenticated" || !state.isOfflineRestored) {
+      return;
+    }
+    let revalidating = false;
+    return subscribeToConnectivity((snapshot) => {
+      if (!isOnlineSnapshot(snapshot) || revalidating) {
+        return;
+      }
+      revalidating = true;
+      void restoreSession().finally(() => {
+        revalidating = false;
+      });
+    });
+  }, [restoreSession, state]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

@@ -1,5 +1,6 @@
 import { ApiError } from "@/shared/transport";
-import { mapAuthError } from "./authErrorMapper";
+import { translate } from "@/shared/i18n";
+import { formatAuthErrorMessage, mapAuthError } from "./authErrorMapper";
 
 describe("mapAuthError", () => {
   it("maps 401 on login to generic invalid credentials key", () => {
@@ -106,5 +107,40 @@ describe("mapAuthError", () => {
       canRetry: true,
       action: "none",
     });
+  });
+
+  it("maps 404 on forgot-password to accountNotFound", () => {
+    const error = new ApiError({
+      status: 404,
+      type: "urn:unihub:error:not-found",
+      title: "Not Found",
+      detail: "No account found for this email.",
+    });
+
+    expect(mapAuthError(error, "forgot-password")).toEqual({
+      messageKey: "auth.error.accountNotFound",
+      canRetry: false,
+      action: "none",
+    });
+  });
+
+  it("appends localized retryAfterSeconds when present", () => {
+    const mapped = mapAuthError(
+      new ApiError({
+        status: 429,
+        type: "urn:unihub:error:rate-limited",
+        title: "Too Many Requests",
+        detail: "Slow down.",
+        retryAfterSeconds: 45,
+      }),
+      "login",
+    );
+
+    expect(formatAuthErrorMessage(mapped, (key) => translate("en", key))).toBe(
+      "Too many attempts. Please wait and try again. Try again in 45s.",
+    );
+    expect(formatAuthErrorMessage(mapped, (key) => translate("vi", key))).toBe(
+      "Quá nhiều lần thử. Vui lòng đợi rồi thử lại. Vui lòng thử lại sau 45s.",
+    );
   });
 });

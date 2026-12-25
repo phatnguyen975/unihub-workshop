@@ -33,6 +33,8 @@ const en = {
     "Enter the 6-digit code from your email and choose a new password.",
   "auth.forgot.sendOtp": "Send Verification Code",
   "auth.forgot.resendOtp": "Resend Code",
+  "auth.forgot.resendCooldown": "Resend Code ({{seconds}}s)",
+  "auth.forgot.changeEmail": "Change Email",
   "auth.forgot.otpLabel": "Verification Code (OTP)",
   "auth.forgot.otpPlaceholder": "6-digit code",
   "auth.forgot.otpSent":
@@ -76,12 +78,13 @@ const en = {
     "Mandatory password change required before signing in.",
   "auth.error.notTemporaryPassword":
     "This account no longer uses a temporary password. Please sign in normally.",
+  "auth.error.accountNotFound": "No account found for this email.",
+  "auth.error.retryAfterSeconds": "Try again in {{seconds}}s.",
   "auth.error.validationFailed": "Please check your input and try again.",
   "auth.error.rateLimited": "Too many attempts. Please wait and try again.",
   "auth.error.serviceUnavailable":
     "Authentication service is temporarily unavailable. Please try again.",
-  "auth.offlineRestored":
-    "Offline mode — showing cached staff session until connection returns.",
+  "auth.offlineRestored": "Offline",
   "shell.workshopsPlaceholderTitle": "Assigned Workshops",
   "shell.workshopsPlaceholderBody":
     "Assigned workshop selection will be available in the next capability.",
@@ -126,6 +129,8 @@ const vi: Record<TranslationKey, string> = {
   "auth.forgot.resetSubtitle": "Nhập mã 6 chữ số từ email và đặt mật khẩu mới.",
   "auth.forgot.sendOtp": "Gửi mã xác thực",
   "auth.forgot.resendOtp": "Gửi lại mã",
+  "auth.forgot.resendCooldown": "Gửi lại mã ({{seconds}}s)",
+  "auth.forgot.changeEmail": "Đổi email",
   "auth.forgot.otpLabel": "Mã xác thực (OTP)",
   "auth.forgot.otpPlaceholder": "Mã 6 chữ số",
   "auth.forgot.otpSent": "Mã xác thực đã được gửi nếu tài khoản tồn tại.",
@@ -167,12 +172,13 @@ const vi: Record<TranslationKey, string> = {
     "Cần đổi mật khẩu tạm bắt buộc trước khi đăng nhập.",
   "auth.error.notTemporaryPassword":
     "Tài khoản không còn dùng mật khẩu tạm. Vui lòng đăng nhập bình thường.",
+  "auth.error.accountNotFound": "Không tìm thấy tài khoản cho email này.",
+  "auth.error.retryAfterSeconds": "Vui lòng thử lại sau {{seconds}}s.",
   "auth.error.validationFailed": "Vui lòng kiểm tra lại thông tin đã nhập.",
   "auth.error.rateLimited": "Quá nhiều lần thử. Vui lòng đợi rồi thử lại.",
   "auth.error.serviceUnavailable":
     "Dịch vụ xác thực tạm thời gián đoạn. Vui lòng thử lại.",
-  "auth.offlineRestored":
-    "Chế độ ngoại tuyến — đang dùng phiên nhân viên đã lưu cho tới khi có mạng.",
+  "auth.offlineRestored": "Ngoại tuyến",
   "shell.workshopsPlaceholderTitle": "Workshop được phân công",
   "shell.workshopsPlaceholderBody":
     "Danh sách workshop được phân công sẽ có ở tính năng tiếp theo.",

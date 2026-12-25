@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
 import { spacing, typography, useTheme } from "@/shared/theme";
 import { BrandLogo, Button, Card, TextInputField } from "@/shared/ui";
-import { mapAuthError } from "../model/authErrorMapper";
+import { formatAuthErrorMessage, mapAuthError } from "../model/authErrorMapper";
 import {
   evaluatePasswordPolicy,
   forgotPasswordEmailSchema,
@@ -26,6 +26,8 @@ import { PasswordInputField } from "../ui/PasswordInputField";
 export interface ForgotPasswordScreenProps {
   readonly onBackToLogin: () => void;
 }
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 export function ForgotPasswordScreen({
   onBackToLogin,
@@ -49,6 +51,30 @@ export function ForgotPasswordScreen({
   const [feedback, setFeedback] = useState<string | undefined>();
   const [submitError, setSubmitError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownSeconds]);
+
+  function handleChangeEmail() {
+    setStep("email");
+    setOtp("");
+    setOtpError(undefined);
+    setNewPassword("");
+    setNewPasswordError(undefined);
+    setConfirmPassword("");
+    setConfirmError(undefined);
+    setFeedback(undefined);
+    setSubmitError(undefined);
+    setCooldownSeconds(0);
+  }
 
   const policy = useMemo(
     () => evaluatePasswordPolicy(newPassword),
@@ -80,9 +106,10 @@ export function ForgotPasswordScreen({
       setEmail(parsed.data.email);
       setFeedback(t("auth.forgot.otpSent"));
       setStep("reset");
+      setCooldownSeconds(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       const mapped = mapAuthError(error, "forgot-password");
-      setSubmitError(t(mapped.messageKey));
+      setSubmitError(formatAuthErrorMessage(mapped, t));
     } finally {
       setSubmitting(false);
     }
@@ -127,7 +154,7 @@ export function ForgotPasswordScreen({
       onBackToLogin();
     } catch (error) {
       const mapped = mapAuthError(error, "forgot-password");
-      setSubmitError(t(mapped.messageKey));
+      setSubmitError(formatAuthErrorMessage(mapped, t));
     } finally {
       setSubmitting(false);
     }
@@ -173,6 +200,7 @@ export function ForgotPasswordScreen({
               onChangeText={(value) => {
                 setEmail(value);
                 if (emailError) setEmailError(undefined);
+                if (submitError) setSubmitError(undefined);
               }}
               error={emailError}
               keyboardType="email-address"
@@ -197,6 +225,7 @@ export function ForgotPasswordScreen({
                   onChangeText={(value) => {
                     setOtp(value.replace(/[^0-9]/g, "").slice(0, 6));
                     if (otpError) setOtpError(undefined);
+                    if (submitError) setSubmitError(undefined);
                   }}
                   error={otpError}
                   keyboardType="number-pad"
@@ -210,6 +239,7 @@ export function ForgotPasswordScreen({
                   onChangeText={(value) => {
                     setNewPassword(value);
                     if (newPasswordError) setNewPasswordError(undefined);
+                    if (submitError) setSubmitError(undefined);
                   }}
                   error={newPasswordError}
                   textContentType="newPassword"
@@ -240,6 +270,7 @@ export function ForgotPasswordScreen({
                   onChangeText={(value) => {
                     setConfirmPassword(value);
                     if (confirmError) setConfirmError(undefined);
+                    if (submitError) setSubmitError(undefined);
                   }}
                   error={confirmError}
                   textContentType="newPassword"
@@ -253,10 +284,24 @@ export function ForgotPasswordScreen({
                 />
 
                 <Button
-                  label={t("auth.forgot.resendOtp")}
+                  label={
+                    cooldownSeconds > 0
+                      ? t("auth.forgot.resendCooldown").replace(
+                          "{{seconds}}",
+                          String(cooldownSeconds),
+                        )
+                      : t("auth.forgot.resendOtp")
+                  }
+                  variant="secondary"
+                  disabled={submitting || cooldownSeconds > 0}
+                  onPress={() => void handleSendOtp()}
+                />
+
+                <Button
+                  label={t("auth.forgot.changeEmail")}
                   variant="secondary"
                   disabled={submitting}
-                  onPress={() => void handleSendOtp()}
+                  onPress={handleChangeEmail}
                 />
               </>
             )}

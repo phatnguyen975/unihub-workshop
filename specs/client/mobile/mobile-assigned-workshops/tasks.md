@@ -1,7 +1,7 @@
 # Task Plan: Assigned Workshop Selection (`mobile-assigned-workshops`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `APPROVED` (2026-12-25 — execute Phase A first, pause for review before Phase B/C)<br>
+> **Status:** `APPROVED` (2026-12-25 — Phase A completed & verified; ready for Phase B/C)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contract:** [mobile-offline-checkin.md](../../../../contracts/http/features/mobile-offline-checkin.md) (`APPROVED`)<br>
 > **Hard Prerequisite:** `mobile-access` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #76) — statuses untouched on this branch
@@ -15,37 +15,37 @@
 
 ## Phase A — `mobile-access` Optimizations (Run First)
 
-- [ ] **MA-FX-01: Error mapper `404` (`forgot-password`) & `Retry-After` copy interpolation**
+- [x] **MA-FX-01: Error mapper `404` (`forgot-password`) & `Retry-After` copy interpolation**
   - **Depends on:** None
   - **File scope:** `src/features/auth/model/authErrorMapper.ts`, `authErrorMapper.test.ts`, `src/shared/i18n/translations.ts`, `translations.test.ts`
   - **Test-first:** Map `404` in `forgot-password` context to explicit localized account-not-found key; keep `retryAfterSeconds` surfaced for `429` and `503` notices; verify EN/VI parity.
   - **AC covered:** `AC-001`.
 
-- [ ] **MA-FX-02: Wire live `getLocale` from `AppProviders` to `createAppServices`**
+- [x] **MA-FX-02: Wire live `getLocale` from `AppProviders` to `createAppServices`**
   - **Depends on:** None
   - **File scope:** `src/bootstrap/providers/AppProviders.tsx`, `src/bootstrap/services/createAppServices.ts`, `src/shared/i18n/I18nProvider.tsx` (if exposing locale change callback/ref)
   - **Test-first:** Verify `Accept-Language` header reflects active `"en"` / `"vi"` locale after hydration and toggle.
   - **AC covered:** `AC-001`.
 
-- [ ] **MA-FX-03: `ForgotPasswordScreen` — _Change email_ & 60s resend OTP cooldown**
+- [x] **MA-FX-03: `ForgotPasswordScreen` — _Change email_ & 60s resend OTP cooldown**
   - **Depends on:** `MA-FX-01`
   - **File scope:** `src/features/auth/screens/ForgotPasswordScreen.tsx` (+ tests)
   - **Test-first:** Adding _Change email_ button on `step === "reset"` returns to `step === "email"` and resets cooldown; _Resend OTP_ shows 60s countdown disabled state after successful send; editing OTP/password clears field/submit errors.
   - **AC covered:** `AC-001`.
 
-- [ ] **MA-FX-04: `LoginScreen` — clear stale `submitError` on credential edit**
+- [x] **MA-FX-04: `LoginScreen` — clear stale `submitError` on credential edit**
   - **Depends on:** `MA-FX-01`
   - **File scope:** `src/features/auth/screens/LoginScreen.tsx` (+ tests)
   - **Test-first:** Editing email or password clears stale `submitError` and resets `canRetry`; `429`/`503` renders `retryAfterSeconds` when available.
   - **AC covered:** `AC-001`.
 
-- [ ] **MA-FX-05: `TemporaryPasswordScreen` — `400` CTA emphasis & Android `BackHandler`**
+- [x] **MA-FX-05: `TemporaryPasswordScreen` — `400` CTA emphasis & Android `BackHandler`**
   - **Depends on:** `MA-FX-01`
   - **File scope:** `src/features/auth/screens/TemporaryPasswordScreen.tsx` (+ tests)
   - **Test-first:** When `mapAuthError` returns `action === "back-to-login"` (`400`), promote _Back to Login_ to secondary/primary emphasis; pressing Android hardware Back invokes `cancelTemporaryPassword()` to clear in-memory password.
   - **AC covered:** `AC-001`.
 
-- [ ] **MA-FX-06: Export `PasswordResetInput` & auto-revalidate on reconnect**
+- [x] **MA-FX-06: Export `PasswordResetInput` & auto-revalidate on reconnect**
   - **Depends on:** None
   - **File scope:** `src/features/auth/index.ts`, `src/features/auth/services/AuthProvider.tsx` (+ tests)
   - **Test-first:** Re-export `PasswordResetInput`; when `isOfflineRestored === true`, subscribe to network recovery (via `shared/platform` connectivity helper or `expo-network`) and call `GET /api/v1/users/me` once when online returns (falling back to `session-expired` if revoked).

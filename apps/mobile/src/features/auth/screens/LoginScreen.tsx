@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
 import { spacing, typography, useTheme } from "@/shared/theme";
 import { BrandLogo, Button, Card, TextInputField } from "@/shared/ui";
-import { mapAuthError } from "../model/authErrorMapper";
+import { formatAuthErrorMessage, mapAuthError } from "../model/authErrorMapper";
 import { loginSchema } from "../model/authSchemas";
 import { useAuth } from "../services/AuthProvider";
 import { InlineNotice } from "../ui/InlineNotice";
@@ -62,7 +62,7 @@ export function LoginScreen({ onForgotPassword }: LoginScreenProps) {
       await signIn(parsed.data);
     } catch (error) {
       const mapped = mapAuthError(error, "login");
-      setSubmitError(t(mapped.messageKey));
+      setSubmitError(formatAuthErrorMessage(mapped, t));
       setCanRetry(mapped.canRetry);
     } finally {
       setSubmitting(false);
@@ -124,6 +124,10 @@ export function LoginScreen({ onForgotPassword }: LoginScreenProps) {
               onChangeText={(value) => {
                 setEmail(value);
                 if (emailError) setEmailError(undefined);
+                if (submitError) {
+                  setSubmitError(undefined);
+                  setCanRetry(false);
+                }
               }}
               error={emailError}
               keyboardType="email-address"
@@ -140,6 +144,10 @@ export function LoginScreen({ onForgotPassword }: LoginScreenProps) {
               onChangeText={(value) => {
                 setPassword(value);
                 if (passwordError) setPasswordError(undefined);
+                if (submitError) {
+                  setSubmitError(undefined);
+                  setCanRetry(false);
+                }
               }}
               error={passwordError}
               textContentType="password"

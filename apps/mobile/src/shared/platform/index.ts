@@ -4,3 +4,11 @@ export {
   type SecureStorage,
   type SecureStorageKey,
 } from "./secureStorage";
+export {
+  getConnectivitySnapshot,
+  isOnlineSnapshot,
+  subscribeToConnectivity,
+  useNetworkStatus,
+  type ConnectivitySnapshot,
+  type NetworkStatus,
+} from "./network";
