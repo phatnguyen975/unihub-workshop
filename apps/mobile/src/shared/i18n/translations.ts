@@ -104,16 +104,24 @@ const en = {
   "workshops.filter.all": "All",
   "workshops.status.published": "Published",
   "workshops.status.completed": "Completed",
-  "workshops.empty.noAssignments": "No workshops are assigned to your account yet.",
-  "workshops.empty.noMatches": "No workshops match your current search or filter.",
+  "workshops.empty.noAssignments":
+    "No workshops are assigned to your account yet.",
+  "workshops.empty.noMatches":
+    "No workshops match your current search or filter.",
   "workshops.empty.clearFilters": "Clear Filters",
   "workshops.cache.banner": "Showing cached data · Updated {{time}}",
-  "workshops.cache.emptyOffline": "No cached workshops available while offline.",
-  "workshops.error.unavailable": "This workshop is unavailable or no longer assigned to you.",
-  "workshops.error.forbidden": "Only assigned Check-in Staff can access this list.",
-  "workshops.error.rateLimited": "Too many requests. Please wait and try again.",
-  "workshops.error.serviceUnavailable": "Workshop service is temporarily unavailable.",
-  "workshops.error.invalidRequest": "Unable to load workshops with the current request.",
+  "workshops.cache.emptyOffline":
+    "No cached workshops available while offline.",
+  "workshops.error.unavailable":
+    "This workshop is unavailable or no longer assigned to you.",
+  "workshops.error.forbidden":
+    "Only assigned Check-in Staff can access this list.",
+  "workshops.error.rateLimited":
+    "Too many requests. Please wait and try again.",
+  "workshops.error.serviceUnavailable":
+    "Workshop service is temporarily unavailable.",
+  "workshops.error.invalidRequest":
+    "Unable to load workshops with the current request.",
   "workshops.workspace.tabOverview": "Overview",
   "workshops.workspace.tabQueue": "Queue",
   "workshops.workspace.tabStatus": "Status",
@@ -122,9 +130,12 @@ const en = {
   "workshops.workspace.speakers": "Speakers",
   "workshops.workspace.noSpeakers": "No speakers listed.",
   "workshops.workspace.prepPlaceholderTitle": "Offline Readiness",
-  "workshops.workspace.prepPlaceholderBody": "Offline key download and readiness checks will be enabled in the next capability.",
-  "workshops.workspace.queuePlaceholderBody": "Offline attendance queue and sync reconciliation will appear here.",
-  "workshops.workspace.statusPlaceholderBody": "Confirmed and pending attendance totals will appear here.",
+  "workshops.workspace.prepPlaceholderBody":
+    "Offline key download and readiness checks will be enabled in the next capability.",
+  "workshops.workspace.queuePlaceholderBody":
+    "Offline attendance queue and sync reconciliation will appear here.",
+  "workshops.workspace.statusPlaceholderBody":
+    "Confirmed and pending attendance totals will appear here.",
   "workshops.workspace.backToList": "Back to Workshops",
 } as const;
 
@@ -230,16 +241,22 @@ const vi: Record<TranslationKey, string> = {
   "workshops.filter.all": "Tất cả",
   "workshops.status.published": "Đã mở",
   "workshops.status.completed": "Đã kết thúc",
-  "workshops.empty.noAssignments": "Chưa có workshop nào được phân công cho bạn.",
-  "workshops.empty.noMatches": "Không có workshop phù hợp với tìm kiếm hoặc bộ lọc.",
+  "workshops.empty.noAssignments":
+    "Chưa có workshop nào được phân công cho bạn.",
+  "workshops.empty.noMatches":
+    "Không có workshop phù hợp với tìm kiếm hoặc bộ lọc.",
   "workshops.empty.clearFilters": "Xóa bộ lọc",
   "workshops.cache.banner": "Dữ liệu lưu tạm · Cập nhật {{time}}",
-  "workshops.cache.emptyOffline": "Chưa có dữ liệu workshop lưu sẵn khi ngoại tuyến.",
-  "workshops.error.unavailable": "Workshop này không khả dụng hoặc không còn được phân công cho bạn.",
-  "workshops.error.forbidden": "Chỉ Nhân viên check-in được phân công mới có quyền truy cập.",
+  "workshops.cache.emptyOffline":
+    "Chưa có dữ liệu workshop lưu sẵn khi ngoại tuyến.",
+  "workshops.error.unavailable":
+    "Workshop này không khả dụng hoặc không còn được phân công cho bạn.",
+  "workshops.error.forbidden":
+    "Chỉ Nhân viên check-in được phân công mới có quyền truy cập.",
   "workshops.error.rateLimited": "Quá nhiều yêu cầu. Vui lòng đợi rồi thử lại.",
   "workshops.error.serviceUnavailable": "Dịch vụ workshop tạm thời gián đoạn.",
-  "workshops.error.invalidRequest": "Không thể tải danh sách với yêu cầu hiện tại.",
+  "workshops.error.invalidRequest":
+    "Không thể tải danh sách với yêu cầu hiện tại.",
   "workshops.workspace.tabOverview": "Tổng quan",
   "workshops.workspace.tabQueue": "Hàng đợi",
   "workshops.workspace.tabStatus": "Trạng thái",
@@ -248,9 +265,12 @@ const vi: Record<TranslationKey, string> = {
   "workshops.workspace.speakers": "Diễn giả",
   "workshops.workspace.noSpeakers": "Chưa có thông tin diễn giả.",
   "workshops.workspace.prepPlaceholderTitle": "Chuẩn bị ngoại tuyến",
-  "workshops.workspace.prepPlaceholderBody": "Tải khóa công khai và kiểm tra sẵn sàng ngoại tuyến sẽ có ở tính năng tiếp theo.",
-  "workshops.workspace.queuePlaceholderBody": "Hàng đợi check-in ngoại tuyến và đồng bộ sẽ hiển thị tại đây.",
-  "workshops.workspace.statusPlaceholderBody": "Số lượng đã xác nhận và chờ đồng bộ sẽ hiển thị tại đây.",
+  "workshops.workspace.prepPlaceholderBody":
+    "Tải khóa công khai và kiểm tra sẵn sàng ngoại tuyến sẽ có ở tính năng tiếp theo.",
+  "workshops.workspace.queuePlaceholderBody":
+    "Hàng đợi check-in ngoại tuyến và đồng bộ sẽ hiển thị tại đây.",
+  "workshops.workspace.statusPlaceholderBody":
+    "Số lượng đã xác nhận và chờ đồng bộ sẽ hiển thị tại đây.",
   "workshops.workspace.backToList": "Quay lại danh sách",
 };
 

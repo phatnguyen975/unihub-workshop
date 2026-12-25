@@ -49,10 +49,7 @@ export function WorkshopCard({ workshop, onPress }: WorkshopCardProps) {
       />
       <View style={styles.body}>
         <View style={styles.topRow}>
-          <Text
-            numberOfLines={2}
-            style={[styles.title, { color: colors.ink }]}
-          >
+          <Text numberOfLines={2} style={[styles.title, { color: colors.ink }]}>
             {workshop.title}
           </Text>
           <StatusBadge

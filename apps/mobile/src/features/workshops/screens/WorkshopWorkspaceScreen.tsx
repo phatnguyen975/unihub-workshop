@@ -52,11 +52,12 @@ export function WorkshopWorkspaceScreen({
   const isOffline = !isOnline || isUsingCache;
   const mappedError = error ? mapWorkshopError(error, "detail") : null;
 
-  const tabs: readonly { readonly id: WorkspaceTab; readonly label: string }[] = [
-    { id: "overview", label: t("workshops.workspace.tabOverview") },
-    { id: "queue", label: t("workshops.workspace.tabQueue") },
-    { id: "status", label: t("workshops.workspace.tabStatus") },
-  ];
+  const tabs: readonly { readonly id: WorkspaceTab; readonly label: string }[] =
+    [
+      { id: "overview", label: t("workshops.workspace.tabOverview") },
+      { id: "queue", label: t("workshops.workspace.tabQueue") },
+      { id: "status", label: t("workshops.workspace.tabStatus") },
+    ];
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>

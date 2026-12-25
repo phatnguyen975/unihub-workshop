@@ -1,7 +1,4 @@
-import {
-  runMigrations,
-  type DatabaseExecutor,
-} from "@/shared/platform";
+import { runMigrations, type DatabaseExecutor } from "@/shared/platform";
 import { normalizeSearchKeyword } from "../../model/workshopFilters";
 import type {
   AssignedWorkshopSummary,

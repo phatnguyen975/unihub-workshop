@@ -123,7 +123,7 @@
     - `WorkshopWorkspaceScreen`: renders cached summary immediately, hydrates `capacity`/`timezone`/`speakers[]`, switches segmented tabs (`Overview & Prep`, `Queue`, `Status` placeholders), shows `404` access-loss view w/ `Back to Workshops`.
   - **AC covered:** `AC-003`, `AC-005`, `AC-006`, `AC-007`.
 
-- [ ] **T-06: Expo Router routes (`(tabs)/workshops` & `workshops/[id]`) + final verify**
+- [x] **T-06: Expo Router routes (`(tabs)/workshops` & `workshops/[id]`) + final verify**
   - **Depends on:** `T-05`
   - **File scope:**
     - `apps/mobile/src/app/(tabs)/workshops.tsx`

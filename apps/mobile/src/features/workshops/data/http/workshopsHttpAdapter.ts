@@ -82,7 +82,9 @@ export function createWorkshopsHttpAdapter(
           status: item.status,
           organizationName: item.organizationName,
           assignedAt: item.assignedAt,
-          ...(item.description != null ? { description: item.description } : {}),
+          ...(item.description != null
+            ? { description: item.description }
+            : {}),
           ...(item.coverImageUrl != null
             ? { coverImageUrl: item.coverImageUrl }
             : {}),

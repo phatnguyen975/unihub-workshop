@@ -56,12 +56,20 @@ function createInMemoryWorkshopDb(): DatabaseExecutor {
       return [] as T[];
     },
     async runAsync(sql: string, ...params: SqliteBindValue[]) {
-      if (/DELETE FROM mobile_assigned_workshops WHERE owner_user_id = \? AND id = \?/i.test(sql)) {
+      if (
+        /DELETE FROM mobile_assigned_workshops WHERE owner_user_id = \? AND id = \?/i.test(
+          sql,
+        )
+      ) {
         const key = `${String(params[0])}:${String(params[1])}`;
         const existed = rows.delete(key);
         return { changes: existed ? 1 : 0, lastInsertRowId: 0 };
       }
-      if (/DELETE FROM mobile_assigned_workshops WHERE owner_user_id = \?/i.test(sql)) {
+      if (
+        /DELETE FROM mobile_assigned_workshops WHERE owner_user_id = \?/i.test(
+          sql,
+        )
+      ) {
         const ownerId = String(params[0]);
         let changes = 0;
         for (const [key, row] of rows.entries()) {
@@ -135,7 +143,11 @@ describe("createWorkshopsLocalStore", () => {
     const db = createInMemoryWorkshopDb();
     const store = createWorkshopsLocalStore(() => Promise.resolve(db));
 
-    await store.replaceSnapshot("staff-a", [sampleWorkshop], "2026-12-25T07:00:00Z");
+    await store.replaceSnapshot(
+      "staff-a",
+      [sampleWorkshop],
+      "2026-12-25T07:00:00Z",
+    );
 
     const staffAList = await store.listCached("staff-a", {
       preset: "all",
@@ -156,7 +168,11 @@ describe("createWorkshopsLocalStore", () => {
     const db = createInMemoryWorkshopDb();
     const store = createWorkshopsLocalStore(() => Promise.resolve(db));
 
-    await store.replaceSnapshot("staff-a", [sampleWorkshop], "2026-12-25T07:00:00Z");
+    await store.replaceSnapshot(
+      "staff-a",
+      [sampleWorkshop],
+      "2026-12-25T07:00:00Z",
+    );
     await store.removeWorkshop("staff-a", "w-1");
 
     const result = await store.getCachedById("staff-a", "w-1");
