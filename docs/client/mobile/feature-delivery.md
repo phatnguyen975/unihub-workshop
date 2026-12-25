@@ -27,16 +27,16 @@ The platform experience map and UI baseline live in `docs/client/mobile/experien
 
 Dependency and size definitions are owned by [Client Capability Planning](../feature-planning.md). [Experience Map](experience-map.md) owns the journey/screen/state inventory. Order is recommended; only named prerequisites are hard edges. All capabilities also require the common scope/tooling/foundation/bundle gates.
 
-| Order | Capability ID                  | Outcome                             | Size | Hard Prerequisites                           | State      | Readiness        |
-| ----- | ------------------------------ | ----------------------------------- | ---- | -------------------------------------------- | ---------- | ---------------- |
-| 01    | `mobile-access`                | Staff Access and Session            | M    | None                                         | `APPROVED` | `READY`          |
-| 02    | `mobile-assigned-workshops`    | Assigned Workshop Selection         | M    | `mobile-access`                              | `DRAFT`    | `WAITING_BUNDLE` |
-| 03    | `mobile-offline-preparation`   | Offline Readiness and Preparation   | M    | `mobile-assigned-workshops`                  | `DRAFT`    | `WAITING_BUNDLE` |
-| 04    | `mobile-ticket-capture`        | Offline QR Attendance Capture       | L    | `mobile-offline-preparation`                 | `DRAFT`    | `WAITING_BUNDLE` |
-| 05    | `mobile-attendance-sync`       | Attendance Queue and Reconciliation | L    | `mobile-ticket-capture`                      | `DRAFT`    | `WAITING_BUNDLE` |
-| 06    | `mobile-attendance-monitoring` | Assigned Workshop Attendance Status | M    | `mobile-attendance-sync`                     | `DRAFT`    | `WAITING_BUNDLE` |
-| 07    | `mobile-account-settings`      | Staff Profile and Security          | M    | `mobile-access`                              | `DRAFT`    | `WAITING_BUNDLE` |
-| 08    | `mobile-notifications`         | Staff Notification Inbox            | M    | `mobile-access`, `mobile-assigned-workshops` | `DRAFT`    | `WAITING_BUNDLE` |
+| Order | Capability ID                  | Outcome                             | Size | Hard Prerequisites                           | State         | Readiness              |
+| ----- | ------------------------------ | ----------------------------------- | ---- | -------------------------------------------- | ------------- | ---------------------- |
+| 01    | `mobile-access`                | Staff Access and Session            | M    | None                                         | `IMPLEMENTED` | `VERIFICATION_PENDING` |
+| 02    | `mobile-assigned-workshops`    | Assigned Workshop Selection         | M    | `mobile-access`                              | `DRAFT`       | `WAITING_BUNDLE`       |
+| 03    | `mobile-offline-preparation`   | Offline Readiness and Preparation   | M    | `mobile-assigned-workshops`                  | `DRAFT`       | `WAITING_BUNDLE`       |
+| 04    | `mobile-ticket-capture`        | Offline QR Attendance Capture       | L    | `mobile-offline-preparation`                 | `DRAFT`       | `WAITING_BUNDLE`       |
+| 05    | `mobile-attendance-sync`       | Attendance Queue and Reconciliation | L    | `mobile-ticket-capture`                      | `DRAFT`       | `WAITING_BUNDLE`       |
+| 06    | `mobile-attendance-monitoring` | Assigned Workshop Attendance Status | M    | `mobile-attendance-sync`                     | `DRAFT`       | `WAITING_BUNDLE`       |
+| 07    | `mobile-account-settings`      | Staff Profile and Security          | M    | `mobile-access`                              | `DRAFT`       | `WAITING_BUNDLE`       |
+| 08    | `mobile-notifications`         | Staff Notification Inbox            | M    | `mobile-access`, `mobile-assigned-workshops` | `DRAFT`       | `WAITING_BUNDLE`       |
 
 When implementation artifacts exist, add links to their compatible spec/plan/prototype/verification revisions and the explicit human acceptance; do not link to missing files. Add a separate integration record only when integration work is scoped.
 
@@ -130,9 +130,9 @@ Record test commands/results, visual inspection, platform/device, artifact revis
 
 Use separate rows for each `(Capability ID, Mode)` pair. The plan column links `tasks.md` for `MOCK` and `integration-plan.md` for `INTEGRATION`. Link mode/revision-labelled verification and acceptance entries; preserve accepted mock evidence when integration begins. Required pending checks use `VERIFICATION_PENDING`, not `VERIFIED` or `ACCEPTED`. An accepted historical revision does not approve changed dependencies.
 
-| Capability ID   | Mode          | Spec Revision                                                                                | Design Baseline                     | Notes                                                                                                                  |
-| --------------- | ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `mobile-access` | `INTEGRATION` | [SPEC.md](../../../specs/client/mobile/mobile-access/SPEC.md) (rev 1, `APPROVED` 2026-12-25) | `ui-design.md` rev 1 (`MOB-EX-001`) | Direct `INTEGRATION` approved by human (`OQ-05` = A): omits `MOCK` adapter and HTML prototype. Plan: [tasks.md](../../../specs/client/mobile/mobile-access/tasks.md) (`APPROVED` 2026-12-25). Implementation pending. |
+| Capability ID   | Mode          | Spec Revision                                                                                | Design Baseline                     | Notes                                                                                                                                                                                                                                                       |
+| --------------- | ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mobile-access` | `INTEGRATION` | [SPEC.md](../../../specs/client/mobile/mobile-access/SPEC.md) (rev 1, `APPROVED` 2026-12-25) | `ui-design.md` rev 1 (`MOB-EX-001`) | Direct `INTEGRATION` approved (`OQ-05` = A; no `MOCK`/HTML prototype). Plan: [tasks.md](../../../specs/client/mobile/mobile-access/tasks.md) (`T-01`–`T-06` completed). Automated checks PASS (9 suites, 34 tests); PR #76 open for human merge/acceptance. |
 
 ## Platform Mock Acceptance
 

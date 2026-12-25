@@ -12,13 +12,13 @@
 
 - **Capability ID:** `mobile-access` (Logical Screen: `MS-01`, Journey: `MJ-01`).
 - **Source Owner:** `identity` (plus minimal `bootstrap/` navigation shell).
-- **Product Feature References:** `authentication-and-session-management`, `password-reset` (temporary-password activation and web recovery handoff only).
+- **Product Feature References:** `authentication-and-session-management`, `password-reset` (in-app OTP forgot-password reset and temporary-password activation).
 - **Hard Prerequisites:** None.
 - **Primary Actor:** Provisioned Check-in `STAFF`.
 - **Unsupported Actors:** `STUDENT`, `ORGANIZER` (may authenticate against the backend API, but MUST be blocked from entering the mobile authenticated shell and given clear guidance to use UniHub Web).
 - **Preconditions:**
   - App foundation (`apps/mobile/src/shared/`, `src/bootstrap/`) and Expo SDK 58 tooling are verified (`docs/client/mobile/tooling.md`).
-  - Public runtime env provides `EXPO_PUBLIC_API_BASE_URL` and `EXPO_PUBLIC_WEB_RECOVERY_URL`.
+  - Public runtime env provides `EXPO_PUBLIC_API_BASE_URL` (no `EXPO_PUBLIC_WEB_RECOVERY_URL` needed since forgot-password runs in-app).
 - **Auth UX vs Provider Enforcement:** Role gating in mobile is a client UX boundary preventing non-staff access to check-in screens; the backend remains the authoritative enforcement boundary for JWT verification, revocation, and authorization.
 
 ## Goals

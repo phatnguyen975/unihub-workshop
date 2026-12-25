@@ -1,7 +1,7 @@
 # Task Plan: Staff Access and Session (`mobile-access`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `APPROVED` (human approved `T-01`–`T-06` on 2026-12-25)<br>
+> **Status:** `COMPLETED` (`T-01`–`T-06` implemented and verified on `feat/mobile-access`, PR #76)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED` 2026-12-25), `docs/client/mobile/ui-design.md` (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **Source Guide:** `docs/client/mobile/source-structure.md` (`src/shared/`, `src/features/auth/`, `src/bootstrap/`, `src/app/`)
 
@@ -18,7 +18,7 @@
 
 ## Vertical Slices (TDD Order)
 
-- [ ] **T-01: Shared transport `Retry-After` + single-flight `401` hook & `cachedUser` key**
+- [x] **T-01: Shared transport `Retry-After` + single-flight `401` hook & `cachedUser` key**
   - **Depends on:** None
   - **Goal:** Prepare `shared/` transport and storage primitives without introducing circular imports into `features/`.
   - **File scope:**
@@ -34,7 +34,7 @@
   - **AC covered:** `AC-005`, `AC-007` (`BR-007`, `BR-009`).
   - **Live device check:** None (covered by unit tests; exercised indirectly in `DEV-004`/`DEV-005`).
 
-- [ ] **T-02: `features/auth` domain models, Zod schemas, error mapper & EN/VI copy**
+- [x] **T-02: `features/auth` domain models, Zod schemas, error mapper & EN/VI copy**
   - **Depends on:** `T-01`
   - **Goal:** Define client-owned auth types, discriminated union session state, strict Zod validation (`BR-002`–`BR-004`), RFC 7807 error mapping, and bilingual translation keys (`MOB-UI-006`).
   - **File scope:**
@@ -53,7 +53,7 @@
   - **AC covered:** `AC-001`, `AC-003`, `AC-007`, `AC-008` (`BR-002`–`BR-006`, `BR-009`).
   - **Live device check:** Verified visually in `DEV-003` (EN/VI copy & font scaling).
 
-- [ ] **T-03: `features/auth` HTTP adapter & SecureStore session store**
+- [x] **T-03: `features/auth` HTTP adapter & SecureStore session store**
   - **Depends on:** `T-01`, `T-02`
   - **Goal:** Implement contract-compliant HTTP calls and secure token/cached-profile persistence behind feature interfaces.
   - **File scope:**
@@ -70,7 +70,7 @@
   - **AC covered:** `AC-001`, `AC-002`, `AC-005`, `AC-006` (`BR-001`, `BR-007`, `BR-008`).
   - **Live device check:** Exercised against real backend & Keychain/Keystore in `DEV-004`/`DEV-005`.
 
-- [ ] **T-04: Auth session controller/provider & `bootstrap/` composition**
+- [x] **T-04: Auth session controller/provider & `bootstrap/` composition**
   - **Depends on:** `T-03`
   - **Goal:** Wire `AuthProvider` state machine (`initializing`, `unauthenticated`, `temporary-password-required`, `authenticated`, with `isOfflineRestored` and non-destructive `notice`) plus `bootstrap/` factory and `locale`/`theme` hydration.
   - **File scope:**
@@ -89,7 +89,7 @@
   - **AC covered:** `AC-001`–`AC-006`, `AC-008` (`FR-001`–`FR-007`).
   - **Live device check:** Force-close + relaunch & Airplane Mode restore/logout in `DEV-004`/`DEV-005`.
 
-- [ ] **T-05: `MS-01` UI components & screens (`LoginScreen`, `TemporaryPasswordScreen`)**
+- [x] **T-05: `MS-01` UI components & screens (`LoginScreen`, `TemporaryPasswordScreen`)**
   - **Depends on:** `T-02`, `T-04`
   - **Goal:** Build accessible, theme-aware, EN/VI screens following `ui-design.md` (`MOB-UI-001`, `002`, `005`, `006`, `009`, `010`, `012`).
   - **File scope:**
@@ -106,7 +106,7 @@
   - **AC covered:** `AC-001`–`AC-004`, `AC-007`, `AC-008`.
   - **Live device check:** `DEV-001`, `DEV-002`, `DEV-003` (Light/Dark contrast, keyboard avoidance, Android Back, font scale 130–150%, external URL handoff).
 
-- [ ] **T-06: Expo Router navigation shell (`(auth)` & 3-tab placeholder `(tabs)`)**
+- [x] **T-06: Expo Router navigation shell (`(auth)` & 3-tab placeholder `(tabs)`)**
   - **Depends on:** `T-04`, `T-05`
   - **Goal:** Wire thin Expo Router routes enforcing auth redirects and minimal 3-tab shell (`Workshops`, `Notifications`, `Account` with user info + `Sign Out` per `OQ-04`).
   - **File scope:**
