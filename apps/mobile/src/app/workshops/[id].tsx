@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { ApiError } from "@/shared/transport";
 import { useNetworkStatus } from "@/shared/platform";
 import {
+  OfflineSyncBanner,
   ReadinessHeroCard,
   useOfflinePreparation,
+  useWorkshopQueueCounts,
 } from "@/features/attendance";
 import { useAuth } from "@/features/auth";
 import {
@@ -76,17 +78,36 @@ export default function WorkshopWorkspaceRoute() {
     refreshWorkshopDetail,
   });
 
+  const { counts } = useWorkshopQueueCounts(ownerUserId, id);
+
+  const handleStartScan = useCallback(() => {
+    if (!id) {
+      return;
+    }
+    const staleParam = readiness.status === "stale" ? "1" : "0";
+    router.push(
+      `/workshops/${encodeURIComponent(id)}/scan?stale=${staleParam}` as Href,
+    );
+  }, [id, readiness.status, router]);
+
   return (
     <WorkshopWorkspaceScreen
       ownerUserId={ownerUserId}
       workshopId={id}
       onBack={() => router.back()}
+      statusBannerSlot={
+        <OfflineSyncBanner
+          isOnline={isOnline}
+          pendingSyncCount={counts.pendingSync}
+        />
+      }
       readinessSlot={
         <ReadinessHeroCard
           readiness={readiness}
           isOnline={isOnline}
           preparing={preparing}
           onPrepare={() => void prepare()}
+          onStartScan={handleStartScan}
         />
       }
     />

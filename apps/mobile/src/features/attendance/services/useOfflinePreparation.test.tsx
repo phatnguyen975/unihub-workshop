@@ -17,13 +17,15 @@ function createWrapper(
       <AttendanceProvider
         publicKeyService={publicKeyService}
         publicKeysLocalStore={publicKeysLocalStore}
-        syncQueueLocalStore={{
-          recordCapture: jest.fn(),
-          getWorkshopCounts: jest.fn(async () => ({
-            locallyRecorded: 0,
-            pendingSync: 0,
-          })),
-        } as SyncQueueLocalStore}
+        syncQueueLocalStore={
+          {
+            recordCapture: jest.fn(),
+            getWorkshopCounts: jest.fn(async () => ({
+              locallyRecorded: 0,
+              pendingSync: 0,
+            })),
+          } as SyncQueueLocalStore
+        }
       >
         {children}
       </AttendanceProvider>

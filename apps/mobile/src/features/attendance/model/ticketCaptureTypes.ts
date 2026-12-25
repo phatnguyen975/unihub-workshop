@@ -6,11 +6,7 @@ export interface QrTicketPayload {
 }
 
 export type SyncQueueStatus =
-  | "PENDING"
-  | "SUCCESS"
-  | "ALREADY_USED"
-  | "INVALID_TICKET"
-  | "FAILED";
+  "PENDING" | "SUCCESS" | "ALREADY_USED" | "INVALID_TICKET" | "FAILED";
 
 export interface SyncQueueRecord {
   readonly syncId: string;
@@ -27,10 +23,7 @@ export interface WorkshopQueueCounts {
 }
 
 export type QrRejectionOutcome =
-  | "missing-key"
-  | "invalid-format"
-  | "invalid-signature"
-  | "wrong-workshop";
+  "missing-key" | "invalid-format" | "invalid-signature" | "wrong-workshop";
 
 export type QrVerificationResult =
   | {

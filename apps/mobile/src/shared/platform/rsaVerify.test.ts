@@ -2,7 +2,10 @@ import { verifyRsaSha256Signature } from "./rsaVerify";
 
 interface NodeCryptoModule {
   createHash(algorithm: string): {
-    update(data: string, encoding: string): { digest(encoding: string): string };
+    update(
+      data: string,
+      encoding: string,
+    ): { digest(encoding: string): string };
   };
   generateKeyPairSync(
     type: "rsa",

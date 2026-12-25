@@ -40,6 +40,7 @@ export interface WorkshopWorkspaceScreenProps {
   readonly workshopId: string | undefined;
   readonly onBack: () => void;
   readonly readinessSlot?: ReactNode;
+  readonly statusBannerSlot?: ReactNode;
 }
 
 export function WorkshopWorkspaceScreen({
@@ -47,6 +48,7 @@ export function WorkshopWorkspaceScreen({
   workshopId,
   onBack,
   readinessSlot,
+  statusBannerSlot,
 }: WorkshopWorkspaceScreenProps) {
   const { colors, mode } = useTheme();
   const { locale, t } = useI18n();
@@ -88,6 +90,8 @@ export function WorkshopWorkspaceScreen({
             {display?.title ?? t("workshops.title")}
           </Text>
         </View>
+
+        {statusBannerSlot}
 
         {mappedError && !display ? (
           <Card style={styles.stateCard}>

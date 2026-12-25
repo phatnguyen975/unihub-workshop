@@ -71,7 +71,9 @@ export function QrScannerScreen({
 
   if (!permission) {
     return (
-      <SafeAreaView style={[styles.centeredSafe, { backgroundColor: colors.canvas }]}>
+      <SafeAreaView
+        style={[styles.centeredSafe, { backgroundColor: colors.canvas }]}
+      >
         <StatusBar style="auto" />
         <ActivityIndicator size="large" color={colors.brand} />
       </SafeAreaView>
@@ -171,10 +173,7 @@ export function QrScannerScreen({
     return (
       <View
         accessibilityLiveRegion="polite"
-        style={[
-          styles.resultBanner,
-          { backgroundColor: bg, borderColor: fg },
-        ]}
+        style={[styles.resultBanner, { backgroundColor: bg, borderColor: fg }]}
       >
         {isSuccess ? (
           <CheckCircle2 size={22} color={fg} />
@@ -216,10 +215,7 @@ export function QrScannerScreen({
             accessibilityRole="button"
             accessibilityLabel={t("attendance.capture.close")}
             onPress={onClose}
-            style={[
-              styles.iconButton,
-              { backgroundColor: colors.cameraScrim },
-            ]}
+            style={[styles.iconButton, { backgroundColor: colors.cameraScrim }]}
           >
             <X size={22} color="#FFFFFF" />
           </Pressable>

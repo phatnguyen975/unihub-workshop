@@ -391,8 +391,7 @@ const vi: Record<TranslationKey, string> = {
     "Dữ liệu ngoại tuyến đã quá 24 giờ — hãy làm mới khi có mạng.",
   "attendance.capture.counterRecorded": "Đã lưu trên máy",
   "attendance.capture.counterPending": "Chờ đồng bộ",
-  "attendance.capture.result.recordedTitle":
-    "Đã lưu trên máy — Chờ đồng bộ",
+  "attendance.capture.result.recordedTitle": "Đã lưu trên máy — Chờ đồng bộ",
   "attendance.capture.result.recordedMeta": "Vé #{{shortId}}",
   "attendance.capture.result.duplicateTitle": "Đã quét trên thiết bị này",
   "attendance.capture.result.duplicateMeta": "Lần quét đầu lúc {{time}}",
