@@ -24,8 +24,24 @@ function createWrapper(
               locallyRecorded: 0,
               pendingSync: 0,
             })),
+            getWorkshopSummaryCounts: jest.fn(async () => ({
+              locallyRecorded: 0,
+              pendingSync: 0,
+              pending: 0,
+              synced: 0,
+              issues: 0,
+              failed: 0,
+            })),
+            listQueueEntries: jest.fn(async () => []),
+            listSyncCandidates: jest.fn(async () => []),
+            applySyncOutcomes: jest.fn(async () => undefined),
+            markEntriesFailed: jest.fn(async () => undefined),
           } as SyncQueueLocalStore
         }
+        attendanceSyncService={{
+          syncBatch: jest.fn(async () => []),
+        }}
+        getDeviceId={jest.fn(async () => "mobile-test-device")}
       >
         {children}
       </AttendanceProvider>

@@ -38,9 +38,24 @@ function createInMemorySyncQueueDb(): DatabaseExecutor & { rows: StoredRow[] } {
         const pending = filtered.filter(
           (r) => r.sync_status === "PENDING",
         ).length;
+        const synced = filtered.filter(
+          (r) => r.sync_status === "SUCCESS",
+        ).length;
+        const failed = filtered.filter(
+          (r) => r.sync_status === "FAILED",
+        ).length;
+        const issues = filtered.filter(
+          (r) =>
+            r.sync_status === "ALREADY_USED" ||
+            r.sync_status === "INVALID_TICKET" ||
+            r.sync_status === "FAILED",
+        ).length;
         return {
           locally_recorded: filtered.length,
-          pending_sync: pending,
+          pending_count: pending,
+          synced_count: synced,
+          issues_count: issues,
+          failed_count: failed,
         } as T;
       }
       const [owner, workshop, reg] = params as [string, string, string];
@@ -52,8 +67,28 @@ function createInMemorySyncQueueDb(): DatabaseExecutor & { rows: StoredRow[] } {
       );
       return (found ?? null) as T | null;
     },
-    async getAllAsync<T>() {
-      return [] as T[];
+    async getAllAsync<T>(source: string, ...params: SqliteBindValue[]) {
+      const [owner, workshop] = params as [string, string];
+      let filtered = rows.filter(
+        (r) => r.owner_user_id === owner && r.workshop_id === workshop,
+      );
+      if (source.includes("sync_status IN ('PENDING', 'FAILED')")) {
+        filtered = filtered.filter(
+          (r) => r.sync_status === "PENDING" || r.sync_status === "FAILED",
+        );
+        filtered.sort((a, b) =>
+          a.scanned_at === b.scanned_at
+            ? a.sync_id.localeCompare(b.sync_id)
+            : a.scanned_at.localeCompare(b.scanned_at),
+        );
+      } else {
+        filtered.sort((a, b) =>
+          a.scanned_at === b.scanned_at
+            ? b.sync_id.localeCompare(a.sync_id)
+            : b.scanned_at.localeCompare(a.scanned_at),
+        );
+      }
+      return filtered as T[];
     },
     async runAsync(
       source: string,
@@ -77,6 +112,40 @@ function createInMemorySyncQueueDb(): DatabaseExecutor & { rows: StoredRow[] } {
           sync_status: status,
         });
         return { changes: 1, lastInsertRowId: rows.length };
+      }
+      if (source.includes("SET sync_status = ?")) {
+        const [status, owner, workshop, syncId] = params as [
+          string,
+          string,
+          string,
+          string,
+        ];
+        const target = rows.find(
+          (r) =>
+            r.owner_user_id === owner &&
+            r.workshop_id === workshop &&
+            r.sync_id === syncId,
+        );
+        if (target) {
+          target.sync_status = status;
+          return { changes: 1, lastInsertRowId: 0 };
+        }
+        return { changes: 0, lastInsertRowId: 0 };
+      }
+      if (source.includes("SET sync_status = 'FAILED'")) {
+        const [owner, workshop, syncId] = params as [string, string, string];
+        const target = rows.find(
+          (r) =>
+            r.owner_user_id === owner &&
+            r.workshop_id === workshop &&
+            r.sync_id === syncId &&
+            (r.sync_status === "PENDING" || r.sync_status === "FAILED"),
+        );
+        if (target) {
+          target.sync_status = "FAILED";
+          return { changes: 1, lastInsertRowId: 0 };
+        }
+        return { changes: 0, lastInsertRowId: 0 };
       }
       return { changes: 0, lastInsertRowId: 0 };
     },
@@ -167,5 +236,53 @@ describe("createSyncQueueLocalStore", () => {
       locallyRecorded: 1,
       pendingSync: 1,
     });
+  });
+
+  it("lists queue entries, applies outcomes, marks failed, and counts PENDING + FAILED as pendingSync", async () => {
+    const db = createInMemorySyncQueueDb();
+    const store = createSyncQueueLocalStore(async () => db);
+
+    await store.recordCapture({
+      syncId: "sync-1",
+      ownerUserId: "staff-1",
+      workshopId: "ws-1",
+      registrationId: "reg-1",
+      scannedAt: "2026-12-26T09:00:00Z",
+    });
+    await store.recordCapture({
+      syncId: "sync-2",
+      ownerUserId: "staff-1",
+      workshopId: "ws-1",
+      registrationId: "reg-2",
+      scannedAt: "2026-12-26T09:01:00Z",
+    });
+    await store.recordCapture({
+      syncId: "sync-3",
+      ownerUserId: "staff-1",
+      workshopId: "ws-1",
+      registrationId: "reg-3",
+      scannedAt: "2026-12-26T09:02:00Z",
+    });
+
+    await store.applySyncOutcomes("staff-1", "ws-1", [
+      { syncId: "sync-1", status: "SUCCESS" },
+    ]);
+    await store.markEntriesFailed("staff-1", "ws-1", ["sync-2"]);
+
+    const summary = await store.getWorkshopSummaryCounts("staff-1", "ws-1");
+    expect(summary).toEqual({
+      locallyRecorded: 3,
+      pendingSync: 2,
+      pending: 1,
+      synced: 1,
+      issues: 1,
+      failed: 1,
+    });
+
+    const candidates = await store.listSyncCandidates("staff-1", "ws-1");
+    expect(candidates.map((c) => c.syncId)).toEqual(["sync-2", "sync-3"]);
+
+    const listed = await store.listQueueEntries("staff-1", "ws-1");
+    expect(listed.map((r) => r.syncId)).toEqual(["sync-3", "sync-2", "sync-1"]);
   });
 });

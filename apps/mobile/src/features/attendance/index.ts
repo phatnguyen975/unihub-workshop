@@ -1,4 +1,16 @@
 export type { PublicKeyService } from "./services/publicKeyService";
+export type {
+  AttendanceSyncService,
+  SyncBatchRequest,
+} from "./services/attendanceSyncService";
+export type {
+  AttendanceSyncBatchResult,
+  AttendanceSyncEntryInput,
+  AttendanceSyncOutcome,
+  AttendanceSyncServerStatus,
+  AttendanceSyncSummaryCounts,
+  QueueFilter,
+} from "./model/attendanceSyncTypes";
 export {
   AttendanceProvider,
   useAttendanceServices,
@@ -31,6 +43,11 @@ export {
   useWorkshopQueueCounts,
   type UseWorkshopQueueCountsResult,
 } from "./services/useWorkshopQueueCounts";
+export {
+  useAttendanceSync,
+  type UseAttendanceSyncOptions,
+  type UseAttendanceSyncResult,
+} from "./services/useAttendanceSync";
 export {
   DEFAULT_STALE_THRESHOLD_MS,
   evaluateOfflineReadiness,

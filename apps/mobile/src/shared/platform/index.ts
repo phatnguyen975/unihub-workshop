@@ -21,3 +21,4 @@ export {
   type NetworkStatus,
 } from "./network";
 export { verifyRsaSha256Signature } from "./rsaVerify";
+export { getOrCreateDeviceId } from "./deviceId";
