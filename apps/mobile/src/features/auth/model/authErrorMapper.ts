@@ -76,6 +76,14 @@ export function mapAuthError(
     }
   }
 
+  if (error.status === 404 && context === "forgot-password") {
+    return {
+      messageKey: "auth.error.accountNotFound",
+      canRetry: false,
+      action: "none",
+    };
+  }
+
   if (error.status === 400 && context === "temporary-password") {
     return {
       messageKey: "auth.error.notTemporaryPassword",
@@ -108,4 +116,19 @@ export function mapAuthError(
     canRetry: true,
     action: "none",
   };
+}
+
+export function formatAuthErrorMessage(
+  mapped: MappedAuthError,
+  t: (key: TranslationKey) => string,
+): string {
+  const base = t(mapped.messageKey);
+  if (mapped.retryAfterSeconds === undefined) {
+    return base;
+  }
+  const suffix = t("auth.error.retryAfterSeconds").replace(
+    "{{seconds}}",
+    String(mapped.retryAfterSeconds),
+  );
+  return `${base} ${suffix}`;
 }

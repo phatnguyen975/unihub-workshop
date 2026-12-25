@@ -1,46 +1,21 @@
-import { StyleSheet, Text, View } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useI18n } from "@/shared/i18n";
-import { spacing, typography, useTheme } from "@/shared/theme";
-import { Card, StatusBadge } from "@/shared/ui";
+import { useRouter, type Href } from "expo-router";
 import { useAuth } from "@/features/auth";
+import { AssignedWorkshopsScreen } from "@/features/workshops";
 
-export default function WorkshopsPlaceholderRoute() {
-  const { colors, mode } = useTheme();
-  const { t } = useI18n();
+export default function WorkshopsRoute() {
+  const router = useRouter();
   const { state } = useAuth();
-  const isOffline = state.status === "authenticated" && state.isOfflineRestored;
+  const ownerUserId = state.status === "authenticated" ? state.user.id : null;
+  const isOfflineRestored =
+    state.status === "authenticated" && state.isOfflineRestored;
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
-      <StatusBar style={mode === "dark" ? "light" : "dark"} />
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.ink }]}>
-          {t("shell.workshopsPlaceholderTitle")}
-        </Text>
-        {isOffline ? (
-          <StatusBadge label={t("auth.offlineRestored")} tone="warning" />
-        ) : null}
-        <Card style={styles.card}>
-          <Text style={[styles.body, { color: colors.muted }]}>
-            {t("shell.workshopsPlaceholderBody")}
-          </Text>
-        </Card>
-      </View>
-    </SafeAreaView>
+    <AssignedWorkshopsScreen
+      ownerUserId={ownerUserId}
+      isOfflineRestored={isOfflineRestored}
+      onSelectWorkshop={(workshop) => {
+        router.push(`/workshops/${workshop.id}` as Href);
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1 },
-  content: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    gap: spacing.md,
-  },
-  title: { ...typography.title },
-  card: { gap: spacing.sm },
-  body: { ...typography.meta },
-});

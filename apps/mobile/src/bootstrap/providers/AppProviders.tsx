@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider, type Metrics } from "react-native-safe-area-context";
 import { I18nProvider, type Locale } from "@/shared/i18n";
 import { SECURE_STORAGE_KEYS } from "@/shared/platform";
 import { ThemeProvider, type ThemePreference } from "@/shared/theme";
 import { AuthProvider } from "@/features/auth";
+import { WorkshopsProvider } from "@/features/workshops";
 import { createAppServices } from "../services/createAppServices";
 
 export interface AppProvidersProps {
@@ -35,10 +36,26 @@ export function AppProviders({
   initialSafeAreaMetrics,
 }: AppProvidersProps) {
   const [queryClient] = useState(createQueryClient);
-  const [services] = useState(() => createAppServices());
+  const [appRuntime] = useState(() => {
+    let activeLocale: Locale = initialLocale;
+    return {
+      services: createAppServices(() => activeLocale),
+      setActiveLocale(next: Locale) {
+        activeLocale = next;
+      },
+    };
+  });
+  const { services } = appRuntime;
   const [hydratedLocale, setHydratedLocale] = useState<Locale>(initialLocale);
   const [hydratedTheme, setHydratedTheme] =
     useState<ThemePreference>(initialTheme);
+
+  const handleLocaleChange = useCallback(
+    (next: Locale) => {
+      appRuntime.setActiveLocale(next);
+    },
+    [appRuntime],
+  );
 
   useEffect(() => {
     let active = true;
@@ -50,6 +67,7 @@ export function AppProviders({
         return;
       }
       if (storedLocale === "en" || storedLocale === "vi") {
+        appRuntime.setActiveLocale(storedLocale);
         setHydratedLocale(storedLocale);
       }
       if (
@@ -63,19 +81,27 @@ export function AppProviders({
     return () => {
       active = false;
     };
-  }, [services]);
+  }, [appRuntime, services]);
 
   return (
     <SafeAreaProvider initialMetrics={initialSafeAreaMetrics}>
       <ThemeProvider initialPreference={hydratedTheme}>
-        <I18nProvider initialLocale={hydratedLocale}>
+        <I18nProvider
+          initialLocale={hydratedLocale}
+          onLocaleChange={handleLocaleChange}
+        >
           <QueryClientProvider client={queryClient}>
             <AuthProvider
               authService={services.authService}
               sessionStore={services.sessionStore}
               onSessionExpiredRef={services.onSessionExpiredRef}
             >
-              {children}
+              <WorkshopsProvider
+                workshopsService={services.workshopsService}
+                localStore={services.workshopsLocalStore}
+              >
+                {children}
+              </WorkshopsProvider>
             </AuthProvider>
           </QueryClientProvider>
         </I18nProvider>

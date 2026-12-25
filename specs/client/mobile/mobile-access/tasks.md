@@ -101,7 +101,7 @@
     - `apps/mobile/src/features/auth/screens/TemporaryPasswordScreen.test.tsx`
     - `apps/mobile/src/features/auth/index.ts`
   - **Test-first (RNTL v14 async `render`):**
-    - `LoginScreen`: renders logo + `STAFF` pill, password show/hide toggle, inline validation errors, loading state disabling double submit, wrong-role warning, session-expired/logout-warning notices, and _Forgot password?_ calling `Linking.openURL(webRecoveryUrl)` (plus fallback error when rejected).
+    - `LoginScreen`: renders logo + `STAFF` pill, password show/hide toggle, inline validation errors, loading state disabling double submit, wrong-role warning, session-expired/logout-warning notices, and _Forgot password?_ navigating to the in-app OTP reset screen.
     - `TemporaryPasswordScreen`: shows live password policy checklist updating as user types, rejects mismatched/identical password, submits successfully, handles `400` with _Back to Login_, and clears in-memory password on back.
   - **AC covered:** `AC-001`–`AC-004`, `AC-007`, `AC-008`.
   - **Live device check:** `DEV-001`, `DEV-002`, `DEV-003` (Light/Dark contrast, keyboard avoidance, Android Back, font scale 130–150%, external URL handoff).
@@ -114,6 +114,7 @@
     - `apps/mobile/src/app/index.tsx`
     - `apps/mobile/src/app/(auth)/_layout.tsx`
     - `apps/mobile/src/app/(auth)/login.tsx`
+    - `apps/mobile/src/app/(auth)/forgot-password.tsx`
     - `apps/mobile/src/app/(auth)/temporary-password.tsx`
     - `apps/mobile/src/app/(tabs)/_layout.tsx`
     - `apps/mobile/src/app/(tabs)/workshops.tsx`
@@ -129,16 +130,16 @@
 
 ## Verification Matrix
 
-| Requirement / Scenario                          | Automated (Jest + RNTL v14)     | Physical Device (Expo Go)                        | Human Review    |
-| ----------------------------------------------- | ------------------------------- | ------------------------------------------------ | --------------- |
-| `AC-001` Staff login & validation               | `T-02`, `T-03`, `T-04`, `T-05`  | `DEV-004` real backend login                     | UX / copy       |
-| `AC-002` Wrong-role gate + best-effort logout   | `T-03`, `T-04`, `T-05`          | `DEV-004` with `STUDENT`/`ORGANIZER` account     | Error tone      |
-| `AC-003` Temporary password flow                | `T-02`, `T-03`, `T-04`, `T-05`  | `DEV-002`, `DEV-004` keyboard & Android Back     | Checklist UX    |
-| `AC-004` Web recovery handoff                   | `T-05` (`Linking.openURL` mock) | `DEV-004` opens real browser URL                 | URL target      |
-| `AC-005` Restore & single-flight refresh        | `T-01`, `T-03`, `T-04`          | `DEV-004`, `DEV-005` force-close + Airplane Mode | Offline pill    |
-| `AC-006` Logout (incl. offline/`503`)           | `T-03`, `T-04`, `T-06`          | `DEV-005` offline logout warning                 | Notice clarity  |
-| `AC-007` RFC 7807 error mapping & `Retry-After` | `T-01`, `T-02`, `T-05`          | `DEV-004` bad credentials / error                | Error clarity   |
-| `AC-008` EN/VI & Light/Dark themes              | `T-02`, `T-05`                  | `DEV-001`, `DEV-003` contrast & font scale       | Visual sign-off |
+| Requirement / Scenario                          | Automated (Jest + RNTL v14)                                 | Physical Device (Expo Go)                        | Human Review    |
+| ----------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------ | --------------- |
+| `AC-001` Staff login & validation               | `T-02`, `T-03`, `T-04`, `T-05`                              | `DEV-004` real backend login                     | UX / copy       |
+| `AC-002` Wrong-role gate + best-effort logout   | `T-03`, `T-04`, `T-05`                                      | `DEV-004` with `STUDENT`/`ORGANIZER` account     | Error tone      |
+| `AC-003` Temporary password flow                | `T-02`, `T-03`, `T-04`, `T-05`                              | `DEV-002`, `DEV-004` keyboard & Android Back     | Checklist UX    |
+| `AC-004` In-app OTP forgot-password reset       | `T-03`, `T-04` (+ follow-up in `mobile-assigned-workshops`) | `DEV-004` live OTP email + reset                 | Copy / UX       |
+| `AC-005` Restore & single-flight refresh        | `T-01`, `T-03`, `T-04`                                      | `DEV-004`, `DEV-005` force-close + Airplane Mode | Offline pill    |
+| `AC-006` Logout (incl. offline/`503`)           | `T-03`, `T-04`, `T-06`                                      | `DEV-005` offline logout warning                 | Notice clarity  |
+| `AC-007` RFC 7807 error mapping & `Retry-After` | `T-01`, `T-02`, `T-05`                                      | `DEV-004` bad credentials / error                | Error clarity   |
+| `AC-008` EN/VI & Light/Dark themes              | `T-02`, `T-05`                                              | `DEV-001`, `DEV-003` contrast & font scale       | Visual sign-off |
 
 ## Risks, Exclusions and Approval-Sensitive Changes
 

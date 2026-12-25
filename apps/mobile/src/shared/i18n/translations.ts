@@ -33,6 +33,8 @@ const en = {
     "Enter the 6-digit code from your email and choose a new password.",
   "auth.forgot.sendOtp": "Send Verification Code",
   "auth.forgot.resendOtp": "Resend Code",
+  "auth.forgot.resendCooldown": "Resend Code ({{seconds}}s)",
+  "auth.forgot.changeEmail": "Change Email",
   "auth.forgot.otpLabel": "Verification Code (OTP)",
   "auth.forgot.otpPlaceholder": "6-digit code",
   "auth.forgot.otpSent":
@@ -76,12 +78,13 @@ const en = {
     "Mandatory password change required before signing in.",
   "auth.error.notTemporaryPassword":
     "This account no longer uses a temporary password. Please sign in normally.",
+  "auth.error.accountNotFound": "No account found for this email.",
+  "auth.error.retryAfterSeconds": "Try again in {{seconds}}s.",
   "auth.error.validationFailed": "Please check your input and try again.",
   "auth.error.rateLimited": "Too many attempts. Please wait and try again.",
   "auth.error.serviceUnavailable":
     "Authentication service is temporarily unavailable. Please try again.",
-  "auth.offlineRestored":
-    "Offline mode — showing cached staff session until connection returns.",
+  "auth.offlineRestored": "Offline",
   "shell.workshopsPlaceholderTitle": "Assigned Workshops",
   "shell.workshopsPlaceholderBody":
     "Assigned workshop selection will be available in the next capability.",
@@ -91,6 +94,49 @@ const en = {
   "shell.account.title": "Account",
   "shell.account.signOut": "Sign Out",
   "shell.account.signedInAs": "Signed in as",
+  "workshops.title": "Assigned Workshops",
+  "workshops.searchPlaceholder": "Search title, location...",
+  "workshops.clearSearch": "Clear search",
+  "workshops.filter.upcoming": "Upcoming",
+  "workshops.filter.today": "Today",
+  "workshops.filter.published": "Published",
+  "workshops.filter.completed": "Completed",
+  "workshops.filter.all": "All",
+  "workshops.status.published": "Published",
+  "workshops.status.completed": "Completed",
+  "workshops.empty.noAssignments":
+    "No workshops are assigned to your account yet.",
+  "workshops.empty.noMatches":
+    "No workshops match your current search or filter.",
+  "workshops.empty.clearFilters": "Clear Filters",
+  "workshops.cache.banner": "Showing cached data · Updated {{time}}",
+  "workshops.cache.emptyOffline":
+    "No cached workshops available while offline.",
+  "workshops.error.unavailable":
+    "This workshop is unavailable or no longer assigned to you.",
+  "workshops.error.forbidden":
+    "Only assigned Check-in Staff can access this list.",
+  "workshops.error.rateLimited":
+    "Too many requests. Please wait and try again.",
+  "workshops.error.serviceUnavailable":
+    "Workshop service is temporarily unavailable.",
+  "workshops.error.invalidRequest":
+    "Unable to load workshops with the current request.",
+  "workshops.workspace.tabOverview": "Overview",
+  "workshops.workspace.tabQueue": "Queue",
+  "workshops.workspace.tabStatus": "Status",
+  "workshops.workspace.capacity": "Capacity: {{count}}",
+  "workshops.workspace.description": "Description",
+  "workshops.workspace.speakers": "Speakers",
+  "workshops.workspace.noSpeakers": "No speakers listed.",
+  "workshops.workspace.prepPlaceholderTitle": "Offline Readiness",
+  "workshops.workspace.prepPlaceholderBody":
+    "Offline key download and readiness checks will be enabled in the next capability.",
+  "workshops.workspace.queuePlaceholderBody":
+    "Offline attendance queue and sync reconciliation will appear here.",
+  "workshops.workspace.statusPlaceholderBody":
+    "Confirmed and pending attendance totals will appear here.",
+  "workshops.workspace.backToList": "Back to Workshops",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -126,6 +172,8 @@ const vi: Record<TranslationKey, string> = {
   "auth.forgot.resetSubtitle": "Nhập mã 6 chữ số từ email và đặt mật khẩu mới.",
   "auth.forgot.sendOtp": "Gửi mã xác thực",
   "auth.forgot.resendOtp": "Gửi lại mã",
+  "auth.forgot.resendCooldown": "Gửi lại mã ({{seconds}}s)",
+  "auth.forgot.changeEmail": "Đổi email",
   "auth.forgot.otpLabel": "Mã xác thực (OTP)",
   "auth.forgot.otpPlaceholder": "Mã 6 chữ số",
   "auth.forgot.otpSent": "Mã xác thực đã được gửi nếu tài khoản tồn tại.",
@@ -167,12 +215,13 @@ const vi: Record<TranslationKey, string> = {
     "Cần đổi mật khẩu tạm bắt buộc trước khi đăng nhập.",
   "auth.error.notTemporaryPassword":
     "Tài khoản không còn dùng mật khẩu tạm. Vui lòng đăng nhập bình thường.",
+  "auth.error.accountNotFound": "Không tìm thấy tài khoản cho email này.",
+  "auth.error.retryAfterSeconds": "Vui lòng thử lại sau {{seconds}}s.",
   "auth.error.validationFailed": "Vui lòng kiểm tra lại thông tin đã nhập.",
   "auth.error.rateLimited": "Quá nhiều lần thử. Vui lòng đợi rồi thử lại.",
   "auth.error.serviceUnavailable":
     "Dịch vụ xác thực tạm thời gián đoạn. Vui lòng thử lại.",
-  "auth.offlineRestored":
-    "Chế độ ngoại tuyến — đang dùng phiên nhân viên đã lưu cho tới khi có mạng.",
+  "auth.offlineRestored": "Ngoại tuyến",
   "shell.workshopsPlaceholderTitle": "Workshop được phân công",
   "shell.workshopsPlaceholderBody":
     "Danh sách workshop được phân công sẽ có ở tính năng tiếp theo.",
@@ -182,6 +231,47 @@ const vi: Record<TranslationKey, string> = {
   "shell.account.title": "Tài khoản",
   "shell.account.signOut": "Đăng xuất",
   "shell.account.signedInAs": "Đang đăng nhập",
+  "workshops.title": "Workshop được phân công",
+  "workshops.searchPlaceholder": "Tìm tên, địa điểm...",
+  "workshops.clearSearch": "Xóa tìm kiếm",
+  "workshops.filter.upcoming": "Sắp diễn ra",
+  "workshops.filter.today": "Hôm nay",
+  "workshops.filter.published": "Đã mở",
+  "workshops.filter.completed": "Đã kết thúc",
+  "workshops.filter.all": "Tất cả",
+  "workshops.status.published": "Đã mở",
+  "workshops.status.completed": "Đã kết thúc",
+  "workshops.empty.noAssignments":
+    "Chưa có workshop nào được phân công cho bạn.",
+  "workshops.empty.noMatches":
+    "Không có workshop phù hợp với tìm kiếm hoặc bộ lọc.",
+  "workshops.empty.clearFilters": "Xóa bộ lọc",
+  "workshops.cache.banner": "Dữ liệu lưu tạm · Cập nhật {{time}}",
+  "workshops.cache.emptyOffline":
+    "Chưa có dữ liệu workshop lưu sẵn khi ngoại tuyến.",
+  "workshops.error.unavailable":
+    "Workshop này không khả dụng hoặc không còn được phân công cho bạn.",
+  "workshops.error.forbidden":
+    "Chỉ Nhân viên check-in được phân công mới có quyền truy cập.",
+  "workshops.error.rateLimited": "Quá nhiều yêu cầu. Vui lòng đợi rồi thử lại.",
+  "workshops.error.serviceUnavailable": "Dịch vụ workshop tạm thời gián đoạn.",
+  "workshops.error.invalidRequest":
+    "Không thể tải danh sách với yêu cầu hiện tại.",
+  "workshops.workspace.tabOverview": "Tổng quan",
+  "workshops.workspace.tabQueue": "Hàng đợi",
+  "workshops.workspace.tabStatus": "Trạng thái",
+  "workshops.workspace.capacity": "Sức chứa: {{count}}",
+  "workshops.workspace.description": "Mô tả",
+  "workshops.workspace.speakers": "Diễn giả",
+  "workshops.workspace.noSpeakers": "Chưa có thông tin diễn giả.",
+  "workshops.workspace.prepPlaceholderTitle": "Chuẩn bị ngoại tuyến",
+  "workshops.workspace.prepPlaceholderBody":
+    "Tải khóa công khai và kiểm tra sẵn sàng ngoại tuyến sẽ có ở tính năng tiếp theo.",
+  "workshops.workspace.queuePlaceholderBody":
+    "Hàng đợi check-in ngoại tuyến và đồng bộ sẽ hiển thị tại đây.",
+  "workshops.workspace.statusPlaceholderBody":
+    "Số lượng đã xác nhận và chờ đồng bộ sẽ hiển thị tại đây.",
+  "workshops.workspace.backToList": "Quay lại danh sách",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {

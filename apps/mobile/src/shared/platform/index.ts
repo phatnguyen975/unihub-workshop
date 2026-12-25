@@ -4,3 +4,19 @@ export {
   type SecureStorage,
   type SecureStorageKey,
 } from "./secureStorage";
+export {
+  getAppDatabase,
+  runMigrations,
+  type DatabaseExecutor,
+  type SqliteBindValue,
+  type SqliteMigration,
+  type SqliteRunResult,
+} from "./database";
+export {
+  getConnectivitySnapshot,
+  isOnlineSnapshot,
+  subscribeToConnectivity,
+  useNetworkStatus,
+  type ConnectivitySnapshot,
+  type NetworkStatus,
+} from "./network";

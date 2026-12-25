@@ -12,6 +12,7 @@ export type {
   AuthUser,
   CachedStaffUser,
   LoginCredentials,
+  PasswordResetInput,
   TemporaryPasswordChangeInput,
   UserRole,
 } from "./model/authTypes";

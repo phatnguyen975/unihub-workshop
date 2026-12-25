@@ -27,6 +27,13 @@ export function I18nProvider({
   onLocaleChange,
 }: I18nProviderProps) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [prevInitialLocale, setPrevInitialLocale] =
+    useState<Locale>(initialLocale);
+
+  if (initialLocale !== prevInitialLocale) {
+    setPrevInitialLocale(initialLocale);
+    setLocaleState(initialLocale);
+  }
 
   const value = useMemo<I18nContextValue>(
     () => ({

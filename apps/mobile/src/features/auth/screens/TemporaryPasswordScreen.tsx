@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -13,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
 import { spacing, typography, useTheme } from "@/shared/theme";
 import { BrandLogo, Button, Card } from "@/shared/ui";
-import { mapAuthError } from "../model/authErrorMapper";
+import { formatAuthErrorMessage, mapAuthError } from "../model/authErrorMapper";
 import {
   evaluatePasswordPolicy,
   temporaryPasswordSchema,
@@ -37,7 +38,19 @@ export function TemporaryPasswordScreen() {
   >();
   const [confirmError, setConfirmError] = useState<string | undefined>();
   const [submitError, setSubmitError] = useState<string | undefined>();
+  const [backToLoginSuggested, setBackToLoginSuggested] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        cancelTemporaryPassword();
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [cancelTemporaryPassword]);
 
   const policy = useMemo(
     () => evaluatePasswordPolicy(newPassword, currentPassword),
@@ -55,6 +68,7 @@ export function TemporaryPasswordScreen() {
 
   async function handleSubmit() {
     setSubmitError(undefined);
+    setBackToLoginSuggested(false);
     setNewPasswordError(undefined);
     setConfirmError(undefined);
 
@@ -79,7 +93,8 @@ export function TemporaryPasswordScreen() {
       await submitTemporaryPassword({ newPassword: parsed.data.newPassword });
     } catch (error) {
       const mapped = mapAuthError(error, "temporary-password");
-      setSubmitError(t(mapped.messageKey));
+      setSubmitError(formatAuthErrorMessage(mapped, t));
+      setBackToLoginSuggested(mapped.action === "back-to-login");
     } finally {
       setSubmitting(false);
     }
@@ -118,6 +133,7 @@ export function TemporaryPasswordScreen() {
               onChangeText={(value) => {
                 setNewPassword(value);
                 if (newPasswordError) setNewPasswordError(undefined);
+                if (submitError) setSubmitError(undefined);
               }}
               error={newPasswordError}
               textContentType="newPassword"
@@ -148,6 +164,7 @@ export function TemporaryPasswordScreen() {
               onChangeText={(value) => {
                 setConfirmPassword(value);
                 if (confirmError) setConfirmError(undefined);
+                if (submitError) setSubmitError(undefined);
               }}
               error={confirmError}
               textContentType="newPassword"
@@ -162,7 +179,7 @@ export function TemporaryPasswordScreen() {
 
             <Button
               label={t("auth.tempPassword.backToLogin")}
-              variant="ghost"
+              variant={backToLoginSuggested ? "secondary" : "ghost"}
               disabled={submitting}
               onPress={cancelTemporaryPassword}
             />
