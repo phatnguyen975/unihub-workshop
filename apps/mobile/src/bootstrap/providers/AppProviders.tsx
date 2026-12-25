@@ -4,6 +4,7 @@ import { SafeAreaProvider, type Metrics } from "react-native-safe-area-context";
 import { I18nProvider, type Locale } from "@/shared/i18n";
 import { SECURE_STORAGE_KEYS } from "@/shared/platform";
 import { ThemeProvider, type ThemePreference } from "@/shared/theme";
+import { AttendanceProvider } from "@/features/attendance";
 import { AuthProvider } from "@/features/auth";
 import { WorkshopsProvider } from "@/features/workshops";
 import { createAppServices } from "../services/createAppServices";
@@ -96,12 +97,17 @@ export function AppProviders({
               sessionStore={services.sessionStore}
               onSessionExpiredRef={services.onSessionExpiredRef}
             >
-              <WorkshopsProvider
-                workshopsService={services.workshopsService}
-                localStore={services.workshopsLocalStore}
+              <AttendanceProvider
+                publicKeyService={services.publicKeyService}
+                publicKeysLocalStore={services.publicKeysLocalStore}
               >
-                {children}
-              </WorkshopsProvider>
+                <WorkshopsProvider
+                  workshopsService={services.workshopsService}
+                  localStore={services.workshopsLocalStore}
+                >
+                  {children}
+                </WorkshopsProvider>
+              </AttendanceProvider>
             </AuthProvider>
           </QueryClientProvider>
         </I18nProvider>

@@ -137,6 +137,45 @@ const en = {
   "workshops.workspace.statusPlaceholderBody":
     "Confirmed and pending attendance totals will appear here.",
   "workshops.workspace.backToList": "Back to Workshops",
+  "attendance.prep.readyTitle": "Ready for Offline",
+  "attendance.prep.readyBody":
+    "Verification key and workshop snapshot are cached on this device.",
+  "attendance.prep.needsPrepTitle": "Preparation Required",
+  "attendance.prep.needsPrepBody":
+    "Download the verification key and latest workshop data before checking in offline.",
+  "attendance.prep.staleTitle": "Offline Cache Stale",
+  "attendance.prep.staleBody":
+    "Saved data is older than 24 hours. Refresh when online for the latest details.",
+  "attendance.prep.failedTitle": "Preparation Failed",
+  "attendance.prep.completedTitle": "Workshop Completed",
+  "attendance.prep.completedBody":
+    "Offline check-in preparation is not required for completed workshops.",
+  "attendance.prep.missingKey": "Verification key not downloaded yet.",
+  "attendance.prep.missingWorkshop": "Workshop snapshot not cached yet.",
+  "attendance.prep.keyFingerprint": "Key ID",
+  "attendance.prep.keyFetchedAt": "Key updated",
+  "attendance.prep.workshopSyncedAt": "Workshop synced",
+  "attendance.prep.ctaPrepare": "Prepare for Offline",
+  "attendance.prep.ctaRefresh": "Refresh Offline Data",
+  "attendance.prep.ctaRetry": "Retry Preparation",
+  "attendance.prep.ctaStartScan": "Start QR Check-in",
+  "attendance.prep.scanComingSoon":
+    "QR scanner will be enabled in the next capability.",
+  "attendance.prep.retainedCacheNotice":
+    "Previous valid offline cache is still retained on this device.",
+  "attendance.prep.offlineDisabledNotice": "Reconnect to download or refresh.",
+  "attendance.prep.failedStepKey": "Failed step: verification key.",
+  "attendance.prep.failedStepWorkshop": "Failed step: workshop details.",
+  "attendance.prep.failedStepBoth":
+    "Failed steps: verification key and workshop details.",
+  "attendance.prep.error.forbidden":
+    "Only Check-in Staff can download offline verification keys.",
+  "attendance.prep.error.rateLimited":
+    "Too many preparation attempts. Please wait and try again.",
+  "attendance.prep.error.serviceUnavailable":
+    "Verification key service is temporarily unavailable.",
+  "attendance.prep.error.invalidKey":
+    "Received an invalid verification key from the server.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -272,6 +311,44 @@ const vi: Record<TranslationKey, string> = {
   "workshops.workspace.statusPlaceholderBody":
     "Số lượng đã xác nhận và chờ đồng bộ sẽ hiển thị tại đây.",
   "workshops.workspace.backToList": "Quay lại danh sách",
+  "attendance.prep.readyTitle": "Sẵn sàng ngoại tuyến",
+  "attendance.prep.readyBody":
+    "Khóa xác thực và dữ liệu workshop đã được lưu trên thiết bị.",
+  "attendance.prep.needsPrepTitle": "Cần chuẩn bị ngoại tuyến",
+  "attendance.prep.needsPrepBody":
+    "Tải khóa xác thực và dữ liệu workshop mới nhất trước khi check-in ngoại tuyến.",
+  "attendance.prep.staleTitle": "Dữ liệu ngoại tuyến đã cũ",
+  "attendance.prep.staleBody":
+    "Dữ liệu lưu trên máy đã quá 24 giờ. Hãy làm mới khi có mạng để cập nhật.",
+  "attendance.prep.failedTitle": "Chuẩn bị thất bại",
+  "attendance.prep.completedTitle": "Workshop đã kết thúc",
+  "attendance.prep.completedBody":
+    "Không cần chuẩn bị check-in ngoại tuyến cho workshop đã kết thúc.",
+  "attendance.prep.missingKey": "Chưa tải khóa xác thực.",
+  "attendance.prep.missingWorkshop": "Chưa lưu dữ liệu workshop.",
+  "attendance.prep.keyFingerprint": "Mã khóa",
+  "attendance.prep.keyFetchedAt": "Cập nhật khóa",
+  "attendance.prep.workshopSyncedAt": "Đồng bộ workshop",
+  "attendance.prep.ctaPrepare": "Chuẩn bị ngoại tuyến",
+  "attendance.prep.ctaRefresh": "Làm mới dữ liệu",
+  "attendance.prep.ctaRetry": "Thử chuẩn bị lại",
+  "attendance.prep.ctaStartScan": "Quét mã QR",
+  "attendance.prep.scanComingSoon":
+    "Tính năng quét mã QR sẽ được mở ở bước tiếp theo.",
+  "attendance.prep.retainedCacheNotice":
+    "Bản dữ liệu ngoại tuyến hợp lệ trước đó vẫn được giữ trên máy.",
+  "attendance.prep.offlineDisabledNotice": "Kết nối mạng để tải hoặc làm mới.",
+  "attendance.prep.failedStepKey": "Bước lỗi: khóa xác thực.",
+  "attendance.prep.failedStepWorkshop": "Bước lỗi: chi tiết workshop.",
+  "attendance.prep.failedStepBoth":
+    "Bước lỗi: khóa xác thực và chi tiết workshop.",
+  "attendance.prep.error.forbidden":
+    "Chỉ Nhân viên check-in mới được tải khóa xác thực ngoại tuyến.",
+  "attendance.prep.error.rateLimited":
+    "Quá nhiều yêu cầu chuẩn bị. Vui lòng đợi rồi thử lại.",
+  "attendance.prep.error.serviceUnavailable":
+    "Dịch vụ khóa xác thực tạm thời gián đoạn.",
+  "attendance.prep.error.invalidKey": "Khóa xác thực từ máy chủ không hợp lệ.",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {

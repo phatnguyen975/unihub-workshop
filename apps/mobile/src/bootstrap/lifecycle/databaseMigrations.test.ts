@@ -1,0 +1,78 @@
+import type { DatabaseExecutor, SqliteRunResult } from "@/shared/platform";
+import {
+  appDatabaseMigrations,
+  initializeAppDatabase,
+} from "./databaseMigrations";
+
+function createFakeDb(initialVersion: number): DatabaseExecutor & {
+  executedSql: string[];
+  userVersion: number;
+} {
+  const executedSql: string[] = [];
+  let userVersion = initialVersion;
+
+  return {
+    executedSql,
+    get userVersion() {
+      return userVersion;
+    },
+    async execAsync(source: string) {
+      executedSql.push(source);
+      const match = /PRAGMA\s+user_version\s*=\s*(\d+)/i.exec(source);
+      if (match) {
+        userVersion = Number(match[1]);
+      }
+    },
+    async getFirstAsync<T>(source: string) {
+      if (source.includes("PRAGMA user_version")) {
+        return { user_version: userVersion } as T;
+      }
+      return null;
+    },
+    async getAllAsync<T>() {
+      return [] as T[];
+    },
+    async runAsync(): Promise<SqliteRunResult> {
+      return { changes: 0, lastInsertRowId: 0 };
+    },
+    async withTransactionAsync(task: () => Promise<void>) {
+      await task();
+    },
+  };
+}
+
+describe("initializeAppDatabase", () => {
+  it("runs both v1 and v2 migrations in order on a fresh database", async () => {
+    const db = createFakeDb(0);
+    await initializeAppDatabase(async () => db, appDatabaseMigrations);
+
+    expect(db.userVersion).toBe(2);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
+    ).toBe(true);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_public_keys")),
+    ).toBe(true);
+  });
+
+  it("upgrades an existing v1 database to v2 without re-running v1", async () => {
+    const db = createFakeDb(1);
+    await initializeAppDatabase(async () => db, appDatabaseMigrations);
+
+    expect(db.userVersion).toBe(2);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
+    ).toBe(false);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_public_keys")),
+    ).toBe(true);
+  });
+
+  it("is idempotent when already at v2", async () => {
+    const db = createFakeDb(2);
+    await initializeAppDatabase(async () => db, appDatabaseMigrations);
+
+    expect(db.userVersion).toBe(2);
+    expect(db.executedSql).toHaveLength(0);
+  });
+});

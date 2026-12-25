@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -18,9 +18,14 @@ import {
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
-import { useNetworkStatus } from "@/shared/platform";
 import { radii, spacing, typography, useTheme } from "@/shared/theme";
-import { Button, BrandLogo, Card, StatusBadge } from "@/shared/ui";
+import {
+  Button,
+  BrandLogo,
+  Card,
+  MarkdownText,
+  StatusBadge,
+} from "@/shared/ui";
 import { formatWorkshopSchedule } from "../model/workshopDateFormat";
 import {
   formatWorkshopErrorMessage,
@@ -34,24 +39,26 @@ export interface WorkshopWorkspaceScreenProps {
   readonly ownerUserId: string | null;
   readonly workshopId: string | undefined;
   readonly onBack: () => void;
+  readonly readinessSlot?: ReactNode;
 }
 
 export function WorkshopWorkspaceScreen({
   ownerUserId,
   workshopId,
   onBack,
+  readinessSlot,
 }: WorkshopWorkspaceScreenProps) {
   const { colors, mode } = useTheme();
   const { locale, t } = useI18n();
-  const { isOnline } = useNetworkStatus();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
   const [imageFailed, setImageFailed] = useState(false);
 
-  const { summary, detail, loading, isUsingCache, error, reload } =
-    useAssignedWorkshopDetail(ownerUserId, workshopId);
+  const { summary, detail, loading, error, reload } = useAssignedWorkshopDetail(
+    ownerUserId,
+    workshopId,
+  );
 
   const display = detail ?? summary;
-  const isOffline = !isOnline || isUsingCache;
   const mappedError = error ? mapWorkshopError(error, "detail") : null;
 
   const tabs: readonly { readonly id: WorkspaceTab; readonly label: string }[] =
@@ -80,9 +87,6 @@ export function WorkshopWorkspaceScreen({
           >
             {display?.title ?? t("workshops.title")}
           </Text>
-          {isOffline ? (
-            <StatusBadge label={t("auth.offlineRestored")} tone="warning" />
-          ) : null}
         </View>
 
         {mappedError && !display ? (
@@ -167,6 +171,8 @@ export function WorkshopWorkspaceScreen({
                   </View>
                 )}
 
+                {readinessSlot}
+
                 <Card style={styles.card}>
                   <View style={styles.badgeRow}>
                     <StatusBadge
@@ -224,9 +230,7 @@ export function WorkshopWorkspaceScreen({
                     <Text style={[styles.sectionTitle, { color: colors.ink }]}>
                       {t("workshops.workspace.description")}
                     </Text>
-                    <Text style={[styles.bodyText, { color: colors.muted }]}>
-                      {display.description}
-                    </Text>
+                    <MarkdownText content={display.description} />
                   </Card>
                 ) : null}
 
@@ -258,14 +262,16 @@ export function WorkshopWorkspaceScreen({
                   </Card>
                 ) : null}
 
-                <Card style={styles.card}>
-                  <Text style={[styles.sectionTitle, { color: colors.ink }]}>
-                    {t("workshops.workspace.prepPlaceholderTitle")}
-                  </Text>
-                  <Text style={[styles.metaText, { color: colors.muted }]}>
-                    {t("workshops.workspace.prepPlaceholderBody")}
-                  </Text>
-                </Card>
+                {!readinessSlot ? (
+                  <Card style={styles.card}>
+                    <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                      {t("workshops.workspace.prepPlaceholderTitle")}
+                    </Text>
+                    <Text style={[styles.metaText, { color: colors.muted }]}>
+                      {t("workshops.workspace.prepPlaceholderBody")}
+                    </Text>
+                  </Card>
+                ) : null}
               </View>
             ) : activeTab === "queue" ? (
               <Card style={styles.card}>

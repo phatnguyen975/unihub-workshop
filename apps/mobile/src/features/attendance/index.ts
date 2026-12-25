@@ -1,0 +1,29 @@
+export type { PublicKeyService } from "./services/publicKeyService";
+export {
+  AttendanceProvider,
+  useAttendanceServices,
+  type AttendanceContextValue,
+  type AttendanceProviderProps,
+} from "./services/AttendanceProvider";
+export {
+  useOfflinePreparation,
+  type UseOfflinePreparationInput,
+  type UseOfflinePreparationResult,
+} from "./services/useOfflinePreparation";
+export type {
+  OfflineReadinessStatus,
+  PreparationStep,
+  PublicKeyRecord,
+} from "./model/publicKeyTypes";
+export {
+  ReadinessHeroCard,
+  type ReadinessHeroCardProps,
+} from "./ui/ReadinessHeroCard";
+export {
+  DEFAULT_STALE_THRESHOLD_MS,
+  evaluateOfflineReadiness,
+  formatKeyFingerprint,
+  type OfflineReadinessEvaluation,
+  type OfflineReadinessInput,
+  type PreparationFailureInfo,
+} from "./model/readiness";
