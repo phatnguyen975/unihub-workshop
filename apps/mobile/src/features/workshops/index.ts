@@ -22,3 +22,11 @@ export {
   useAssignedWorkshopDetail,
   type UseAssignedWorkshopDetailResult,
 } from "./services/useAssignedWorkshopDetail";
+export {
+  AssignedWorkshopsScreen,
+  type AssignedWorkshopsScreenProps,
+} from "./screens/AssignedWorkshopsScreen";
+export {
+  WorkshopWorkspaceScreen,
+  type WorkshopWorkspaceScreenProps,
+} from "./screens/WorkshopWorkspaceScreen";

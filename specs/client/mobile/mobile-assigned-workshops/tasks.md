@@ -108,7 +108,7 @@
   - **Test-first:** Verify React Query keyset pagination, filter change resets cursor, `400` cursor mismatch reloads page 1 once, network/`503` falls back to SQLite cache with `lastSyncedAt`, detail `404` evicts cached row.
   - **AC covered:** `AC-003`, `AC-004`, `AC-005`, `AC-006`.
 
-- [ ] **T-05: `MS-03` UI components & screens (`AssignedWorkshopsScreen`, `WorkshopWorkspaceScreen`)**
+- [x] **T-05: `MS-03` UI components & screens (`AssignedWorkshopsScreen`, `WorkshopWorkspaceScreen`)**
   - **Depends on:** `T-02`, `T-04`
   - **File scope:**
     - `apps/mobile/src/features/workshops/ui/WorkshopCard.tsx`
