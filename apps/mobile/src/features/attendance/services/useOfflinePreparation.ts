@@ -34,8 +34,9 @@ export function useOfflinePreparation(
   const [activeKey, setActiveKey] = useState<PublicKeyRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [preparing, setPreparing] = useState(false);
-  const [lastFailure, setLastFailure] =
-    useState<PreparationFailureInfo | null>(null);
+  const [lastFailure, setLastFailure] = useState<PreparationFailureInfo | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;

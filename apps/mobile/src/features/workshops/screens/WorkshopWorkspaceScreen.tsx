@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -34,12 +34,14 @@ export interface WorkshopWorkspaceScreenProps {
   readonly ownerUserId: string | null;
   readonly workshopId: string | undefined;
   readonly onBack: () => void;
+  readonly readinessSlot?: ReactNode;
 }
 
 export function WorkshopWorkspaceScreen({
   ownerUserId,
   workshopId,
   onBack,
+  readinessSlot,
 }: WorkshopWorkspaceScreenProps) {
   const { colors, mode } = useTheme();
   const { locale, t } = useI18n();
@@ -146,6 +148,8 @@ export function WorkshopWorkspaceScreen({
 
             {activeTab === "overview" ? (
               <View style={styles.sectionStack}>
+                {readinessSlot}
+
                 {display.coverImageUrl && !imageFailed ? (
                   <Image
                     source={{ uri: display.coverImageUrl }}
@@ -258,14 +262,16 @@ export function WorkshopWorkspaceScreen({
                   </Card>
                 ) : null}
 
-                <Card style={styles.card}>
-                  <Text style={[styles.sectionTitle, { color: colors.ink }]}>
-                    {t("workshops.workspace.prepPlaceholderTitle")}
-                  </Text>
-                  <Text style={[styles.metaText, { color: colors.muted }]}>
-                    {t("workshops.workspace.prepPlaceholderBody")}
-                  </Text>
-                </Card>
+                {!readinessSlot ? (
+                  <Card style={styles.card}>
+                    <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                      {t("workshops.workspace.prepPlaceholderTitle")}
+                    </Text>
+                    <Text style={[styles.metaText, { color: colors.muted }]}>
+                      {t("workshops.workspace.prepPlaceholderBody")}
+                    </Text>
+                  </Card>
+                ) : null}
               </View>
             ) : activeTab === "queue" ? (
               <Card style={styles.card}>

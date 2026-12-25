@@ -1,18 +1,94 @@
+import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { ApiError } from "@/shared/transport";
+import { useNetworkStatus } from "@/shared/platform";
+import {
+  ReadinessHeroCard,
+  useOfflinePreparation,
+} from "@/features/attendance";
 import { useAuth } from "@/features/auth";
-import { WorkshopWorkspaceScreen } from "@/features/workshops";
+import {
+  WorkshopWorkspaceScreen,
+  useWorkshopsServices,
+  type WorkshopStatus,
+} from "@/features/workshops";
 
 export default function WorkshopWorkspaceRoute() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { state } = useAuth();
+  const { isOnline } = useNetworkStatus();
+  const { workshopsService, localStore } = useWorkshopsServices();
   const ownerUserId = state.status === "authenticated" ? state.user.id : null;
+
+  const [workshopStatus, setWorkshopStatus] =
+    useState<WorkshopStatus>("PUBLISHED");
+  const [workshopLastSyncedAt, setWorkshopLastSyncedAt] = useState<
+    string | null
+  >(null);
+
+  useEffect(() => {
+    if (!ownerUserId || !id) {
+      return;
+    }
+    let active = true;
+    void localStore
+      .listCached(ownerUserId, { preset: "all", search: "" })
+      .then((result) => {
+        if (!active) {
+          return;
+        }
+        const matched = result.items.find((item) => item.id === id);
+        if (matched) {
+          setWorkshopStatus(matched.status);
+          setWorkshopLastSyncedAt(result.lastSyncedAt);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, localStore, ownerUserId]);
+
+  const refreshWorkshopDetail = useCallback(async () => {
+    if (!ownerUserId || !id) {
+      return { ok: false as const };
+    }
+    try {
+      const fresh = await workshopsService.getAssignedDetail(id);
+      const syncedAt = new Date().toISOString();
+      await localStore.upsertWorkshops(ownerUserId, [fresh], syncedAt);
+      setWorkshopStatus(fresh.status);
+      setWorkshopLastSyncedAt(syncedAt);
+      return { ok: true as const };
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        await localStore.removeWorkshop(ownerUserId, id);
+        setWorkshopLastSyncedAt(null);
+        return { ok: false as const, error, notFound: true };
+      }
+      return { ok: false as const, error };
+    }
+  }, [id, localStore, ownerUserId, workshopsService]);
+
+  const { readiness, preparing, prepare } = useOfflinePreparation({
+    workshopStatus,
+    workshopLastSyncedAt,
+    refreshWorkshopDetail,
+  });
 
   return (
     <WorkshopWorkspaceScreen
       ownerUserId={ownerUserId}
       workshopId={id}
       onBack={() => router.back()}
+      readinessSlot={
+        <ReadinessHeroCard
+          readiness={readiness}
+          isOnline={isOnline}
+          preparing={preparing}
+          onPrepare={() => void prepare()}
+        />
+      }
     />
   );
 }

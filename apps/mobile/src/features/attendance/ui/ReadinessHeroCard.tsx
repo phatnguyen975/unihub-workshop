@@ -105,9 +105,7 @@ export function ReadinessHeroCard({
         )}
         <Text style={[styles.title, { color: colors.ink }]}>{t(titleKey)}</Text>
         <StatusBadge
-          label={
-            isOnline ? t("common.online") : t("common.offline")
-          }
+          label={isOnline ? t("common.online") : t("common.offline")}
           tone={isOnline ? tone : "warning"}
         />
       </View>

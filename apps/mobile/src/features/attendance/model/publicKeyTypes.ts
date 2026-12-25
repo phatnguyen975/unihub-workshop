@@ -7,8 +7,4 @@ export interface PublicKeyRecord {
 export type PreparationStep = "public-key" | "workshop-detail";
 
 export type OfflineReadinessStatus =
-  | "ready"
-  | "needs-prep"
-  | "stale"
-  | "failed"
-  | "completed-readonly";
+  "ready" | "needs-prep" | "stale" | "failed" | "completed-readonly";

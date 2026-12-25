@@ -350,8 +350,7 @@ const vi: Record<TranslationKey, string> = {
     "Quá nhiều yêu cầu chuẩn bị. Vui lòng đợi rồi thử lại.",
   "attendance.prep.error.serviceUnavailable":
     "Dịch vụ khóa xác thực tạm thời gián đoạn.",
-  "attendance.prep.error.invalidKey":
-    "Khóa xác thực từ máy chủ không hợp lệ.",
+  "attendance.prep.error.invalidKey": "Khóa xác thực từ máy chủ không hợp lệ.",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {

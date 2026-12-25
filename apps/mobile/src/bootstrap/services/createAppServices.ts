@@ -1,8 +1,5 @@
 import { createHttpClient } from "@/shared/transport";
-import {
-  expoSecureStorage,
-  type SecureStorage,
-} from "@/shared/platform";
+import { expoSecureStorage, type SecureStorage } from "@/shared/platform";
 import { createPublicKeyHttpAdapter } from "@/features/attendance/data/http/index";
 import {
   createPublicKeysLocalStore,
