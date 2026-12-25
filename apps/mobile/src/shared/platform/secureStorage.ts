@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 export const SECURE_STORAGE_KEYS = {
   accessToken: "unihub.auth.accessToken",
   refreshToken: "unihub.auth.refreshToken",
+  cachedUser: "unihub.auth.cachedUser",
   locale: "unihub.pref.locale",
   theme: "unihub.pref.theme",
 } as const;

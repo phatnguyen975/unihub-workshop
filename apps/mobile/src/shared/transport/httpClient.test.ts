@@ -90,4 +90,165 @@ describe("createHttpClient", () => {
       ApiError,
     );
   });
+
+  it("parses numeric Retry-After header into ApiError.retryAfterSeconds", async () => {
+    const fetchMock = jest.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: false,
+          error: {
+            type: "urn:unihub:error:rate-limited",
+            title: "Too Many Requests",
+            status: 429,
+            detail: "Rate limit exceeded.",
+          },
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/problem+json",
+            "Retry-After": "45",
+          },
+        },
+      ),
+    );
+
+    const client = createHttpClient({
+      baseUrl: "http://192.168.1.10:80",
+      fetchImpl: fetchMock,
+    });
+
+    await expect(client.request("/api/v1/auth/login")).rejects.toEqual(
+      expect.objectContaining({
+        status: 429,
+        retryAfterSeconds: 45,
+      }),
+    );
+  });
+
+  it("calls onUnauthorized once for concurrent 401 responses and retries with the refreshed token", async () => {
+    let currentToken = "expired-token";
+    const onUnauthorized = jest.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      currentToken = "fresh-token";
+      return "fresh-token";
+    });
+
+    const fetchMock = jest.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit) => {
+        const headers = init?.headers as Record<string, string>;
+        if (headers.Authorization === "Bearer fresh-token") {
+          return new Response(
+            JSON.stringify({ success: true, data: { ok: true } }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: {
+              type: "urn:unihub:error:unauthorized",
+              title: "Unauthorized",
+              status: 401,
+              detail: "Token expired",
+            },
+          }),
+          {
+            status: 401,
+            headers: { "Content-Type": "application/problem+json" },
+          },
+        );
+      },
+    );
+
+    const client = createHttpClient({
+      baseUrl: "http://192.168.1.10:80",
+      fetchImpl: fetchMock,
+      getAccessToken: async () => currentToken,
+      onUnauthorized,
+    });
+
+    const [first, second] = await Promise.all([
+      client.request<{ ok: boolean }>("/api/v1/users/me"),
+      client.request<{ ok: boolean }>("/api/v1/workshops"),
+    ]);
+
+    expect(first).toEqual({ ok: true });
+    expect(second).toEqual({ ok: true });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("propagates 401 without looping when onUnauthorized returns null", async () => {
+    const onUnauthorized = jest.fn(async () => null);
+    const fetchMock = jest.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: false,
+          error: {
+            type: "urn:unihub:error:unauthorized",
+            title: "Unauthorized",
+            status: 401,
+            detail: "Invalid token",
+          },
+        }),
+        {
+          status: 401,
+          headers: { "Content-Type": "application/problem+json" },
+        },
+      ),
+    );
+
+    const client = createHttpClient({
+      baseUrl: "http://192.168.1.10:80",
+      fetchImpl: fetchMock,
+      getAccessToken: async () => "bad-token",
+      onUnauthorized,
+    });
+
+    await expect(client.request("/api/v1/users/me")).rejects.toEqual(
+      expect.objectContaining({ status: 401 }),
+    );
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not invoke onUnauthorized when skipAuth or skipAuthRefresh is true", async () => {
+    const onUnauthorized = jest.fn(async () => "new-token");
+    const fetchMock = jest.fn().mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            success: false,
+            error: {
+              type: "urn:unihub:error:unauthorized",
+              title: "Unauthorized",
+              status: 401,
+              detail: "Invalid credentials",
+            },
+          }),
+          {
+            status: 401,
+            headers: { "Content-Type": "application/problem+json" },
+          },
+        ),
+      ),
+    );
+
+    const client = createHttpClient({
+      baseUrl: "http://192.168.1.10:80",
+      fetchImpl: fetchMock,
+      getAccessToken: async () => "token",
+      onUnauthorized,
+    });
+
+    await expect(
+      client.request("/api/v1/auth/login", { skipAuth: true }),
+    ).rejects.toEqual(expect.objectContaining({ status: 401 }));
+    await expect(
+      client.request("/api/v1/auth/logout", { skipAuthRefresh: true }),
+    ).rejects.toEqual(expect.objectContaining({ status: 401 }));
+
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
 });
