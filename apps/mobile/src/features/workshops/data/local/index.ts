@@ -1,3 +1,4 @@
+export { workshopsMigrationV1 } from "./workshopsSchema";
 export {
   createWorkshopsLocalStore,
   type CachedWorkshopsResult,
