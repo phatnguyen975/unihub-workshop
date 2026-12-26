@@ -16,7 +16,6 @@ import {
   ChevronRight,
   KeyRound,
   MonitorSmartphone,
-  Pencil,
   ShieldCheck,
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -296,24 +295,6 @@ export function AccountScreen({
             onPress={onEditProfile}
             style={styles.editProfileBtn}
           />
-          <Pressable
-            accessibilityRole="button"
-            disabled={!isOnline || uploadingAvatar}
-            onPress={() => setShowPhotoSheet(true)}
-            style={styles.changePhotoLink}
-          >
-            <Pencil size={14} color={isOnline ? colors.brand : colors.muted} />
-            <Text
-              style={[
-                styles.changePhotoText,
-                { color: isOnline ? colors.brand : colors.muted },
-              ]}
-            >
-              {uploadingAvatar
-                ? t("account.uploadingPhoto")
-                : t("account.changePhoto")}
-            </Text>
-          </Pressable>
         </Card>
 
         <Card style={styles.sectionCard}>
@@ -577,17 +558,6 @@ const styles = StyleSheet.create({
   },
   editProfileBtn: {
     marginTop: spacing.xs,
-  },
-  changePhotoLink: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
-  },
-  changePhotoText: {
-    ...typography.meta,
-    fontWeight: "600",
   },
   sectionCard: {
     gap: spacing.md,

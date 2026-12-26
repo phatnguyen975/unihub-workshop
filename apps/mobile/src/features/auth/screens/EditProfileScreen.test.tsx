@@ -49,7 +49,7 @@ describe("EditProfileScreen", () => {
       ),
     );
 
-    const phoneInput = screen.getByLabelText("Phone Number");
+    const phoneInput = screen.getByLabelText("Phone Number (optional)");
     await fireEvent.changeText(phoneInput, "");
     await fireEvent.press(screen.getByRole("button", { name: "Save Changes" }));
 

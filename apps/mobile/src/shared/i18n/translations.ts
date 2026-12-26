@@ -383,7 +383,7 @@ const en = {
   "account.profile.emailLabel": "Email (read-only)",
   "account.profile.fullNameLabel": "Full Name",
   "account.profile.fullNamePlaceholder": "Enter your full name",
-  "account.profile.phoneLabel": "Phone Number",
+  "account.profile.phoneLabel": "Phone Number (optional)",
   "account.profile.phonePlaceholder": "+84912345678",
   "account.profile.phoneHint":
     "Optional. Clear this field to remove your phone number.",
@@ -825,7 +825,7 @@ const vi: Record<TranslationKey, string> = {
   "account.profile.emailLabel": "Email (chỉ xem)",
   "account.profile.fullNameLabel": "Họ và tên",
   "account.profile.fullNamePlaceholder": "Nhập họ và tên",
-  "account.profile.phoneLabel": "Số điện thoại",
+  "account.profile.phoneLabel": "Số điện thoại (không bắt buộc)",
   "account.profile.phonePlaceholder": "+84912345678",
   "account.profile.phoneHint": "Không bắt buộc. Xóa trắng để gỡ số điện thoại.",
   "account.profile.save": "Lưu thay đổi",

@@ -182,9 +182,6 @@ export function EditProfileScreen({
               editable={isOnline && !saving}
               keyboardType="phone-pad"
             />
-            <Text style={[styles.hint, { color: colors.muted }]}>
-              {t("account.profile.phoneHint")}
-            </Text>
           </Card>
 
           <Button
@@ -226,8 +223,5 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: spacing.md,
-  },
-  hint: {
-    ...typography.caption,
   },
 });
