@@ -54,6 +54,10 @@ export {
   type AttendanceQueuePanelProps,
 } from "./ui/AttendanceQueuePanel";
 export {
+  AttendanceStatusPanel,
+  type AttendanceStatusPanelProps,
+} from "./ui/AttendanceStatusPanel";
+export {
   QrScannerScreen,
   type QrScannerScreenProps,
 } from "./screens/QrScannerScreen";

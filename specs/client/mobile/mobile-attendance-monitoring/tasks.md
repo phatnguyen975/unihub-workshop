@@ -92,7 +92,7 @@
   - **AC covered:** `AC-002`, `AC-003`, `AC-004`.
   - **Device check:** `DEV-002`, `DEV-003`, `DEV-004`.
 
-- [ ] **T-05: `AttendanceStatusPanel` UI (`MS-07` dual KPIs & `recentScans`)**
+- [x] **T-05: `AttendanceStatusPanel` UI (`MS-07` dual KPIs & `recentScans`)**
   - **Depends on:** `T-04`
   - **Goal:** Build the `Status` tab panel per `ui-design.md` (`MS-07`, `MOB-UI-001`, `MOB-UI-005`, `MOB-UI-006`, `MOB-UI-008`, `MOB-UI-009`, `MOB-UI-010`, `MOB-UI-012`) with connection/freshness strip + `Refresh` CTA, side-by-side KPI cards (`Server Confirmed` vs `Local Pending` with explicit disclaimer + tap-to-queue), and `Recent Check-ins` list (0–10 rows, `OQ-03`).
   - **File scope:**
