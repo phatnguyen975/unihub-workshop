@@ -15,7 +15,7 @@
 
 ## Phase A — Monitoring Models, Error Mapper, HTTP Adapter & SSE Client (TDD)
 
-- [ ] **T-01: Monitoring types, RFC 7807 error mapper, display reconciliation helper & EN/VI copy**
+- [x] **T-01: Monitoring types, RFC 7807 error mapper, display reconciliation helper & EN/VI copy**
   - **Depends on:** None
   - **Goal:** Define pure monitoring models (`AttendanceSummary`, `RecentScan`, `AttendanceUpdatedEvent`, `MonitoringConnectionState`), pure helper that merges live SSE counter with lagging replica baseline (`OQ-04`), RFC 7807 error mapper (`0`, `400`, `401`, `403`, `404`, `429`, `500`, `503`), and full EN/VI translation keys.
   - **File scope:**
