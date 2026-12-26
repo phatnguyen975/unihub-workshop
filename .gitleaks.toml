@@ -9,6 +9,7 @@ paths = [
     '''apps/backend/src/test/.*''',
     '''apps/workers/src/test/.*''',
     '''apps/web/src/.*\.test\.tsx?$''',
+    '''apps/mobile/src/.*\.test\.tsx?$''',
     '''specs/.*''',
     '''docs/.*''',
     '''^contracts/http/features/[^/]+\.md$''',
