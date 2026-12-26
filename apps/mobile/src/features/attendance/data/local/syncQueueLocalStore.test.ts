@@ -30,6 +30,15 @@ function createInMemorySyncQueueDb(): DatabaseExecutor & { rows: StoredRow[] } {
       if (source.includes("PRAGMA user_version")) {
         return { user_version: userVersion } as T;
       }
+      if (source.includes("AS pending_total")) {
+        const [owner] = params as [string];
+        const total = rows.filter(
+          (r) =>
+            r.owner_user_id === owner &&
+            (r.sync_status === "PENDING" || r.sync_status === "FAILED"),
+        ).length;
+        return { pending_total: total } as T;
+      }
       if (source.includes("COUNT(*)")) {
         const [owner, workshop] = params as [string, string];
         const filtered = rows.filter(
@@ -284,5 +293,48 @@ describe("createSyncQueueLocalStore", () => {
 
     const listed = await store.listQueueEntries("staff-1", "ws-1");
     expect(listed.map((r) => r.syncId)).toEqual(["sync-3", "sync-2", "sync-1"]);
+  });
+
+  it("counts PENDING and FAILED across all workshops strictly for ownerUserId", async () => {
+    const db = createInMemorySyncQueueDb();
+    const store = createSyncQueueLocalStore(async () => db);
+
+    await store.recordCapture({
+      syncId: "s-1",
+      ownerUserId: "staff-1",
+      workshopId: "ws-1",
+      registrationId: "r-1",
+      scannedAt: "2026-12-26T09:00:00Z",
+    });
+    await store.recordCapture({
+      syncId: "s-2",
+      ownerUserId: "staff-1",
+      workshopId: "ws-1",
+      registrationId: "r-2",
+      scannedAt: "2026-12-26T09:01:00Z",
+    });
+    await store.recordCapture({
+      syncId: "s-3",
+      ownerUserId: "staff-1",
+      workshopId: "ws-2",
+      registrationId: "r-3",
+      scannedAt: "2026-12-26T09:02:00Z",
+    });
+    await store.recordCapture({
+      syncId: "s-4",
+      ownerUserId: "staff-2",
+      workshopId: "ws-1",
+      registrationId: "r-4",
+      scannedAt: "2026-12-26T09:03:00Z",
+    });
+
+    await store.applySyncOutcomes("staff-1", "ws-1", [
+      { syncId: "s-1", status: "SUCCESS" },
+    ]);
+    await store.markEntriesFailed("staff-1", "ws-1", ["s-2"]);
+
+    await expect(store.countPendingForUser("staff-1")).resolves.toBe(2);
+    await expect(store.countPendingForUser("staff-2")).resolves.toBe(1);
+    await expect(store.countPendingForUser("staff-3")).resolves.toBe(0);
   });
 });

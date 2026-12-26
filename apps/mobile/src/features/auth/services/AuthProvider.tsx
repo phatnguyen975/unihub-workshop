@@ -13,14 +13,36 @@ import { isOnlineSnapshot, subscribeToConnectivity } from "@/shared/platform";
 import { ApiError } from "@/shared/transport";
 import type { AuthSessionStore } from "../data/local";
 import type {
+  AvatarFileInput,
+  ChangePasswordInput,
+  ListSessionsParams,
+  SessionsPage,
+  UpdateProfileInput,
+} from "../model/accountTypes";
+import type {
   AuthNotice,
   AuthSessionResponse,
   AuthState,
+  AuthUser,
+  CachedStaffUser,
   LoginCredentials,
   PasswordResetInput,
   TemporaryPasswordChangeInput,
 } from "../model/authTypes";
 import type { AuthService } from "./authService";
+
+function toCachedStaffUser(user: AuthUser): CachedStaffUser {
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    role: "STAFF",
+    ...(user.phoneNumber ? { phoneNumber: user.phoneNumber } : {}),
+    ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+    ...(user.lastLoginAt ? { lastLoginAt: user.lastLoginAt } : {}),
+    ...(user.organizationId ? { organizationId: user.organizationId } : {}),
+  };
+}
 
 export interface AuthContextValue {
   readonly state: AuthState;
@@ -34,6 +56,13 @@ export interface AuthContextValue {
   signOut(): Promise<void>;
   clearNotice(): void;
   retryRestore(): Promise<void>;
+  refreshProfile(): Promise<AuthUser>;
+  updateProfile(input: UpdateProfileInput): Promise<AuthUser>;
+  uploadAvatar(file: AvatarFileInput): Promise<AuthUser>;
+  changePassword(input: ChangePasswordInput): Promise<void>;
+  listSessions(params?: ListSessionsParams): Promise<SessionsPage>;
+  revokeSession(sessionId: string): Promise<void>;
+  revokeOtherSessions(): Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -113,15 +142,7 @@ export function AuthProvider({
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,
       });
-      await sessionStore.saveCachedUser({
-        id: session.user.id,
-        email: session.user.email,
-        fullName: session.user.fullName,
-        role: "STAFF",
-        ...(session.user.organizationId
-          ? { organizationId: session.user.organizationId }
-          : {}),
-      });
+      await sessionStore.saveCachedUser(toCachedStaffUser(session.user));
       setState({
         status: "authenticated",
         user: session.user,
@@ -151,13 +172,7 @@ export function AuthProvider({
         await setUnauthenticated({ kind: "unsupported-role" });
         return;
       }
-      await sessionStore.saveCachedUser({
-        id: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        role: "STAFF",
-        ...(user.organizationId ? { organizationId: user.organizationId } : {}),
-      });
+      await sessionStore.saveCachedUser(toCachedStaffUser(user));
       setState({
         status: "authenticated",
         user,
@@ -312,6 +327,67 @@ export function AuthProvider({
     [authService],
   );
 
+  const commitAuthenticatedUser = useCallback(
+    async (user: AuthUser): Promise<AuthUser> => {
+      await sessionStore.saveCachedUser(toCachedStaffUser(user));
+      setState((current) =>
+        current.status === "authenticated"
+          ? {
+              status: "authenticated",
+              user,
+              isOfflineRestored: false,
+            }
+          : current,
+      );
+      return user;
+    },
+    [sessionStore],
+  );
+
+  const refreshProfile = useCallback(async () => {
+    const user = await authService.getMe();
+    return commitAuthenticatedUser(user);
+  }, [authService, commitAuthenticatedUser]);
+
+  const updateProfile = useCallback(
+    async (input: UpdateProfileInput) => {
+      const user = await authService.updateProfile(input);
+      return commitAuthenticatedUser(user);
+    },
+    [authService, commitAuthenticatedUser],
+  );
+
+  const uploadAvatar = useCallback(
+    async (file: AvatarFileInput) => {
+      const user = await authService.uploadAvatar(file);
+      return commitAuthenticatedUser(user);
+    },
+    [authService, commitAuthenticatedUser],
+  );
+
+  const changePassword = useCallback(
+    async (input: ChangePasswordInput) => {
+      await authService.changePassword(input);
+    },
+    [authService],
+  );
+
+  const listSessions = useCallback(
+    async (params?: ListSessionsParams) => authService.listSessions(params),
+    [authService],
+  );
+
+  const revokeSession = useCallback(
+    async (sessionId: string) => {
+      await authService.revokeSession(sessionId);
+    },
+    [authService],
+  );
+
+  const revokeOtherSessions = useCallback(async () => {
+    await authService.revokeOtherSessions();
+  }, [authService]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       state,
@@ -323,17 +399,31 @@ export function AuthProvider({
       signOut,
       clearNotice,
       retryRestore: restoreSession,
+      refreshProfile,
+      updateProfile,
+      uploadAvatar,
+      changePassword,
+      listSessions,
+      revokeSession,
+      revokeOtherSessions,
     }),
     [
       cancelTemporaryPassword,
+      changePassword,
       clearNotice,
+      listSessions,
+      refreshProfile,
       requestPasswordResetOtp,
       resetPassword,
       restoreSession,
+      revokeOtherSessions,
+      revokeSession,
       signIn,
       signOut,
       state,
       submitTemporaryPassword,
+      updateProfile,
+      uploadAvatar,
     ],
   );
 

@@ -17,6 +17,9 @@ export interface CachedStaffUser {
   readonly email: string;
   readonly fullName: string;
   readonly role: "STAFF";
+  readonly phoneNumber?: string;
+  readonly avatarUrl?: string;
+  readonly lastLoginAt?: string;
   readonly organizationId?: string;
 }
 

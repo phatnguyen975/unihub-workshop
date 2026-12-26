@@ -27,6 +27,9 @@ describe("createAuthSessionStore", () => {
       email: "staff@unihub.edu",
       fullName: "Bob Tran",
       role: "STAFF",
+      phoneNumber: "+84912345678",
+      avatarUrl: "https://cdn.unihub.edu/avatar.jpg",
+      lastLoginAt: "2026-12-26T00:00:00Z",
       organizationId: "org-1",
     });
 
@@ -37,6 +40,9 @@ describe("createAuthSessionStore", () => {
       email: "staff@unihub.edu",
       fullName: "Bob Tran",
       role: "STAFF",
+      phoneNumber: "+84912345678",
+      avatarUrl: "https://cdn.unihub.edu/avatar.jpg",
+      lastLoginAt: "2026-12-26T00:00:00Z",
       organizationId: "org-1",
     });
 

@@ -16,6 +16,15 @@ export type {
   TemporaryPasswordChangeInput,
   UserRole,
 } from "./model/authTypes";
+export type {
+  ActiveSession,
+  AvatarFileInput,
+  ChangePasswordInput,
+  ListSessionsParams,
+  SessionsCursor,
+  SessionsPage,
+  UpdateProfileInput,
+} from "./model/accountTypes";
 export {
   ForgotPasswordScreen,
   type ForgotPasswordScreenProps,

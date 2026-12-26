@@ -56,7 +56,7 @@
 
 ## Phase B — Auth User Snapshot Sync & Unsent Queue User Count
 
-- [ ] **T-03: Extend `CachedStaffUser` / `AuthProvider` profile sync & `syncQueueLocalStore.countPendingForUser`**
+- [x] **T-03: Extend `CachedStaffUser` / `AuthProvider` profile sync & `syncQueueLocalStore.countPendingForUser`**
   - **Depends on:** `T-02`
   - **Goal:** Add optional `phoneNumber`, `avatarUrl`, `lastLoginAt` to `CachedStaffUser` so offline profile display stays accurate; expose profile actions (`refreshProfile`, `updateProfile`, `uploadAvatar`, `changePassword`, `listSessions`, `revokeSession`, `revokeOtherSessions`) or `setAuthenticatedUser` from `AuthProvider` so updates reflect immediately app-wide; add read-only `countPendingForUser(ownerUserId)` to `syncQueueLocalStore` summing `PENDING` + `FAILED` across all workshops for the user.
   - **File scope:**
