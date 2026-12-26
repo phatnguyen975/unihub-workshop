@@ -74,3 +74,35 @@ These tables live only in the React Native mobile app's local SQLite database an
 | check_in_percentage | REAL      | NOT NULL                                      | Server-calculated check-in percentage (no upper clamp).     |
 | recent_scans_json   | TEXT      | NOT NULL                                      | JSON array of up to 10 `RecentScan` preview items.          |
 | fetched_at          | TEXT      | NOT NULL                                      | Client UTC ISO-8601 timestamp when summary was fetched.     |
+
+## Table: `mobile_notifications`
+
+**Table Description & UX Context:** Caches the staff notification inbox per `owner_user_id` so `MS-08` can show cached items and unread state after an app kill/relaunch while offline (`OQ-01` in `mobile-notifications`).
+
+**Schema Definition Table (Migration v5):**
+
+| Column Name    | Data Type | Constraints                         | Description/UX Logic                                |
+| :------------- | :-------- | :---------------------------------- | :-------------------------------------------------- |
+| id             | TEXT      | PK (with `owner_user_id`), NOT NULL | Notification identifier (UUIDv4 as text).           |
+| owner_user_id  | TEXT      | PK (with `id`), NOT NULL            | Authenticated `STAFF` user ID for cache isolation.  |
+| event_key      | TEXT      | NOT NULL                            | Business event key (e.g. `WORKSHOP_RESCHEDULED`).   |
+| payload_json   | TEXT      | NOT NULL                            | Serialized event payload JSON (no `idempotencyKey`).|
+| is_read        | INTEGER   | NOT NULL DEFAULT 0                  | `0` = unread, `1` = read.                           |
+| read_at        | TEXT      | NULL                                | Server read timestamp in ISO-8601 UTC when read.    |
+| action_url     | TEXT      | NULL                                | Optional deep-link URL.                             |
+| created_at     | TEXT      | NOT NULL                            | Notification creation timestamp in ISO-8601 UTC.    |
+| last_synced_at | TEXT      | NOT NULL                            | Last successful cache sync timestamp (ISO-8601 UTC).|
+
+**Index:** `idx_mobile_notifications_owner_created` on `(owner_user_id, created_at DESC, id DESC)`.
+
+## Table: `mobile_notification_meta`
+
+**Table Description & UX Context:** Stores the server-authoritative total `unread_count` per `owner_user_id` so the `Notifications` tab badge displays accurately while offline (`OQ-01` in `mobile-notifications`).
+
+**Schema Definition Table (Migration v5):**
+
+| Column Name    | Data Type | Constraints  | Description/UX Logic                                 |
+| :------------- | :-------- | :----------- | :--------------------------------------------------- |
+| owner_user_id  | TEXT      | PK, NOT NULL | Authenticated `STAFF` user ID for cache isolation.   |
+| unread_count   | INTEGER   | NOT NULL     | Server-authoritative unread notification count (`≥0`).|
+| last_synced_at | TEXT      | NOT NULL     | Last successful sync timestamp (ISO-8601 UTC).       |

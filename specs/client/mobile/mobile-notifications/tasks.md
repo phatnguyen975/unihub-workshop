@@ -55,7 +55,7 @@
 
 ## Phase B — SQLite Notification Cache (Migration v5) & Bootstrap Wiring
 
-- [ ] **T-03: Add `mobile_notifications` & `mobile_notification_meta` (Migration v5) and wire bootstrap**
+- [x] **T-03: Add `mobile_notifications` & `mobile_notification_meta` (Migration v5) and wire bootstrap**
   - **Depends on:** `T-01`, `T-02`
   - **Goal:** Implement Migration v5 (`OQ-01` Option A) storing cached notifications and server-authoritative `unread_count` per `owner_user_id`, update `database-schema.md` + `databaseMigrations.ts`, and inject `notificationsService`, `notificationsLocalStore`, and the shared SSE hub into `createAppServices` / `NotificationsProvider` / `AppProviders`.
   - **File scope:**

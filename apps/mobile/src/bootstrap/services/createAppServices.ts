@@ -1,12 +1,12 @@
 import * as Crypto from "expo-crypto";
-import { createHttpClient } from "@/shared/transport";
+import { createHttpClient, createSseStreamClient } from "@/shared/transport";
 import {
   expoSecureStorage,
   getOrCreateDeviceId,
   type SecureStorage,
 } from "@/shared/platform";
 import {
-  createAttendanceStreamClient,
+  createAttendanceStreamService,
   createAttendanceSummaryHttpAdapter,
   createAttendanceSyncHttpAdapter,
   createPublicKeyHttpAdapter,
@@ -31,6 +31,18 @@ import {
   type AuthSessionStore,
 } from "@/features/auth/data/local/index";
 import type { AuthService } from "@/features/auth";
+import {
+  createNotificationsHttpAdapter,
+  createNotificationsStreamService,
+} from "@/features/notifications/data/http/index";
+import {
+  createNotificationsLocalStore,
+  type NotificationsLocalStore,
+} from "@/features/notifications/data/local/index";
+import type {
+  NotificationsService,
+  NotificationsStreamService,
+} from "@/features/notifications";
 import { createWorkshopsHttpAdapter } from "@/features/workshops/data/http/index";
 import {
   createWorkshopsLocalStore,
@@ -52,6 +64,9 @@ export interface AppServices {
   readonly attendanceSummaryService: AttendanceSummaryService;
   readonly attendanceSummaryLocalStore: AttendanceSummaryLocalStore;
   readonly attendanceStreamService: AttendanceStreamService;
+  readonly notificationsService: NotificationsService;
+  readonly notificationsLocalStore: NotificationsLocalStore;
+  readonly notificationsStreamService: NotificationsStreamService;
   readonly getDeviceId: () => Promise<string>;
   readonly secureStorage: SecureStorage;
   readonly onSessionExpiredRef: { current: (() => void) | null };
@@ -113,10 +128,18 @@ export function createAppServices(
   const attendanceSummaryLocalStore = createAttendanceSummaryLocalStore(() =>
     getInitializedAppDatabase(),
   );
-  const attendanceStreamService = createAttendanceStreamClient({
+  const sseStreamClient = createSseStreamClient({
     baseUrl: publicEnv.apiBaseUrl,
     getAccessToken: () => sessionStore.getAccessToken(),
   });
+  const attendanceStreamService =
+    createAttendanceStreamService(sseStreamClient);
+  const notificationsService = createNotificationsHttpAdapter(httpClient);
+  const notificationsLocalStore = createNotificationsLocalStore(() =>
+    getInitializedAppDatabase(),
+  );
+  const notificationsStreamService =
+    createNotificationsStreamService(sseStreamClient);
   const getDeviceId = () => getOrCreateDeviceId(secureStorage);
 
   return {
@@ -131,6 +154,9 @@ export function createAppServices(
     attendanceSummaryService,
     attendanceSummaryLocalStore,
     attendanceStreamService,
+    notificationsService,
+    notificationsLocalStore,
+    notificationsStreamService,
     getDeviceId,
     secureStorage,
     onSessionExpiredRef,
