@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
-import { AlertTriangle, BellOff, WifiOff } from "lucide-react-native";
+import { AlertTriangle, BellOff, CloudOff } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { radii, spacing, typography, useTheme } from "@/shared/theme";
@@ -113,7 +113,7 @@ export function NotificationsInboxScreen({
     if (!isOnline && items.length === 0) {
       return (
         <Card style={styles.emptyCard}>
-          <WifiOff size={28} color={colors.warning} />
+          <CloudOff size={28} color={colors.warning} />
           <Text style={[styles.emptyTitle, { color: colors.ink }]}>
             {t("notifications.offlineNoCache")}
           </Text>
@@ -237,7 +237,7 @@ export function NotificationsInboxScreen({
               },
             ]}
           >
-            <WifiOff size={16} color={colors.warning} />
+            <CloudOff size={16} color={colors.warning} />
             <Text style={[styles.bannerText, { color: colors.warning }]}>
               {t("notifications.offlineBanner")}
             </Text>
