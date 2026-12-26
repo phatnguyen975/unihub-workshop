@@ -58,7 +58,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "minio_cluster_objects_total or sum(minio_bucket_usage_objects_total)",
+          "expr": "sum(minio_cluster_usage_object_total{instance=~\"$instance\"}) or sum(minio_bucket_usage_object_total{instance=~\"$instance\"})",
           "refId": "A"
         }
       ],
@@ -102,7 +102,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "minio_cluster_usage_total_bytes or sum(minio_bucket_usage_total_bytes)",
+          "expr": "sum(minio_cluster_usage_total_bytes{instance=~\"$instance\"}) or sum(minio_bucket_usage_total_bytes{instance=~\"$instance\"})",
           "refId": "A"
         }
       ],
@@ -146,7 +146,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(minio_s3_requests_total[1m]))",
+          "expr": "sum(rate(minio_s3_requests_total{instance=~\"$instance\"}[1m]))",
           "refId": "A"
         }
       ],
@@ -203,7 +203,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(minio_s3_requests_errors_total[1m]))",
+          "expr": "sum(rate(minio_s3_requests_errors_total{instance=~\"$instance\"}[1m]))",
           "refId": "A"
         }
       ],
@@ -260,7 +260,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "minio_cluster_nodes_online_total",
+          "expr": "minio_cluster_nodes_online_total{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -317,7 +317,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "minio_bucket_usage_total_bytes",
+          "expr": "minio_bucket_usage_total_bytes{instance=~\"$instance\"}",
           "legendFormat": "{{bucket}}",
           "refId": "A"
         }
@@ -363,7 +363,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "minio_bucket_usage_objects_total",
+          "expr": "minio_bucket_usage_object_total{instance=~\"$instance\"}",
           "legendFormat": "{{bucket}}",
           "refId": "A"
         }
@@ -409,7 +409,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (api) (rate(minio_s3_requests_total[1m]))",
+          "expr": "sum by (api) (rate(minio_s3_requests_total{instance=~\"$instance\"}[1m]))",
           "legendFormat": "{{api}}",
           "refId": "A"
         }
@@ -455,7 +455,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (api) (rate(minio_s3_requests_errors_total[1m]))",
+          "expr": "sum by (api) (rate(minio_s3_requests_errors_total{instance=~\"$instance\"}[1m]))",
           "legendFormat": "{{api}} — Errors",
           "refId": "A"
         }
@@ -485,6 +485,32 @@
         "refresh": 1,
         "regex": "",
         "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(minio_cluster_nodes_online_total, instance)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(minio_cluster_nodes_online_total, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
       }
     ]
   },

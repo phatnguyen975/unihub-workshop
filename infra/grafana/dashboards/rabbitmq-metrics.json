@@ -75,7 +75,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rabbitmq_queue_messages_ready)",
+          "expr": "sum(rabbitmq_queue_messages_ready{instance=~\"$instance\"})",
           "refId": "A"
         }
       ],
@@ -136,7 +136,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rabbitmq_queue_messages_unacknowledged)",
+          "expr": "sum(rabbitmq_queue_messages_unacked{instance=~\"$instance\"})",
           "refId": "A"
         }
       ],
@@ -180,7 +180,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rabbitmq_queue_consumers)",
+          "expr": "sum(rabbitmq_queue_consumers{instance=~\"$instance\"})",
           "refId": "A"
         }
       ],
@@ -224,7 +224,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(rabbitmq_queue_messages_published_total[1m]))",
+          "expr": "sum(rate(rabbitmq_queue_messages_published_total{instance=~\"$instance\"}[1m]))",
           "refId": "A"
         }
       ],
@@ -268,7 +268,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(rabbitmq_queue_messages_delivered_total[1m]))",
+          "expr": "sum(rate(rabbitmq_queue_messages_delivered_total{instance=~\"$instance\"}[1m]))",
           "refId": "A"
         }
       ],
@@ -325,7 +325,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rabbitmq_queue_messages_ready",
+          "expr": "rabbitmq_queue_messages_ready{instance=~\"$instance\"}",
           "legendFormat": "{{queue}}",
           "refId": "A"
         }
@@ -371,7 +371,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rabbitmq_queue_messages_unacknowledged",
+          "expr": "rabbitmq_queue_messages_unacked{instance=~\"$instance\"}",
           "legendFormat": "{{queue}}",
           "refId": "A"
         }
@@ -417,7 +417,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_published_total[1m]))",
+          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_published_total{instance=~\"$instance\"}[1m]))",
           "legendFormat": "{{queue}} (Published)",
           "refId": "A"
         },
@@ -426,7 +426,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_delivered_total[1m]))",
+          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_delivered_total{instance=~\"$instance\"}[1m]))",
           "legendFormat": "{{queue}} (Delivered)",
           "refId": "B"
         }
@@ -472,7 +472,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rabbitmq_queue_consumers",
+          "expr": "rabbitmq_queue_consumers{instance=~\"$instance\"}",
           "legendFormat": "{{queue}}",
           "refId": "A"
         }
@@ -502,6 +502,32 @@
         "refresh": 1,
         "regex": "",
         "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(rabbitmq_queue_messages_ready, instance)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(rabbitmq_queue_messages_ready, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
       }
     ]
   },

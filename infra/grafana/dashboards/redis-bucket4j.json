@@ -75,7 +75,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(http_server_requests_seconds_count{status=\"429\"}[1m]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{status=\"429\"}[1m])) or vector(0)",
           "refId": "A"
         }
       ],
@@ -132,7 +132,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate_limiter_redis_unavailable_total)",
+          "expr": "sum(rate_limiter_redis_unavailable_total) or vector(0)",
           "refId": "A"
         }
       ],
@@ -176,7 +176,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "redis_memory_used_bytes",
+          "expr": "redis_memory_used_bytes{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -220,7 +220,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "redis_connected_clients",
+          "expr": "redis_connected_clients{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -264,7 +264,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rate(redis_commands_total[1m])",
+          "expr": "sum(rate(redis_commands_processed_total{instance=~\"$instance\"}[1m]))",
           "refId": "A"
         }
       ],
@@ -413,7 +413,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rate(redis_commands_total[1m])",
+          "expr": "sum(rate(redis_commands_processed_total{instance=~\"$instance\"}[1m]))",
           "legendFormat": "Commands/sec",
           "refId": "A"
         }
@@ -459,7 +459,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "redis_memory_used_bytes",
+          "expr": "redis_memory_used_bytes{instance=~\"$instance\"}",
           "legendFormat": "Memory Used",
           "refId": "A"
         }
@@ -489,6 +489,32 @@
         "refresh": 1,
         "regex": "",
         "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(redis_memory_used_bytes, instance)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Redis Instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(redis_memory_used_bytes, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
       }
     ]
   },

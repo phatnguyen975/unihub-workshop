@@ -35,60 +35,10 @@
           "mappings": [
             {
               "options": {
-                "0": {
+                "1": {
                   "color": "green",
                   "index": 0,
-                  "text": "CLOSED"
-                }
-              },
-              "type": "value"
-            },
-            {
-              "options": {
-                "1": {
-                  "color": "red",
-                  "index": 1,
-                  "text": "OPEN"
-                }
-              },
-              "type": "value"
-            },
-            {
-              "options": {
-                "2": {
-                  "color": "yellow",
-                  "index": 2,
-                  "text": "HALF_OPEN"
-                }
-              },
-              "type": "value"
-            },
-            {
-              "options": {
-                "3": {
-                  "color": "grey",
-                  "index": 3,
-                  "text": "DISABLED"
-                }
-              },
-              "type": "value"
-            },
-            {
-              "options": {
-                "4": {
-                  "color": "red",
-                  "index": 4,
-                  "text": "FORCED_OPEN"
-                }
-              },
-              "type": "value"
-            },
-            {
-              "options": {
-                "5": {
-                  "color": "blue",
-                  "index": 5,
-                  "text": "METRICS_ONLY"
+                  "text": "ACTIVE"
                 }
               },
               "type": "value"
@@ -100,10 +50,6 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
               }
             ]
           }
@@ -132,8 +78,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "resilience4j_circuitbreaker_state{name=~\"$name\"}",
-          "legendFormat": "{{name}} ({{state}})",
+          "expr": "resilience4j_circuitbreaker_state{instance=~\"$instance\",name=~\"$name\"} == 1",
+          "legendFormat": "{{name}} — {{state}} ({{instance}})",
           "refId": "A"
         }
       ],
@@ -195,7 +141,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "resilience4j_circuitbreaker_failure_rate{name=~\"$name\"}",
+          "expr": "clamp_min(resilience4j_circuitbreaker_failure_rate{instance=~\"$instance\",name=~\"$name\"}, 0)",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
@@ -258,7 +204,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "resilience4j_circuitbreaker_slow_call_rate{name=~\"$name\"}",
+          "expr": "clamp_min(resilience4j_circuitbreaker_slow_call_rate{instance=~\"$instance\",name=~\"$name\"}, 0)",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
@@ -316,7 +262,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(resilience4j_circuitbreaker_not_permitted_calls_total{name=~\"$name\"}[1m]))",
+          "expr": "sum(rate(resilience4j_circuitbreaker_not_permitted_calls_total{instance=~\"$instance\",name=~\"$name\"}[1m]))",
           "refId": "A"
         }
       ],
@@ -373,7 +319,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (name, kind) (rate(resilience4j_circuitbreaker_calls_seconds_count{name=~\"$name\"}[1m]))",
+          "expr": "sum by (name, kind) (rate(resilience4j_circuitbreaker_calls_seconds_count{instance=~\"$instance\",name=~\"$name\"}[1m]))",
           "legendFormat": "{{name}} ({{kind}})",
           "refId": "A"
         }
@@ -419,7 +365,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "resilience4j_circuitbreaker_failure_rate{name=~\"$name\"}",
+          "expr": "clamp_min(resilience4j_circuitbreaker_failure_rate{instance=~\"$instance\",name=~\"$name\"}, 0)",
           "legendFormat": "{{name}} — Failure Rate",
           "refId": "A"
         },
@@ -428,7 +374,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "resilience4j_circuitbreaker_slow_call_rate{name=~\"$name\"}",
+          "expr": "clamp_min(resilience4j_circuitbreaker_slow_call_rate{instance=~\"$instance\",name=~\"$name\"}, 0)",
           "legendFormat": "{{name}} — Slow Call Rate",
           "refId": "B"
         }
@@ -474,7 +420,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rate(resilience4j_circuitbreaker_not_permitted_calls_total{name=~\"$name\"}[1m])",
+          "expr": "rate(resilience4j_circuitbreaker_not_permitted_calls_total{instance=~\"$instance\",name=~\"$name\"}[1m])",
           "legendFormat": "{{name}} — Rejections/sec",
           "refId": "A"
         }
@@ -504,6 +450,32 @@
         "refresh": 1,
         "regex": "",
         "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(resilience4j_circuitbreaker_state, instance)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(resilience4j_circuitbreaker_state, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
       },
       {
         "allValue": ".*",

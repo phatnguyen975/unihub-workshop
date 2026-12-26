@@ -67,7 +67,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_active",
+          "expr": "nginx_connections_active{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -111,7 +111,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_waiting",
+          "expr": "nginx_connections_waiting{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -155,7 +155,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_reading",
+          "expr": "nginx_connections_reading{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -199,7 +199,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_writing",
+          "expr": "nginx_connections_writing{instance=~\"$instance\"}",
           "refId": "A"
         }
       ],
@@ -243,7 +243,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rate(nginx_http_requests_total[1m])",
+          "expr": "rate(nginx_http_requests_total{instance=~\"$instance\"}[1m])",
           "refId": "A"
         }
       ],
@@ -300,7 +300,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_active",
+          "expr": "nginx_connections_active{instance=~\"$instance\"}",
           "legendFormat": "Active Connections",
           "refId": "A"
         },
@@ -309,7 +309,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_waiting",
+          "expr": "nginx_connections_waiting{instance=~\"$instance\"}",
           "legendFormat": "Waiting Connections",
           "refId": "B"
         }
@@ -355,7 +355,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_reading",
+          "expr": "nginx_connections_reading{instance=~\"$instance\"}",
           "legendFormat": "Reading",
           "refId": "A"
         },
@@ -364,7 +364,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "nginx_connections_writing",
+          "expr": "nginx_connections_writing{instance=~\"$instance\"}",
           "legendFormat": "Writing",
           "refId": "B"
         }
@@ -410,7 +410,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "rate(nginx_http_requests_total[1m])",
+          "expr": "rate(nginx_http_requests_total{instance=~\"$instance\"}[1m])",
           "legendFormat": "Requests/sec",
           "refId": "A"
         }
@@ -440,6 +440,32 @@
         "refresh": 1,
         "regex": "",
         "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(nginx_connections_active, instance)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(nginx_connections_active, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
       }
     ]
   },
