@@ -97,7 +97,7 @@
   - **AC covered:** `AC-002`, `AC-003`, `AC-006`, `AC-007`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-003`, `DEV-005`.
 
-- [ ] **T-05: `EditProfileScreen`, `ChangePasswordScreen` & `ActiveSessionsScreen`**
+- [x] **T-05: `EditProfileScreen`, `ChangePasswordScreen` & `ActiveSessionsScreen`**
   - **Depends on:** `T-02`, `T-03`, `T-04`
   - **Goal:** Build the three focused security/profile sub-screens with `KeyboardAvoidingView`, semantic theme tokens, EN/VI parity, and offline/error guards:
     - `EditProfileScreen`: editable `fullName` & `phoneNumber` (read-only `email`), disabled when offline or unchanged, clears `phoneNumber` via `null`.

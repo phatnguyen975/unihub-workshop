@@ -30,6 +30,18 @@ export {
   type AccountScreenProps,
 } from "./screens/AccountScreen";
 export {
+  ActiveSessionsScreen,
+  type ActiveSessionsScreenProps,
+} from "./screens/ActiveSessionsScreen";
+export {
+  ChangePasswordScreen,
+  type ChangePasswordScreenProps,
+} from "./screens/ChangePasswordScreen";
+export {
+  EditProfileScreen,
+  type EditProfileScreenProps,
+} from "./screens/EditProfileScreen";
+export {
   ConfirmActionModal,
   type ConfirmActionModalProps,
 } from "./ui/ConfirmActionModal";
