@@ -26,6 +26,14 @@ export type {
   UpdateProfileInput,
 } from "./model/accountTypes";
 export {
+  AccountScreen,
+  type AccountScreenProps,
+} from "./screens/AccountScreen";
+export {
+  ConfirmActionModal,
+  type ConfirmActionModalProps,
+} from "./ui/ConfirmActionModal";
+export {
   ForgotPasswordScreen,
   type ForgotPasswordScreenProps,
 } from "./screens/ForgotPasswordScreen";

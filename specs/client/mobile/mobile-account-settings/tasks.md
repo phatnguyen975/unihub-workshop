@@ -78,7 +78,7 @@
 
 ## Phase C — Screens (`MS-02`), Sub-Screens & Route Integration
 
-- [ ] **T-04: `AccountScreen` (`MS-02`) — Profile Header, Avatar Picker, Preferences & Sign Out Queue Guard**
+- [x] **T-04: `AccountScreen` (`MS-02`) — Profile Header, Avatar Picker, Preferences & Sign Out Queue Guard**
   - **Depends on:** `T-01`, `T-03`
   - **Goal:** Build the main Account screen and reusable components (`AvatarPickerButton`, `SegmentedControl`, `ConfirmActionModal`) supporting profile refresh, avatar picker (Gallery + Camera via `expo-image-picker`, `1:1` crop, client validation, permission rationale + `Open Settings` per `OQ-05` Option A), organization name lookup from cached workshops (`OQ-03` Option A), offline-ready Theme/Language toggles, navigation rows (`Edit Profile`, `Change Password`, `Active Sessions`), and Sign Out with unsent-queue warning modal (`OQ-01` Option A — never wipes `mobile_sync_queue`).
   - **File scope:**
