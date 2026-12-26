@@ -1,7 +1,7 @@
 # Task Plan: Attendance Queue and Reconciliation (`mobile-attendance-sync`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `APPROVED` (2026-12-26 — `T-01`–`T-06` approved and ready to implement)<br>
+> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented, verified, and accepted)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contract:** [attendance-sync-reconciliation.md](../../../../contracts/http/features/attendance-sync-reconciliation.md) (`APPROVED`, last revised `2026-10-31`)<br>
 > **Hard Prerequisite:** `mobile-ticket-capture` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #79)
@@ -15,7 +15,7 @@
 
 ## Phase A — Sync Model, Error Mapper, Chunking & HTTP Adapter (TDD)
 
-- [ ] **T-01: Sync types, chunking helper, RFC 7807 error mapper & EN/VI copy**
+- [x] **T-01: Sync types, chunking helper, RFC 7807 error mapper & EN/VI copy**
   - **Depends on:** None
   - **Goal:** Define pure attendance sync models, filter/category helpers (`All`, `Pending`, `Synced`, `Issues`), batch chunker (max 500 entries, deduped `syncId`/`registrationId`), RFC 7807 error mapper (`0`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `500`, `503`), and full EN/VI dictionary keys.
   - **File scope:**
@@ -33,7 +33,7 @@
   - **AC covered:** `AC-002`, `AC-004`, `AC-005`.
   - **Device check:** `DEV-002`, `DEV-004`, `DEV-005`.
 
-- [ ] **T-02: `attendanceSyncHttpAdapter` for `POST /api/v1/workshops/{workshopId}/attendances/sync`**
+- [x] **T-02: `attendanceSyncHttpAdapter` for `POST /api/v1/workshops/{workshopId}/attendances/sync`**
   - **Depends on:** `T-01`
   - **Goal:** Implement the service interface and live HTTP adapter that sends `Idempotency-Key` (UUIDv4), optional `deviceId`, and `entries[]` to the sync endpoint and strictly validates the `207 Multi-Status` outcome array with `zod`.
   - **File scope:**
@@ -51,7 +51,7 @@
 
 ## Phase B — SQLite Queue Extensions & Bootstrap Wiring
 
-- [ ] **T-03: Extend `syncQueueLocalStore` (Migration v3) & wire `X-Correlation-ID` + stable `deviceId` in bootstrap**
+- [x] **T-03: Extend `syncQueueLocalStore` (Migration v3) & wire `X-Correlation-ID` + stable `deviceId` in bootstrap**
   - **Depends on:** `T-01`, `T-02`
   - **Goal:** Add queue listing, category counts (`pending`, `synced`, `issues`, `failed`, `needsSync`), eligible batch retrieval (`PENDING` + `FAILED`), and transactional per-chunk outcome/failure updates on `mobile_sync_queue` (staying on Migration v3 per `OQ-02`). Wire `createCorrelationId` (`expo-crypto`), stable `deviceId` (`SecureStore` per `OQ-04`), and `attendanceSyncService` into `createAppServices` / `AttendanceProvider`.
   - **File scope:**
@@ -77,7 +77,7 @@
 
 ## Phase C — Sync Orchestration Hook & Queue UI (`MS-06`)
 
-- [ ] **T-04: `useAttendanceSync` hook & `OfflineSyncBanner` count update (`OQ-03`)**
+- [x] **T-04: `useAttendanceSync` hook & `OfflineSyncBanner` count update (`OQ-03`)**
   - **Depends on:** `T-02`, `T-03`
   - **Goal:** Orchestrate manual-first (`OQ-01`) chunked upload, concurrency guard, `Idempotency-Key` generation per chunk, fresh key on re-batch/payload-mismatch, transactional persistence per chunk, haptics (`Success` / `Warning` / `Error`), `Retry-After` handling, and live queue refresh.
   - **File scope:**
@@ -95,7 +95,7 @@
   - **AC covered:** `AC-002`, `AC-003`, `AC-004`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-003`, `DEV-004`.
 
-- [ ] **T-05: `AttendanceQueuePanel` UI (`MS-06`)**
+- [x] **T-05: `AttendanceQueuePanel` UI (`MS-06`)**
   - **Depends on:** `T-04`
   - **Goal:** Build the Queue & Reconciliation panel per `ui-design.md` (`MS-06`, `MOB-UI-001`, `MOB-UI-005`, `MOB-UI-006`, `MOB-UI-008`, `MOB-UI-009`, `MOB-UI-010`, `MOB-UI-012`). Read-only terminal rows (no delete button per `OQ-06`).
   - **File scope:**
@@ -111,7 +111,7 @@
   - **AC covered:** `AC-005`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-005`.
 
-- [ ] **T-06: Compose `queueSlot`, `?tab=queue` deep-tab navigation (`OQ-05`) & final verification**
+- [x] **T-06: Compose `queueSlot`, `?tab=queue` deep-tab navigation (`OQ-05`) & final verification**
   - **Depends on:** `T-04`, `T-05`
   - **Goal:** Mount `AttendanceQueuePanel` inside `WorkshopWorkspaceScreen` via `queueSlot`, wire `OfflineSyncBanner` and `QrScannerScreen` counter pill (`onOpenQueue`) to jump directly to the `Queue` tab (`OQ-05`), preserve ESLint import boundaries, and run full checks.
   - **File scope:**
