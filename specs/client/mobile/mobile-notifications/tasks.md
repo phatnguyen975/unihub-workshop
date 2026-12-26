@@ -108,7 +108,7 @@
   - **AC covered:** `AC-004`, `AC-007`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-003`, `DEV-005`.
 
-- [ ] **T-06: Wire `src/app/(tabs)/notifications.tsx` & tab badge in `src/app/(tabs)/_layout.tsx`, then verify**
+- [x] **T-06: Wire `src/app/(tabs)/notifications.tsx` & tab badge in `src/app/(tabs)/_layout.tsx`, then verify**
   - **Depends on:** `T-04`, `T-05`
   - **Goal:** Replace the placeholder route with `NotificationsInboxScreen`, wire safe workshop navigation checking `workshopsLocalStore.getCachedById` (when offline) and `/workshops/[id]` (when online/permitted), attach the live `tabBarBadge` (`undefined` when `0`, `"99+"` when `> 99`) in `TabsLayout`, keep ESLint import boundaries clean, and run full verification.
   - **File scope:**
