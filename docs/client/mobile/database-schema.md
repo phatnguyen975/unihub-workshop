@@ -57,3 +57,20 @@ These tables live only in the React Native mobile app's local SQLite database an
 **Constraint:** `UNIQUE (owner_user_id, workshop_id, registration_id)` to prevent duplicate local captures atomically.
 
 **Index:** `idx_sync_queue_owner_workshop_status` on `(owner_user_id, workshop_id, sync_status)`.
+
+## Table: `mobile_attendance_summaries`
+
+**Table Description & UX Context:** Caches the last successfully fetched REST attendance summary per `(owner_user_id, workshop_id)` so `MS-07` can display `Offline — Showing last synced data` with its real timestamp after an app kill/relaunch while offline (`OQ-02` in `mobile-attendance-monitoring`).
+
+**Schema Definition Table (Migration v4):**
+
+| Column Name         | Data Type | Constraints                                   | Description/UX Logic                                        |
+| :------------------ | :-------- | :-------------------------------------------- | :---------------------------------------------------------- |
+| owner_user_id       | TEXT      | PK (with `workshop_id`), NOT NULL             | Authenticated `STAFF` user ID for cache isolation.          |
+| workshop_id         | TEXT      | PK (with `owner_user_id`), NOT NULL           | Workshop identifier (UUIDv4 as text).                       |
+| capacity            | INTEGER   | NOT NULL                                      | Configured capacity from Primary workshop context.          |
+| confirmed_count     | INTEGER   | NOT NULL                                      | Replica count of `CONFIRMED` registrations.                 |
+| checked_in_count    | INTEGER   | NOT NULL                                      | Replica count of `VALID` attendance records.                |
+| check_in_percentage | REAL      | NOT NULL                                      | Server-calculated check-in percentage (no upper clamp).     |
+| recent_scans_json   | TEXT      | NOT NULL                                      | JSON array of up to 10 `RecentScan` preview items.          |
+| fetched_at          | TEXT      | NOT NULL                                      | Client UTC ISO-8601 timestamp when summary was fetched.     |

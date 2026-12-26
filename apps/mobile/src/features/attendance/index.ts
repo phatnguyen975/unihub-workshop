@@ -1,5 +1,19 @@
 export type { PublicKeyService } from "./services/publicKeyService";
 export type {
+  AttendanceStreamHandlers,
+  AttendanceStreamService,
+} from "./services/attendanceStreamService";
+export type { AttendanceSummaryService } from "./services/attendanceSummaryService";
+export type {
+  AttendanceDisplayMetrics,
+  AttendanceSummary,
+  AttendanceUpdatedEvent,
+  CachedAttendanceSummary,
+  MonitoringConnectionState,
+  RecentScan,
+  RecentScanStudent,
+} from "./model/attendanceMonitoringTypes";
+export type {
   AttendanceSyncService,
   SyncBatchRequest,
 } from "./services/attendanceSyncService";

@@ -102,6 +102,11 @@ export function AppProviders({
                 publicKeysLocalStore={services.publicKeysLocalStore}
                 syncQueueLocalStore={services.syncQueueLocalStore}
                 attendanceSyncService={services.attendanceSyncService}
+                attendanceSummaryService={services.attendanceSummaryService}
+                attendanceSummaryLocalStore={
+                  services.attendanceSummaryLocalStore
+                }
+                attendanceStreamService={services.attendanceStreamService}
                 getDeviceId={services.getDeviceId}
               >
                 <WorkshopsProvider

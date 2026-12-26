@@ -103,6 +103,14 @@ function createWrapper(
         publicKeysLocalStore={{} as PublicKeysLocalStore}
         syncQueueLocalStore={store}
         attendanceSyncService={syncService}
+        attendanceSummaryService={{ getSummary: jest.fn() }}
+        attendanceSummaryLocalStore={{
+          getSummary: jest.fn(async () => null),
+          saveSummary: jest.fn(async () => undefined),
+        }}
+        attendanceStreamService={{
+          subscribe: () => () => undefined,
+        }}
         getDeviceId={async () => "mobile-device-1"}
       >
         {children}

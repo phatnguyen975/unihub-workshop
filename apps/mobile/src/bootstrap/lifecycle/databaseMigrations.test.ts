@@ -42,11 +42,11 @@ function createFakeDb(initialVersion: number): DatabaseExecutor & {
 }
 
 describe("initializeAppDatabase", () => {
-  it("runs v1, v2 and v3 migrations in order on a fresh database", async () => {
+  it("runs v1, v2, v3 and v4 migrations in order on a fresh database", async () => {
     const db = createFakeDb(0);
     await initializeAppDatabase(async () => db, appDatabaseMigrations);
 
-    expect(db.userVersion).toBe(3);
+    expect(db.userVersion).toBe(4);
     expect(
       db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
     ).toBe(true);
@@ -56,29 +56,35 @@ describe("initializeAppDatabase", () => {
     expect(
       db.executedSql.some((sql) => sql.includes("mobile_sync_queue")),
     ).toBe(true);
-  });
-
-  it("upgrades an existing v2 database to v3 without re-running v1 or v2", async () => {
-    const db = createFakeDb(2);
-    await initializeAppDatabase(async () => db, appDatabaseMigrations);
-
-    expect(db.userVersion).toBe(3);
     expect(
-      db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
-    ).toBe(false);
-    expect(
-      db.executedSql.some((sql) => sql.includes("mobile_public_keys")),
-    ).toBe(false);
-    expect(
-      db.executedSql.some((sql) => sql.includes("mobile_sync_queue")),
+      db.executedSql.some((sql) => sql.includes("mobile_attendance_summaries")),
     ).toBe(true);
   });
 
-  it("is idempotent when already at v3", async () => {
+  it("upgrades an existing v3 database to v4 without re-running v1, v2 or v3", async () => {
     const db = createFakeDb(3);
     await initializeAppDatabase(async () => db, appDatabaseMigrations);
 
-    expect(db.userVersion).toBe(3);
+    expect(db.userVersion).toBe(4);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_assigned_workshops")),
+    ).toBe(false);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_public_keys")),
+    ).toBe(false);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_sync_queue")),
+    ).toBe(false);
+    expect(
+      db.executedSql.some((sql) => sql.includes("mobile_attendance_summaries")),
+    ).toBe(true);
+  });
+
+  it("is idempotent when already at v4", async () => {
+    const db = createFakeDb(4);
+    await initializeAppDatabase(async () => db, appDatabaseMigrations);
+
+    expect(db.userVersion).toBe(4);
     expect(db.executedSql).toHaveLength(0);
   });
 });

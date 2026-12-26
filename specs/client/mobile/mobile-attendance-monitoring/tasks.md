@@ -53,7 +53,7 @@
 
 ## Phase B — SQLite Summary Cache (Migration v4) & Bootstrap Wiring
 
-- [ ] **T-03: Add `mobile_attendance_summaries` (Migration v4) & wire services in bootstrap**
+- [x] **T-03: Add `mobile_attendance_summaries` (Migration v4) & wire services in bootstrap**
   - **Depends on:** `T-01`, `T-02`
   - **Goal:** Persist last-synced REST summary snapshots in SQLite per `(owner_user_id, workshop_id)` (`OQ-02`), update `database-schema.md` + `databaseMigrations.ts`, and inject `attendanceSummaryService`, `attendanceSummaryLocalStore`, and `attendanceStreamService` via `createAppServices` / `AttendanceProvider`.
   - **File scope:**

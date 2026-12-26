@@ -41,6 +41,14 @@ function createWrapper(
         attendanceSyncService={{
           syncBatch: jest.fn(async () => []),
         }}
+        attendanceSummaryService={{ getSummary: jest.fn() }}
+        attendanceSummaryLocalStore={{
+          getSummary: jest.fn(async () => null),
+          saveSummary: jest.fn(async () => undefined),
+        }}
+        attendanceStreamService={{
+          subscribe: () => () => undefined,
+        }}
         getDeviceId={jest.fn(async () => "mobile-test-device")}
       >
         {children}

@@ -6,16 +6,22 @@ import {
   type SecureStorage,
 } from "@/shared/platform";
 import {
+  createAttendanceStreamClient,
+  createAttendanceSummaryHttpAdapter,
   createAttendanceSyncHttpAdapter,
   createPublicKeyHttpAdapter,
 } from "@/features/attendance/data/http/index";
 import {
+  createAttendanceSummaryLocalStore,
   createPublicKeysLocalStore,
   createSyncQueueLocalStore,
+  type AttendanceSummaryLocalStore,
   type PublicKeysLocalStore,
   type SyncQueueLocalStore,
 } from "@/features/attendance/data/local/index";
 import type {
+  AttendanceStreamService,
+  AttendanceSummaryService,
   AttendanceSyncService,
   PublicKeyService,
 } from "@/features/attendance";
@@ -43,6 +49,9 @@ export interface AppServices {
   readonly publicKeysLocalStore: PublicKeysLocalStore;
   readonly syncQueueLocalStore: SyncQueueLocalStore;
   readonly attendanceSyncService: AttendanceSyncService;
+  readonly attendanceSummaryService: AttendanceSummaryService;
+  readonly attendanceSummaryLocalStore: AttendanceSummaryLocalStore;
+  readonly attendanceStreamService: AttendanceStreamService;
   readonly getDeviceId: () => Promise<string>;
   readonly secureStorage: SecureStorage;
   readonly onSessionExpiredRef: { current: (() => void) | null };
@@ -99,6 +108,15 @@ export function createAppServices(
     getInitializedAppDatabase(),
   );
   const attendanceSyncService = createAttendanceSyncHttpAdapter(httpClient);
+  const attendanceSummaryService =
+    createAttendanceSummaryHttpAdapter(httpClient);
+  const attendanceSummaryLocalStore = createAttendanceSummaryLocalStore(() =>
+    getInitializedAppDatabase(),
+  );
+  const attendanceStreamService = createAttendanceStreamClient({
+    baseUrl: publicEnv.apiBaseUrl,
+    getAccessToken: () => sessionStore.getAccessToken(),
+  });
   const getDeviceId = () => getOrCreateDeviceId(secureStorage);
 
   return {
@@ -110,6 +128,9 @@ export function createAppServices(
     publicKeysLocalStore,
     syncQueueLocalStore,
     attendanceSyncService,
+    attendanceSummaryService,
+    attendanceSummaryLocalStore,
+    attendanceStreamService,
     getDeviceId,
     secureStorage,
     onSessionExpiredRef,
