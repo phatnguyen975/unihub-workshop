@@ -106,33 +106,106 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
       });
     }
 
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}${normalizePath(path)}`, {
-        method: options.method ?? "GET",
-        headers,
-        body:
-          options.body === undefined
-            ? undefined
-            : isFormData
-              ? (options.body as FormData)
-              : JSON.stringify(options.body),
-        signal: controller.signal,
-      });
-    } catch {
-      throw new ApiError({
-        status: 0,
-        type: "urn:unihub:error:network",
-        title: "Network Error",
-        detail: "Unable to reach the server.",
-        isNetworkError: true,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
+    let responseStatus: number;
+    let responseOk: boolean;
+    let responseStatusText: string;
+    let responseHeaders: Headers;
+    let text: string;
 
     if (
-      response.status === 401 &&
+      isFormData &&
+      !config.fetchImpl &&
+      typeof XMLHttpRequest !== "undefined"
+    ) {
+      const xhrResult = await new Promise<{
+        status: number;
+        statusText: string;
+        bodyText: string;
+        retryAfter: string | null;
+      }>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(options.method ?? "POST", `${baseUrl}${normalizePath(path)}`);
+        xhr.timeout = options.timeoutMs ?? defaultTimeoutMs;
+        for (const [key, value] of Object.entries(headers)) {
+          if (key.toLowerCase() !== "content-type") {
+            xhr.setRequestHeader(key, value);
+          }
+        }
+        xhr.onload = () => {
+          resolve({
+            status: xhr.status,
+            statusText: xhr.statusText,
+            bodyText: xhr.responseText ?? "",
+            retryAfter: xhr.getResponseHeader("Retry-After"),
+          });
+        };
+        xhr.onerror = () => {
+          reject(new TypeError("XMLHttpRequest upload failed"));
+        };
+        xhr.ontimeout = () => {
+          reject(new TypeError("XMLHttpRequest upload timed out"));
+        };
+        xhr.send(options.body as FormData);
+      }).catch((err: unknown) => {
+        if (typeof __DEV__ !== "undefined" && __DEV__) {
+          console.warn("[httpClient] multipart upload failed:", path, err);
+        }
+        throw new ApiError({
+          status: 0,
+          type: "urn:unihub:error:network",
+          title: "Network Error",
+          detail: "Unable to reach the server.",
+          isNetworkError: true,
+        });
+      });
+
+      responseStatus = xhrResult.status;
+      responseOk = xhrResult.status >= 200 && xhrResult.status < 300;
+      responseStatusText = xhrResult.statusText;
+      responseHeaders = new Headers(
+        xhrResult.retryAfter ? { "Retry-After": xhrResult.retryAfter } : {},
+      );
+      text = xhrResult.bodyText;
+    } else {
+      let response: Response;
+      try {
+        response = await fetchImpl(`${baseUrl}${normalizePath(path)}`, {
+          method: options.method ?? "GET",
+          headers,
+          body:
+            options.body === undefined
+              ? undefined
+              : isFormData
+                ? (options.body as FormData)
+                : JSON.stringify(options.body),
+          signal: controller.signal,
+        });
+      } catch (err) {
+        if (typeof __DEV__ !== "undefined" && __DEV__) {
+          console.warn("[httpClient] request failed:", path, err);
+        }
+        throw new ApiError({
+          status: 0,
+          type: "urn:unihub:error:network",
+          title: "Network Error",
+          detail: "Unable to reach the server.",
+          isNetworkError: true,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      responseStatus = response.status;
+      responseOk = response.ok;
+      responseStatusText = response.statusText;
+      responseHeaders = response.headers;
+      text = await response.text();
+    }
+
+    clearTimeout(timeoutId);
+
+    if (
+      responseStatus === 401 &&
       !hasRetried &&
       !options.skipAuth &&
       !options.skipAuthRefresh &&
@@ -144,7 +217,6 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
       }
     }
 
-    const text = await response.text();
     let payload: ApiEnvelope<T> | null = null;
     if (text.length > 0) {
       try {
@@ -154,18 +226,18 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
       }
     }
 
-    if (!response.ok || payload?.success === false) {
+    if (!responseOk || payload?.success === false) {
       throw new ApiError({
-        status: payload?.error?.status ?? response.status,
+        status: payload?.error?.status ?? responseStatus,
         type: payload?.error?.type ?? "urn:unihub:error:http",
-        title: payload?.error?.title ?? response.statusText ?? "Request Failed",
+        title: payload?.error?.title ?? responseStatusText ?? "Request Failed",
         detail:
           payload?.error?.detail ??
           payload?.message ??
-          `Request failed with status ${response.status}.`,
+          `Request failed with status ${responseStatus}.`,
         traceId: payload?.metadata?.traceId,
         validationErrors: payload?.error?.validationErrors,
-        retryAfterSeconds: parseRetryAfterSeconds(response.headers),
+        retryAfterSeconds: parseRetryAfterSeconds(responseHeaders),
       });
     }
 

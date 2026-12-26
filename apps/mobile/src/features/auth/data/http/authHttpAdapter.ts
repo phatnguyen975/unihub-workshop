@@ -144,11 +144,15 @@ export function createAuthHttpAdapter(httpClient: HttpClient): AuthService {
     },
 
     async uploadAvatar(file: AvatarFileInput): Promise<AuthUser> {
+      const normalizedMime =
+        file.mimeType.toLowerCase() === "image/jpg"
+          ? "image/jpeg"
+          : file.mimeType.toLowerCase();
       const formData = new FormData();
       formData.append("file", {
         uri: file.uri,
         name: file.fileName,
-        type: file.mimeType,
+        type: normalizedMime,
       } as unknown as Blob);
       const data = await httpClient.request<unknown>(
         "/api/v1/users/me/avatar",
