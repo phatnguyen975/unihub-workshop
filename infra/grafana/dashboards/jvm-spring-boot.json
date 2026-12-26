@@ -314,7 +314,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "(jvm_memory_used_bytes{area=\"heap\",instance=~\"$instance\"} / jvm_memory_max_bytes{area=\"heap\",instance=~\"$instance\"}) * 100",
+          "expr": "(sum by (instance) (jvm_memory_used_bytes{area=\"heap\",instance=~\"$instance\"}) / sum by (instance) (jvm_memory_max_bytes{area=\"heap\",instance=~\"$instance\"} > 0)) * 100",
+          "legendFormat": "{{instance}}",
           "refId": "A"
         }
       ],
@@ -372,7 +373,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "jvm_memory_used_bytes{area=\"heap\",instance=~\"$instance\"}",
+          "expr": "sum by (instance) (jvm_memory_used_bytes{area=\"heap\",instance=~\"$instance\"})",
           "legendFormat": "{{instance}} — Heap Used",
           "refId": "A"
         },
@@ -381,7 +382,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "jvm_memory_committed_bytes{area=\"heap\",instance=~\"$instance\"}",
+          "expr": "sum by (instance) (jvm_memory_committed_bytes{area=\"heap\",instance=~\"$instance\"})",
           "legendFormat": "{{instance}} — Heap Committed",
           "refId": "B"
         },
@@ -390,7 +391,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "jvm_memory_max_bytes{area=\"heap\",instance=~\"$instance\"}",
+          "expr": "sum by (instance) (jvm_memory_max_bytes{area=\"heap\",instance=~\"$instance\"} > 0)",
           "legendFormat": "{{instance}} — Heap Max",
           "refId": "C"
         }

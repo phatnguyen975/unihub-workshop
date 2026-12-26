@@ -111,7 +111,7 @@ class RateLimitFilterExcludedPathsTest {
     void multipleExcludedPaths_allBypassed() throws Exception {
         RateLimitProperties properties = RateLimitProperties.builder()
             .defaultTier(100, 100, Duration.ofSeconds(60))
-            .excludedPaths(List.of(WEBHOOK_PATH, "/api/v1/health/**"))
+            .excludedPaths(List.of(WEBHOOK_PATH, "/actuator/**"))
             .build();
         RateLimitFilter multiFilter = new RateLimitFilter(
             proxyManager,
@@ -126,7 +126,12 @@ class RateLimitFilterExcludedPathsTest {
         ).isTrue();
         assertThat(
             multiFilter.shouldNotFilter(
-                new MockHttpServletRequest("GET", "/api/v1/health/liveness")
+                new MockHttpServletRequest("GET", "/actuator/prometheus")
+            )
+        ).isTrue();
+        assertThat(
+            multiFilter.shouldNotFilter(
+                new MockHttpServletRequest("GET", "/actuator/health")
             )
         ).isTrue();
         assertThat(
