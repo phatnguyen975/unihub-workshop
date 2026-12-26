@@ -92,7 +92,7 @@
   - **AC covered:** `AC-002`, `AC-003`, `AC-005`, `AC-006`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-004`.
 
-- [ ] **T-05: `NotificationsInboxScreen` & reusable row/filter UI (`MS-08`)**
+- [x] **T-05: `NotificationsInboxScreen` & reusable row/filter UI (`MS-08`)**
   - **Depends on:** `T-04`
   - **Goal:** Implement `MS-08` UI per `ui-design.md` (`MOB-UI-001`, `MOB-UI-004`, `MOB-UI-005`, `MOB-UI-006`, `MOB-UI-009`, `MOB-UI-010`, `MOB-UI-012`): header with `Mark all read`, `All`/`Unread` filter chips (`OQ-04`), offline/stale banner, `FlatList` with pull-to-refresh + `Load more`, unread visual cues (`tint` + `brand` dot + `bodyStrong`), and inline feedback for unassigned/offline workshop taps.
   - **File scope:**

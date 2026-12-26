@@ -1,4 +1,16 @@
 export {
+  NotificationsInboxScreen,
+  type NotificationsInboxScreenProps,
+} from "./screens/NotificationsInboxScreen";
+export {
+  NotificationRow,
+  type NotificationRowProps,
+} from "./ui/NotificationRow";
+export {
+  NotificationFilterChips,
+  type NotificationFilterChipsProps,
+} from "./ui/NotificationFilterChips";
+export {
   NotificationsProvider,
   useNotificationsServices,
   type NotificationsContextValue,
