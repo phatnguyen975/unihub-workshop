@@ -15,7 +15,7 @@
 
 ## Phase A — Models, Formatters, Error Mapper, HTTP Adapter & Shared SSE Hub (TDD)
 
-- [ ] **T-01: Notification types, `eventKey` formatter, `workshopId` extractor, RFC 7807 error mapper & EN/VI copy**
+- [x] **T-01: Notification types, `eventKey` formatter, `workshopId` extractor, RFC 7807 error mapper & EN/VI copy**
   - **Depends on:** None
   - **Goal:** Define pure client models (`NotificationItem`, `NotificationsPage`, `NotificationFilter`, `NotificationReadResult`, `MarkAllReadResult`, `NotificationNewEvent`, `NotificationReadEvent`), helper that formats localized title/body for core staff `eventKey` values with safe fallback and extracts `workshopId` (`payload.workshopId` → `actionUrl` regex fallback per `OQ-05`), RFC 7807 error mapper (`0`, `400`, `401`, `403`, `404`, `422`, `429`, `500`, `503`), and full EN/VI dictionary entries.
   - **File scope:**
