@@ -36,7 +36,7 @@ public class WebConfig {
     @Bean
     public FilterRegistrationBean<RequestLoggingFilter> requestLoggingFilterRegistration(
         @Value(
-            "${management.metrics.tags.host:${HOSTNAME:unknown}}"
+            "${management.metrics.tags.host:${HOSTNAME:${COMPUTERNAME:unknown}}}"
         ) String nodeId
     ) {
         FilterRegistrationBean<RequestLoggingFilter> registration =

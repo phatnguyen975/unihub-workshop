@@ -118,6 +118,14 @@ datasource:
       pool-name: replica-pool
 
 # =============================================================================
+# Server — Enable Tomcat MBean registry for Micrometer thread pool metrics
+# =============================================================================
+server:
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+# =============================================================================
 # Actuator — Expose only prometheus and health; disable everything else
 # =============================================================================
 management:
@@ -134,7 +142,7 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
-      host: ${HOSTNAME:unknown}
+      host: ${HOSTNAME:${COMPUTERNAME:unknown}}
 
 # =============================================================================
 # RSA Key Configuration
@@ -156,6 +164,7 @@ seed:
 rate-limit:
   excluded-paths:
     - "/api/v1/payments/webhook"
+    - "/actuator/**"
   default-tier:
     capacity: 100
     refill-tokens: 100

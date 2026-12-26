@@ -30,7 +30,7 @@ public class ObservabilityConfig {
     public ObservabilityConfig(
         @Value("${spring.application.name}") String applicationName,
         @Value(
-            "${management.metrics.tags.host:${HOSTNAME:unknown}}"
+            "${management.metrics.tags.host:${HOSTNAME:${COMPUTERNAME:unknown}}}"
         ) String host
     ) {
         this.applicationName = applicationName;
