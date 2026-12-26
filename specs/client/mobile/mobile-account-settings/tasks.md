@@ -33,7 +33,7 @@
   - **AC covered:** `AC-002`, `AC-003`, `AC-007`.
   - **Device check:** `DEV-003` (force-close & relaunch preserves theme and language).
 
-- [ ] **T-02: Account validation schemas, RFC 7807 error mapper & HTTP adapters (`features/auth/`)**
+- [x] **T-02: Account validation schemas, RFC 7807 error mapper & HTTP adapters (`features/auth/`)**
   - **Depends on:** `T-01`
   - **Goal:** Inside `src/features/auth/` (`OQ-04` Option A), define client models (`ActiveSession`, `SessionsPage`, `UpdateProfileInput`, `ChangePasswordInput`, `AvatarFileInput`), Zod schemas (`updateProfileSchema`, `changePasswordSchema`, `avatarFileSchema`), RFC 7807 error mapper (`400`, `401`, `404`, `422` field errors, `429`/`503` `Retry-After`, `500`, network `0`), and extend `authService` / `authHttpAdapter` for `PATCH /users/me`, `POST /users/me/avatar`, `POST /users/me/password`, `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, and `DELETE /auth/sessions`.
   - **File scope:**

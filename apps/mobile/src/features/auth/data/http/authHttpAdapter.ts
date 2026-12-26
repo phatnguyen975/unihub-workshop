@@ -1,6 +1,13 @@
 import { z } from "zod";
 import type { HttpClient } from "@/shared/transport";
 import type {
+  AvatarFileInput,
+  ChangePasswordInput,
+  ListSessionsParams,
+  SessionsPage,
+  UpdateProfileInput,
+} from "../../model/accountTypes";
+import type {
   AuthSessionResponse,
   AuthTokens,
   AuthUser,
@@ -33,6 +40,22 @@ const authTokensSchema = z.object({
 
 const authSessionResponseSchema = authTokensSchema.extend({
   user: authUserSchema,
+});
+
+const activeSessionSchema = z.object({
+  id: z.string().min(1),
+  deviceInfo: z.string().optional(),
+  ipAddress: z.string().optional(),
+  createdAt: z.string().min(1),
+  isCurrentSession: z.boolean(),
+});
+
+const sessionsPageSchema = z.object({
+  items: z.array(activeSessionSchema),
+  cursor: z.object({
+    nextCursor: z.string().optional(),
+    hasMore: z.boolean(),
+  }),
 });
 
 export function createAuthHttpAdapter(httpClient: HttpClient): AuthService {
@@ -110,6 +133,64 @@ export function createAuthHttpAdapter(httpClient: HttpClient): AuthService {
         method: "GET",
       });
       return authUserSchema.parse(data);
+    },
+
+    async updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+      const data = await httpClient.request<unknown>("/api/v1/users/me", {
+        method: "PATCH",
+        body: input,
+      });
+      return authUserSchema.parse(data);
+    },
+
+    async uploadAvatar(file: AvatarFileInput): Promise<AuthUser> {
+      const formData = new FormData();
+      formData.append("file", {
+        uri: file.uri,
+        name: file.fileName,
+        type: file.mimeType,
+      } as unknown as Blob);
+      const data = await httpClient.request<unknown>(
+        "/api/v1/users/me/avatar",
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
+      return authUserSchema.parse(data);
+    },
+
+    async changePassword(input: ChangePasswordInput): Promise<void> {
+      await httpClient.request<void>("/api/v1/users/me/password", {
+        method: "POST",
+        body: input,
+      });
+    },
+
+    async listSessions(params: ListSessionsParams = {}): Promise<SessionsPage> {
+      const query = new URLSearchParams();
+      query.set("size", String(params.size ?? 20));
+      if (params.cursor) {
+        query.set("cursor", params.cursor);
+      }
+      const data = await httpClient.request<unknown>(
+        `/api/v1/auth/sessions?${query.toString()}`,
+        { method: "GET" },
+      );
+      return sessionsPageSchema.parse(data);
+    },
+
+    async revokeSession(sessionId: string): Promise<void> {
+      await httpClient.request<void>(
+        `/api/v1/auth/sessions/${encodeURIComponent(sessionId)}`,
+        { method: "DELETE" },
+      );
+    },
+
+    async revokeOtherSessions(): Promise<void> {
+      await httpClient.request<void>("/api/v1/auth/sessions", {
+        method: "DELETE",
+      });
     },
   };
 }
