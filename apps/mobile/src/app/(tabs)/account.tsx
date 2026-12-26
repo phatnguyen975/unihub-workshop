@@ -1,97 +1,66 @@
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useI18n } from "@/shared/i18n";
+import { useCallback, useState } from "react";
+import { useFocusEffect, useRouter, type Href } from "expo-router";
 import { useNetworkStatus } from "@/shared/platform";
-import { spacing, typography, useTheme } from "@/shared/theme";
-import { Button, Card, StatusBadge } from "@/shared/ui";
-import { useAuth } from "@/features/auth";
+import { useAttendanceServices } from "@/features/attendance";
+import { AccountScreen, useAuth } from "@/features/auth";
+import { useWorkshopsServices } from "@/features/workshops";
 
-export default function AccountPlaceholderRoute() {
-  const { colors, mode } = useTheme();
-  const { t } = useI18n();
-  const { state, signOut } = useAuth();
-  const [signingOut, setSigningOut] = useState(false);
+export default function AccountRoute() {
+  const router = useRouter();
+  const { state, refreshProfile, uploadAvatar, signOut } = useAuth();
+  const { syncQueueLocalStore } = useAttendanceServices();
+  const { localStore: workshopsLocalStore } = useWorkshopsServices();
+  const { isOnline } = useNetworkStatus();
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [organizationName, setOrganizationName] = useState<string | null>(null);
 
   const user = state.status === "authenticated" ? state.user : null;
-  const { isOnline } = useNetworkStatus();
-  const isOffline =
-    !isOnline || (state.status === "authenticated" && state.isOfflineRestored);
+  const userId = user?.id ?? null;
 
-  async function handleSignOut() {
-    setSigningOut(true);
-    try {
-      await signOut();
-    } finally {
-      setSigningOut(false);
-    }
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) {
+        return;
+      }
+      let active = true;
+      void Promise.all([
+        syncQueueLocalStore.countPendingForUser(userId).catch(() => 0),
+        workshopsLocalStore
+          .listCached(userId, { preset: "all", search: "" })
+          .then((result) => result.items[0]?.organizationName ?? null)
+          .catch(() => null),
+      ]).then(([count, orgName]) => {
+        if (!active) {
+          return;
+        }
+        setPendingSyncCount(count);
+        setOrganizationName(orgName);
+      });
+      return () => {
+        active = false;
+      };
+    }, [syncQueueLocalStore, userId, workshopsLocalStore]),
+  );
+
+  if (!user) {
+    return null;
   }
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
-      <StatusBar style={mode === "dark" ? "light" : "dark"} />
-      <View style={styles.content}>
-        <View style={styles.headerRow}>
-          <Text style={[styles.title, { color: colors.ink }]}>
-            {t("shell.account.title")}
-          </Text>
-          {isOffline ? (
-            <StatusBadge label={t("auth.offlineRestored")} tone="warning" />
-          ) : null}
-        </View>
-        <Card style={styles.card}>
-          {user ? (
-            <>
-              <Text style={[styles.label, { color: colors.muted }]}>
-                {t("shell.account.signedInAs")}
-              </Text>
-              <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: colors.ink }]}>
-                  {user.fullName}
-                </Text>
-                <StatusBadge label={t("app.staffBadge")} tone="brand" />
-              </View>
-              <Text style={[styles.email, { color: colors.muted }]}>
-                {user.email}
-              </Text>
-            </>
-          ) : null}
-        </Card>
-        <Button
-          label={t("shell.account.signOut")}
-          variant="danger"
-          loading={signingOut}
-          onPress={() => void handleSignOut()}
-        />
-      </View>
-    </SafeAreaView>
+    <AccountScreen
+      user={user}
+      organizationName={organizationName}
+      isOnline={isOnline}
+      pendingSyncCount={pendingSyncCount}
+      onRefresh={async () => {
+        await refreshProfile();
+      }}
+      onUploadAvatar={uploadAvatar}
+      onEditProfile={() => router.push("/account/edit-profile" as Href)}
+      onChangePassword={() => router.push("/account/change-password" as Href)}
+      onOpenSessions={() => router.push("/account/sessions" as Href)}
+      onGoToWorkshops={() => router.replace("/(tabs)/workshops" as Href)}
+      onSignOut={signOut}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1 },
-  content: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    gap: spacing.lg,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-  title: { ...typography.title, flex: 1 },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-  card: { gap: spacing.xs + 2 },
-  label: { ...typography.caption },
-  name: { ...typography.sectionTitle, flex: 1 },
-  email: { ...typography.meta },
-});

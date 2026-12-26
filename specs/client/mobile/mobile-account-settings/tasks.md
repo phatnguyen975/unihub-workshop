@@ -1,7 +1,7 @@
 # Task Plan: Staff Profile and Security (`mobile-account-settings`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `READY` (`T-01`–`T-06` pending implementation)<br>
+> **Status:** `VERIFICATION_PENDING` (2026-12-26 — `T-01`–`T-06` implemented and automated checks PASS: 55 suites / 227 tests; awaiting live Expo Go device check)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [user-profile-management.md](../../../../contracts/http/features/user-profile-management.md) (`APPROVED`), [active-session-management.md](../../../../contracts/http/features/active-session-management.md) (`APPROVED`), [authentication-and-session-management.md](../../../../contracts/http/features/authentication-and-session-management.md) (`APPROVED`)<br>
 > **Hard Prerequisites:** `mobile-access` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #76)
@@ -118,7 +118,7 @@
   - **AC covered:** `AC-001`, `AC-004`, `AC-005`, `AC-007`.
   - **Device check:** `DEV-001`, `DEV-004`, `DEV-005`.
 
-- [ ] **T-06: Wire Expo Router routes (`src/app/(tabs)/account.tsx` & `src/app/account/*`) and verify**
+- [x] **T-06: Wire Expo Router routes (`src/app/(tabs)/account.tsx` & `src/app/account/*`) and verify**
   - **Depends on:** `T-04`, `T-05`
   - **Goal:** Replace the placeholder in `src/app/(tabs)/account.tsx` with `AccountScreen` wired to `useAuth()`, `syncQueueLocalStore.countPendingForUser`, and cached `organizationName` lookup (via `WorkshopsProvider` / bootstrap); add thin route wrappers `src/app/account/edit-profile.tsx`, `src/app/account/change-password.tsx`, and `src/app/account/sessions.tsx` inside the authenticated stack. Run full format/lint/typecheck/test verification.
   - **File scope:**
