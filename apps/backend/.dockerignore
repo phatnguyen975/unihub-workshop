@@ -1,0 +1,8 @@
+.git
+.gradle
+build
+.env
+.env.*
+*.log
+src/main/resources/security/*.pem
+src/test

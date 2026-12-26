@@ -51,6 +51,15 @@ docker compose up -d
 docker compose ps -a
 ```
 
+To run the full containerized stack including both backend nodes (`8081`, `8082`), workers (`8083`), the web frontend (`5173`) and Stripe CLI webhook forwarding inside `unihub-network` (stop any host-run backend/workers/web processes on those ports first):
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.apps.yml ps -a
+```
+
+`unihub-web` automatically reads `apps/web/.env` via a BuildKit build secret during `npm run build`. `unihub-stripe-cli` forwards Stripe test webhooks directly to `http://nginx:80/api/v1/payments/webhook` using `STRIPE_SECRET_KEY` from `apps/backend/.env` — inspect its startup log once (`docker logs unihub-stripe-cli`) to align `STRIPE_WEBHOOK_SECRET` in `apps/backend/.env` if needed.
+
 Inspect each service's configured health or exit status. `minio-init` is a one-shot job whose successful completion is an exit with code 0. It creates `unihub-brochures`, `unihub-csv-drops` and `unihub-media` if absent, and enables anonymous downloads for the brochure/media buckets.
 
 Inspect startup problems by service, for example:
