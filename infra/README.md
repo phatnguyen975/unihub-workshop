@@ -1,93 +1,153 @@
-# UniHub Workshop — Local Infrastructure
+# UniHub Workshop — Infrastructure and Monitoring
 
-## Scope
+Docker Compose topology, service configurations, API gateway routing, and Prometheus/Grafana observability IaC for UniHub Workshop.
 
-This directory owns the Docker Compose topology and component configuration for UniHub's local infrastructure: the API gateway, cache, message broker, search, object storage, development email and monitoring.
+## Topology and Run Modes
 
-The [Compose stack](docker-compose.yml) runs infrastructure services. Backend and worker processes are separate application workloads; the default local topology connects containers to those workloads on the host. PostgreSQL is managed through Neon outside this stack. Application setup, feature behavior and public API contracts are owned by their respective guides.
+This directory supports two local operating modes using a base infrastructure file plus an optional application overlay:
 
-## Services and Configuration
+| Mode                      | Compose Command (run from `infra/`)                                             | What Runs in Docker                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Host Development Mode** | `docker compose up -d`                                                          | Infrastructure only (`nginx`, `redis`, `rabbitmq`, `elasticsearch`, `minio`, `minio-init`, `mailpit`, `prometheus`, `grafana`, exporters). Nginx and Prometheus route to host-run apps on ports `8081`, `8082`, and `8083`. |
+| **Full Docker Mode**      | `docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build` | All infrastructure **plus** `unihub-backend-1` (`8081`), `unihub-backend-2` (`8082`), `unihub-workers` (`8083`), `unihub-web` (`5173`), and `unihub-stripe-cli` on `unihub-network`.                                        |
 
-| Component             | Responsibility                                                                         | Configuration                                                                                                                                                                    |
-| --------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nginx                 | Reverse proxy and load balancing to host backend instances; no gateway rate limiting   | [Base configuration](nginx/nginx.conf), [upstream template](nginx/templates/default.conf.template)                                                                               |
-| Redis                 | Cache, application rate-limit state, token revocation and transient event distribution | [redis.conf](redis/redis.conf)                                                                                                                                                   |
-| RabbitMQ              | Background-work messaging and broker metrics                                           | [Broker configuration](rabbitmq/rabbitmq.conf), [plugins](rabbitmq/enabled_plugins), [definitions template](rabbitmq/definitions.json.template)                                  |
-| Elasticsearch         | Workshop search read model                                                             | [elasticsearch.yml](elasticsearch/elasticsearch.yml)                                                                                                                             |
-| MinIO and minio-init  | Local S3-compatible storage and repeatable bucket initialization                       | [Bucket bootstrap](minio/init/create-buckets.sh)                                                                                                                                 |
-| Mailpit               | Captures development SMTP messages and provides an inbox UI                            | Service definition in [Compose](docker-compose.yml)                                                                                                                              |
-| Prometheus            | Collects backend, worker and infrastructure metrics                                    | [Scrape targets](prometheus/prometheus.yml)                                                                                                                                      |
-| Grafana               | Provisioned metrics datasource and UniHub dashboards                                   | [Datasource](grafana/provisioning/datasources/prometheus.yml), [dashboard provider](grafana/provisioning/dashboards/dashboards.yml), [dashboard definitions](grafana/dashboards) |
-| Nginx/Redis exporters | Expose gateway/cache metrics to Prometheus                                             | Service definitions in [Compose](docker-compose.yml)                                                                                                                             |
-
-Compose defines image versions, service dependencies, resource limits, health checks, published ports, environment defaults and volume mounts. Component files own the configuration mounted or rendered for that service.
+> **PostgreSQL** is hosted externally on **Neon** (Primary + Read Replica) and is intentionally omitted from Docker Compose. **Mobile (`apps/mobile`)** always runs on the host machine and connects to Nginx on port `80`.
 
 ## Directory Layout
 
 ```text
 infra/
 ├── README.md
-├── docker-compose.yml
 ├── .env.example
-├── nginx/                 # Gateway configuration and rendered upstream template
-├── redis/                 # Cache configuration
-├── rabbitmq/              # Broker configuration, plugins and topology template
-├── elasticsearch/         # Search node configuration
-├── minio/init/            # Bucket bootstrap executed by minio-init
-├── prometheus/            # Metrics scrape configuration
+├── docker-compose.yml             # Base local infrastructure & monitoring stack
+├── docker-compose.apps.yml        # Full-stack overlay (backend x2, workers, web, stripe-cli)
+├── nginx/
+│   ├── nginx.conf                 # Base Nginx tuning
+│   └── templates/
+│       └── default.conf.template  # Load balancing, SSE streaming, /unihub-media/ proxy, /actuator block
+├── redis/redis.conf               # Cache, Bucket4j rate limits, JTI blacklist, SSE Pub/Sub
+├── rabbitmq/
+│   ├── rabbitmq.conf              # Broker settings & Prometheus plugin
+│   ├── enabled_plugins
+│   └── definitions.json.template  # Pre-declared exchanges, queues, and DLQ topology
+├── elasticsearch/elasticsearch.yml
+├── minio/init/create-buckets.sh   # Idempotent bucket bootstrap (media, brochures, csv-drops)
+├── prometheus/prometheus.yml      # 8 scrape jobs (backend, workers, infra, minio-bucket)
 └── grafana/
-    ├── provisioning/      # Datasource and dashboard provider configuration
-    └── dashboards/        # Versioned dashboard JSON definitions
+    ├── provisioning/
+    │   ├── datasources/prometheus.yml
+    │   └── dashboards/dashboards.yml
+    └── dashboards/                # 8 IaC-provisioned dashboard JSON definitions
 ```
 
-## Start, Inspect and Stop
+## Services and Configuration
 
-All commands in this section run from `infra/` and operate on the Compose stack defined in this directory.
+### Infrastructure Services (`docker-compose.yml`)
+
+| Service                       | Ports           | Responsibility & Key Config                                                                                                                                                                                                 |
+| ----------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unihub-nginx`                | `80`            | `least_conn` load balancing across Backend 1 & 2, long-lived SSE proxy (`/api/v1/stream/`), read-only MinIO media proxy (`/unihub-media/`, GET/HEAD only), explicit `404` block on `/actuator/*`, internal `/nginx_status`. |
+| `unihub-redis`                | `6379`          | SWR catalog cache, distributed Bucket4j rate-limit counters, fail-closed JWT JTI blacklist, SSE Pub/Sub.                                                                                                                    |
+| `unihub-rabbitmq`             | `5672`, `15672` | Queues `q.notifications`, `q.search`, `q.ai.summarization`, and `q.dlq.unihub`; Prometheus metrics on internal port `15692`.                                                                                                |
+| `unihub-elasticsearch`        | `9200`, `9300`  | Full-text workshop search read model.                                                                                                                                                                                       |
+| `unihub-minio` & `minio-init` | `9000`, `9001`  | S3-compatible object storage (`pgsty/silo`). One-shot `minio-init` exits `0` after creating `unihub-media`, `unihub-brochures`, and `unihub-csv-drops`.                                                                     |
+| `unihub-mailpit`              | `1025`, `8025`  | Local SMTP capture server (`1025`, no auth/TLS) and web inbox UI (`http://localhost:8025`).                                                                                                                                 |
+| `unihub-nginx-exporter`       | internal `9113` | Exports Nginx `stub_status` metrics to Prometheus.                                                                                                                                                                          |
+| `unihub-redis-exporter`       | internal `9121` | Exports Redis memory, clients, and command metrics to Prometheus.                                                                                                                                                           |
+| `unihub-prometheus`           | `9090`          | 15s scrape interval, 15d TSDB retention, `--web.enable-lifecycle` live config reload.                                                                                                                                       |
+| `unihub-grafana`              | `3000`          | Auto-provisioned Prometheus datasource and 8 dashboards (`disableDeletion: true`, `allowUiUpdates: false`).                                                                                                                 |
+
+### Application Overlay Services (`docker-compose.apps.yml`)
+
+| Service             | Port   | Notes                                                                                                                                            |
+| ------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `unihub-backend-1`  | `8081` | Uses `apps/backend/.env`, overrides internal Docker hosts, mounts `security/` PEM keys read-only, runs Flyway first.                             |
+| `unihub-backend-2`  | `8082` | Waits for `unihub-backend-1` to become `healthy` before starting.                                                                                |
+| `unihub-workers`    | `8083` | Uses `apps/workers/.env`, overrides internal Docker hosts, defaults SMTP to `mailpit:1025` (`DOCKER_MAIL_*` overridable).                        |
+| `unihub-web`        | `5173` | Production React/Vite SPA served by Nginx; automatically loads `apps/web/.env` via BuildKit build secret (`web_env`).                            |
+| `unihub-stripe-cli` | —      | Forwards Stripe Sandbox payment events directly to `http://nginx:80/api/v1/payments/webhook` using `STRIPE_SECRET_KEY` from `apps/backend/.env`. |
+
+## Environment Setup
+
+Copy `infra/.env.example` to `infra/.env` and align credentials with `apps/backend/.env` and `apps/workers/.env`:
+
+| `infra/.env` Variable                                      | Must Match in `apps/backend/.env` & `apps/workers/.env` |
+| ---------------------------------------------------------- | ------------------------------------------------------- |
+| `REDIS_PASSWORD`                                           | `SPRING_DATA_REDIS_PASSWORD`                            |
+| `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`           | `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD`  |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | Same variable names                                     |
+| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`             | Grafana login (`http://localhost:3000`)                 |
+
+Optional overrides in `infra/.env` for Full Docker Mode:
+
+- `AWS_S3_PUBLIC_URL_BASE` (default `http://localhost:9000`): override if you want uploaded media URLs to embed a specific LAN IP or domain.
+- `DOCKER_MAIL_HOST`, `DOCKER_MAIL_PORT`, `DOCKER_MAIL_SMTP_AUTH`, `DOCKER_MAIL_SMTP_STARTTLS`: default to `mailpit:1025` with auth/TLS disabled.
+
+## Operations
+
+Run all commands from `infra/`.
 
 ### Start and Inspect
 
-```sh
+```bash
+# Host Development Mode (infrastructure only)
 docker compose up -d
 docker compose ps -a
-```
 
-To run the full containerized stack including both backend nodes (`8081`, `8082`), workers (`8083`), the web frontend (`5173`) and Stripe CLI webhook forwarding inside `unihub-network` (stop any host-run backend/workers/web processes on those ports first):
-
-```sh
+# Full Docker Mode (infrastructure + backend x2 + workers + web + stripe-cli)
+# Stop any host processes on ports 8081, 8082, 8083, and 5173 first.
 docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
 docker compose -f docker-compose.yml -f docker-compose.apps.yml ps -a
 ```
 
-`unihub-web` automatically reads `apps/web/.env` via a BuildKit build secret during `npm run build`. `unihub-stripe-cli` forwards Stripe test webhooks directly to `http://nginx:80/api/v1/payments/webhook` using `STRIPE_SECRET_KEY` from `apps/backend/.env` — inspect its startup log once (`docker logs unihub-stripe-cli`) to align `STRIPE_WEBHOOK_SECRET` in `apps/backend/.env` if needed.
+### Stripe Webhook Secret Alignment (Full Docker Mode, One-Time)
 
-Inspect each service's configured health or exit status. `minio-init` is a one-shot job whose successful completion is an exit with code 0. It creates `unihub-brochures`, `unihub-csv-drops` and `unihub-media` if absent, and enables anonymous downloads for the brochure/media buckets.
+Inspect the `unihub-stripe-cli` startup log to confirm its persistent `whsec_...` signing secret matches `STRIPE_WEBHOOK_SECRET` in `apps/backend/.env`:
 
-Inspect startup problems by service, for example:
+```bash
+docker logs unihub-stripe-cli
+```
 
-```sh
-docker compose logs --tail 100 minio-init
+If you update `STRIPE_WEBHOOK_SECRET` in `apps/backend/.env`, recreate the backend containers so they pick up the change:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --force-recreate backend-1 backend-2
+```
+
+### Live-Reload Prometheus & Inspect Logs
+
+```bash
+# Reload prometheus.yml without restarting the container
+curl -X POST http://localhost:9090/-/reload
+
+# Tail logs for any service
 docker compose logs --tail 100 nginx
+docker compose -f docker-compose.yml -f docker-compose.apps.yml logs --tail 100 backend-1
 ```
 
-### Application Connectivity
+### Stop and Preserve or Reset Data
 
-Nginx forwards to `BACKEND_1_HOST` and `BACKEND_2_HOST`, defaulting to `host.docker.internal:8081` and `host.docker.internal:8082`. Prometheus uses the backend/worker targets and host mappings defined by its scrape configuration and Compose.
+```bash
+# Stop containers while preserving all named volumes (Redis, RabbitMQ, ES, MinIO, Mailpit, Prometheus, Grafana)
+docker compose -f docker-compose.yml -f docker-compose.apps.yml down
 
-Nginx's `/healthz` verifies the gateway process; backend availability is established through application checks. Monitoring target availability requires the corresponding application/exporter to be reachable and exposing its configured metrics endpoint. Container health, application readiness and completed initialization are distinct checks.
-
-### Stop and Preserve Data
-
-To stop the stack while retaining its named data volumes:
-
-```sh
-docker compose down
+# Stop and DELETE local Docker volumes (does NOT affect external Neon PostgreSQL)
+docker compose -f docker-compose.yml -f docker-compose.apps.yml down -v
 ```
 
-Redis, RabbitMQ, Elasticsearch, MinIO, Mailpit, Prometheus and Grafana use named volumes. Configuration files are mounted read-only where specified in Compose. Container recreation and application database reset are separate operations; Neon is outside this stack.
+## Observability Dashboards (Grafana)
 
-## Maintain Configuration and Monitoring
+Open **`http://localhost:3000`** → **Dashboards** → folder **`UniHub`**. All 8 dashboards are version-controlled under [grafana/dashboards/](grafana/dashboards/) and support `datasource` and `instance` filtering:
 
-- Change service wiring, published ports, health checks and resource limits in Compose; edit the component configuration in its owning directory.
-- Keep application and infrastructure credentials aligned using the repository setup instructions. Changing a template/environment value may require recreating the affected service so startup rendering runs again.
-- Edit dashboard JSON under `grafana/dashboards/`. Grafana provisions these files with UI updates disabled; the versioned files own dashboard definitions.
-- Dashboard coverage includes JVM/HTTP metrics, HikariCP, Redis/Bucket4j, RabbitMQ, Resilience4j, MinIO and Nginx. Scrape sources are defined in Prometheus configuration; not every application-specific metric exists before its producer is running.
+| Dashboard File                      | Coverage                                                                                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `jvm-spring-boot.json`              | CPU usage, heap/non-heap memory, heap ratio, GC pause rate, JVM & Tomcat thread pools, HTTP request rate by status                                                                                     |
+| `database-hikaricp.json`            | Active/idle/max connections, pending threads, acquisition latency, timeouts (Primary & Replica pools)                                                                                                  |
+| `redis-bucket4j.json`               | HTTP 429 rate-limit drops (total & by URI), Redis unavailable fallback events, memory, connected clients, ops/sec                                                                                      |
+| `rabbitmq-metrics.json`             | Ready & unacknowledged (`unacked`) messages, active consumers, publish vs delivery rates per queue                                                                                                     |
+| `resilience4j-circuit-breaker.json` | Active circuit breaker state, failure rate, slow call rate, call volume by kind, rejected calls                                                                                                        |
+| `minio-storage.json`                | Cluster objects/storage, per-bucket storage & object counts (`minio-bucket` job), S3 API throughput & errors                                                                                           |
+| `nginx-api-gateway.json`            | Active, waiting, reading, writing connections, and gateway request throughput                                                                                                                          |
+| `unihub-application-metrics.json`   | Active SSE connections per node, SSE pushed events & disconnects, offline attendance sync outcomes, AI summarization & realtime notification worker pipelines, auth Redis errors, HTTP 409 & 5xx rates |
+
+Verify all **8 Prometheus scrape targets** (`backend` ×2, `workers`, `nginx`, `redis`, `rabbitmq`, `minio`, `minio-bucket`) show **`UP`** at **`http://localhost:9090/targets`**.
