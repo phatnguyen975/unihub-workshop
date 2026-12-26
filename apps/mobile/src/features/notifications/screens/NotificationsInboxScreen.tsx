@@ -279,6 +279,7 @@ export function NotificationsInboxScreen({
           <View
             style={[
               styles.banner,
+              styles.noticeBanner,
               {
                 backgroundColor: colors.tint,
                 borderColor: colors.brand,
@@ -291,6 +292,7 @@ export function NotificationsInboxScreen({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("common.close")}
+              hitSlop={12}
               onPress={onDismissNotice}
               style={styles.inlineAction}
             >
@@ -376,14 +378,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  noticeBanner: {
+    paddingVertical: spacing.xs,
+  },
   bannerText: {
     ...typography.caption,
     flex: 1,
   },
   inlineAction: {
-    minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.xs,
   },
   inlineActionText: {
     ...typography.caption,
