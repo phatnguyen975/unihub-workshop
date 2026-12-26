@@ -2,7 +2,7 @@
 
 > **Capability:** `web-account-settings` · **Platform / Mode:** Web / `MOCK`  
 > **Status:** `DRAFT` · **Revision:** 1  
-> **Spec:** [SPEC.md](./SPEC.md) · **Prototype:** [prototype/index.html](./prototype/index.html)
+> **Spec:** [SPEC.md](./SPEC.md) · **Prototype:** HTML prototype (retired after React acceptance)
 
 ## Architecture and Constraints
 

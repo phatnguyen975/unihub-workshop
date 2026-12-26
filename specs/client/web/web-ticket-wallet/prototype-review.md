@@ -29,7 +29,7 @@ Open <http://127.0.0.1:4182/>. Scenario, role, download-failure and reset contro
 | Download failure    | Makes the next QR download report a recoverable error while the ticket stays visible                     |
 | Reset               | Restores English/light, student role, happy scenario, Upcoming tab and first page                        |
 
-Fixture data is in [`prototype/fixtures/scenarios.json`](prototype/fixtures/scenarios.json). Navigation and simulated outcomes are in [`prototype/app.js`](prototype/app.js); styles and tokens are in [`prototype/styles.css`](prototype/styles.css). The preview needs only the local logo assets in `prototype/`; it does not require the React app, a provider or a backend.
+Fixture data was stored in `prototype/fixtures/scenarios.json`. Navigation and simulated outcomes were in `prototype/app.js`; styles and tokens were in `prototype/styles.css` (static HTML prototype retired after React acceptance).
 
 ## Scenario Coverage
 
@@ -53,7 +53,7 @@ The prototype clock is fixed so that `reg-free-confirmed` and `reg-paid-confirme
 
 ## Visual and Interaction Evidence
 
-On 2026-12-06 the preview above was served locally on port 4182. Playwright CLI used the installed Microsoft Edge channel (the default Chrome channel was not installed) and executed [`prototype/review-checks.js`](prototype/review-checks.js) against this revision. The script asserted:
+On 2026-12-06 the preview above was served locally on port 4182. Playwright CLI used the installed Microsoft Edge channel (the default Chrome channel was not installed) and executed `prototype/review-checks.js` against this revision. The script asserted:
 
 - Upcoming default and deterministic ordering, first page, load-more append without duplicates, and Past ordering.
 - Confirmed QR visibility, deterministic PNG download filename and success announcement.

@@ -2,7 +2,7 @@
 
 > **Platform/Mode:** Web / `MOCK`<br>
 > **Prototype Revision:** 3<br>
-> **Entry Point:** [prototype/index.html](prototype/index.html)<br>
+> **Entry Point:** `prototype/index.html` (static HTML prototype retired after React acceptance)<br>
 > **Spec/UI Revisions:** [Approved spec revision 1](SPEC.md), web experience/inventory 1, [UI baseline and foundation prototype revision 6](../../../../docs/client/web/ui-design.md) with the approved React access shell addendum<br>
 > **Review/Approval:** Human approved prototype revision 3 for Web / `MOCK` on 2026-11-25. The [approved bundle](tasks.md) pairs it with spec revision 1 and task plan revision 1.
 
@@ -24,7 +24,7 @@ Open [Home](http://127.0.0.1:4176/specs/client/web/web-workshop-discovery/protot
 
 ## Scenario Coverage
 
-All scenario keys below refer to [fixtures/scenarios.json](prototype/fixtures/scenarios.json). Use the date picker in November 2026.
+All scenario keys below refer to `prototype/fixtures/scenarios.json`. Use the date picker in November 2026.
 
 | Journey                             | Setup and Interaction                                                                                                                                                                                            | Expected Outcome                                                                                                                                                                                          |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

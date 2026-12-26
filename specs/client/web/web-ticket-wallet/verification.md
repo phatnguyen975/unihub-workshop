@@ -44,13 +44,13 @@ human integration decision recorded on 2026-12-18.
 | Mock regressions | Full Vitest suite (existing wallet model/service/component and all other suites) | `PASS` - 45 files, 324 tests |
 | Full web checks | `npm run verify` in `apps/web` (`eslint .`, `tsc -b`, `vitest run`, `vite build`) | `PASS` (`vitest` 45 files / 324 tests; `vite build` succeeded with existing large-chunk warning) |
 | Refactor pass | `npm run format:check` and `npm run verify` in `apps/web` after simplifying the wallet HTTP transport classification and wire mapping | `PASS` - Prettier clean; ESLint, TypeScript, Vitest (45 files, 324 tests) and production build passed on 2026-12-18 |
-| Target wallet journeys | Manual verification against `http://localhost` using the [root verification checklist](../../../../INTEGRATION-VERIFICATION-PLAN.md#4-feature-06--web-ticket-wallet) | `PASS` - human-reported checklist completed 2026-12-18 |
+| Target wallet journeys | Manual verification against `http://localhost` using the root verification checklist (`INTEGRATION-VERIFICATION-PLAN.md`, section 4) | `PASS` - human-reported checklist completed 2026-12-18 |
 | Human `INTEGRATION` acceptance | Explicit capability-scoped decision | `ACCEPTED` on 2026-12-18 (see below) |
 
 ## Human INTEGRATION Acceptance
 
 - **Status:** `ACCEPTED` (2026-12-18)
 - **Scope:** `web-ticket-wallet` Web / `INTEGRATION` revision 1 on branch `feat/web-registration-payments-integration`, limited to the student ticket-wallet HTTP read surface delivered by WTI-T01 to WTI-T03 (`GET /api/v1/registrations/me`, `GET /api/v1/registrations/{id}`, active lookup, QR/download session behavior and runtime composition).
-- **Decision:** The user reviewed the integrated feature 06 code on the target environment, completed the environment/data setup plus `F06-UI-01` to `F06-UI-16`, `F06-API-01` to `F06-API-09` and the automated-command checklist in [INTEGRATION-VERIFICATION-PLAN.md](../../../../INTEGRATION-VERIFICATION-PLAN.md#4-feature-06--web-ticket-wallet), and confirmed acceptance to close feature 06 and proceed to feature 07.
+- **Decision:** The user reviewed the integrated feature 06 code on the target environment, completed the environment/data setup plus `F06-UI-01` to `F06-UI-16`, `F06-API-01` to `F06-API-09` and the automated-command checklist (`INTEGRATION-VERIFICATION-PLAN.md`, section 4), and confirmed acceptance to close feature 06 and proceed to feature 07.
 - **Evidence:** Human-reported target checklist above; automated `npm run verify` passed on 2026-12-17 (45 test files, 324 tests, ESLint, TypeScript and production build).
 - **Pending, outside this acceptance:** integrated browser automation/Playwright target runs, real 200% zoom, screen-reader certification, real QR scanning and deployment remain `NOT_RUN` and are separate decisions.
