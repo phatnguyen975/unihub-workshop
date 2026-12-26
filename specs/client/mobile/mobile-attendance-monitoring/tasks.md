@@ -1,7 +1,7 @@
 # Task Plan: Assigned Workshop Attendance Status (`mobile-attendance-monitoring`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `READY` (`SPEC.md` rev 1 and `OQ-01`–`OQ-06` = Option A approved on 2026-12-26)<br>
+> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented and automated checks PASS; pending Expo Go live device acceptance)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [live-attendance-monitoring.md](../../../../contracts/http/features/live-attendance-monitoring.md) (`APPROVED`), [real-time-event-streaming-hub.md](../../../../contracts/http/features/real-time-event-streaming-hub.md) (`APPROVED`)<br>
 > **Hard Prerequisite:** `mobile-attendance-sync` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #80)
@@ -107,7 +107,7 @@
   - **AC covered:** `AC-003`, `AC-005`.
   - **Device check:** `DEV-001`, `DEV-002`, `DEV-005`.
 
-- [ ] **T-06: Compose `statusSlot` in `WorkshopWorkspaceScreen` & full verification**
+- [x] **T-06: Compose `statusSlot` in `WorkshopWorkspaceScreen` & full verification**
   - **Depends on:** `T-04`, `T-05`
   - **Goal:** Add optional `statusSlot?: ReactNode` to `WorkshopWorkspaceScreen`, wire `useAttendanceMonitoring` + `AttendanceStatusPanel` inside `src/app/workshops/[id].tsx` (activating SSE/polling only while `activeTab === "status"` and triggering a summary refresh after sync succeeds in `Queue`), preserve ESLint import boundaries, and run full verification.
   - **File scope:**
