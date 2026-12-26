@@ -1,7 +1,7 @@
 # Task Plan: Staff Notification Inbox (`mobile-notifications`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `PLANNED` (2026-12-26 — awaiting implementation confirmation before coding)<br>
+> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented, SQLite transaction fix & UI polish verified, and accepted on Expo Go)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [in-app-notification-management.md](../../../../contracts/http/features/in-app-notification-management.md) (`APPROVED`), [real-time-event-streaming-hub.md](../../../../contracts/http/features/real-time-event-streaming-hub.md) (`APPROVED`)<br>
 > **Hard Prerequisites:** `mobile-access` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #76), `mobile-assigned-workshops` (`DONE` / `VERIFIED` / `ACCEPTED`)
