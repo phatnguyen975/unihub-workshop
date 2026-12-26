@@ -107,54 +107,52 @@ export function AttendanceStatusPanel({
     <View style={styles.container}>
       <View style={styles.statusStrip}>
         <View style={styles.statusMeta}>
-          {connectionBadge ? (
-            <StatusBadge
-              label={connectionBadge.label}
-              tone={connectionBadge.tone}
-            />
-          ) : (
-            <Wifi size={16} color={colors.muted} />
-          )}
+          <View style={styles.badgeSlot}>
+            {connectionBadge ? (
+              <StatusBadge
+                label={connectionBadge.label}
+                tone={connectionBadge.tone}
+              />
+            ) : (
+              <Wifi size={16} color={colors.muted} />
+            )}
+          </View>
           {metrics?.lastSyncedAt ? (
-            <Text style={[styles.metaText, { color: colors.muted }]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.metaText, { color: colors.muted }]}
+            >
               {t("attendance.monitoring.updatedAt").replace(
                 "{{time}}",
                 formatTime(metrics.lastSyncedAt, locale),
               )}
             </Text>
           ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              refreshing
+                ? t("attendance.monitoring.refreshing")
+                : t("attendance.monitoring.refresh")
+            }
+            accessibilityState={{ disabled: !isOnline || refreshing }}
+            disabled={!isOnline || refreshing}
+            hitSlop={14}
+            onPress={onRefresh}
+            style={({ pressed }) => [
+              styles.refreshIconBtn,
+              {
+                opacity: !isOnline || refreshing ? 0.5 : pressed ? 0.65 : 1,
+              },
+            ]}
+          >
+            {refreshing ? (
+              <ActivityIndicator size="small" color={colors.brand} />
+            ) : (
+              <RefreshCw size={16} color={colors.brand} />
+            )}
+          </Pressable>
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            refreshing
-              ? t("attendance.monitoring.refreshing")
-              : t("attendance.monitoring.refresh")
-          }
-          accessibilityState={{ disabled: !isOnline || refreshing }}
-          disabled={!isOnline || refreshing}
-          onPress={onRefresh}
-          style={({ pressed }) => [
-            styles.refreshBtn,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.line,
-              opacity: !isOnline || refreshing ? 0.5 : pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          {refreshing ? (
-            <ActivityIndicator size="small" color={colors.brand} />
-          ) : (
-            <RefreshCw size={15} color={colors.brand} />
-          )}
-          <Text style={[styles.refreshLabel, { color: colors.brand }]}>
-            {refreshing
-              ? t("attendance.monitoring.refreshing")
-              : t("attendance.monitoring.refresh")}
-          </Text>
-        </Pressable>
       </View>
 
       {!isOnline ? (
@@ -347,33 +345,29 @@ const styles = StyleSheet.create({
   statusStrip: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
+    minHeight: 44,
   },
   statusMeta: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
     flex: 1,
-    flexWrap: "wrap",
+    flexWrap: "nowrap",
+  },
+  badgeSlot: {
+    justifyContent: "center",
+    alignItems: "center",
+    flexShrink: 0,
   },
   metaText: {
     ...typography.caption,
     fontVariant: ["tabular-nums"],
+    flexShrink: 1,
   },
-  refreshBtn: {
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.control,
-    borderWidth: 1,
-    flexDirection: "row",
+  refreshIconBtn: {
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.xs,
-  },
-  refreshLabel: {
-    ...typography.caption,
-    fontWeight: "600",
+    flexShrink: 0,
   },
   noticeBanner: {
     flexDirection: "row",

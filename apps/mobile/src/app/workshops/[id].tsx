@@ -99,7 +99,7 @@ export default function WorkshopWorkspaceRoute() {
     ownerUserId,
     workshopId: id,
     isOnline,
-    active: activeTab === "status",
+    active: Boolean(ownerUserId && id),
   });
   const attendanceSync = useAttendanceSync({
     ownerUserId,

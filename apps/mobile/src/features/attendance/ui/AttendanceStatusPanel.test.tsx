@@ -83,7 +83,7 @@ describe("AttendanceStatusPanel", () => {
     await fireEvent.press(screen.getByText("View queue"));
     expect(onOpenQueue).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByText("Refresh"));
+    await fireEvent.press(screen.getByLabelText("Refresh"));
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 

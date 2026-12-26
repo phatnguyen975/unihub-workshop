@@ -206,8 +206,7 @@ const en = {
   "attendance.capture.permission.back": "Back to Workspace",
   "attendance.capture.offlineBanner":
     "Offline — {{count}} scans waiting to sync",
-  "attendance.capture.offlineOnlyBanner":
-    "Offline — Scans will be saved locally until connected",
+  "attendance.capture.offlineOnlyBanner": "Offline — Scans saved locally",
   "attendance.capture.pendingBanner": "{{count}} scans pending sync",
   "attendance.sync.summaryPending": "Pending",
   "attendance.sync.summarySynced": "Synced",
@@ -494,8 +493,7 @@ const vi: Record<TranslationKey, string> = {
   "attendance.capture.permission.back": "Quay lại workshop",
   "attendance.capture.offlineBanner":
     "Ngoại tuyến — {{count}} lượt quét chờ đồng bộ",
-  "attendance.capture.offlineOnlyBanner":
-    "Ngoại tuyến — Lượt quét sẽ được lưu trên máy",
+  "attendance.capture.offlineOnlyBanner": "Ngoại tuyến — Lưu tạm trên máy",
   "attendance.capture.pendingBanner": "{{count}} lượt quét chờ đồng bộ",
   "attendance.sync.summaryPending": "Chờ đồng bộ",
   "attendance.sync.summarySynced": "Đã đồng bộ",

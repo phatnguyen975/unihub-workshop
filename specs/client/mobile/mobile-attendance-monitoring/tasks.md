@@ -1,7 +1,7 @@
 # Task Plan: Assigned Workshop Attendance Status (`mobile-attendance-monitoring`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented and automated checks PASS; pending Expo Go live device acceptance)<br>
+> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented, polished, verified, and accepted on Expo Go)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [live-attendance-monitoring.md](../../../../contracts/http/features/live-attendance-monitoring.md) (`APPROVED`), [real-time-event-streaming-hub.md](../../../../contracts/http/features/real-time-event-streaming-hub.md) (`APPROVED`)<br>
 > **Hard Prerequisite:** `mobile-attendance-sync` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #80)
