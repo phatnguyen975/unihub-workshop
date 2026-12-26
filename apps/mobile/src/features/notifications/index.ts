@@ -4,6 +4,16 @@ export {
   type NotificationsContextValue,
   type NotificationsProviderProps,
 } from "./services/NotificationsProvider";
+export {
+  useNotificationsUnreadCount,
+  type UseNotificationsUnreadCountOptions,
+  type UseNotificationsUnreadCountResult,
+} from "./services/useNotificationsUnreadCount";
+export {
+  useNotificationsInbox,
+  type UseNotificationsInboxOptions,
+  type UseNotificationsInboxResult,
+} from "./services/useNotificationsInbox";
 export type {
   NotificationsService,
   NotificationsStreamHandlers,

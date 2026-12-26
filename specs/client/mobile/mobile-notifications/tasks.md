@@ -77,7 +77,7 @@
 
 ## Phase C — Unread Badge & Inbox Hooks, UI (`MS-08`) & Route/Tab Integration
 
-- [ ] **T-04: `useNotificationsUnreadCount` & `useNotificationsInbox` hooks**
+- [x] **T-04: `useNotificationsUnreadCount` & `useNotificationsInbox` hooks**
   - **Depends on:** `T-02`, `T-03`
   - **Goal:** Build hooks orchestrating badge count lifecycle (`OQ-06`: auth shell mount, foreground resume, SSE reconnect, `notification.new` coalesced invalidation per `OQ-03`, `notification.read` multi-device sync) and inbox lifecycle (SQLite hydration, cursor pagination, `All`/`Unread` filter reset, single retry on `400` invalid cursor, idempotent `markRead` / `markAllRead`, offline guards, `Retry-After` handling).
   - **File scope:**
