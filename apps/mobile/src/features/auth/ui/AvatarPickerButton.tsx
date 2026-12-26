@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -42,6 +43,8 @@ export function AvatarPickerButton({
 }: AvatarPickerButtonProps) {
   const { colors } = useTheme();
   const initials = getInitials(fullName);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage = Boolean(avatarUrl && failedUrl !== avatarUrl);
 
   return (
     <Pressable
@@ -61,11 +64,12 @@ export function AvatarPickerButton({
           { backgroundColor: colors.brand, borderColor: colors.line },
         ]}
       >
-        {avatarUrl ? (
+        {showImage ? (
           <Image
             source={{ uri: avatarUrl }}
             style={styles.image}
             resizeMode="cover"
+            onError={() => setFailedUrl(avatarUrl ?? null)}
           />
         ) : (
           <Text style={[styles.initials, { color: colors.onBrand }]}>
