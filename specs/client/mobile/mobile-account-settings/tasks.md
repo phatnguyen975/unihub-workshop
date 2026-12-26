@@ -1,7 +1,7 @@
 # Task Plan: Staff Profile and Security (`mobile-account-settings`)
 
 > **Platform / Mode:** `mobile` (`apps/mobile`); Direct `INTEGRATION` (no `MOCK` adapter, no HTML prototype)<br>
-> **Status:** `VERIFICATION_PENDING` (2026-12-26 — `T-01`–`T-06` implemented and automated checks PASS: 55 suites / 227 tests; awaiting live Expo Go device check)<br>
+> **Status:** `COMPLETED` (2026-12-26 — `T-01`–`T-06` implemented, XHR FormData upload fix, avatar fallback & UI polish verified, and accepted on Expo Go)<br>
 > **Spec / UI Baseline:** [SPEC.md](SPEC.md) (rev 1, `APPROVED`), [ui-design.md](../../../../docs/client/mobile/ui-design.md) (rev 1, `APPROVED`, `MOB-EX-001`)<br>
 > **HTTP Contracts:** [user-profile-management.md](../../../../contracts/http/features/user-profile-management.md) (`APPROVED`), [active-session-management.md](../../../../contracts/http/features/active-session-management.md) (`APPROVED`), [authentication-and-session-management.md](../../../../contracts/http/features/authentication-and-session-management.md) (`APPROVED`)<br>
 > **Hard Prerequisites:** `mobile-access` (`DONE` / `VERIFIED` / `ACCEPTED`, PR #76)
