@@ -82,6 +82,32 @@ class MinioMediaStorageAdapterTest {
     }
 
     @Test
+    @DisplayName(
+        "Appends media bucket when publicUrlBase is a bare S3 host without bucket path"
+    )
+    void shouldAppendMediaBucketToBarePublicUrlBase() {
+        MinioMediaStorageAdapter customAdapter = new MinioMediaStorageAdapter(
+            s3Client,
+            BUCKET,
+            "http://minio:9000",
+            "http://192.168.1.10:9000"
+        );
+        byte[] content = "image-bytes".getBytes();
+
+        StoredMedia result = customAdapter.upload(
+            new ByteArrayInputStream(content),
+            content.length,
+            "image/png",
+            MediaAssetType.SPEAKER_AVATAR,
+            ".png"
+        );
+
+        assertThat(result.publicUrl()).startsWith(
+            "http://192.168.1.10:9000/unihub-media/speakers/avatars/"
+        );
+    }
+
+    @Test
     @DisplayName("Upload failure wraps S3 exception in InternalServerException")
     void shouldWrapS3ExceptionInInternalServerExceptionOnUpload() {
         byte[] content = "image-bytes".getBytes();

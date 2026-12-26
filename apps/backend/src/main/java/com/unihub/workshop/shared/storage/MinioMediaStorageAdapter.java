@@ -30,7 +30,10 @@ public class MinioMediaStorageAdapter implements MediaStoragePort {
         this.s3Client = s3Client;
         this.mediaBucket = mediaBucket;
         if (publicUrlBase != null && !publicUrlBase.isBlank()) {
-            this.publicUrlBase = stripTrailingSlash(publicUrlBase.trim());
+            String normalized = stripTrailingSlash(publicUrlBase.trim());
+            this.publicUrlBase = normalized.endsWith("/" + mediaBucket)
+                ? normalized
+                : normalized + "/" + mediaBucket;
         } else {
             this.publicUrlBase =
                 stripTrailingSlash(endpoint.trim()) + "/" + mediaBucket;

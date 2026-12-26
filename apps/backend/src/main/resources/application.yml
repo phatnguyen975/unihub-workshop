@@ -148,8 +148,8 @@ management:
 # RSA Key Configuration
 # =============================================================================
 rsa:
-  private-key: classpath:security/private.pem
-  public-key: classpath:security/public.pem
+  private-key: ${RSA_PRIVATE_KEY:classpath:security/private.pem}
+  public-key: ${RSA_PUBLIC_KEY:classpath:security/public.pem}
 
 # =============================================================================
 # Seed Data Configuration — Organizations & Root Organizers
