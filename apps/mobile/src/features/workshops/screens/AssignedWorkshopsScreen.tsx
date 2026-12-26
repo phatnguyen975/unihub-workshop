@@ -151,6 +151,7 @@ export function AssignedWorkshopsScreen({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t("workshops.clearSearch")}
+                  hitSlop={13}
                   onPress={() => {
                     setSearchInput("");
                     setDebouncedSearch("");
@@ -256,21 +257,16 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: radii.control,
     borderWidth: 1,
-    paddingLeft: spacing.md,
-    paddingRight: 0,
+    paddingHorizontal: spacing.md,
     gap: spacing.sm,
   },
   searchInput: {
     ...typography.body,
     flex: 1,
     paddingVertical: 0,
-    paddingRight: spacing.md,
   },
   clearBtn: {
-    width: 44,
-    height: 44,
-    paddingRight: spacing.sm,
-    alignItems: "flex-end",
+    alignItems: "center",
     justifyContent: "center",
   },
   separator: {

@@ -43,6 +43,7 @@ export interface WorkshopWorkspaceScreenProps {
   readonly onTabChange?: (tab: WorkspaceTab) => void;
   readonly readinessSlot?: ReactNode;
   readonly queueSlot?: ReactNode;
+  readonly statusSlot?: ReactNode;
   readonly statusBannerSlot?: ReactNode;
 }
 
@@ -54,6 +55,7 @@ export function WorkshopWorkspaceScreen({
   onTabChange,
   readinessSlot,
   queueSlot,
+  statusSlot,
   statusBannerSlot,
 }: WorkshopWorkspaceScreenProps) {
   const { colors, mode } = useTheme();
@@ -297,11 +299,13 @@ export function WorkshopWorkspaceScreen({
                 </Card>
               ))
             ) : (
-              <Card style={styles.card}>
-                <Text style={[styles.metaText, { color: colors.muted }]}>
-                  {t("workshops.workspace.statusPlaceholderBody")}
-                </Text>
-              </Card>
+              (statusSlot ?? (
+                <Card style={styles.card}>
+                  <Text style={[styles.metaText, { color: colors.muted }]}>
+                    {t("workshops.workspace.statusPlaceholderBody")}
+                  </Text>
+                </Card>
+              ))
             )}
           </>
         ) : null}

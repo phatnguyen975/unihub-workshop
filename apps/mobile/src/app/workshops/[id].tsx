@@ -4,8 +4,10 @@ import { ApiError } from "@/shared/transport";
 import { useNetworkStatus } from "@/shared/platform";
 import {
   AttendanceQueuePanel,
+  AttendanceStatusPanel,
   OfflineSyncBanner,
   ReadinessHeroCard,
+  useAttendanceMonitoring,
   useAttendanceSync,
   useOfflinePreparation,
   useWorkshopQueueCounts,
@@ -93,11 +95,20 @@ export default function WorkshopWorkspaceRoute() {
     ownerUserId,
     id,
   );
+  const monitoring = useAttendanceMonitoring({
+    ownerUserId,
+    workshopId: id,
+    isOnline,
+    active: Boolean(ownerUserId && id),
+  });
   const attendanceSync = useAttendanceSync({
     ownerUserId,
     workshopId: id,
     onCountsChanged: () => {
       void refreshCounts();
+      if (isOnline) {
+        void monitoring.refresh();
+      }
     },
   });
 
@@ -161,6 +172,24 @@ export default function WorkshopWorkspaceRoute() {
           lastResult={attendanceSync.lastResult}
           syncError={attendanceSync.syncError}
           onSyncNow={() => void attendanceSync.syncNow()}
+          onBackToWorkshops={() => router.back()}
+        />
+      }
+      statusSlot={
+        <AttendanceStatusPanel
+          metrics={monitoring.metrics}
+          recentScans={monitoring.summary?.recentScans ?? []}
+          pendingSyncCount={counts.pendingSync}
+          isOnline={isOnline}
+          connectionState={monitoring.connectionState}
+          loading={monitoring.loading}
+          refreshing={monitoring.refreshing}
+          error={monitoring.error}
+          onRefresh={() => void monitoring.refresh()}
+          onOpenQueue={() => {
+            setActiveTab("queue");
+            void attendanceSync.refresh();
+          }}
           onBackToWorkshops={() => router.back()}
         />
       }

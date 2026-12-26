@@ -40,7 +40,7 @@ export function FilterChips({ value, onChange }: FilterChipsProps) {
             style={({ pressed }) => [
               styles.chip,
               {
-                backgroundColor: selected ? colors.brand : colors.surface,
+                backgroundColor: selected ? colors.tint : colors.surface,
                 borderColor: selected ? colors.brand : colors.line,
                 opacity: pressed ? 0.8 : 1,
               },
@@ -49,7 +49,7 @@ export function FilterChips({ value, onChange }: FilterChipsProps) {
             <Text
               style={[
                 styles.label,
-                { color: selected ? colors.onBrand : colors.ink },
+                { color: selected ? colors.brand : colors.muted },
               ]}
             >
               {t(preset.labelKey)}
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     minHeight: 44,
-    paddingHorizontal: spacing.md + 2,
+    paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
     borderWidth: 1,
     alignItems: "center",

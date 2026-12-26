@@ -206,8 +206,7 @@ const en = {
   "attendance.capture.permission.back": "Back to Workspace",
   "attendance.capture.offlineBanner":
     "Offline — {{count}} scans waiting to sync",
-  "attendance.capture.offlineOnlyBanner":
-    "Offline — Scans will be saved locally until connected",
+  "attendance.capture.offlineOnlyBanner": "Offline — Scans saved locally",
   "attendance.capture.pendingBanner": "{{count}} scans pending sync",
   "attendance.sync.summaryPending": "Pending",
   "attendance.sync.summarySynced": "Synced",
@@ -255,6 +254,42 @@ const en = {
     "Sync service is temporarily unavailable. Local scans are preserved.",
   "attendance.sync.error.invalidResponse":
     "Received an unexpected sync response from the server. Please retry.",
+  "attendance.monitoring.serverConfirmed": "Server Confirmed",
+  "attendance.monitoring.localPending": "Local Pending",
+  "attendance.monitoring.localPendingDisclaimer":
+    "Not yet included in server total",
+  "attendance.monitoring.viewQueue": "View queue",
+  "attendance.monitoring.confirmedRatio": "{{confirmed}} confirmed",
+  "attendance.monitoring.capacityRatio": "Capacity {{capacity}}",
+  "attendance.monitoring.percentage": "{{value}}% checked in",
+  "attendance.monitoring.liveBadge": "Live",
+  "attendance.monitoring.reconnectingBadge": "Reconnecting",
+  "attendance.monitoring.offlineBadge": "Offline",
+  "attendance.monitoring.updatedAt": "Updated {{time}}",
+  "attendance.monitoring.offlineBanner": "Offline — Showing last synced data",
+  "attendance.monitoring.offlineNoCache":
+    "Offline — No synced server summary yet. Connect to refresh.",
+  "attendance.monitoring.refresh": "Refresh",
+  "attendance.monitoring.refreshing": "Refreshing...",
+  "attendance.monitoring.recentTitle": "Recent Check-ins",
+  "attendance.monitoring.recentEmpty": "No confirmed check-ins yet.",
+  "attendance.monitoring.ticketFallback": "Ticket #{{shortId}}",
+  "attendance.monitoring.liveOverrideHint":
+    "Live count updated ahead of replica summary.",
+  "attendance.monitoring.error.network":
+    "Connection lost. Showing last known attendance data.",
+  "attendance.monitoring.error.badRequest":
+    "Unable to load attendance for this workshop identifier.",
+  "attendance.monitoring.error.forbidden":
+    "You are not assigned to view attendance for this workshop. Local scans are preserved.",
+  "attendance.monitoring.error.notFound":
+    "This workshop is no longer available. Local scans are preserved.",
+  "attendance.monitoring.error.rateLimited":
+    "Too many refresh requests. Please wait before retrying.",
+  "attendance.monitoring.error.serverUnavailable":
+    "Attendance summary is temporarily unavailable. Please retry.",
+  "attendance.monitoring.error.invalidResponse":
+    "Received an unexpected attendance summary from the server.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -458,8 +493,7 @@ const vi: Record<TranslationKey, string> = {
   "attendance.capture.permission.back": "Quay lại workshop",
   "attendance.capture.offlineBanner":
     "Ngoại tuyến — {{count}} lượt quét chờ đồng bộ",
-  "attendance.capture.offlineOnlyBanner":
-    "Ngoại tuyến — Lượt quét sẽ được lưu trên máy",
+  "attendance.capture.offlineOnlyBanner": "Ngoại tuyến — Lưu tạm trên máy",
   "attendance.capture.pendingBanner": "{{count}} lượt quét chờ đồng bộ",
   "attendance.sync.summaryPending": "Chờ đồng bộ",
   "attendance.sync.summarySynced": "Đã đồng bộ",
@@ -508,6 +542,43 @@ const vi: Record<TranslationKey, string> = {
     "Dịch vụ đồng bộ tạm thời gián đoạn. Dữ liệu trên máy vẫn được giữ nguyên.",
   "attendance.sync.error.invalidResponse":
     "Phản hồi đồng bộ từ máy chủ không hợp lệ. Vui lòng thử lại.",
+  "attendance.monitoring.serverConfirmed": "Đã xác nhận trên hệ thống",
+  "attendance.monitoring.localPending": "Chờ đồng bộ trên máy",
+  "attendance.monitoring.localPendingDisclaimer": "Chưa tính vào tổng hệ thống",
+  "attendance.monitoring.viewQueue": "Xem hàng đợi",
+  "attendance.monitoring.confirmedRatio": "{{confirmed}} đã đăng ký",
+  "attendance.monitoring.capacityRatio": "Sức chứa {{capacity}}",
+  "attendance.monitoring.percentage": "{{value}}% đã check-in",
+  "attendance.monitoring.liveBadge": "Trực tiếp",
+  "attendance.monitoring.reconnectingBadge": "Đang kết nối lại",
+  "attendance.monitoring.offlineBadge": "Ngoại tuyến",
+  "attendance.monitoring.updatedAt": "Cập nhật {{time}}",
+  "attendance.monitoring.offlineBanner":
+    "Ngoại tuyến — Đang hiển thị dữ liệu đồng bộ gần nhất",
+  "attendance.monitoring.offlineNoCache":
+    "Ngoại tuyến — Chưa có dữ liệu máy chủ. Hãy kết nối mạng để tải.",
+  "attendance.monitoring.refresh": "Làm mới",
+  "attendance.monitoring.refreshing": "Đang làm mới...",
+  "attendance.monitoring.recentTitle": "Lượt check-in gần đây",
+  "attendance.monitoring.recentEmpty":
+    "Chưa có lượt check-in nào được xác nhận.",
+  "attendance.monitoring.ticketFallback": "Vé #{{shortId}}",
+  "attendance.monitoring.liveOverrideHint":
+    "Số trực tiếp đang mới hơn dữ liệu tổng hợp từ máy chủ.",
+  "attendance.monitoring.error.network":
+    "Mất kết nối. Đang giữ dữ liệu điểm danh gần nhất.",
+  "attendance.monitoring.error.badRequest":
+    "Không thể tải dữ liệu điểm danh cho mã workshop này.",
+  "attendance.monitoring.error.forbidden":
+    "Bạn không được phân công xem điểm danh workshop này. Dữ liệu trên máy vẫn được giữ nguyên.",
+  "attendance.monitoring.error.notFound":
+    "Workshop không còn khả dụng. Dữ liệu trên máy vẫn được giữ nguyên.",
+  "attendance.monitoring.error.rateLimited":
+    "Quá nhiều yêu cầu làm mới. Vui lòng đợi trước khi thử lại.",
+  "attendance.monitoring.error.serverUnavailable":
+    "Dữ liệu điểm danh tạm thời gián đoạn. Vui lòng thử lại.",
+  "attendance.monitoring.error.invalidResponse":
+    "Phản hồi dữ liệu điểm danh từ máy chủ không hợp lệ.",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {

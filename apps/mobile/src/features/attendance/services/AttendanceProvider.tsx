@@ -1,6 +1,9 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { AttendanceSummaryLocalStore } from "../data/local/attendanceSummaryLocalStore";
 import type { PublicKeysLocalStore } from "../data/local/publicKeysLocalStore";
 import type { SyncQueueLocalStore } from "../data/local/syncQueueLocalStore";
+import type { AttendanceStreamService } from "./attendanceStreamService";
+import type { AttendanceSummaryService } from "./attendanceSummaryService";
 import type { AttendanceSyncService } from "./attendanceSyncService";
 import type { PublicKeyService } from "./publicKeyService";
 
@@ -9,6 +12,9 @@ export interface AttendanceContextValue {
   readonly publicKeysLocalStore: PublicKeysLocalStore;
   readonly syncQueueLocalStore: SyncQueueLocalStore;
   readonly attendanceSyncService: AttendanceSyncService;
+  readonly attendanceSummaryService: AttendanceSummaryService;
+  readonly attendanceSummaryLocalStore: AttendanceSummaryLocalStore;
+  readonly attendanceStreamService: AttendanceStreamService;
   readonly getDeviceId: () => Promise<string>;
 }
 
@@ -23,6 +29,9 @@ export function AttendanceProvider({
   publicKeysLocalStore,
   syncQueueLocalStore,
   attendanceSyncService,
+  attendanceSummaryService,
+  attendanceSummaryLocalStore,
+  attendanceStreamService,
   getDeviceId,
   children,
 }: AttendanceProviderProps) {
@@ -32,9 +41,15 @@ export function AttendanceProvider({
       publicKeysLocalStore,
       syncQueueLocalStore,
       attendanceSyncService,
+      attendanceSummaryService,
+      attendanceSummaryLocalStore,
+      attendanceStreamService,
       getDeviceId,
     }),
     [
+      attendanceStreamService,
+      attendanceSummaryLocalStore,
+      attendanceSummaryService,
       attendanceSyncService,
       getDeviceId,
       publicKeyService,
