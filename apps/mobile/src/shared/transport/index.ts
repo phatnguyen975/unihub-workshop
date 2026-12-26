@@ -16,3 +16,4 @@ export {
   type SseStreamClientConfig,
   type SseSubscription,
 } from "./sseStreamClient";
+export { resolveMediaUrl } from "./resolveMediaUrl";
