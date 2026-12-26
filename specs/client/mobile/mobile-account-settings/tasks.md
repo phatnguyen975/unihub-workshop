@@ -15,7 +15,7 @@
 
 ## Phase A — Foundation Fixes, Schemas, Error Mapper & HTTP Adapters (TDD)
 
-- [ ] **T-01: Preference persistence (`ThemeProvider`/`AppProviders`), `httpClient` `FormData` support & EN/VI copy**
+- [x] **T-01: Preference persistence (`ThemeProvider`/`AppProviders`), `httpClient` `FormData` support & EN/VI copy**
   - **Depends on:** None
   - **Goal:** Fix `ThemeProvider` to sync `initialPreference` after mount, persist `theme` and `locale` to `expo-secure-store` in `AppProviders` (`OQ-06` Option A), update `httpClient` to support `FormData` bodies without `JSON.stringify` or overriding `Content-Type` (needed for `POST /api/v1/users/me/avatar`), and add full EN/VI dictionary keys for `MS-02`.
   - **File scope:**

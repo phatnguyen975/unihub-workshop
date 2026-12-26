@@ -251,4 +251,48 @@ describe("createHttpClient", () => {
 
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
+
+  it("passes FormData body directly without JSON-stringifying or forcing application/json", async () => {
+    const fetchMock = jest.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: true,
+          message: "Avatar updated",
+          data: { id: "u-1" },
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+
+    const formData = new FormData();
+    formData.append("file", {
+      uri: "file:///avatar.jpg",
+      name: "avatar.jpg",
+      type: "image/jpeg",
+    } as unknown as Blob);
+
+    const client = createHttpClient({
+      baseUrl: "http://192.168.1.10:80",
+      fetchImpl: fetchMock,
+      getAccessToken: async () => "token-123",
+    });
+
+    const result = await client.request<{ id: string }>(
+      "/api/v1/users/me/avatar",
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
+
+    expect(result).toEqual({ id: "u-1" });
+    const callInit = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(callInit.body).toBe(formData);
+    const headers = callInit.headers as Record<string, string>;
+    expect(headers["Content-Type"]).toBeUndefined();
+    expect(headers.Authorization).toBe("Bearer token-123");
+  });
 });

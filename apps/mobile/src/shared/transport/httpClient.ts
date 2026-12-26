@@ -70,7 +70,10 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
       ...options.headers,
     };
 
-    if (options.body !== undefined && !headers["Content-Type"]) {
+    const isFormData =
+      typeof FormData !== "undefined" && options.body instanceof FormData;
+
+    if (options.body !== undefined && !isFormData && !headers["Content-Type"]) {
       headers["Content-Type"] = "application/json";
     }
 
@@ -109,7 +112,11 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
         method: options.method ?? "GET",
         headers,
         body:
-          options.body !== undefined ? JSON.stringify(options.body) : undefined,
+          options.body === undefined
+            ? undefined
+            : isFormData
+              ? (options.body as FormData)
+              : JSON.stringify(options.body),
         signal: controller.signal,
       });
     } catch {

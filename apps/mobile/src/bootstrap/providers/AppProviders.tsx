@@ -55,8 +55,22 @@ export function AppProviders({
   const handleLocaleChange = useCallback(
     (next: Locale) => {
       appRuntime.setActiveLocale(next);
+      setHydratedLocale(next);
+      void services.secureStorage
+        .setItem(SECURE_STORAGE_KEYS.locale, next)
+        .catch(() => undefined);
     },
-    [appRuntime],
+    [appRuntime, services],
+  );
+
+  const handleThemeChange = useCallback(
+    (next: ThemePreference) => {
+      setHydratedTheme(next);
+      void services.secureStorage
+        .setItem(SECURE_STORAGE_KEYS.theme, next)
+        .catch(() => undefined);
+    },
+    [services],
   );
 
   useEffect(() => {
@@ -87,7 +101,10 @@ export function AppProviders({
 
   return (
     <SafeAreaProvider initialMetrics={initialSafeAreaMetrics}>
-      <ThemeProvider initialPreference={hydratedTheme}>
+      <ThemeProvider
+        initialPreference={hydratedTheme}
+        onPreferenceChange={handleThemeChange}
+      >
         <I18nProvider
           initialLocale={hydratedLocale}
           onLocaleChange={handleLocaleChange}
