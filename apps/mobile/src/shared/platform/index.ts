@@ -7,6 +7,7 @@ export {
 export {
   getAppDatabase,
   runMigrations,
+  serializeTransactions,
   type DatabaseExecutor,
   type SqliteBindValue,
   type SqliteMigration,
