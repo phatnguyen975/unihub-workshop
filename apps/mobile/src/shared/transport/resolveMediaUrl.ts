@@ -1,5 +1,4 @@
-import { publicEnv } from "@/bootstrap/config/env";
-
+const DEFAULT_API_BASE_URL = "http://localhost:80";
 const LOCAL_MEDIA_HOSTS = new Set(["localhost", "127.0.0.1", "minio"]);
 const NGINX_MEDIA_PREFIX = "/unihub-media/";
 
@@ -12,7 +11,8 @@ const NGINX_MEDIA_PREFIX = "/unihub-media/";
  */
 export function resolveMediaUrl(
   url: string | null | undefined,
-  apiBaseUrl: string = publicEnv.apiBaseUrl,
+  apiBaseUrl: string = process.env.EXPO_PUBLIC_API_BASE_URL ||
+    DEFAULT_API_BASE_URL,
 ): string | undefined {
   if (!url) {
     return undefined;

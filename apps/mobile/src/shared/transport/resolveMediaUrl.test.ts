@@ -2,7 +2,9 @@ import { resolveMediaUrl } from "./resolveMediaUrl";
 
 describe("resolveMediaUrl", () => {
   it("returns undefined for null, undefined, or blank values", () => {
-    expect(resolveMediaUrl(undefined, "http://192.168.1.10:80")).toBeUndefined();
+    expect(
+      resolveMediaUrl(undefined, "http://192.168.1.10:80"),
+    ).toBeUndefined();
     expect(resolveMediaUrl(null, "http://192.168.1.10:80")).toBeUndefined();
     expect(resolveMediaUrl("   ", "http://192.168.1.10:80")).toBeUndefined();
   });
