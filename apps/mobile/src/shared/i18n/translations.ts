@@ -290,6 +290,59 @@ const en = {
     "Attendance summary is temporarily unavailable. Please retry.",
   "attendance.monitoring.error.invalidResponse":
     "Received an unexpected attendance summary from the server.",
+  "notifications.title": "Notifications",
+  "notifications.markAllRead": "Mark all read",
+  "notifications.markingAllRead": "Updating...",
+  "notifications.markAllReadSuccess": "All notifications marked as read.",
+  "notifications.markAllReadNone": "All notifications are already read.",
+  "notifications.filter.all": "All",
+  "notifications.filter.unread": "Unread",
+  "notifications.filter.unreadCount": "Unread ({{count}})",
+  "notifications.loadMore": "Load more",
+  "notifications.loadingMore": "Loading more...",
+  "notifications.empty.all": "No notifications yet.",
+  "notifications.empty.unread": "No unread notifications.",
+  "notifications.empty.clearFilter": "Show all notifications",
+  "notifications.offlineBanner": "Offline — Showing cached data",
+  "notifications.offlineNoCache":
+    "Offline — No cached notifications yet. Connect to load.",
+  "notifications.updatedAt": "Updated {{time}}",
+  "notifications.badge.unread": "Unread",
+  "notifications.badge.read": "Read",
+  "notifications.accessibility.markAllRead": "Mark all notifications as read",
+  "notifications.accessibility.openWorkshop": "Open workshop workspace",
+  "notifications.notice.workshopOffline":
+    "This workshop is unavailable offline. Connect to load details.",
+  "notifications.notice.workshopUnassigned":
+    "This workshop is no longer assigned to you.",
+  "notifications.event.staffAssignedTitle": "Assigned to workshop",
+  "notifications.event.staffAssignedBody":
+    "You have been assigned to {{workshopTitle}}.",
+  "notifications.event.workshopRescheduledTitle": "Workshop rescheduled",
+  "notifications.event.workshopRescheduledBody":
+    "Schedule updated for {{workshopTitle}}.",
+  "notifications.event.workshopCancelledTitle": "Workshop cancelled",
+  "notifications.event.workshopCancelledBody":
+    "{{workshopTitle}} has been cancelled.",
+  "notifications.event.userStatusTitle": "Account update",
+  "notifications.event.genericTitle": "Workshop notification",
+  "notifications.event.genericBody":
+    "Open notifications to view the latest update.",
+  "notifications.error.network":
+    "Connection lost. Showing cached notifications if available.",
+  "notifications.error.badRequest":
+    "Unable to load notifications. Refreshing from the latest page.",
+  "notifications.error.forbidden":
+    "You do not have permission to access this notification.",
+  "notifications.error.notFound": "This notification is no longer available.",
+  "notifications.error.validation":
+    "Unable to load notifications with the current request parameters.",
+  "notifications.error.rateLimited":
+    "Too many requests. Please wait before retrying.",
+  "notifications.error.serverUnavailable":
+    "Notifications are temporarily unavailable. Please retry.",
+  "notifications.error.invalidResponse":
+    "Received an unexpected notifications response from the server.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -579,6 +632,57 @@ const vi: Record<TranslationKey, string> = {
     "Dữ liệu điểm danh tạm thời gián đoạn. Vui lòng thử lại.",
   "attendance.monitoring.error.invalidResponse":
     "Phản hồi dữ liệu điểm danh từ máy chủ không hợp lệ.",
+  "notifications.title": "Thông báo",
+  "notifications.markAllRead": "Đánh dấu đã đọc tất cả",
+  "notifications.markingAllRead": "Đang cập nhật...",
+  "notifications.markAllReadSuccess": "Đã đánh dấu đọc tất cả thông báo.",
+  "notifications.markAllReadNone": "Tất cả thông báo đã được đọc.",
+  "notifications.filter.all": "Tất cả",
+  "notifications.filter.unread": "Chưa đọc",
+  "notifications.filter.unreadCount": "Chưa đọc ({{count}})",
+  "notifications.loadMore": "Tải thêm",
+  "notifications.loadingMore": "Đang tải thêm...",
+  "notifications.empty.all": "Chưa có thông báo nào.",
+  "notifications.empty.unread": "Không có thông báo chưa đọc.",
+  "notifications.empty.clearFilter": "Xem tất cả thông báo",
+  "notifications.offlineBanner": "Ngoại tuyến — Đang hiển thị dữ liệu đã lưu",
+  "notifications.offlineNoCache":
+    "Ngoại tuyến — Chưa có thông báo lưu sẵn. Hãy kết nối mạng để tải.",
+  "notifications.updatedAt": "Cập nhật {{time}}",
+  "notifications.badge.unread": "Chưa đọc",
+  "notifications.badge.read": "Đã đọc",
+  "notifications.accessibility.markAllRead": "Đánh dấu đã đọc tất cả thông báo",
+  "notifications.accessibility.openWorkshop": "Mở không gian làm việc workshop",
+  "notifications.notice.workshopOffline":
+    "Workshop này chưa có sẵn khi ngoại tuyến. Hãy kết nối mạng để xem chi tiết.",
+  "notifications.notice.workshopUnassigned":
+    "Bạn không còn được phân công workshop này.",
+  "notifications.event.staffAssignedTitle": "Được phân công workshop",
+  "notifications.event.staffAssignedBody":
+    "Bạn đã được phân công vào {{workshopTitle}}.",
+  "notifications.event.workshopRescheduledTitle": "Workshop đổi lịch",
+  "notifications.event.workshopRescheduledBody":
+    "Lịch tổ chức của {{workshopTitle}} đã được cập nhật.",
+  "notifications.event.workshopCancelledTitle": "Workshop đã hủy",
+  "notifications.event.workshopCancelledBody": "{{workshopTitle}} đã bị hủy.",
+  "notifications.event.userStatusTitle": "Cập nhật tài khoản",
+  "notifications.event.genericTitle": "Thông báo workshop",
+  "notifications.event.genericBody":
+    "Mở danh sách thông báo để xem cập nhật mới nhất.",
+  "notifications.error.network":
+    "Mất kết nối. Đang hiển thị thông báo đã lưu nếu có.",
+  "notifications.error.badRequest":
+    "Không thể tải trang thông báo này. Đang làm mới từ trang đầu.",
+  "notifications.error.forbidden": "Bạn không có quyền truy cập thông báo này.",
+  "notifications.error.notFound": "Thông báo này không còn khả dụng.",
+  "notifications.error.validation":
+    "Không thể tải thông báo với tham số hiện tại.",
+  "notifications.error.rateLimited":
+    "Quá nhiều yêu cầu. Vui lòng đợi trước khi thử lại.",
+  "notifications.error.serverUnavailable":
+    "Dịch vụ thông báo tạm thời gián đoạn. Vui lòng thử lại.",
+  "notifications.error.invalidResponse":
+    "Phản hồi thông báo từ máy chủ không hợp lệ.",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = {

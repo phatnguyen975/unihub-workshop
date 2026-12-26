@@ -6,6 +6,7 @@ import { SECURE_STORAGE_KEYS } from "@/shared/platform";
 import { ThemeProvider, type ThemePreference } from "@/shared/theme";
 import { AttendanceProvider } from "@/features/attendance";
 import { AuthProvider } from "@/features/auth";
+import { NotificationsProvider } from "@/features/notifications";
 import { WorkshopsProvider } from "@/features/workshops";
 import { createAppServices } from "../services/createAppServices";
 
@@ -113,7 +114,15 @@ export function AppProviders({
                   workshopsService={services.workshopsService}
                   localStore={services.workshopsLocalStore}
                 >
-                  {children}
+                  <NotificationsProvider
+                    notificationsService={services.notificationsService}
+                    notificationsLocalStore={services.notificationsLocalStore}
+                    notificationsStreamService={
+                      services.notificationsStreamService
+                    }
+                  >
+                    {children}
+                  </NotificationsProvider>
                 </WorkshopsProvider>
               </AttendanceProvider>
             </AuthProvider>

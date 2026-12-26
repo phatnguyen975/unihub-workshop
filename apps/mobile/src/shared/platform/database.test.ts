@@ -1,5 +1,6 @@
 import {
   runMigrations,
+  serializeTransactions,
   type DatabaseExecutor,
   type SqliteMigration,
 } from "./database";
@@ -95,5 +96,73 @@ describe("runMigrations", () => {
       "CREATE TABLE second (id TEXT PRIMARY KEY);",
       "PRAGMA user_version = 2;",
     ]);
+  });
+});
+
+describe("serializeTransactions", () => {
+  it("runs concurrent withTransactionAsync calls sequentially without overlap", async () => {
+    let active = 0;
+    let maxConcurrent = 0;
+    const order: string[] = [];
+
+    const fake: DatabaseExecutor = {
+      async execAsync() {},
+      async getFirstAsync() {
+        return null;
+      },
+      async getAllAsync() {
+        return [];
+      },
+      async runAsync() {
+        return { changes: 0, lastInsertRowId: 0 };
+      },
+      async withTransactionAsync(task) {
+        active += 1;
+        maxConcurrent = Math.max(maxConcurrent, active);
+        if (active > 1) {
+          throw new Error("cannot commit - no transaction is active");
+        }
+        try {
+          await task();
+        } finally {
+          active -= 1;
+        }
+      },
+    };
+
+    const db = serializeTransactions(fake);
+
+    await Promise.all([
+      db.withTransactionAsync(async () => {
+        order.push("start-1");
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        order.push("end-1");
+      }),
+      db.withTransactionAsync(async () => {
+        order.push("start-2");
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        order.push("end-2");
+      }),
+    ]);
+
+    expect(maxConcurrent).toBe(1);
+    expect(order).toEqual(["start-1", "end-1", "start-2", "end-2"]);
+  });
+
+  it("releases the queue lock even when a transaction throws", async () => {
+    const fake = createFakeDb(0);
+    const db = serializeTransactions(fake.db);
+
+    await expect(
+      db.withTransactionAsync(async () => {
+        throw new Error("boom");
+      }),
+    ).rejects.toThrow("boom");
+
+    let ran = false;
+    await db.withTransactionAsync(async () => {
+      ran = true;
+    });
+    expect(ran).toBe(true);
   });
 });

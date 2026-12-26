@@ -9,6 +9,7 @@ import {
   attendanceSummaryCacheMigrationV4,
   attendanceSyncQueueMigrationV3,
 } from "@/features/attendance/data/local/index";
+import { notificationsCacheMigrationV5 } from "@/features/notifications/data/local/index";
 import { workshopsMigrationV1 } from "@/features/workshops/data/local/index";
 
 export const appDatabaseMigrations: readonly SqliteMigration[] = [
@@ -16,6 +17,7 @@ export const appDatabaseMigrations: readonly SqliteMigration[] = [
   attendancePublicKeysMigrationV2,
   attendanceSyncQueueMigrationV3,
   attendanceSummaryCacheMigrationV4,
+  notificationsCacheMigrationV5,
 ];
 
 let initializedPromise: Promise<DatabaseExecutor> | null = null;

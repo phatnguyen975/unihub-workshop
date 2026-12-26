@@ -28,13 +28,37 @@ export interface SqliteMigration {
 
 const DEFAULT_DATABASE_NAME = "unihub_mobile.db";
 
-let cachedDbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+let cachedDbPromise: Promise<DatabaseExecutor> | null = null;
+
+/**
+ * Serializes `withTransactionAsync` calls on a shared SQLite connection so
+ * concurrent callers (e.g. REST response + SSE event updating local cache)
+ * cannot interleave BEGIN/COMMIT statements and trigger
+ * "cannot commit - no transaction is active".
+ */
+export function serializeTransactions(db: DatabaseExecutor): DatabaseExecutor {
+  let txQueue: Promise<void> = Promise.resolve();
+
+  return {
+    execAsync: (source) => db.execAsync(source),
+    getFirstAsync: (source, ...params) => db.getFirstAsync(source, ...params),
+    getAllAsync: (source, ...params) => db.getAllAsync(source, ...params),
+    runAsync: (source, ...params) => db.runAsync(source, ...params),
+    withTransactionAsync(task: () => Promise<void>): Promise<void> {
+      const next = txQueue.then(() => db.withTransactionAsync(task));
+      txQueue = next.catch(() => undefined);
+      return next;
+    },
+  };
+}
 
 export function getAppDatabase(
   databaseName: string = DEFAULT_DATABASE_NAME,
-): Promise<SQLite.SQLiteDatabase> {
+): Promise<DatabaseExecutor> {
   if (!cachedDbPromise) {
-    cachedDbPromise = SQLite.openDatabaseAsync(databaseName);
+    cachedDbPromise = SQLite.openDatabaseAsync(databaseName).then((rawDb) =>
+      serializeTransactions(rawDb),
+    );
   }
   return cachedDbPromise;
 }
