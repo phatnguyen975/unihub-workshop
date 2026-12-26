@@ -391,7 +391,7 @@ export function Shell({ children }: PropsWithChildren) {
         className={
           workspace
             ? "workspace-main flex"
-            : "public-main flex flex-1 flex-col items-center justify-center [&>.auth-layout]:my-8 [&>.auth-layout]:w-full [&>.home]:my-8 [&>.home]:w-full [&>.status-panel]:my-8 [&>.status-panel]:w-[min(560px,calc(100%-40px))] [&>.boundary]:my-8 [&>.boundary]:w-[min(1080px,100%)] [&>.boundary]:flex-1"
+            : "public-main mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center [&>.auth-layout]:my-8 [&>.auth-layout]:w-full [&>.home]:my-8 [&>.home]:w-full [&>.status-panel]:my-8 [&>.status-panel]:w-[min(560px,calc(100%-40px))] [&>.boundary]:my-8 [&>.boundary]:w-[min(1080px,100%)] [&>.boundary]:flex-1"
         }
       >
         {workspace ? (

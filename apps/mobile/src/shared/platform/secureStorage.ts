@@ -6,6 +6,7 @@ export const SECURE_STORAGE_KEYS = {
   cachedUser: "unihub.auth.cachedUser",
   locale: "unihub.pref.locale",
   theme: "unihub.pref.theme",
+  deviceId: "unihub.device.id",
 } as const;
 
 export type SecureStorageKey =

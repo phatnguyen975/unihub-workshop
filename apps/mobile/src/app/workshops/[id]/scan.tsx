@@ -1,4 +1,9 @@
-import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Redirect,
+  useLocalSearchParams,
+  useRouter,
+  type Href,
+} from "expo-router";
 import { useNetworkStatus } from "@/shared/platform";
 import { QrScannerScreen } from "@/features/attendance";
 import { useAuth } from "@/features/auth";
@@ -23,7 +28,15 @@ export default function QrScannerRoute() {
       isOnline={isOnline}
       isStale={stale === "1"}
       onClose={() => router.back()}
-      onOpenQueue={() => router.back()}
+      onOpenQueue={() => {
+        if (!id) {
+          router.back();
+          return;
+        }
+        router.replace(
+          `/workshops/${encodeURIComponent(id)}?tab=queue` as Href,
+        );
+      }}
     />
   );
 }

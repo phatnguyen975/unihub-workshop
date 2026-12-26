@@ -1,13 +1,24 @@
+import * as Crypto from "expo-crypto";
 import { createHttpClient } from "@/shared/transport";
-import { expoSecureStorage, type SecureStorage } from "@/shared/platform";
-import { createPublicKeyHttpAdapter } from "@/features/attendance/data/http/index";
+import {
+  expoSecureStorage,
+  getOrCreateDeviceId,
+  type SecureStorage,
+} from "@/shared/platform";
+import {
+  createAttendanceSyncHttpAdapter,
+  createPublicKeyHttpAdapter,
+} from "@/features/attendance/data/http/index";
 import {
   createPublicKeysLocalStore,
   createSyncQueueLocalStore,
   type PublicKeysLocalStore,
   type SyncQueueLocalStore,
 } from "@/features/attendance/data/local/index";
-import type { PublicKeyService } from "@/features/attendance";
+import type {
+  AttendanceSyncService,
+  PublicKeyService,
+} from "@/features/attendance";
 import { createAuthHttpAdapter } from "@/features/auth/data/http/index";
 import {
   createAuthSessionStore,
@@ -31,6 +42,8 @@ export interface AppServices {
   readonly publicKeyService: PublicKeyService;
   readonly publicKeysLocalStore: PublicKeysLocalStore;
   readonly syncQueueLocalStore: SyncQueueLocalStore;
+  readonly attendanceSyncService: AttendanceSyncService;
+  readonly getDeviceId: () => Promise<string>;
   readonly secureStorage: SecureStorage;
   readonly onSessionExpiredRef: { current: (() => void) | null };
 }
@@ -49,6 +62,7 @@ export function createAppServices(
   const httpClient = createHttpClient({
     baseUrl: publicEnv.apiBaseUrl,
     getLocale,
+    createCorrelationId: () => Crypto.randomUUID(),
     getAccessToken: () => sessionStore.getAccessToken(),
     onUnauthorized: async () => {
       const refreshToken = await sessionStore.getRefreshToken();
@@ -84,6 +98,8 @@ export function createAppServices(
   const syncQueueLocalStore = createSyncQueueLocalStore(() =>
     getInitializedAppDatabase(),
   );
+  const attendanceSyncService = createAttendanceSyncHttpAdapter(httpClient);
+  const getDeviceId = () => getOrCreateDeviceId(secureStorage);
 
   return {
     authService,
@@ -93,6 +109,8 @@ export function createAppServices(
     publicKeyService,
     publicKeysLocalStore,
     syncQueueLocalStore,
+    attendanceSyncService,
+    getDeviceId,
     secureStorage,
     onSessionExpiredRef,
   };

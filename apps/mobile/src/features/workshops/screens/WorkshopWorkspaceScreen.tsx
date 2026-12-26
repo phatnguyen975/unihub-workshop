@@ -39,7 +39,10 @@ export interface WorkshopWorkspaceScreenProps {
   readonly ownerUserId: string | null;
   readonly workshopId: string | undefined;
   readonly onBack: () => void;
+  readonly activeTab?: WorkspaceTab;
+  readonly onTabChange?: (tab: WorkspaceTab) => void;
   readonly readinessSlot?: ReactNode;
+  readonly queueSlot?: ReactNode;
   readonly statusBannerSlot?: ReactNode;
 }
 
@@ -47,12 +50,20 @@ export function WorkshopWorkspaceScreen({
   ownerUserId,
   workshopId,
   onBack,
+  activeTab: controlledTab,
+  onTabChange,
   readinessSlot,
+  queueSlot,
   statusBannerSlot,
 }: WorkshopWorkspaceScreenProps) {
   const { colors, mode } = useTheme();
   const { locale, t } = useI18n();
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
+  const [internalTab, setInternalTab] = useState<WorkspaceTab>("overview");
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (next: WorkspaceTab) => {
+    setInternalTab(next);
+    onTabChange?.(next);
+  };
   const [imageFailed, setImageFailed] = useState(false);
 
   const { summary, detail, loading, error, reload } = useAssignedWorkshopDetail(
@@ -278,11 +289,13 @@ export function WorkshopWorkspaceScreen({
                 ) : null}
               </View>
             ) : activeTab === "queue" ? (
-              <Card style={styles.card}>
-                <Text style={[styles.metaText, { color: colors.muted }]}>
-                  {t("workshops.workspace.queuePlaceholderBody")}
-                </Text>
-              </Card>
+              (queueSlot ?? (
+                <Card style={styles.card}>
+                  <Text style={[styles.metaText, { color: colors.muted }]}>
+                    {t("workshops.workspace.queuePlaceholderBody")}
+                  </Text>
+                </Card>
+              ))
             ) : (
               <Card style={styles.card}>
                 <Text style={[styles.metaText, { color: colors.muted }]}>

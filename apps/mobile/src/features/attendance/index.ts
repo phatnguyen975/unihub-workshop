@@ -1,4 +1,16 @@
 export type { PublicKeyService } from "./services/publicKeyService";
+export type {
+  AttendanceSyncService,
+  SyncBatchRequest,
+} from "./services/attendanceSyncService";
+export type {
+  AttendanceSyncBatchResult,
+  AttendanceSyncEntryInput,
+  AttendanceSyncOutcome,
+  AttendanceSyncServerStatus,
+  AttendanceSyncSummaryCounts,
+  QueueFilter,
+} from "./model/attendanceSyncTypes";
 export {
   AttendanceProvider,
   useAttendanceServices,
@@ -24,6 +36,10 @@ export {
   type OfflineSyncBannerProps,
 } from "./ui/OfflineSyncBanner";
 export {
+  AttendanceQueuePanel,
+  type AttendanceQueuePanelProps,
+} from "./ui/AttendanceQueuePanel";
+export {
   QrScannerScreen,
   type QrScannerScreenProps,
 } from "./screens/QrScannerScreen";
@@ -31,6 +47,11 @@ export {
   useWorkshopQueueCounts,
   type UseWorkshopQueueCountsResult,
 } from "./services/useWorkshopQueueCounts";
+export {
+  useAttendanceSync,
+  type UseAttendanceSyncOptions,
+  type UseAttendanceSyncResult,
+} from "./services/useAttendanceSync";
 export {
   DEFAULT_STALE_THRESHOLD_MS,
   evaluateOfflineReadiness,
