@@ -2,7 +2,7 @@
 
 > **Capability:** `web-account-recovery` · **Platform / Mode:** Web / `MOCK`<br>
 > **Status:** `APPROVED` · **Revision:** 1<br>
-> **Dependencies:** Experience/inventory 1, UI baseline/foundation 6 with Access React addendum, [spec 1](SPEC.md), [prototype](prototype/index.html)<br>
+> **Dependencies:** Experience/inventory 1, UI baseline/foundation 6 with Access React addendum, [spec 1](SPEC.md), HTML prototype (retired after React acceptance)<br>
 > **Approval:** Pending human approval of the Web / `MOCK` bundle (`SPEC.md`, `prototype/`, `tasks.md`). Build readiness is `WAITING_BUNDLE`; implementation requires explicit invocation.
 
 ## Dependency Order

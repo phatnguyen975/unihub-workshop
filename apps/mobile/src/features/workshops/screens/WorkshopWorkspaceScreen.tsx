@@ -19,6 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/shared/i18n";
 import { radii, spacing, typography, useTheme } from "@/shared/theme";
+import { resolveMediaUrl } from "@/shared/transport";
 import {
   Button,
   BrandLogo,
@@ -168,9 +169,9 @@ export function WorkshopWorkspaceScreen({
 
             {activeTab === "overview" ? (
               <View style={styles.sectionStack}>
-                {display.coverImageUrl && !imageFailed ? (
+                {resolveMediaUrl(display.coverImageUrl) && !imageFailed ? (
                   <Image
-                    source={{ uri: display.coverImageUrl }}
+                    source={{ uri: resolveMediaUrl(display.coverImageUrl) }}
                     resizeMode="cover"
                     onError={() => setImageFailed(true)}
                     style={[styles.banner, { borderColor: colors.line }]}

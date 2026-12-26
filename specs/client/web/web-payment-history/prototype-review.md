@@ -32,7 +32,7 @@ Open <http://127.0.0.1:4185/>. Scenario, role, and reset controls sit in the ext
 | Role | Switches between `STUDENT`, `ORGANIZER`, and `STAFF` (non-students see the student-only access guard). |
 | Reset | Restores English, light theme, `STUDENT` role, `happy` scenario, `All` filter, and `#/payments`. |
 
-Fixture data is in [`prototype/fixtures/scenarios.json`](prototype/fixtures/scenarios.json). Interactions and state transitions are in [`prototype/app.js`](prototype/app.js); styles and tokens are in [`prototype/styles.css`](prototype/styles.css).
+Fixture data was stored in `prototype/fixtures/scenarios.json`. Interactions and state transitions were in `prototype/app.js`; styles and tokens were in `prototype/styles.css` (static HTML prototype retired after React acceptance).
 
 ## Scenario Coverage
 
@@ -52,7 +52,7 @@ Fixture data is in [`prototype/fixtures/scenarios.json`](prototype/fixtures/scen
 
 ## Visual and Interaction Evidence
 
-On 2026-12-08, the preview was served on `127.0.0.1:4185` and verified with Playwright ([`prototype/review-checks.js`](prototype/review-checks.js)):
+On 2026-12-08, the preview was served on `127.0.0.1:4185` and verified with Playwright (`prototype/review-checks.js`):
 
 - Verified initial 3-card pagination, **Load more** append (6 cards), `COMPLETED` filter, detail navigation and filter persistence on Back, `error` / `empty` / `session-expired` / `missing` scenarios, `ORGANIZER` role guard, and zero horizontal overflow at `390×844` and `320×720` in Vietnamese + Dark mode.
 - Zero console errors and zero page errors.

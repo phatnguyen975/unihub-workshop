@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Camera } from "lucide-react-native";
 import { radii, typography, useTheme } from "@/shared/theme";
+import { resolveMediaUrl } from "@/shared/transport";
 
 export interface AvatarPickerButtonProps {
   readonly fullName: string;
@@ -43,8 +44,11 @@ export function AvatarPickerButton({
 }: AvatarPickerButtonProps) {
   const { colors } = useTheme();
   const initials = getInitials(fullName);
+  const resolvedAvatarUrl = resolveMediaUrl(avatarUrl);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const showImage = Boolean(avatarUrl && failedUrl !== avatarUrl);
+  const showImage = Boolean(
+    resolvedAvatarUrl && failedUrl !== resolvedAvatarUrl,
+  );
 
   return (
     <Pressable
@@ -66,10 +70,10 @@ export function AvatarPickerButton({
       >
         {showImage ? (
           <Image
-            source={{ uri: avatarUrl }}
+            source={{ uri: resolvedAvatarUrl }}
             style={styles.image}
             resizeMode="cover"
-            onError={() => setFailedUrl(avatarUrl ?? null)}
+            onError={() => setFailedUrl(resolvedAvatarUrl ?? null)}
           />
         ) : (
           <Text style={[styles.initials, { color: colors.onBrand }]}>

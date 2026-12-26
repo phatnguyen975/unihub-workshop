@@ -1,0 +1,242 @@
+# =============================================================================
+# UniHub Workshop — Full-Stack Application Docker Overlay
+#
+# Usage (from infra/):
+#   docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
+#
+# Keep using `docker compose up -d` alone when running backend/workers/web on
+# the host machine during active IDE development.
+# =============================================================================
+
+services:
+  backend-1:
+    build:
+      context: ../apps/backend
+      dockerfile: Dockerfile
+    image: unihub-backend:local
+    container_name: unihub-backend-1
+    hostname: unihub-backend-1
+    env_file:
+      - ../apps/backend/.env
+    environment:
+      SERVER_PORT: "8081"
+      HOSTNAME: unihub-backend-1
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      AWS_S3_ENDPOINT: http://minio:9000
+      AWS_S3_PUBLIC_URL_BASE: ${AWS_S3_PUBLIC_URL_BASE:-http://localhost:9000}
+      RSA_PRIVATE_KEY: file:/app/security/private.pem
+      RSA_PUBLIC_KEY: file:/app/security/public.pem
+    ports:
+      - "8081:8081"
+    volumes:
+      - ../apps/backend/src/main/resources/security:/app/security:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8081/actuator/health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: "1.00"
+    networks:
+      - unihub-network
+
+  backend-2:
+    image: unihub-backend:local
+    container_name: unihub-backend-2
+    hostname: unihub-backend-2
+    env_file:
+      - ../apps/backend/.env
+    environment:
+      SERVER_PORT: "8082"
+      HOSTNAME: unihub-backend-2
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      AWS_S3_ENDPOINT: http://minio:9000
+      AWS_S3_PUBLIC_URL_BASE: ${AWS_S3_PUBLIC_URL_BASE:-http://localhost:9000}
+      RSA_PRIVATE_KEY: file:/app/security/private.pem
+      RSA_PUBLIC_KEY: file:/app/security/public.pem
+    ports:
+      - "8082:8082"
+    volumes:
+      - ../apps/backend/src/main/resources/security:/app/security:ro
+    depends_on:
+      backend-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8082/actuator/health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: "1.00"
+    networks:
+      - unihub-network
+
+  workers:
+    build:
+      context: ../apps/workers
+      dockerfile: Dockerfile
+    image: unihub-workers:local
+    container_name: unihub-workers
+    hostname: unihub-workers
+    env_file:
+      - ../apps/workers/.env
+    environment:
+      SERVER_PORT: "8083"
+      HOSTNAME: unihub-workers
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      AWS_S3_ENDPOINT: http://minio:9000
+      SPRING_MAIL_HOST: ${DOCKER_MAIL_HOST:-mailpit}
+      SPRING_MAIL_PORT: ${DOCKER_MAIL_PORT:-1025}
+      SPRING_MAIL_SMTP_AUTH: ${DOCKER_MAIL_SMTP_AUTH:-false}
+      SPRING_MAIL_SMTP_STARTTLS: ${DOCKER_MAIL_SMTP_STARTTLS:-false}
+      INGESTION_REJECT_DIR: /tmp/rejects
+    ports:
+      - "8083:8083"
+    depends_on:
+      backend-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8083/actuator/health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: "1.00"
+    networks:
+      - unihub-network
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      secrets:
+        - web_env
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost}
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
+    image: unihub-web:local
+    container_name: unihub-web
+    ports:
+      - "5173:80"
+    depends_on:
+      nginx:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: "0.25"
+    networks:
+      - unihub-network
+
+  nginx:
+    environment:
+      - BACKEND_1_HOST=unihub-backend-1:8081
+      - BACKEND_2_HOST=unihub-backend-2:8082
+    depends_on:
+      backend-1:
+        condition: service_healthy
+      backend-2:
+        condition: service_healthy
+
+  prometheus:
+    extra_hosts: !reset []
+    depends_on:
+      nginx:
+        condition: service_healthy
+      backend-1:
+        condition: service_healthy
+      backend-2:
+        condition: service_healthy
+      workers:
+        condition: service_healthy
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    container_name: unihub-stripe-cli
+    env_file:
+      - ../apps/backend/.env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'exec /bin/stripe listen --api-key "$$STRIPE_SECRET_KEY" --device-name unihub-docker --events payment_intent.succeeded,payment_intent.payment_failed,payment_intent.canceled,charge.refunded --forward-to http://nginx:80/api/v1/payments/webhook --skip-update'
+    volumes:
+      - stripe-cli-config:/root/.config/stripe
+    depends_on:
+      nginx:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: "0.25"
+    networks:
+      - unihub-network
+
+volumes:
+  stripe-cli-config:
+    name: unihub-stripe-cli-config
+
+secrets:
+  web_env:
+    file: ../apps/web/.env
