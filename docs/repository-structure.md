@@ -35,22 +35,22 @@ UniHub/
 ├── specs/{server,client}/
 ├── contracts/http/
 ├── infra/
-└── scripts/
+└── perf/k6/
 ```
 
 ## Ownership
 
 | Location                            | Responsibility                                                                   | Guide                                                        |
 | ----------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `apps/backend/` and `apps/workers/` | Provider implementations, app configuration and server tests                     | [Server Source Structure](server/source-structure.md)        |
-| `apps/web/`                         | Web feature modules, app composition and web tests                               | [Web Source Structure](client/web/source-structure.md)       |
-| `apps/mobile/`                      | Mobile feature modules, local persistence, device adapters and tests             | [Mobile Source Structure](client/mobile/source-structure.md) |
-| `docs/`                             | Product scope, scoped decisions, architecture, data design and delivery catalogs | [Documentation Map](README.md)                               |
-| `specs/`                            | Behavior/design bundles, tasks, review and verification records                  | [Specifications](../specs/README.md)                         |
-| `contracts/`                        | Approved public interfaces and HTTP conventions                                  | [Public Contracts](../contracts/README.md)                   |
-| `infra/`                            | Local infrastructure topology and component configuration                        | [Infrastructure Guide](../infra/README.md)                   |
-| `.agents/`                          | Task routing, policy, workflow, techniques and artifact templates                | [Agent Configuration](../.agents/README.md)                  |
-| `scripts/`                          | Workspace automation with an established task owner                              | Repository task/configuration requirements                   |
+| `apps/backend/` and `apps/workers/` | Provider implementations, Dockerfiles, app guides and server tests                  | [Backend Guide](../apps/backend/README.md), [Workers Guide](../apps/workers/README.md), [Server Source Structure](server/source-structure.md) |
+| `apps/web/`                         | Web feature modules, Dockerfile, app guide and web tests                            | [Web Guide](../apps/web/README.md), [Web Source Structure](client/web/source-structure.md) |
+| `apps/mobile/`                      | Mobile feature modules, local persistence, device adapters, app guide and tests     | [Mobile Guide](../apps/mobile/README.md), [Mobile Source Structure](client/mobile/source-structure.md) |
+| `docs/`                             | Product scope, scoped decisions, architecture, data design and delivery catalogs    | [Documentation Map](README.md)                               |
+| `specs/`                            | Behavior/design bundles, tasks, review and verification records                     | [Specifications](../specs/README.md)                         |
+| `contracts/`                        | Approved public interfaces and HTTP conventions                                     | [Public Contracts](../contracts/README.md)                   |
+| `infra/`                            | Local infrastructure, full-stack Docker overlay and monitoring IaC                  | [Infrastructure Guide](../infra/README.md)                   |
+| `perf/k6/`                          | k6 performance, concurrency and admission-control test suite                        | [Performance Testing Guide](../perf/k6/README.md)            |
+| `.agents/`                          | Task routing, policy, workflow, techniques and artifact templates                   | [Agent Configuration](../.agents/README.md)                  |
 
 Product feature IDs link shared scope to server/web/mobile delivery records. Capability IDs and progress belong to their owning app. Providers and consumers share approved contracts without importing one another's implementation internals.
 
