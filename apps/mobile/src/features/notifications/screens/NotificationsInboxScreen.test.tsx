@@ -111,7 +111,7 @@ describe("NotificationsInboxScreen", () => {
   it("renders offline banner and disables mark all read when offline", async () => {
     const props = await renderScreen({ isOnline: false, unreadCount: 2 });
 
-    expect(screen.getByText("Offline — Showing cached data.")).toBeTruthy();
+    expect(screen.getByText("Offline — Showing cached data")).toBeTruthy();
 
     const markAll = screen.getByLabelText("Mark all notifications as read");
     expect(markAll.props.accessibilityState?.disabled).toBe(true);

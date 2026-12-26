@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
   },
   timestamp: {
     ...typography.caption,
+    lineHeight: typography.body.lineHeight,
     fontVariant: ["tabular-nums"],
   },
   body: {

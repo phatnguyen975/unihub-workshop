@@ -303,7 +303,7 @@ const en = {
   "notifications.empty.all": "No notifications yet.",
   "notifications.empty.unread": "No unread notifications.",
   "notifications.empty.clearFilter": "Show all notifications",
-  "notifications.offlineBanner": "Offline — Showing cached data.",
+  "notifications.offlineBanner": "Offline — Showing cached data",
   "notifications.offlineNoCache":
     "Offline — No cached notifications yet. Connect to load.",
   "notifications.updatedAt": "Updated {{time}}",
@@ -645,7 +645,7 @@ const vi: Record<TranslationKey, string> = {
   "notifications.empty.all": "Chưa có thông báo nào.",
   "notifications.empty.unread": "Không có thông báo chưa đọc.",
   "notifications.empty.clearFilter": "Xem tất cả thông báo",
-  "notifications.offlineBanner": "Ngoại tuyến — Đang hiển thị dữ liệu đã lưu.",
+  "notifications.offlineBanner": "Ngoại tuyến — Đang hiển thị dữ liệu đã lưu",
   "notifications.offlineNoCache":
     "Ngoại tuyến — Chưa có thông báo lưu sẵn. Hãy kết nối mạng để tải.",
   "notifications.updatedAt": "Cập nhật {{time}}",
