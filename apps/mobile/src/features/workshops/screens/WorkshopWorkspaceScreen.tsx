@@ -10,9 +10,9 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
-  ArrowLeft,
   Building2,
   Calendar,
+  ChevronLeft,
   MapPin,
   Users,
 } from "lucide-react-native";
@@ -94,7 +94,7 @@ export function WorkshopWorkspaceScreen({
             onPress={onBack}
             style={styles.backBtn}
           >
-            <ArrowLeft size={22} color={colors.ink} />
+            <ChevronLeft size={24} color={colors.ink} />
           </Pressable>
           <Text
             numberOfLines={1}
@@ -102,6 +102,7 @@ export function WorkshopWorkspaceScreen({
           >
             {display?.title ?? t("workshops.title")}
           </Text>
+          <View style={styles.backBtnSpacer} />
         </View>
 
         {statusBannerSlot}
@@ -328,15 +329,20 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   backBtn: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: -spacing.sm,
   },
+  backBtnSpacer: {
+    width: 44,
+    marginRight: -spacing.sm,
+  },
   headerTitle: {
     ...typography.sectionTitle,
     flex: 1,
+    textAlign: "center",
   },
   segmentBar: {
     flexDirection: "row",

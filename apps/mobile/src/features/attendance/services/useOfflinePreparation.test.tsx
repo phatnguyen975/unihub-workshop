@@ -20,6 +20,7 @@ function createWrapper(
         syncQueueLocalStore={
           {
             recordCapture: jest.fn(),
+            countPendingForUser: jest.fn(async () => 0),
             getWorkshopCounts: jest.fn(async () => ({
               locallyRecorded: 0,
               pendingSync: 0,

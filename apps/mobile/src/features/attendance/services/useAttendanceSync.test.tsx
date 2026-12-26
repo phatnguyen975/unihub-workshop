@@ -39,6 +39,14 @@ function createMockStore(initial: SyncQueueRecord[]): SyncQueueLocalStore {
   const rows = initial.map((item) => ({ ...item }));
   return {
     recordCapture: jest.fn(),
+    countPendingForUser: jest.fn(
+      async (ownerUserId: string) =>
+        rows.filter(
+          (r) =>
+            r.ownerUserId === ownerUserId &&
+            (r.syncStatus === "PENDING" || r.syncStatus === "FAILED"),
+        ).length,
+    ),
     getWorkshopCounts: jest.fn(async () => ({
       locallyRecorded: rows.length,
       pendingSync: rows.filter(

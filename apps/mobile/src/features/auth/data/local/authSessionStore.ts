@@ -7,6 +7,9 @@ const cachedStaffUserSchema = z.object({
   email: z.string().email(),
   fullName: z.string().min(1),
   role: z.literal("STAFF"),
+  phoneNumber: z.string().optional(),
+  avatarUrl: z.string().optional(),
+  lastLoginAt: z.string().optional(),
   organizationId: z.string().optional(),
 });
 
@@ -54,6 +57,9 @@ export function createAuthSessionStore(
         email: user.email,
         fullName: user.fullName,
         role: "STAFF",
+        ...(user.phoneNumber ? { phoneNumber: user.phoneNumber } : {}),
+        ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+        ...(user.lastLoginAt ? { lastLoginAt: user.lastLoginAt } : {}),
         ...(user.organizationId ? { organizationId: user.organizationId } : {}),
       };
       await storage.setItem(

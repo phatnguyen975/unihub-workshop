@@ -37,6 +37,13 @@ export function ThemeProvider({
   const systemScheme = useColorScheme();
   const [preference, setPreferenceState] =
     useState<ThemePreference>(initialPreference);
+  const [prevInitialPreference, setPrevInitialPreference] =
+    useState<ThemePreference>(initialPreference);
+
+  if (initialPreference !== prevInitialPreference) {
+    setPrevInitialPreference(initialPreference);
+    setPreferenceState(initialPreference);
+  }
 
   const value = useMemo<ThemeContextValue>(() => {
     const normalizedScheme =

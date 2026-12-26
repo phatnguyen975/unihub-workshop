@@ -41,6 +41,7 @@ export interface SyncQueueLocalStore {
     ownerUserId: string,
     workshopId: string,
   ): Promise<AttendanceSyncSummaryCounts>;
+  countPendingForUser(ownerUserId: string): Promise<number>;
   listQueueEntries(
     ownerUserId: string,
     workshopId: string,
@@ -80,6 +81,10 @@ interface SummaryCountsRow {
   readonly synced_count: number | null;
   readonly issues_count: number | null;
   readonly failed_count: number | null;
+}
+
+interface PendingTotalRow {
+  readonly pending_total: number | null;
 }
 
 function mapQueueRow(row: SyncQueueRow): SyncQueueRecord {
@@ -190,6 +195,17 @@ export function createSyncQueueLocalStore(
         issues: row?.issues_count ?? 0,
         failed,
       };
+    },
+
+    async countPendingForUser(ownerUserId) {
+      const db = await ensureDb();
+      const row = await db.getFirstAsync<PendingTotalRow>(
+        `SELECT COUNT(*) AS pending_total
+         FROM mobile_sync_queue
+         WHERE owner_user_id = ? AND sync_status IN ('PENDING', 'FAILED')`,
+        ownerUserId,
+      );
+      return row?.pending_total ?? 0;
     },
 
     async listQueueEntries(ownerUserId, workshopId) {
