@@ -6,3 +6,13 @@ export {
   type HttpMethod,
   type HttpRequestOptions,
 } from "./httpClient";
+export {
+  createSseStreamClient,
+  type EventSourceEventLike,
+  type EventSourceLike,
+  type EventSourceOptionsLike,
+  type SseConnectionState,
+  type SseStreamClient,
+  type SseStreamClientConfig,
+  type SseSubscription,
+} from "./sseStreamClient";

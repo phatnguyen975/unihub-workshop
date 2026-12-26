@@ -34,7 +34,7 @@
   - **AC covered:** `AC-004`, `AC-006`, `AC-007`.
   - **Device check:** `DEV-003`, `DEV-005`.
 
-- [ ] **T-02: Shared multiplexed SSE hub (`shared/transport/`) & `notificationsHttpAdapter`**
+- [x] **T-02: Shared multiplexed SSE hub (`shared/transport/`) & `notificationsHttpAdapter`**
   - **Depends on:** `T-01`
   - **Goal:** Extract a reusable multiplexed SSE client into `src/shared/transport/sseStreamClient.ts` (`OQ-02` Option A — single authenticated `GET /api/v1/stream/events` socket per user with `Authorization: Bearer <jwt>`, never query param) and refactor `attendanceStreamClient` to consume it with zero behavior regression. Implement `notificationsHttpAdapter` for all 4 REST endpoints with `zod` validation respecting `@JsonInclude(NON_NULL)`.
   - **File scope:**
