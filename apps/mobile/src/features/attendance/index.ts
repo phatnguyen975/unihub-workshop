@@ -67,6 +67,11 @@ export {
   type UseAttendanceSyncResult,
 } from "./services/useAttendanceSync";
 export {
+  useAttendanceMonitoring,
+  type UseAttendanceMonitoringOptions,
+  type UseAttendanceMonitoringResult,
+} from "./services/useAttendanceMonitoring";
+export {
   DEFAULT_STALE_THRESHOLD_MS,
   evaluateOfflineReadiness,
   formatKeyFingerprint,

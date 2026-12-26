@@ -75,7 +75,7 @@
 
 ## Phase C — Monitoring Orchestration Hook & Status UI (`MS-07`)
 
-- [ ] **T-04: `useAttendanceMonitoring` hook (coalescing, SSE lifecycle & 30s polling fallback)**
+- [x] **T-04: `useAttendanceMonitoring` hook (coalescing, SSE lifecycle & 30s polling fallback)**
   - **Depends on:** `T-02`, `T-03`
   - **Goal:** Hydrate cached summary from SQLite immediately, fetch REST summary with single in-flight + coalesced follow-up refresh on `attendance.updated`, keep live event count separate from replica baseline (`OQ-04`), reload baseline on SSE reconnect, run 30s polling fallback when online and SSE is unavailable (`OQ-05`), and pause auto-refresh on `429`/`503` (`Retry-After`) or `401`/`403`/`404`.
   - **File scope:**
