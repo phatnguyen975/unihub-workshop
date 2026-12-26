@@ -33,7 +33,7 @@
   - **AC covered:** `AC-002`, `AC-004`, `AC-005`.
   - **Device check:** `DEV-003`, `DEV-004`, `DEV-005`.
 
-- [ ] **T-02: Install `react-native-sse` & implement summary HTTP adapter + SSE stream client**
+- [x] **T-02: Install `react-native-sse` & implement summary HTTP adapter + SSE stream client**
   - **Depends on:** `T-01`
   - **Goal:** Add `react-native-sse` (`OQ-01`), implement `attendanceSummaryHttpAdapter` (`GET /api/v1/workshops/{workshopId}/attendances/summary` validated with `zod`), and implement the authenticated SSE client (`GET /api/v1/stream/events` using `Authorization: Bearer <jwt>`, never query param) that emits validated `attendance.updated` events and reconnect callbacks.
   - **File scope:**
